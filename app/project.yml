@@ -1,0 +1,31 @@
+# XcodeGen spec (fallback / source of truth). If the committed NaveeApp.xcodeproj ever misbehaves, regenerate
+# it on macOS with:  brew install xcodegen && cd app && xcodegen
+name: NaveeApp
+options:
+  bundleIdPrefix: com.mjcocat
+  deploymentTarget:
+    iOS: "16.0"
+packages:
+  NaveeKit:
+    path: ..
+targets:
+  NaveeApp:
+    type: application
+    platform: iOS
+    sources: [NaveeApp]
+    dependencies:
+      - package: NaveeKit
+        product: NaveeCore
+      - package: NaveeKit
+        product: NaveeBLE
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mjcocat.naveeios
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "NaveeApp connects to your NAVEE scooter over Bluetooth."
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"

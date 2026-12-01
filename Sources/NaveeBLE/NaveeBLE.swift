@@ -16,11 +16,15 @@ public final class ScooterBLE: NSObject, SessionTransport {
     public static let writeUUID = CBUUID(string: "0000B002-0000-1000-8000-00805F9B34FB")
     public static let notifyUUID = CBUUID(string: "0000B003-0000-1000-8000-00805F9B34FB")
 
-    public struct Discovery {
+    public struct Discovery: Identifiable {
         public let peripheral: CBPeripheral
         public let name: String
         public let advertisement: Advertisement?
         public let rssi: Int
+        public var id: UUID { peripheral.identifier }
+        public var modelName: String {
+            advertisement.map { ModelCatalog.name(for: $0.productID) } ?? (name.isEmpty ? "NAVEE scooter" : name)
+        }
     }
 
     public enum Event {
@@ -40,7 +44,7 @@ public final class ScooterBLE: NSObject, SessionTransport {
     private var writeChar: CBCharacteristic?
     private var session: Session?
     private var pollTimer: DispatchSourceTimer?
-    private var wantMac: String?
+    private var wantScan = false
 
     public init(key: OwnerKey) {
         self.key = key
@@ -48,13 +52,19 @@ public final class ScooterBLE: NSObject, SessionTransport {
         central = CBCentralManager(delegate: self, queue: queue)
     }
 
-    /// Begin scanning for NAVEE scooters. Discovered peripherals arrive via `.discovered`.
+    /// Begin scanning for NAVEE scooters. Discovered peripherals arrive via `.discovered`. If Bluetooth isn't
+    /// powered on yet, the scan starts as soon as it is.
     public func startScan() {
+        wantScan = true
+        guard central.state == .poweredOn else { return }
         // Pass nil services so we also catch scooters that advertise only a name; we filter in the delegate.
         central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
     }
 
-    public func stopScan() { central.stopScan() }
+    public func stopScan() {
+        wantScan = false
+        central.stopScan()
+    }
 
     /// Connect to a discovered peripheral and run the owner handshake.
     public func connect(_ discovery: Discovery) {
@@ -91,7 +101,11 @@ public final class ScooterBLE: NSObject, SessionTransport {
 
 extension ScooterBLE: CBCentralManagerDelegate {
     public func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        if central.state != .poweredOn { onEvent?(.poweredOff) }
+        if central.state == .poweredOn {
+            if wantScan { startScan() }
+        } else {
+            onEvent?(.poweredOff)
+        }
     }
 
     public func centralManager(_ central: CBCentralManager, didDiscover peripheral: CBPeripheral,
