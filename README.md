@@ -21,15 +21,30 @@ moment the scooters arrive.
 and independent AES vectors from Volt's own test suite, so a green run means byte-for-byte compatibility
 with the app the scooter already trusts.
 
-## Build and test
+## Repo layout
 
-Needs Swift 5.9+ (Xcode 15+, or the Swift toolchain). On your Mac:
+```
+NaveeKit/        the Swift package (NaveeCore, NaveeBLE, navee CLI) — the engine
+app/             the SwiftUI iOS app (NaveeApp.xcodeproj) that uses NaveeKit
+```
+
+## Build and test the package
+
+Needs Swift 5.9+ (Xcode 15+, or the Swift toolchain). From the repo root:
 
 ```sh
 cd NaveeKit
 swift build
 swift test
 ```
+
+## The iOS app
+
+Open `app/NaveeApp.xcodeproj` in Xcode, pick an iPhone simulator, and run (⌘R). It builds and runs on the
+iOS 16+ simulator (verified Dec 2026). The app references the local `NaveeKit` package, so open the
+`.xcodeproj` directly — don't open the repo folder or `Package.swift` as a separate window at the same time,
+or Xcode reports the package as "already opened from another project or workspace". With no scooter connected
+it opens to the connect screen; tap **Generate a new key** for a valid placeholder to see the UI.
 
 ## The CLI
 

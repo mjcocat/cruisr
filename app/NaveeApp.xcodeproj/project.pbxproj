@@ -258,17 +258,19 @@
 /* Begin XCLocalSwiftPackageReference section */
 		AA00000000000000000000B6 /* XCLocalSwiftPackageReference "NaveeKit" */ = {
 			isa = XCLocalSwiftPackageReference;
-			relativePath = ..;
+			relativePath = ../NaveeKit;
 		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		AA00000000000000000000B7 /* NaveeCore */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = AA00000000000000000000B6 /* XCLocalSwiftPackageReference "NaveeKit" */;
 			productName = NaveeCore;
 		};
 		AA00000000000000000000B8 /* NaveeBLE */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = AA00000000000000000000B6 /* XCLocalSwiftPackageReference "NaveeKit" */;
 			productName = NaveeBLE;
 		};
 /* End XCSwiftPackageProductDependency section */
