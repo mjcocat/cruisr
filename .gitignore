@@ -1,7 +1,9 @@
 .build/
-*.xcodeproj
 .DS_Store
 .swiftpm/
 xcuserdata/
 DerivedData/
 *.xcuserstate
+# keep NaveeApp.xcodeproj tracked; ignore only its per-user state
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
