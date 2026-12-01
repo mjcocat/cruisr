@@ -1,0 +1,245 @@
+// Read-only telemetry decoding, ported from Volt's Telemetry.java (the subset a first app needs: battery,
+// ride, core settings, firmware, serial). Offsets match the OEM payload AFTER the response-status byte.
+// A short or rejected reply never invents zero readings.
+
+public struct Readings: Equatable {
+    // Battery
+    public var batteryPercent: Int?
+    public var voltage: Double?         // V
+    public var current: Double?         // A, signed (negative = charging draw per OEM sign-magnitude)
+    public var power: Double?           // W, same-frame V*A
+    public var temperature: Double?     // °C, signed
+    public var batteryHealthPercent: Int?
+    public var chargingStateRaw: Int?
+    public var chargeCycles: Int?
+    public var ratedCapacityAh: Double?
+
+    // Ride
+    public var speedKmh: Double?
+    public var remainingRangeKm: Double?
+    public var tripKm: Double?
+    public var tripMinutes: Int?
+    public var maxSpeedKmh: Double?
+    public var avgSpeedKmh: Double?
+    public var odometerKm: Double?
+    public var drivingModeRaw: Int?
+
+    // Settings / security
+    public var locked: Bool?
+    public var metricUnits: Bool?
+    public var chargeLimitPercent: Int?
+    public var proximityKeyRaw: Int?
+
+    // Device
+    public var serial: String?
+    public var meterVersion: String?
+    public var controllerVersion: String?
+    public var batteryVersion: String?
+
+    public init() {}
+}
+
+/// Accumulates readings across replies, honoring freshness like Volt (an older sample never overwrites a
+/// newer one; sign states correct current/temperature without re-aging them).
+public final class ReadingStore {
+    public private(set) var readings = Readings()
+
+    // Freshness and sign bookkeeping.
+    private var updated: [String: Int64] = [:]
+    private var rawVoltage: UInt64?
+    private var rawCurrent: UInt64?
+    private var rawTemperature: UInt64?
+    private var voltageMs: Int64 = -1, currentMs: Int64 = -1, temperatureMs: Int64 = -1
+    private var voltageBatch: Int64 = -1, currentBatch: Int64 = -1, electricalBatch: Int64 = 0
+    private var currentSign: Int?
+    private var temperatureSign: Int?
+    private var homeMode = false
+
+    public init() {}
+
+    public func reset() {
+        readings = Readings()
+        updated.removeAll()
+        rawVoltage = nil; rawCurrent = nil; rawTemperature = nil
+        voltageMs = -1; currentMs = -1; temperatureMs = -1
+        voltageBatch = -1; currentBatch = -1; electricalBatch = 0
+        currentSign = nil; temperatureSign = nil; homeMode = false
+    }
+
+    /// Accept a parsed frame. `nowMs` is a monotonic clock (any consistent millisecond counter).
+    public func accept(_ frame: NaveeProtocol.Frame, nowMs: Int64) {
+        guard frame.status == 0 else { return }
+        let d = frame.payload
+        switch frame.cmd {
+        case Command.readVehicle: settings(d, nowMs)
+        case Command.readBattery: battery(d, nowMs)
+        case Command.readFirmware: firmware(d, nowMs)
+        case Command.readSerial: serial(d, nowMs)
+        case Command.readBatteryExtra: signStates(d, nowMs)
+        case Command.pushHome: home(d, nowMs)
+        case Command.pushRideV0: ride(d, expanded: false, nowMs)
+        case Command.pushRideV1: ride(d, expanded: true, nowMs)
+        default: break
+        }
+    }
+
+    // MARK: helpers
+
+    private func has(_ d: [UInt8], _ off: Int, _ len: Int) -> Bool { off >= 0 && len > 0 && off + len <= d.count }
+
+    private func unsigned(_ d: [UInt8], _ off: Int, _ len: Int, bigEndian: Bool) -> UInt64 {
+        var r: UInt64 = 0
+        for i in 0..<len {
+            let idx = bigEndian ? off + i : off + len - 1 - i
+            r = (r << 8) | UInt64(d[idx])
+        }
+        return r
+    }
+
+    private func signedMagnitude(_ raw: UInt64, _ signBit: UInt64, _ separate: Int?) -> Double {
+        let magnitude = Double(raw & (signBit - 1))
+        let negative = (raw & signBit) != 0 || separate == 1
+        return negative ? -magnitude : magnitude
+    }
+
+    /// Set a field if this sample is at least as fresh as the stored one.
+    private func fresh(_ key: String, _ nowMs: Int64) -> Bool {
+        if let prev = updated[key], prev > nowMs { return false }
+        updated[key] = nowMs
+        return true
+    }
+
+    // MARK: decoders
+
+    private func settings(_ d: [UInt8], _ t: Int64) {
+        if has(d, 2, 1), fresh("locked", t) { readings.locked = d[2] != 0 }
+        if has(d, 7, 1), fresh("units", t) { readings.metricUnits = d[7] == 1 ? true : (d[7] == 0 ? false : nil) }
+        if !homeMode, has(d, 1, 1), fresh("mode", t) { readings.drivingModeRaw = Int(d[1]) }
+        if has(d, 31, 1), d[31] <= 100, fresh("chargeLimit", t) { readings.chargeLimitPercent = Int(d[31]) }
+        if has(d, 13, 1), fresh("proximity", t) { readings.proximityKeyRaw = Int(d[13]) }
+    }
+
+    private func battery(_ d: [UInt8], _ t: Int64) {
+        if has(d, 1, 1), d[1] <= 100, fresh("soc", t) { readings.batteryPercent = Int(d[1]) }
+        electrical(d, voltageOffset: 2, currentOffset: 6, zeroMeansUnavailable: false, t)
+        if has(d, 10, 1), d[10] <= 100, fresh("health", t) { readings.batteryHealthPercent = Int(d[10]) }
+        if has(d, 11, 1), t >= temperatureMs { rawTemperature = UInt64(d[11]); temperatureMs = t; refreshSigned(t) }
+        if has(d, 12, 1), fresh("chargingState", t) { readings.chargingStateRaw = Int(d[12]) }
+        if has(d, 13, 2), fresh("cycles", t) { readings.chargeCycles = Int(unsigned(d, 13, 2, bigEndian: false)) }
+        if has(d, 23, 2), fresh("rated", t) { readings.ratedCapacityAh = Double(unsigned(d, 23, 2, bigEndian: true)) / 100.0 }
+    }
+
+    private func electrical(_ d: [UInt8], voltageOffset: Int, currentOffset: Int, zeroMeansUnavailable: Bool, _ t: Int64) {
+        electricalBatch += 1
+        let batch = electricalBatch
+        if has(d, voltageOffset, 4), t >= voltageMs {
+            let v = unsigned(d, voltageOffset, 4, bigEndian: false)
+            if !zeroMeansUnavailable || v != 0 {
+                rawVoltage = v; voltageMs = t; voltageBatch = batch
+                readings.voltage = Double(v) / 1000.0
+            }
+        }
+        if has(d, currentOffset, 4), t >= currentMs {
+            let c = unsigned(d, currentOffset, 4, bigEndian: false)
+            let voltageSupplied = has(d, voltageOffset, 4) && unsigned(d, voltageOffset, 4, bigEndian: false) != 0
+            if !zeroMeansUnavailable || voltageSupplied || c != 0 {
+                rawCurrent = c; currentMs = t; currentBatch = batch
+            }
+        }
+        refreshSigned(t)
+    }
+
+    private func refreshSigned(_ t: Int64) {
+        if let rc = rawCurrent {
+            let amps = signedMagnitude(rc, 0x8000_0000, currentSign) / 1000.0
+            readings.current = amps
+            if let rv = rawVoltage, voltageBatch == currentBatch {
+                readings.power = Double(rv) / 1000.0 * amps
+            }
+        }
+        if let rt = rawTemperature {
+            readings.temperature = signedMagnitude(rt, 0x80, temperatureSign)
+        }
+    }
+
+    private func signStates(_ d: [UInt8], _ t: Int64) {
+        if has(d, 0, 1), d[0] <= 1 { temperatureSign = Int(d[0]) }
+        if has(d, 1, 1), d[1] <= 1 { currentSign = Int(d[1]) }
+        refreshSigned(t)
+    }
+
+    private func home(_ d: [UInt8], _ t: Int64) {
+        if has(d, 1, 1) { homeMode = true; if fresh("mode", t) { readings.drivingModeRaw = Int(d[1]) } }
+        if has(d, 2, 1), d[2] <= 100, fresh("soc", t) { readings.batteryPercent = Int(d[2]) }
+        if has(d, 6, 1), fresh("range", t) { readings.remainingRangeKm = Double(d[6]) }
+        if has(d, 7, 1), d[7] > 0, fresh("locked", t) { readings.locked = (Int(d[7]) - 1) != 0 }
+        electrical(d, voltageOffset: 8, currentOffset: 12, zeroMeansUnavailable: true, t)
+    }
+
+    private func ride(_ d: [UInt8], expanded: Bool, _ t: Int64) {
+        if has(d, 0, 1), d[0] <= 100, fresh("soc", t) { readings.batteryPercent = Int(d[0]) }
+        if expanded {
+            measure(d, 2, 2, 10, "speed", t) { self.readings.speedKmh = $0 }
+            if has(d, 4, 1), fresh("range", t) { readings.remainingRangeKm = Double(d[4]) }
+            measure(d, 5, 2, 10, "trip", t) { self.readings.tripKm = $0 }
+            if has(d, 7, 1), fresh("tripMin", t) { readings.tripMinutes = Int(d[7]) }
+            measure(d, 8, 2, 10, "max", t) { self.readings.maxSpeedKmh = $0 }
+            measure(d, 10, 2, 10, "avg", t) { self.readings.avgSpeedKmh = $0 }
+            if has(d, 14, 4), unsigned(d, 14, 4, bigEndian: false) > 0 {
+                measure(d, 14, 4, 10, "odo", t) { self.readings.odometerKm = $0 }
+            } else {
+                measure(d, 12, 2, 10, "odo", t) { self.readings.odometerKm = $0 }
+            }
+        } else {
+            measure(d, 2, 1, 1, "speed", t) { self.readings.speedKmh = $0 }
+            if has(d, 3, 1), fresh("range", t) { readings.remainingRangeKm = Double(d[3]) }
+            measure(d, 4, 1, 1, "trip", t) { self.readings.tripKm = $0 }
+            if has(d, 5, 1), fresh("tripMin", t) { readings.tripMinutes = Int(d[5]) }
+            measure(d, 6, 1, 1, "max", t) { self.readings.maxSpeedKmh = $0 }
+            measure(d, 7, 1, 1, "avg", t) { self.readings.avgSpeedKmh = $0 }
+            measure(d, 8, 1, 1, "odo", t) { self.readings.odometerKm = $0 }
+        }
+    }
+
+    private func measure(_ d: [UInt8], _ off: Int, _ len: Int, _ divisor: Double, _ key: String, _ t: Int64, _ set: (Double) -> Void) {
+        guard has(d, off, len), fresh(key, t) else { return }
+        set(Double(unsigned(d, off, len, bigEndian: false)) / divisor)
+    }
+
+    private func serial(_ d: [UInt8], _ t: Int64) {
+        guard d.count > 0, fresh("serial", t) else { return }
+        let slice = Array(d.prefix(17)).prefix { $0 != 0 }
+        let text = String(decoding: slice, as: UTF8.self)
+        if !text.isEmpty { readings.serial = text }
+    }
+
+    private func firmware(_ d: [UInt8], _ t: Int64) {
+        let names = ["meter", "controller", "battery"]
+        for (i, name) in names.enumerated() {
+            guard has(d, i * 4, 4), fresh("fw-\(name)", t) else { continue }
+            let parts = (0..<4).map { String(d[i * 4 + $0]) }
+            let value = parts.joined(separator: ".")
+            switch name {
+            case "meter": readings.meterVersion = value
+            case "controller": readings.controllerVersion = value
+            default: readings.batteryVersion = value
+            }
+        }
+    }
+}
+
+/// UT5 MAX / ST3 Pro drive-mode names, from Volt. Other models reuse these byte codes differently, so names
+/// are strictly per model ID and must never be used to infer which command changes a mode.
+public enum DriveMode {
+    public static func label(productID: Int, code: Int?) -> String {
+        guard let code = code else { return "—" }
+        switch productID {
+        case 2538:  // UT5 MAX
+            if code == 11 { return "WALK" }; if code == 2 { return "ECO" }; if code == 3 { return "SPORT" }
+        case 23452: // ST3 Pro
+            if code == 11 { return "WALK" }; if code == 2 { return "DRIVE" }; if code == 3 { return "SPORT" }
+        default: break
+        }
+        return "\(code) (raw)"
+    }
+}
