@@ -389,6 +389,7 @@ extension NavigationSession: CLLocationManagerDelegate {
 }
 
 /// Spoken prompts that duck music/podcasts only while talking.
+@MainActor
 final class VoiceGuide: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
 
@@ -405,7 +406,7 @@ final class VoiceGuide: NSObject, AVSpeechSynthesizerDelegate {
 
     func stop() { synth.stopSpeaking(at: .immediate) }
 
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         if !synthesizer.isSpeaking {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
