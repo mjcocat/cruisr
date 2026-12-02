@@ -6,10 +6,13 @@
 //   navee key-from-file <path>          read the owner identity out of a setup/backup file
 //   navee key-from-frame <hexbytes>     read it out of a captured 0x30 owner-check frame (sniffer route)
 //   navee simulate <identityHex>        run the full login + readings loop against the built-in fake scooter
-//   navee scan                          (macOS) list nearby NAVEE scooters
-//   navee connect <identityHex>         (macOS) connect, authenticate, print live readings
-//   navee lock   <identityHex>          (macOS) connect and lock
-//   navee unlock <identityHex>          (macOS) connect and unlock
+//   navee scan                          (macOS) list nearby NAVEE scooters, with address and id
+//   navee connect <identityHex> [opts]  (macOS) connect, authenticate, print live readings
+//   navee lock   <identityHex> [opts]   (macOS) connect and lock (waits until the scooter reports it's stopped)
+//   navee unlock <identityHex> [opts]   (macOS) connect and unlock
+//     opts: --address <12 hex> | --id <uuid>   which scooter gets the key (else: the only one in range, if you confirm)
+//           --serial <serial>                  stop unless the scooter's serial matches
+//           --yes                              skip the confirmation for the only scooter in range
 
 import NaveeCore
 import NaveeBLE
@@ -27,9 +30,10 @@ func usage() {
       key-from-file <path>
       key-from-frame <hexbytes>
       simulate <identityHex>
-      scan                     (macOS only)
-      connect <identityHex>    (macOS only)
-      lock|unlock <identityHex>(macOS only)
+      scan                                  (macOS only)
+      connect <identityHex> [options]       (macOS only)
+      lock|unlock <identityHex> [options]   (macOS only)
+        options: --address <12 hex> | --id <uuid>, --serial <serial>, --yes
     """)
 }
 
@@ -77,10 +81,12 @@ case "simulate":
     session.start(); loop.pump()
     print("State: \(session.state)")
     session.poll(); loop.pump()
+    session.receive(loop.scooter.rideFrame())   // a "stopped" motion report, which lock needs
     let r = session.store.readings
     print("Battery: \(r.batteryPercent.map { "\($0)%" } ?? "—")  Voltage: \(r.voltage.map { String(format: "%.2f V", $0) } ?? "—")  Serial: \(r.serial ?? "—")")
     print("Lock/unlock round-trip:")
     session.setLocked(true); loop.pump(); print("  locked = \(loop.scooter.locked)")
+    session.receive(loop.scooter.rideFrame()); session.poll(); loop.pump()
     session.setLocked(false); loop.pump(); print("  locked = \(loop.scooter.locked)")
 
 case "scan", "connect", "lock", "unlock":

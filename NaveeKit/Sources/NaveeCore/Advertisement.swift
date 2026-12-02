@@ -10,7 +10,17 @@
 public struct Advertisement: Equatable {
     public let productID: Int
     public let marker: Int   // mfr[0]; -1 on the fallback path
-    public init(productID: Int, marker: Int) { self.productID = productID; self.marker = marker }
+    /// The scooter's Bluetooth hardware address as the advertisement carries it (manufacturer data bytes 3–8,
+    /// after the marker and model ID; byte order as received). CoreBluetooth exposes no MAC, so this is how a
+    /// saved scooter is recognised before connecting (Volt's iOS port does the same). Keep it out of logs.
+    public let address: [UInt8]?
+    public init(productID: Int, marker: Int, address: [UInt8]? = nil) {
+        self.productID = productID; self.marker = marker
+        self.address = address?.count == 6 ? address : nil
+    }
+
+    /// The address as 12 upper-case hex digits, for matching and storage.
+    public var addressHex: String? { address.map { Hex.encode($0).uppercased() } }
 }
 
 public enum AdvertisementParser {
@@ -26,14 +36,34 @@ public enum AdvertisementParser {
             i += length + 1
         }
         let lo: Int, hi: Int, marker: Int
+        var address: [UInt8]?
         if mfr >= 0 && mfrLength > 2 {
             marker = Int(record[mfr]); lo = Int(record[mfr + 1]); hi = Int(record[mfr + 2])
+            if mfrLength >= 9, mfr + 9 <= record.count { address = Array(record[(mfr + 3)..<(mfr + 9)]) }
         } else if record.count > 7 {
             marker = -1; lo = Int(record[6]); hi = Int(record[7])
         } else {
             return nil
         }
-        return Advertisement(productID: lo | hi << 8, marker: marker)
+        return Advertisement(productID: lo | hi << 8, marker: marker, address: address)
+    }
+
+    /// Parses CoreBluetooth's manufacturer data exactly as delivered (CBAdvertisementDataManufacturerDataKey: the
+    /// whole type-0xFF structure, whose first two bytes CoreBluetooth calls the company ID). NAVEE puts the
+    /// marker and model ID there instead: marker = m[0], model ID = m[1] | m[2] << 8, address = m[3...8].
+    public static func fromManufacturerData(_ m: [UInt8]) -> Advertisement? {
+        guard m.count > 2 else { return nil }
+        return Advertisement(productID: Int(m[1]) | Int(m[2]) << 8, marker: Int(m[0]),
+                             address: m.count >= 9 ? Array(m[3..<9]) : nil)
+    }
+
+    /// Whether a scan result is worth listing: a name containing "navee", the scooter's service UUID in the
+    /// advertisement, or manufacturer data with a model ID NAVEE uses and an address (so a scooter renamed
+    /// without the word still shows up; its advertised name isn't stable anyway).
+    public static func isScooter(name: String, advertisesService: Bool, advertisement: Advertisement?) -> Bool {
+        if advertisesService || name.lowercased().contains("navee") { return true }
+        guard let ad = advertisement, ad.address != nil else { return false }
+        return ModelCatalog.model(for: ad.productID) != nil
     }
 
     /// Reconstructs the product ID from CoreBluetooth's parsed advertisement: the 16-bit company identifier
@@ -42,6 +72,7 @@ public enum AdvertisementParser {
         let marker = Int(companyID & 0xFF)
         let pidLow = Int(companyID >> 8)
         guard let pidHigh = payload.first.map(Int.init) else { return nil }
-        return Advertisement(productID: pidLow | pidHigh << 8, marker: marker)
+        return Advertisement(productID: pidLow | pidHigh << 8, marker: marker,
+                             address: payload.count >= 7 ? Array(payload[1..<7]) : nil)
     }
 }

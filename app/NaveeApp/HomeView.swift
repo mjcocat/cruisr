@@ -40,9 +40,14 @@ struct HomeView: View {
             }
 
             Section {
-                LockControl(locked: vm.readings.locked) { vm.setLocked(!locked) }
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
+                VStack(spacing: 6) {
+                    LockControl(locked: vm.readings.locked) { vm.setLocked(!locked) }
+                    if let m = vm.changeMessage {
+                        Text(m).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
             }
 
             if vm.isDemo {

@@ -47,9 +47,15 @@ final class SessionTests: XCTestCase {
         let session = Session(transport: loop, key: OwnerKey(bytes: identity))
         loop.session = session
         session.start(); loop.pump()
-        session.setLocked(true); loop.pump()
+        // No motion report yet: the gate holds the lock back (Volt's NO_MOTION_REPORT).
+        XCTAssertEqual(session.setLocked(true), .noMotionReport)
+        loop.pump()
+        XCTAssertFalse(scooter.locked)
+        session.receive(scooter.rideFrame())          // stopped
+        XCTAssertNil(session.setLocked(true)); loop.pump()
         XCTAssertTrue(scooter.locked)
-        session.setLocked(false); loop.pump()
+        session.receive(scooter.rideFrame()); session.poll(); loop.pump()
+        XCTAssertNil(session.setLocked(false)); loop.pump()
         XCTAssertFalse(scooter.locked)
     }
 }
@@ -84,5 +90,164 @@ final class OwnerKeyTests: XCTestCase {
         // Bare 9-byte payload also works.
         let payload: [UInt8] = [1, 0] + identity + [0]
         XCTAssertEqual(OwnerKeyExtraction.fromAuthFrame(payload)?.bytes, identity)
+    }
+}
+
+/// The change gate, readback confirmation and serial check (Volt's MutationGate and "whose key goes where").
+final class ChangeGateTests: XCTestCase {
+    final class Delegate: SessionDelegate {
+        var outcomes: [ChangeOutcome] = []
+        var states: [SessionState] = []
+        func session(_ s: Session, didChangeState state: SessionState) { states.append(state) }
+        func session(_ s: Session, didUpdate readings: Readings) {}
+        func session(_ s: Session, didFinish change: ChangeOutcome) { outcomes.append(change) }
+    }
+
+    let id: [UInt8] = [0x88, 0x6B, 0x33, 0xAF, 0x01, 0xC2]
+    var now: Int64 = 1_000
+
+    private func connect(model: Int = 23452, serial: String? = nil) -> (Session, LoopbackTransport, Delegate) {
+        let loop = LoopbackTransport(scooter: FakeScooter(ownerIdentity: id))
+        let session = Session(transport: loop, key: OwnerKey(bytes: id), modelID: model, expectedSerial: serial,
+                              clock: { [unowned self] in self.now })
+        let d = Delegate()
+        session.delegate = d
+        loop.session = session
+        session.start(); loop.pump()
+        return (session, loop, d)
+    }
+
+    private func stopped(_ s: Session, _ loop: LoopbackTransport) {
+        s.receive(loop.scooter.rideFrame()); s.poll(); loop.pump()
+    }
+
+    func testChangeIsConfirmedByReadback() {
+        let (s, loop, d) = connect()
+        stopped(s, loop)
+        let traction = SettingsCatalog.setting("traction_control")!
+        XCTAssertNil(s.change(traction, to: 1))
+        XCTAssertEqual(s.refusal(traction, 0), .busy)      // one change at a time
+        loop.pump()
+        XCTAssertEqual(d.outcomes, [.confirmed(key: "traction_control", value: 1)])
+        XCTAssertNil(s.refusal(traction, 0))
+    }
+
+    func testStaleStatusAndMovingAreRefused() {
+        let (s, loop, _) = connect()
+        let traction = SettingsCatalog.setting("traction_control")!
+        stopped(s, loop)
+        now += Session.motionMaxAgeMs + 1
+        XCTAssertNotNil(s.refusal(traction, 1))            // the motion report is too old
+        stopped(s, loop)
+        now += Session.statusMaxAgeMs + 1
+        s.receive(loop.scooter.rideFrame())               // fresh motion, but the status is old
+        XCTAssertEqual(s.refusal(traction, 1), .staleStatus)
+        loop.scooter.demo.riding = true
+        for _ in 0..<5 { loop.scooter.tick() }
+        s.receive(loop.scooter.rideFrame()); s.poll(); loop.pump()
+        XCTAssertEqual(s.refusal(traction, 1), .moving)
+    }
+
+    func testUnlockedAndModelRules() {
+        let (s, loop, _) = connect(model: 23452)
+        stopped(s, loop)
+        XCTAssertNil(s.setLocked(true)); loop.pump()
+        stopped(s, loop)
+        // On the ST3 Pro, cruise control needs the scooter unlocked; traction control doesn't.
+        XCTAssertEqual(s.refusal(SettingsCatalog.setting("cruise_control")!, 1), .locked)
+        XCTAssertNil(s.refusal(SettingsCatalog.setting("traction_control")!, 1))
+        XCTAssertEqual(s.refusal(SettingsCatalog.setting("charge_limit")!, 80), .notOffered)
+        XCTAssertEqual(s.refusal(SettingsCatalog.setting("range_algorithm")!, 1), .outOfRange)
+    }
+
+    func testNoConfirmationTimesOut() {
+        let (s, loop, d) = connect()
+        stopped(s, loop)
+        XCTAssertNil(s.change(SettingsCatalog.setting("traction_control")!, to: 1))
+        // The scooter never answers.
+        now += Session.confirmTimeoutMs + 1
+        s.poll()
+        XCTAssertEqual(d.outcomes, [.failed(key: "traction_control", value: 1, reason: "No reply from the scooter")])
+        XCTAssertNil(s.refusal(SettingsCatalog.setting("traction_control")!, 1))
+    }
+
+    func testSerialMismatchStopsTheSession() {
+        let (s, loop, d) = connect(serial: "SOMEOTHERSERIAL")
+        if case .failed(let why) = s.state { XCTAssertTrue(why.contains("serial")) } else { XCTFail("\(s.state)") }
+        loop.scooter.demo.riding = false
+        XCTAssertEqual(s.setLocked(true), .notReady)
+        XCTAssertTrue(d.outcomes.isEmpty)
+    }
+
+    func testSerialMatchAllowsChanges() {
+        let (s, loop, _) = connect(serial: "a1b2c3d4e5f6g7h8 ")   // case and spacing don't matter
+        XCTAssertEqual(s.state, .ready)
+        XCTAssertTrue(s.serialChecked)
+        stopped(s, loop)
+        XCTAssertNil(s.setLocked(true))
+    }
+
+    func testRepliesDrivePolling() {
+        final class Counting: SessionTransport {
+            let scooter = FakeScooter(ownerIdentity: [0x88, 0x6B, 0x33, 0xAF, 0x01, 0xC2])
+            weak var session: Session?
+            var statusReads = 0
+            private var outbox: [[UInt8]] = []
+            func send(_ f: [UInt8]) { if f[3] == Command.readVehicle { statusReads += 1 }; outbox.append(f) }
+            func pump() { while !outbox.isEmpty { let r = scooter.write(outbox.removeFirst()); if !r.isEmpty { session?.receive(r) } } }
+        }
+        let t = Counting()
+        let s = Session(transport: t, key: OwnerKey(bytes: id), clock: { [unowned self] in self.now })
+        t.session = s
+        s.start(); t.pump()
+        let afterLogin = t.statusReads
+        s.receive(t.scooter.rideFrame()); t.pump()
+        XCTAssertEqual(t.statusReads, afterLogin)          // not due yet
+        // With no timer at all, a reply that arrives after the interval brings the next poll.
+        now += Session.pollIntervalMs
+        s.receive(t.scooter.rideFrame()); t.pump()
+        XCTAssertEqual(t.statusReads, afterLogin + 1)
+    }
+}
+
+final class KeyOfferTests: XCTestCase {
+    let ut5 = SavedScooter(peripheralID: "AAAA", address: "112233445566", serial: "N2538000US1", modelID: 25382, name: "UT5 MAX")
+    let st3 = SavedScooter(peripheralID: "BBBB", address: nil, serial: "N2345000US1", modelID: 23452, name: "ST3 Pro")
+
+    func testMatchesByAddressThenIdentifier() {
+        XCTAssertEqual(KeyOfferPolicy.decide(peripheralID: "ZZZZ", address: "112233445566", saved: [ut5, st3]), .saved(ut5))
+        XCTAssertEqual(KeyOfferPolicy.decide(peripheralID: "BBBB", address: "AABBCCDDEEFF", saved: [ut5, st3]), .saved(st3))
+        XCTAssertEqual(KeyOfferPolicy.decide(peripheralID: "BBBB", address: nil, saved: [ut5, st3]), .saved(st3))
+    }
+
+    func testUnknownScooterNeedsConfirmation() {
+        XCTAssertEqual(KeyOfferPolicy.decide(peripheralID: "CCCC", address: "010203040506", saved: [ut5, st3]), .needsConfirmation)
+        XCTAssertEqual(KeyOfferPolicy.decide(peripheralID: "CCCC", address: nil, saved: []), .needsConfirmation)
+    }
+
+    func testContradictingAddressIsRefused() {
+        if case .refused = KeyOfferPolicy.decide(peripheralID: "AAAA", address: "665544332211", saved: [ut5, st3]) {} else {
+            XCTFail("a saved identifier with a different address must not get the key")
+        }
+    }
+
+    func testRememberReplacesBySerialAndFreesIdentifiers() {
+        let moved = SavedScooter(peripheralID: "AAAA", address: nil, serial: "N2345000US1", modelID: 23452, name: "ST3 Pro")
+        let out = KeyOfferPolicy.remember(moved, in: [ut5, st3])
+        XCTAssertEqual(out.count, 2)
+        XCTAssertEqual(out.first { $0.serial == "N2538000US1" }?.peripheralID, "")
+        XCTAssertEqual(out.first { $0.serial == "N2345000US1" }?.peripheralID, "AAAA")
+    }
+
+    func testAdvertisementAddressAndScooterFilter() {
+        let ad = AdvertisementParser.fromManufacturerData([0x01, 0x9C, 0x5B, 1, 2, 3, 4, 5, 6])!   // 23452
+        XCTAssertEqual(ad.productID, 23452)
+        XCTAssertEqual(ad.addressHex, "010203040506")
+        XCTAssertTrue(AdvertisementParser.isScooter(name: "My scooter", advertisesService: false, advertisement: ad))
+        XCTAssertFalse(AdvertisementParser.isScooter(name: "Headphones", advertisesService: false,
+                                                     advertisement: AdvertisementParser.fromManufacturerData([0x4C, 0x00, 0x10])))
+        // The iOS company-ID split gives the same result.
+        let split = AdvertisementParser.fromIOSManufacturerData(companyID: 0x9C01, payload: [0x5B, 1, 2, 3, 4, 5, 6])!
+        XCTAssertEqual(split, ad)
     }
 }

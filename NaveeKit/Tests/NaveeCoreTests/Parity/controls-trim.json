@@ -1,0 +1,6560 @@
+{
+ "format": "naveekit-parity-trim",
+ "generator": "tests/ParityExportControls.java",
+ "models": {
+  "23452": {
+   "rules": {
+    "acceleration": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "acceleration.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "acceleration.oem"
+     }
+    },
+    "ambient_light_mode": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "auto_sensor": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "auto_sensor.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "auto_sensor.oem"
+     }
+    },
+    "charge_limit": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "charge_start": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "clock_sync": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "clock_sync.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "clock_sync.oem"
+     }
+    },
+    "cruise_control": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "cruise_control.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "cruise_control.oem"
+     }
+    },
+    "daytime_light": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "display_units": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "display_units.oem"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "display_units.oem"
+     }
+    },
+    "drive_speed_limit": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "dual_drive": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "energy_recovery": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "energy_recovery.levels"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "energy_recovery.levels"
+     }
+    },
+    "headlight": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "headlight.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "headlight.oem"
+     }
+    },
+    "hill_descent_control": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "hill_descent_control.oem.lab"
+     }
+    },
+    "hill_start_assist": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "hill_start_assist.oem.lab"
+     }
+    },
+    "line_boost_color": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "line_color": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "line_light": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "line_pattern": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "lock": {
+     "default": {
+      "evidence": "SHARED_CONTRACT",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "lock.shared"
+     },
+     "experimental": {
+      "evidence": "SHARED_CONTRACT",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "lock.shared"
+     }
+    },
+    "lock_expiry": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "lock_expiry.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "lock_expiry.oem"
+     }
+    },
+    "logo_light": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "long_range_mode": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "low_power": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "maximum_speed": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "maximum_speed.25_45"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "maximum_speed.25_45"
+     }
+    },
+    "overspeed_control": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "overspeed_control.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "overspeed_control.oem"
+     }
+    },
+    "parking_assist": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "parking_assist.oem.lab"
+     }
+    },
+    "pin": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "OWNER",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "pin.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "OWNER",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "pin.oem"
+     }
+    },
+    "prompt_tone": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "prompt_tone.oem.lab"
+     }
+    },
+    "proximity_key": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "OWNER",
+       "BONDED",
+       "PIN_ENABLED",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "proximity_key.oem"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "OWNER",
+       "BONDED",
+       "PIN_ENABLED",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "proximity_key.oem"
+     }
+    },
+    "range_algorithm": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "range_algorithm.oem"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "range_algorithm.oem"
+     }
+    },
+    "speed_limit": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "speed_limit.8_32.lab"
+     }
+    },
+    "star_boost_color": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "star_color": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "star_light": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "star_pattern": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_NOT_MAPPED",
+      "support": "UNKNOWN_MAPPING",
+      "variant": "-"
+     }
+    },
+    "start_speed": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "start_speed.0_5"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "FIRMWARE_READ"
+      ],
+      "reason": "FIRMWARE_UNKNOWN",
+      "support": "KNOWN_ENCODING",
+      "variant": "start_speed.0_5"
+     }
+    },
+    "timed_charging": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "traction_control": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "traction_control.oem"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "traction_control.oem"
+     }
+    },
+    "turn_sound": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "turn_sound.oem"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "turn_sound.oem"
+     }
+    }
+   },
+   "serial": "N2345000US1234567"
+  },
+  "25382": {
+   "rules": {
+    "acceleration": {
+     "default": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "acceleration.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "acceleration.ut5"
+     }
+    },
+    "ambient_light_mode": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "auto_sensor": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "auto_sensor.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "auto_sensor.ut5"
+     }
+    },
+    "charge_limit": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "charge_limit.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "charge_limit.ut5"
+     }
+    },
+    "charge_start": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "charge_start.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "charge_start.ut5"
+     }
+    },
+    "clock_sync": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "clock_sync.local_time"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "clock_sync.local_time"
+     }
+    },
+    "cruise_control": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "cruise_control.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "cruise_control.ut5"
+     }
+    },
+    "daytime_light": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "display_units": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "display_units.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "display_units.ut5"
+     }
+    },
+    "drive_speed_limit": {
+     "default": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "drive_speed_limit.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "drive_speed_limit.ut5"
+     }
+    },
+    "dual_drive": {
+     "default": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "dual_drive.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "dual_drive.ut5"
+     }
+    },
+    "energy_recovery": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "energy_recovery.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "energy_recovery.ut5"
+     }
+    },
+    "headlight": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "headlight.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "headlight.ut5"
+     }
+    },
+    "hill_descent_control": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "hill_descent_control.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "hill_descent_control.ut5"
+     }
+    },
+    "hill_start_assist": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "hill_start_assist.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "hill_start_assist.ut5"
+     }
+    },
+    "line_boost_color": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "line_boost_color.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "line_boost_color.ut5"
+     }
+    },
+    "line_color": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "line_color.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "line_color.ut5"
+     }
+    },
+    "line_light": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "line_light.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "line_light.ut5"
+     }
+    },
+    "line_pattern": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "line_pattern.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "line_pattern.ut5"
+     }
+    },
+    "lock": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "lock.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "lock.ut5"
+     }
+    },
+    "lock_expiry": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "lock_expiry.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "lock_expiry.ut5"
+     }
+    },
+    "logo_light": {
+     "default": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     },
+     "experimental": {
+      "evidence": "NONE",
+      "gate": [],
+      "reason": "MODEL_EXCLUDED",
+      "support": "INCOMPATIBLE",
+      "variant": "-"
+     }
+    },
+    "long_range_mode": {
+     "default": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "long_range_mode.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "long_range_mode.ut5"
+     }
+    },
+    "low_power": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "low_power.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "low_power.ut5"
+     }
+    },
+    "maximum_speed": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "maximum_speed.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "maximum_speed.ut5"
+     }
+    },
+    "overspeed_control": {
+     "default": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "overspeed_control.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "overspeed_control.ut5"
+     }
+    },
+    "parking_assist": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "parking_assist.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "parking_assist.ut5"
+     }
+    },
+    "pin": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "OWNER"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "pin.ut5"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "OWNER"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "pin.ut5"
+     }
+    },
+    "prompt_tone": {
+     "default": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "prompt_tone.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "prompt_tone.ut5"
+     }
+    },
+    "proximity_key": {
+     "default": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "OWNER",
+       "BONDED",
+       "PIN_ENABLED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "proximity_key.ut5"
+     },
+     "experimental": {
+      "evidence": "OEM_MAPPED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "OWNER",
+       "BONDED",
+       "PIN_ENABLED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "proximity_key.ut5"
+     }
+    },
+    "range_algorithm": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "range_algorithm.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "range_algorithm.ut5"
+     }
+    },
+    "speed_limit": {
+     "default": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "speed_limit.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_LAB",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT",
+       "NO_WARNING",
+       "OWNER",
+       "UNLOCKED"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "speed_limit.ut5"
+     }
+    },
+    "star_boost_color": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "star_boost_color.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "star_boost_color.ut5"
+     }
+    },
+    "star_color": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "star_color.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "star_color.ut5"
+     }
+    },
+    "star_light": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "star_light.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "star_light.ut5"
+     }
+    },
+    "star_pattern": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "star_pattern.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "star_pattern.ut5"
+     }
+    },
+    "start_speed": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "start_speed.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "start_speed.ut5"
+     }
+    },
+    "timed_charging": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "timed_charging.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "timed_charging.ut5"
+     }
+    },
+    "traction_control": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "traction_control.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS",
+       "STATIONARY",
+       "MOTION_REPORT"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "traction_control.ut5"
+     }
+    },
+    "turn_sound": {
+     "default": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "turn_sound.ut5"
+     },
+     "experimental": {
+      "evidence": "VOLT_VERIFIED",
+      "gate": [
+       "FRESH_STATUS"
+      ],
+      "reason": "NONE",
+      "support": "KNOWN_ENCODING",
+      "variant": "turn_sound.ut5"
+     }
+    }
+   },
+   "serial": "N2538000US1234567"
+  }
+ },
+ "registryVersion": 20,
+ "source": "JJRicks/volt ios/Parity/controls-v1.json (MIT)",
+ "variants": {
+  "acceleration.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005801035bfefd",
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005801055dfefd",
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "acceleration"
+  },
+  "acceleration.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005801035bfefd",
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005801055dfefd",
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "acceleration"
+  },
+  "auto_sensor.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0057010057fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0057010158fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "auto_sensor"
+  },
+  "auto_sensor.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0057010057fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0057010158fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "auto_sensor"
+  },
+  "charge_limit.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 79
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f020450c4fefd",
+     "value": 80
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 81
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 82
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 83
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 84
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f020455c9fefd",
+     "value": 85
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 86
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 87
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 88
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 89
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02045acefefd",
+     "value": 90
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 91
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 92
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 93
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 94
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02045fd3fefd",
+     "value": 95
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 96
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 97
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 98
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 99
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f020464d8fefd",
+     "value": 100
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 101
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "charge_limit"
+  },
+  "charge_start.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 3
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 4
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 5
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 6
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 255
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 256
+    }
+   ],
+   "key": "charge_start"
+  },
+  "clock_sync.local_time": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "clock_sync"
+  },
+  "clock_sync.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "clock_sync"
+  },
+  "cruise_control.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0052010052fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0052010153fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "cruise_control"
+  },
+  "cruise_control.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0052010052fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0052010153fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "cruise_control"
+  },
+  "display_units.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0055010055fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0055010156fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "display_units"
+  },
+  "display_units.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0055010055fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0055010156fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "display_units"
+  },
+  "drive_speed_limit.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02030072fefd",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e020385f7fefd",
+     "value": 5
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e020386f8fefd",
+     "value": 6
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e020387f9fefd",
+     "value": 7
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e020388fafefd",
+     "value": 8
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e020389fbfefd",
+     "value": 9
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02038afcfefd",
+     "value": 10
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02038bfdfefd",
+     "value": 11
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02038cfefefd",
+     "value": 12
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02038dfffefd",
+     "value": 13
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02038e00fefd",
+     "value": 14
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02038f01fefd",
+     "value": 15
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02039002fefd",
+     "value": 16
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02039103fefd",
+     "value": 17
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02039204fefd",
+     "value": 18
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02039305fefd",
+     "value": 19
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02039406fefd",
+     "value": 20
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 21
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "drive_speed_limit"
+  },
+  "dual_drive.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02020071fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02020172fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "dual_drive"
+  },
+  "energy_recovery.levels": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0053010053fefd",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 7
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 8
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 9
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 10
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 11
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 12
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 13
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 14
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 15
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 16
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 17
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 18
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 19
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 20
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 21
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 22
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 23
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 24
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 25
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 26
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 27
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 28
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 29
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0053011e71fefd",
+     "value": 30
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 31
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 32
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 33
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 34
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 35
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 36
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 37
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 38
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 39
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 40
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 41
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 42
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 43
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 44
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 45
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 46
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 47
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 48
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 49
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 50
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 51
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 52
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 53
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 54
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 55
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 56
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 57
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 58
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 59
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0053013c8ffefd",
+     "value": 60
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 61
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 62
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 63
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 64
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 65
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 66
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 67
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 68
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 69
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 70
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 71
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 72
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 73
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 74
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 75
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 76
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 77
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 78
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 79
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 80
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 81
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 82
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 83
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 84
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 85
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 86
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 87
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 88
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 89
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0053015aadfefd",
+     "value": 90
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 91
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "energy_recovery"
+  },
+  "energy_recovery.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0053010053fefd",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 7
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 8
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 9
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 10
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 11
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 12
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 13
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 14
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 15
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 16
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 17
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 18
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 19
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 20
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 21
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 22
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 23
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 24
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 25
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 26
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 27
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 28
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 29
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0053011e71fefd",
+     "value": 30
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 31
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 32
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 33
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 34
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 35
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 36
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 37
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 38
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 39
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 40
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 41
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 42
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 43
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 44
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 45
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 46
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 47
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 48
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 49
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 50
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 51
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 52
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 53
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 54
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 55
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 56
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 57
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 58
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 59
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0053013c8ffefd",
+     "value": 60
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 61
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 62
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 63
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 64
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 65
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 66
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 67
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 68
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 69
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 70
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 71
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 72
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 73
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 74
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 75
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 76
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 77
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 78
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 79
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 80
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 81
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 82
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 83
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 84
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 85
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 86
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 87
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 88
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 89
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0053015aadfefd",
+     "value": 90
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 91
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "energy_recovery"
+  },
+  "headlight.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0054010054fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0054010155fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "headlight"
+  },
+  "headlight.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0054010054fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0054010155fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "headlight"
+  },
+  "hill_descent_control.oem.lab": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102030085fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102030186fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "hill_descent_control"
+  },
+  "hill_descent_control.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102030085fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102030186fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "hill_descent_control"
+  },
+  "hill_start_assist.oem.lab": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102010083fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102010184fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "hill_start_assist"
+  },
+  "hill_start_assist.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102010083fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102010184fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "hill_start_assist"
+  },
+  "line_boost_color.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304030076fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304030177fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "line_boost_color"
+  },
+  "line_color.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304020075fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304020176fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "line_color"
+  },
+  "line_light.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304000073fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304000174fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "line_light"
+  },
+  "line_pattern.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304010074fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304010175fefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0304010276fefd",
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "line_pattern"
+  },
+  "lock.shared": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0051010051fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0051010152fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "lock"
+  },
+  "lock.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0051010051fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0051010152fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "lock"
+  },
+  "lock_expiry.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02020173fefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02020274fefd",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02020375fefd",
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "lock_expiry"
+  },
+  "lock_expiry.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02020173fefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02020274fefd",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02020375fefd",
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "lock_expiry"
+  },
+  "long_range_mode.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02070077fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02070178fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "long_range_mode"
+  },
+  "low_power.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02050075fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02050176fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "low_power"
+  },
+  "maximum_speed.25_45": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 24
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02011989fefd",
+     "value": 25
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 26
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 27
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 28
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 29
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 30
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 31
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02012090fefd",
+     "value": 32
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 33
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 34
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 35
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 36
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 37
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 38
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 39
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02012898fefd",
+     "value": 40
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 41
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 42
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 43
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 44
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02012d9dfefd",
+     "value": 45
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 46
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "maximum_speed"
+  },
+  "maximum_speed.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 24
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02011989fefd",
+     "value": 25
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 26
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 27
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 28
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 29
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 30
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 31
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02012090fefd",
+     "value": 32
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 33
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 34
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 35
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 36
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 37
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 38
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 39
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e02012898fefd",
+     "value": 40
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 41
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 42
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 43
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 44
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 45
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 46
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 47
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 48
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 49
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006e020132a2fefd",
+     "value": 50
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 51
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "maximum_speed"
+  },
+  "overspeed_control.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0082010082fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0082010183fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "overspeed_control"
+  },
+  "overspeed_control.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0082010082fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0082010183fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "overspeed_control"
+  },
+  "parking_assist.oem.lab": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102020084fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102020185fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "parking_assist"
+  },
+  "parking_assist.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102020084fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa008102020185fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "parking_assist"
+  },
+  "pin.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "!Command or payload is outside the offline control allowlist",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "pin"
+  },
+  "pin.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "!Feature needs its dedicated builder",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "pin"
+  },
+  "prompt_tone.oem.lab": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c01006cfefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c01016dfefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c01026efefd",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c01036ffefd",
+     "value": 3
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c010470fefd",
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "prompt_tone"
+  },
+  "prompt_tone.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c01006cfefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c01016dfefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c01026efefd",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c01036ffefd",
+     "value": 3
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006c010470fefd",
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "prompt_tone"
+  },
+  "proximity_key.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0061010061fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0061010162fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "proximity_key"
+  },
+  "proximity_key.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0061010061fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0061010162fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "proximity_key"
+  },
+  "range_algorithm.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0056010056fefd",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0056010258fefd",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0056010359fefd",
+     "value": 3
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005601045afefd",
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "range_algorithm"
+  },
+  "range_algorithm.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0056010056fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0056010157fefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0056010258fefd",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0056010359fefd",
+     "value": 3
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005601045afefd",
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "range_algorithm"
+  },
+  "speed_limit.8_32.lab": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b01006bfefd",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 7
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0188f3fefd",
+     "value": 8
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0189f4fefd",
+     "value": 9
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018af5fefd",
+     "value": 10
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018bf6fefd",
+     "value": 11
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018cf7fefd",
+     "value": 12
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018df8fefd",
+     "value": 13
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018ef9fefd",
+     "value": 14
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018ffafefd",
+     "value": 15
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0190fbfefd",
+     "value": 16
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0191fcfefd",
+     "value": 17
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0192fdfefd",
+     "value": 18
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0193fefefd",
+     "value": 19
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0194fffefd",
+     "value": 20
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019500fefd",
+     "value": 21
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019601fefd",
+     "value": 22
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019702fefd",
+     "value": 23
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019803fefd",
+     "value": 24
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019904fefd",
+     "value": 25
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019a05fefd",
+     "value": 26
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019b06fefd",
+     "value": 27
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019c07fefd",
+     "value": 28
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019d08fefd",
+     "value": 29
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019e09fefd",
+     "value": 30
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019f0afefd",
+     "value": 31
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b01a00bfefd",
+     "value": 32
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 33
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "speed_limit"
+  },
+  "speed_limit.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b01006bfefd",
+     "value": 0
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 7
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0188f3fefd",
+     "value": 8
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0189f4fefd",
+     "value": 9
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018af5fefd",
+     "value": 10
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018bf6fefd",
+     "value": 11
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018cf7fefd",
+     "value": 12
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018df8fefd",
+     "value": 13
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018ef9fefd",
+     "value": 14
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b018ffafefd",
+     "value": 15
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0190fbfefd",
+     "value": 16
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0191fcfefd",
+     "value": 17
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0192fdfefd",
+     "value": 18
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0193fefefd",
+     "value": 19
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b0194fffefd",
+     "value": 20
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019500fefd",
+     "value": 21
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019601fefd",
+     "value": 22
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019702fefd",
+     "value": 23
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019803fefd",
+     "value": 24
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019904fefd",
+     "value": 25
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019a05fefd",
+     "value": 26
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019b06fefd",
+     "value": 27
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019c07fefd",
+     "value": 28
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019d08fefd",
+     "value": 29
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019e09fefd",
+     "value": 30
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b019f0afefd",
+     "value": 31
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006b01a00bfefd",
+     "value": 32
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 33
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "speed_limit"
+  },
+  "star_boost_color.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305030077fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305030178fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "star_boost_color"
+  },
+  "star_color.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305020076fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305020177fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "star_color"
+  },
+  "star_light.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305000074fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305000175fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "star_light"
+  },
+  "star_pattern.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305010075fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305010176fefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006d0305010277fefd",
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "star_pattern"
+  },
+  "start_speed.0_5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01006afefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01016bfefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01026cfefd",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01036dfefd",
+     "value": 3
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01046efefd",
+     "value": 4
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01056ffefd",
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "start_speed"
+  },
+  "start_speed.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01006afefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01016bfefd",
+     "value": 1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01026cfefd",
+     "value": 2
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01036dfefd",
+     "value": 3
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01046efefd",
+     "value": 4
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006a01056ffefd",
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "start_speed"
+  },
+  "timed_charging.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02010071fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa006f02010172fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "timed_charging"
+  },
+  "traction_control.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005f01005ffefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005f010160fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "traction_control"
+  },
+  "traction_control.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005f01005ffefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa005f010160fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "traction_control"
+  },
+  "turn_sound.oem": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0060010060fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0060010161fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "turn_sound"
+  },
+  "turn_sound.ut5": {
+   "cases": [
+    {
+     "accepted": false,
+     "frame": null,
+     "value": -1
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0060010060fefd",
+     "value": 0
+    },
+    {
+     "accepted": true,
+     "frame": "55aa0060010161fefd",
+     "value": 1
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 2
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 3
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 4
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 5
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 6
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 255
+    },
+    {
+     "accepted": false,
+     "frame": null,
+     "value": 256
+    }
+   ],
+   "key": "turn_sound"
+  }
+ }
+}

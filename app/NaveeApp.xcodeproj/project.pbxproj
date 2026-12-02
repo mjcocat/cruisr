@@ -29,6 +29,7 @@
 		AA0000000000000000002016 /* RouteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001016 /* RouteMapView.swift */; };
 		AA0000000000000000002017 /* NavigateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001017 /* NavigateView.swift */; };
 		AA0000000000000000002018 /* ActiveNavView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001018 /* ActiveNavView.swift */; };
+		AA0000000000000000002020 /* ScooterStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001020 /* ScooterStore.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,6 +54,7 @@
 		AA0000000000000000001016 /* RouteMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteMapView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001017 /* NavigateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigateView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001018 /* ActiveNavView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveNavView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001020 /* ScooterStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScooterStore.swift; sourceTree = "<group>"; };
 		AA0000000000000000001019 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -107,6 +109,7 @@
 				AA0000000000000000001016 /* RouteMapView.swift */,
 				AA0000000000000000001017 /* NavigateView.swift */,
 				AA0000000000000000001018 /* ActiveNavView.swift */,
+				AA0000000000000000001020 /* ScooterStore.swift */,
 				AA0000000000000000001019 /* Info.plist */,
 				AA00000000000000000000C1 /* Assets.xcassets */,
 			);
@@ -208,6 +211,7 @@
 				AA0000000000000000002016 /* RouteMapView.swift in Sources */,
 				AA0000000000000000002017 /* NavigateView.swift in Sources */,
 				AA0000000000000000002018 /* ActiveNavView.swift in Sources */,
+				AA0000000000000000002020 /* ScooterStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -6,7 +6,7 @@ import NaveeCore
 /// enable that broadcast isn't known to this app yet, so this screen documents the official steps.
 struct FindMyInfoView: View {
     private let intro = "Two different features. Proximity unlock is handled by the scooter over Bluetooth and is a setting in this app. Find My uses Apple's network and is set up in Apple's Find My app."
-    private let proximity = "When on, the scooter unlocks as your paired phone comes near. Turn it on under Settings → Security. It needs the handlebar PIN set and the phone paired with the scooter first. On iOS the pairing prompt appears when the scooter asks for it — this part still needs testing on a real scooter."
+    private let proximity = "When on, the scooter unlocks as your paired phone comes near. It needs the handlebar PIN set and the phone bonded with the scooter, so NaveeApp doesn't switch it on yet: use the NAVEE app for that. Pairing it from iOS is the next development step."
     private let footer = "Source: NAVEE support. Not all models include Find My hardware. This app can't yet send the \u{201C}Enable Find My\u{201D} command — that command still has to be found (sniffer or NAVEE source) and added. Tracking always happens in Apple's Find My app, not here."
 
     var body: some View {

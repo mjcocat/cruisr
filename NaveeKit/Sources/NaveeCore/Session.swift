@@ -18,13 +18,64 @@ public enum SessionState: Equatable {
 public protocol SessionDelegate: AnyObject {
     func session(_ session: Session, didChangeState state: SessionState)
     func session(_ session: Session, didUpdate readings: Readings)
+    /// A change sent with `change(_:to:)` finished: confirmed by readback, sent with nothing to read back, or failed.
+    func session(_ session: Session, didFinish change: ChangeOutcome)
+}
+
+public extension SessionDelegate {
+    func session(_ session: Session, didFinish change: ChangeOutcome) {}
+}
+
+/// Why a change wasn't sent. Mirrors Volt's CapabilityResolver reasons for the preconditions we check.
+public enum ChangeRefusal: Error, Equatable, CustomStringConvertible {
+    case notReady, busy, notOffered, outOfRange, serialUnchecked, staleStatus, noMotionReport, moving, locked, firmwareUnknown
+
+    public var description: String {
+        switch self {
+        case .notReady: return "Not connected to the scooter"
+        case .busy: return "Waiting for the last change to be confirmed"
+        case .notOffered: return "This model doesn't offer that control"
+        case .outOfRange: return "That value isn't one the official app offers"
+        case .serialUnchecked: return "Still checking which scooter this is"
+        case .staleStatus: return "Waiting for a fresh status from the scooter"
+        case .noMotionReport: return "Waiting for the scooter to report its speed"
+        case .moving: return "Stop the scooter first"
+        case .locked: return "Unlock the scooter first"
+        case .firmwareUnknown: return "Waiting for the scooter's firmware versions"
+        }
+    }
+}
+
+public enum ChangeOutcome: Equatable {
+    /// The scooter reported the new value back.
+    case confirmed(key: String, value: Int)
+    /// The scooter acknowledged it, but there's no reading to confirm it with.
+    case acknowledged(key: String, value: Int)
+    /// Refused by the scooter, or no confirmation within `Session.confirmTimeoutMs`.
+    case failed(key: String, value: Int, reason: String)
 }
 
 /// Drives one connection. Not thread-safe on its own; call it from a single queue (the BLE delegate queue).
 public final class Session {
+    /// A status reply older than this no longer admits a change (Volt: STATUS_MAX_AGE_MS).
+    public static let statusMaxAgeMs: Int64 = 7_000
+    /// A motion report older than this no longer proves the scooter is stopped (Volt: BleController.stationary).
+    public static let motionMaxAgeMs: Int64 = 6_000
+    /// How long a change waits for its readback before it's reported as failed.
+    public static let confirmTimeoutMs: Int64 = 4_000
+    /// Status polling interval. Polls follow the scooter's replies as well as a timer, because iOS suspends
+    /// timers in the background and wakes the app only when the scooter sends something.
+    public static let pollIntervalMs: Int64 = 2_000
+
     public private(set) var state: SessionState = .idle { didSet { delegate?.session(self, didChangeState: state) } }
     public let store = ReadingStore()
     public weak var delegate: SessionDelegate?
+    /// The advertised model ID, which picks the control rules. 0 = unknown (Lock only).
+    public var modelID: Int
+    /// The serial this connection must have (a saved scooter's). nil = a new scooter; any serial is accepted.
+    public let expectedSerial: String?
+    /// True once the scooter's serial has been read (and matched `expectedSerial`, if one was given).
+    public private(set) var serialChecked = false
 
     private unowned let transport: SessionTransport
     private let key: OwnerKey
@@ -33,12 +84,22 @@ public final class Session {
     private var clock: () -> Int64
     private var authRounds = 0
     private var challengePending = false
+    private var lastStatusMs: Int64?
+    private var lastMotionMs: Int64?
+    private var lastPollMs: Int64?
+    private struct Pending { let setting: ScooterSetting; let value: Int; let cmd: UInt8; let deadline: Int64; var acked: Bool }
+    private var pending: Pending?
 
+    /// `clock` must count time while the device sleeps (CLOCK_MONOTONIC on Darwin and Linux does), so a status
+    /// from before a sleep is never mistaken for a fresh one.
     public init(transport: SessionTransport, key: OwnerKey, keyIndex: Int = NaveeProtocol.defaultKeyIndex,
+                modelID: Int = 0, expectedSerial: String? = nil,
                 clock: @escaping () -> Int64 = Session.monotonicMillis) {
         self.transport = transport
         self.key = key
         self.keyIndex = keyIndex
+        self.modelID = modelID
+        self.expectedSerial = expectedSerial.map(Session.normalizedSerial)
         self.clock = clock
     }
 
@@ -48,6 +109,9 @@ public final class Session {
         store.reset()
         authRounds = 0
         challengePending = false
+        serialChecked = false
+        lastStatusMs = nil; lastMotionMs = nil; lastPollMs = nil
+        pending = nil
         state = .authenticating
         sendAuth()
     }
@@ -61,7 +125,13 @@ public final class Session {
 
     /// Feed raw bytes received from the notify characteristic.
     public func receive(_ bytes: [UInt8]) {
-        for frame in decoder.feed(bytes) { handle(frame) }
+        for frame in decoder.feed(bytes) {
+            handle(frame)
+            if case .failed = state { return }
+        }
+        guard state == .ready else { return }
+        checkPendingTimeout(clock())
+        pollIfDue()
     }
 
     private func handle(_ frame: NaveeProtocol.Frame) {
@@ -86,42 +156,142 @@ public final class Session {
             if challengePending { challengePending = false; sendAuth() }  // re-send owner check after a good challenge
         default:
             guard state == .ready else { return }
+            if let p = pending, frame.cmd == p.cmd {
+                acknowledge(frame, p)
+                return
+            }
             store.accept(frame, nowMs: now)
+            if frame.status == 0 {
+                if frame.cmd == Command.readVehicle { lastStatusMs = now }
+                if frame.cmd == Command.pushRideV0 || frame.cmd == Command.pushRideV1 { lastMotionMs = now }
+                if frame.cmd == Command.readSerial { checkSerial() }
+            }
+            if case .failed = state { return }
             delegate?.session(self, didUpdate: store.readings)
+            checkPendingReadback()
         }
+    }
+
+    private func checkSerial() {
+        guard let serial = store.readings.serial.map(Session.normalizedSerial), !serial.isEmpty else { return }
+        if let expected = expectedSerial, expected != serial {
+            pending = nil
+            state = .failed("This isn't the saved scooter (its serial doesn't match). Nothing was changed.")
+            return
+        }
+        serialChecked = true
     }
 
     private func becomeReady() {
         state = .ready
         challengePending = false
+        lastPollMs = clock()
         // Volt's after-auth bundle: serial, status, battery, sign states, firmware.
         for cmd in [Command.readSerial, Command.readVehicle, Command.readBattery, Command.readBatteryExtra, Command.readFirmware] {
             if let f = try? NaveeProtocol.read(cmd) { transport.send(f) }
         }
     }
 
-    /// One status + battery poll. Call on a timer (~2 s) while connected.
+    /// One status + battery poll. Call on a timer (~2 s) while connected; replies also trigger it when due.
     public func poll() {
         guard state == .ready else { return }
+        let now = clock()
+        lastPollMs = now
+        checkPendingTimeout(now)
         for cmd in [Command.readVehicle, Command.readBattery, Command.readBatteryExtra] {
             if let f = try? NaveeProtocol.read(cmd) { transport.send(f) }
         }
     }
 
-    /// Lock or unlock. Only valid once ready.
-    public func setLocked(_ locked: Bool) {
-        guard state == .ready else { return }
-        transport.send(NaveeProtocol.lock(locked))
+    private func pollIfDue() {
+        guard let last = lastPollMs else { return }
+        if clock() - last >= Session.pollIntervalMs { poll() }
     }
 
-    /// Apply a writable setting. Returns false (and sends nothing) if not ready or the value is out of range.
+    // MARK: Changes
+
+    /// Whether `setting` may be set to `value` right now; nil = it may. The UI can use this to explain a
+    /// disabled control.
+    public func refusal(_ setting: ScooterSetting, _ value: Int) -> ChangeRefusal? {
+        guard state == .ready else { return .notReady }
+        guard pending == nil else { return .busy }
+        guard let rule = setting.rule(for: modelID) else { return .notOffered }
+        guard setting.allows(value, modelID: modelID) else { return .outOfRange }
+        guard serialChecked else { return .serialUnchecked }
+        let now = clock()
+        let r = store.readings
+        if rule.gate.contains(.freshStatus) {
+            guard let t = lastStatusMs, now - t <= Session.statusMaxAgeMs else { return .staleStatus }
+        }
+        if rule.gate.contains(.stationary) {
+            guard let t = lastMotionMs, now - t <= Session.motionMaxAgeMs else {
+                return lastMotionMs == nil ? .noMotionReport : .staleStatus
+            }
+            guard let speed = r.speedKmh, speed == 0 else { return .moving }
+        }
+        if rule.gate.contains(.unlocked), r.locked != false { return .locked }
+        if rule.gate.contains(.firmwareRead), r.meterVersion == nil && r.controllerVersion == nil { return .firmwareUnknown }
+        return nil
+    }
+
+    /// Send one change, if every precondition holds; then confirm it by reading the setting back. Returns the
+    /// refusal, or nil once the change is sent. The result arrives later via `didFinish`.
     @discardableResult
-    public func apply(_ setting: ScooterSetting, value: Int) -> Bool {
-        guard state == .ready, let frame = try? setting.frame(value) else { return false }
+    public func change(_ setting: ScooterSetting, to value: Int) -> ChangeRefusal? {
+        if let why = refusal(setting, value) { return why }
+        guard let frame = try? setting.frame(value, modelID: modelID) else { return .outOfRange }
+        pending = Pending(setting: setting, value: value, cmd: frame[3],
+                          deadline: clock() + Session.confirmTimeoutMs, acked: false)
         transport.send(frame)
-        // Refresh settings promptly so the UI reflects the change.
         if let f = try? NaveeProtocol.read(Command.readVehicle) { transport.send(f) }
-        return true
+        return nil
+    }
+
+    /// Lock or unlock, through the same gate as every other change.
+    @discardableResult
+    public func setLocked(_ locked: Bool) -> ChangeRefusal? {
+        guard let lock = SettingsCatalog.setting("lock") else { return .notOffered }
+        return change(lock, to: locked ? 1 : 0)
+    }
+
+    /// Compatibility wrapper: true if the change was sent.
+    @discardableResult
+    public func apply(_ setting: ScooterSetting, value: Int) -> Bool { change(setting, to: value) == nil }
+
+    private func acknowledge(_ frame: NaveeProtocol.Frame, _ p: Pending) {
+        if frame.status != 0 {
+            finish(.failed(key: p.setting.key, value: p.value, reason: "The scooter refused it (status \(frame.status))"))
+            return
+        }
+        pending?.acked = true
+        if p.setting.readback == nil { finish(.acknowledged(key: p.setting.key, value: p.value)) }
+        else { checkPendingReadback() }
+    }
+
+    private func checkPendingReadback() {
+        guard let p = pending, let field = p.setting.readback,
+              store.readings.value(forReadback: field) == p.value else { return }
+        finish(.confirmed(key: p.setting.key, value: p.value))
+    }
+
+    private func checkPendingTimeout(_ now: Int64) {
+        guard let p = pending, now > p.deadline else { return }
+        finish(.failed(key: p.setting.key, value: p.value,
+                       reason: p.acked ? "The scooter didn't report the new value" : "No reply from the scooter"))
+    }
+
+    private func finish(_ outcome: ChangeOutcome) {
+        pending = nil
+        delegate?.session(self, didFinish: outcome)
+    }
+
+    /// Serials compare without case or surrounding whitespace/NULs.
+    static func normalizedSerial(_ s: String) -> String {
+        let junk: Set<Character> = [" ", "\u{0}", "\n", "\r", "\t"]
+        var chars = Substring(s)
+        while let c = chars.first, junk.contains(c) { chars = chars.dropFirst() }
+        while let c = chars.last, junk.contains(c) { chars = chars.dropLast() }
+        return chars.uppercased()
     }
 
     /// A monotonic millisecond clock that needs no Foundation.

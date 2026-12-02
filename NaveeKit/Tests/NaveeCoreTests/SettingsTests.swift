@@ -37,20 +37,32 @@ final class SettingsCatalogTests: XCTestCase {
         XCTAssertThrowsError(try setting("energy_recovery").frame(45))
     }
 
-    func testOnlyLockIsVerified() {
-        XCTAssertTrue(setting("lock").verified)
-        for s in SettingsCatalog.all where s.key != "lock" { XCTAssertFalse(s.verified, "\(s.key) marked verified") }
+    func testEvidenceFollowsVolt() {
+        XCTAssertTrue(setting("lock").isConfirmed(for: 25382))           // confirmed on our UT5 MAX
+        XCTAssertEqual(setting("lock").evidence(for: 23452), .official)   // same command, not yet tried on an ST3 Pro
+        XCTAssertTrue(setting("traction_control").isConfirmed(for: 23452)) // a Volt owner confirmed it on an ST3 Pro
+        XCTAssertEqual(setting("cruise_control").evidence(for: 23452), .official)
+        XCTAssertEqual(setting("speed_limit").evidence(for: 25382), .experimental)
     }
 
     func testModelFiltering() {
         let ut5 = SettingsCatalog.forModel(25382).map(\.key)
         let st3 = SettingsCatalog.forModel(23452).map(\.key)
         XCTAssertTrue(ut5.contains("maximum_speed"))
-        XCTAssertTrue(ut5.contains("acceleration"))
-        XCTAssertFalse(st3.contains("acceleration"))     // UT5-only in our curated set
-        XCTAssertTrue(st3.contains("traction_control"))  // owner-tested on ST3
-        // Unknown model falls back to the UT5 baseline so the UI still works.
-        XCTAssertEqual(SettingsCatalog.forModel(99999).map(\.key), ut5)
+        XCTAssertTrue(ut5.contains("charge_limit"))
+        XCTAssertFalse(ut5.contains("speed_limit"))                       // experimental: hidden by default
+        XCTAssertTrue(SettingsCatalog.forModel(25382, includeExperimental: true).map(\.key).contains("speed_limit"))
+        XCTAssertTrue(st3.contains("acceleration"))                       // the official app offers it on the ST3 Pro
+        XCTAssertTrue(st3.contains("traction_control"))
+        XCTAssertFalse(st3.contains("charge_limit"))                      // hidden by the official app on the ST3 Pro
+        XCTAssertFalse(st3.contains("drive_speed_limit"))                 // no mapping for the ST3 Pro
+        // Model-specific values: the ST3 Pro's top speeds stop at 45.
+        XCTAssertTrue(setting("maximum_speed").allows(45, modelID: 23452))
+        XCTAssertFalse(setting("maximum_speed").allows(50, modelID: 23452))
+        XCTAssertTrue(setting("maximum_speed").allows(50, modelID: 25382))
+        // An unmapped model gets Lock only, never another model's controls.
+        XCTAssertEqual(SettingsCatalog.forModel(99999).map(\.key), ["lock"])
+        XCTAssertEqual(SettingsCatalog.forModel(0).map(\.key), ["lock"])
     }
 
     func testProtocolRejectsNonSettingOpcodes() {
@@ -74,12 +86,17 @@ final class SettingsRoundTripTests: XCTestCase {
     func testApplySettingsReflectInReadings() {
         let id: [UInt8] = [0x88, 1, 2, 3, 4, 5]
         let loop = Loop(FakeScooter(ownerIdentity: id))
-        let session = Session(transport: loop, key: OwnerKey(bytes: id))
+        let session = Session(transport: loop, key: OwnerKey(bytes: id), modelID: 25382)
         loop.session = session
         session.start(); loop.pump()
         XCTAssertEqual(session.state, .ready)
 
-        func set(_ key: String, _ v: Int) { session.apply(SettingsCatalog.all.first { $0.key == key }!, value: v); loop.pump() }
+        func set(_ key: String, _ v: Int) {
+            session.receive(loop.scooter.rideFrame())     // a fresh "stopped" motion report
+            session.poll(); loop.pump()                    // and a fresh status
+            XCTAssertNil(session.change(SettingsCatalog.all.first { $0.key == key }!, to: v), key)
+            loop.pump()
+        }
         set("charge_limit", 80)
         set("traction_control", 1)
         set("turn_sound", 1)

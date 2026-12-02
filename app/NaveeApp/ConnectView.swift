@@ -43,6 +43,30 @@ struct ConnectView: View {
                 Text("Owner key")
             }
 
+            if !vm.savedScooters.isEmpty {
+                Section {
+                    ForEach(vm.savedScooters) { s in
+                        Button { vm.reconnect(s) } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(s.name)
+                                    Text("Serial ending \(String(s.serial.suffix(4)))").font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "arrow.clockwise.circle").foregroundStyle(.tint)
+                            }
+                        }
+                        .disabled(vm.ownerKey == nil)
+                        .swipeActions { Button("Forget", role: .destructive) { vm.forget(s) } }
+                    }
+                } header: {
+                    Text("Your scooters")
+                } footer: {
+                    Text("Reconnects without scanning, and keeps trying until the scooter is in range. "
+                         + "A saved scooter must show the same serial after connecting, or nothing is sent.")
+                }
+            }
+
             Section {
                 Button {
                     scanning = true
@@ -79,9 +103,11 @@ struct ConnectView: View {
                         Button { vm.connect(d) } label: {
                             HStack {
                                 VStack(alignment: .leading) {
-                                    Text(d.modelName)
-                                    if let ad = d.advertisement {
-                                        Text("model \(ad.productID)").font(.caption).foregroundStyle(.secondary)
+                                    Text(vm.saved(d)?.name ?? d.modelName)
+                                    if vm.saved(d) != nil {
+                                        Text("Saved").font(.caption).foregroundStyle(Theme.ok)
+                                    } else if let ad = d.advertisement {
+                                        Text("model \(ad.productID) · not saved").font(.caption).foregroundStyle(.secondary)
                                     }
                                 }
                                 Spacer()
@@ -93,6 +119,18 @@ struct ConnectView: View {
             }
         }
         .navigationTitle("Connect")
+        .confirmationDialog(
+            "Offer your owner key to this scooter?",
+            isPresented: Binding(get: { vm.confirmTarget != nil }, set: { if !$0 { vm.confirmTarget = nil } }),
+            titleVisibility: .visible,
+            presenting: vm.confirmTarget
+        ) { d in
+            Button("Connect to \(d.modelName)") { vm.confirmConnect(d) }
+            Button("Cancel", role: .cancel) { vm.confirmTarget = nil }
+        } message: { d in
+            Text("\(d.modelName) isn't one of your saved scooters. If it has no owner yet (new, or released), it "
+                 + "will take this key as its owner. Only continue if it's yours and it's the one in front of you.")
+        }
     }
 }
 

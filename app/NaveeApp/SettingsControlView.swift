@@ -1,18 +1,22 @@
 import SwiftUI
 import NaveeCore
 
-/// Model-specific settings, grouped. Each control sends the ported write command and reflects the live
-/// readback. Unverified controls (everything except Lock) are flagged, since they haven't been confirmed
-/// on real hardware yet.
+/// Model-specific settings, grouped, following Volt's per-model rules. Each change goes through the session's
+/// gate (fresh status, stopped, and per control unlocked or firmware read) and is confirmed by reading it back.
+/// Controls not yet confirmed on this model's hardware are flagged with a flask.
 struct SettingsControlView: View {
     @EnvironmentObject var vm: ScooterViewModel
 
     var body: some View {
         List {
             Section {
-                Label("Only Lock is confirmed on hardware. Other controls reproduce Volt's commands but are "
-                      + "unverified — try them one at a time on a real scooter.", systemImage: "exclamationmark.triangle")
+                Label("A flask marks a control the official app sends for this model but no one has confirmed on "
+                      + "one yet. Try those one at a time with the scooter stopped. Changes are only sent when "
+                      + "the scooter has just reported it's stopped.", systemImage: "flask")
                     .font(.footnote).foregroundStyle(.secondary)
+                if let m = vm.changeMessage {
+                    Text(m).font(.footnote)
+                }
             }
             Section {
                 Picker("Units", selection: $vm.useMetric) {
@@ -32,6 +36,11 @@ struct SettingsControlView: View {
                     }
                 }
             }
+            Section {
+                Toggle("Show experimental controls", isOn: $vm.showExperimental)
+            } footer: {
+                Text("Controls the official NAVEE app hides on this model, which Volt offers only as experiments.")
+            }
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
@@ -45,7 +54,7 @@ private struct SettingRow: View {
     private var current: Int? { vm.currentValue(setting) }
 
     var body: some View {
-        switch setting.kind {
+        switch setting.kind(for: vm.advertisedID) {
         case .toggle:
             Toggle(isOn: Binding(
                 get: { (current ?? 0) == 1 },
@@ -88,8 +97,13 @@ private struct SettingRow: View {
     private var label: some View {
         HStack(spacing: 6) {
             Text(setting.label)
-            if !setting.verified {
+            switch setting.evidence(for: vm.advertisedID) {
+            case .official?:
                 Image(systemName: "flask").font(.caption2).foregroundStyle(.orange)
+            case .experimental?:
+                Text("Experimental").font(.caption2).foregroundStyle(.orange)
+            default:
+                EmptyView()
             }
         }
     }

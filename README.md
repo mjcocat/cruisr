@@ -49,15 +49,20 @@ or Xcode reports the package as "already opened from another project or workspac
 in-memory simulated scooter (`FakeScooter`), with live-changing battery, speed and charging you can drive
 from toggles. What's in the app today:
 
-- **Connect** — paste or generate the owner key, or open the built-in guide to the four Android-free ways to
-  get it; then scan and pick a scooter by signal strength.
+- **Connect** — paste or generate the owner key (kept in the Keychain, on this iPhone only), or open the
+  built-in guide to the four Android-free ways to get it; then scan and pick a scooter by signal strength.
+  Scooters you've connected to are saved and reconnect without a scan. The key only goes to a saved scooter
+  (matched by the address in its advertisement or its Bluetooth identifier, then by serial after login) or to
+  one you confirm, because an unowned scooter adopts the first key it's offered.
 - **Home** — a battery ring gauge, lock/unlock, live speed, a charge-time estimate while charging, and links
   onward.
 - **Ride** — a speedometer and trip stats (distance, time, average, top speed, odometer).
-- **Settings & controls** — grouped toggles/pickers/sliders for the per-model settings (charge limit, top
-  speed, traction control, energy recovery, units, range estimate, turn sound, proximity, …). Only **Lock** is
-  confirmed on real hardware; every other control is flagged with a flask icon because it reproduces Volt's
-  command but hasn't been tested on a scooter yet — try those one at a time.
+- **Settings & controls** — the controls each model gets follow Volt's per-model rules (charge limit, top
+  speed, traction control, energy recovery, units, range estimate, turn sound, …). A flask marks a control the
+  official app sends for this model that nobody has confirmed on one yet; controls the official app hides
+  (Volt's experiments) appear only with "Show experimental controls". Every change, Lock included, is sent
+  only when the scooter has just reported a fresh status and that it's stopped (and, per control, unlocked or
+  its firmware read), one at a time, and is confirmed by reading it back — Volt's MutationGate.
 - **All readings** — every value the scooter reports, grouped.
 - **Navigate** — turn-by-turn directions with a "miles to empty" range bar and range warnings. The estimate is
   physics-based: weight, speed, hills, wind and a cold battery all count, and it learns from your own rides.
@@ -65,7 +70,10 @@ from toggles. What's in the app today:
   [docs/navigation-range.md](docs/navigation-range.md).
 
 Controls and demo behaviour are covered by the package's unit tests, so the logic is verified even though the
-scooter hasn't arrived.
+scooter hasn't arrived. `ParityTests` also replays Volt's own parity cases (frames, the owner check's
+challenge replies, parsing, the stream decoder, advertised model IDs, and the per-model control rules and
+value domains for the UT5 MAX and ST3 Pro), so NaveeKit talks to the scooter exactly as Volt's Java does. See
+`NaveeKit/Tests/NaveeCoreTests/Parity/NOTICE.txt`.
 
 ## The CLI
 
@@ -87,9 +95,14 @@ Needs macOS and a real scooter:
 
 | Command | What it does |
 | --- | --- |
-| `scan` | List nearby NAVEE scooters (model ID, signal) |
-| `connect <identityHex>` | Connect, authenticate, print live readings |
-| `lock <identityHex>` / `unlock <identityHex>` | Connect and lock/unlock |
+| `scan` | List nearby NAVEE scooters (model ID, advertised address, signal, identifier) |
+| `connect <identityHex> [options]` | Connect, authenticate, print live readings |
+| `lock <identityHex> [options]` / `unlock …` | Connect and lock/unlock, once the scooter reports it's stopped |
+
+Options: `--address <12 hex>` or `--id <uuid>` (from `scan`) names the scooter that gets the key; without
+them the tool goes ahead only if exactly one scooter is in range, after you confirm it. `--serial <serial>`
+stops the session unless the scooter's serial matches. With two scooters nearby, always name one: a new or
+reset scooter takes the first key it's offered.
 
 The first time you run a Bluetooth command, macOS asks permission under **System Settings → Privacy &
 Security → Bluetooth**; allow the terminal (or Xcode) that launched it.
@@ -121,8 +134,8 @@ Android, in rough order of ease:
    setup file, and feed it to `key-from-file`. One-time, then never again.
 
 Because both your scooters are (per the code comments) likely on the same NAVEE account, routes 2–4 should
-yield one identity that works for both. The ST3 Pro is owner-tested in Volt for lock, readings, units, turn
-sound and traction control; the UT5 Max is the fully verified reference model.
+yield one identity that works for both. The ST3 Pro is owner-tested in Volt for readings, units, range
+estimate, turn sound and traction control; the UT5 Max is the fully verified reference model.
 
 ## What's deliberately NOT here
 
