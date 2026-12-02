@@ -87,6 +87,7 @@ final class SettingsRoundTripTests: XCTestCase {
         set("energy_recovery", 90)
         set("maximum_speed", 40)
         set("speed_limit", 25)
+        set("drive_speed_limit", 15)
 
         let r = session.store.readings
         XCTAssertEqual(r.chargeLimitPercent, 80)
@@ -96,6 +97,7 @@ final class SettingsRoundTripTests: XCTestCase {
         XCTAssertEqual(r.energyRecoveryRaw, 90)
         XCTAssertEqual(r.maxSpeedRaw, 40)
         XCTAssertEqual(r.speedLimitRaw, 25)
+        XCTAssertEqual(r.driveSpeedLimitRaw, 15)
 
         // The value()-for-readback helper the UI uses.
         XCTAssertEqual(r.value(forReadback: "chargeLimitPercent"), 80)

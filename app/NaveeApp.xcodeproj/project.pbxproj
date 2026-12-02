@@ -8,17 +8,18 @@
 
 /* Begin PBXBuildFile section */
 		AA0000000000000000002000 /* NaveeAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001000 /* NaveeAppApp.swift */; };
-		AA0000000000000000002001 /* ScooterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001001 /* ScooterViewModel.swift */; };
-		AA0000000000000000002002 /* DemoDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001002 /* DemoDriver.swift */; };
-		AA0000000000000000002003 /* ConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001003 /* ConnectView.swift */; };
-		AA0000000000000000002004 /* OwnerKeyHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001004 /* OwnerKeyHelpView.swift */; };
-		AA0000000000000000002005 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001005 /* HomeView.swift */; };
-		AA0000000000000000002006 /* BatteryGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* BatteryGauge.swift */; };
-		AA0000000000000000002007 /* SettingsControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001007 /* SettingsControlView.swift */; };
-		AA0000000000000000002008 /* SpeedGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001008 /* SpeedGauge.swift */; };
-		AA0000000000000000002009 /* RideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* RideView.swift */; };
-		AA0000000000000000002010 /* FindMyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001010 /* FindMyInfoView.swift */; };
-		AA0000000000000000002011 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001011 /* DetailView.swift */; };
+		AA0000000000000000002001 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001001 /* Theme.swift */; };
+		AA0000000000000000002002 /* ScooterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001002 /* ScooterViewModel.swift */; };
+		AA0000000000000000002003 /* DemoDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001003 /* DemoDriver.swift */; };
+		AA0000000000000000002004 /* ConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001004 /* ConnectView.swift */; };
+		AA0000000000000000002005 /* OwnerKeyHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001005 /* OwnerKeyHelpView.swift */; };
+		AA0000000000000000002006 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* HomeView.swift */; };
+		AA0000000000000000002007 /* BatteryGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001007 /* BatteryGauge.swift */; };
+		AA0000000000000000002008 /* SettingsControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001008 /* SettingsControlView.swift */; };
+		AA0000000000000000002009 /* SpeedGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* SpeedGauge.swift */; };
+		AA0000000000000000002010 /* RideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001010 /* RideView.swift */; };
+		AA0000000000000000002011 /* FindMyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001011 /* FindMyInfoView.swift */; };
+		AA0000000000000000002012 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001012 /* DetailView.swift */; };
 		AA00000000000000000000B9 /* NaveeCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B7 /* NaveeCore */; };
 		AA00000000000000000000C0 /* NaveeBLE in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B8 /* NaveeBLE */; };
 		AA00000000000000000000C2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* Assets.xcassets */; };
@@ -26,17 +27,18 @@
 
 /* Begin PBXFileReference section */
 		AA0000000000000000001000 /* NaveeAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaveeAppApp.swift; sourceTree = "<group>"; };
-		AA0000000000000000001001 /* ScooterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScooterViewModel.swift; sourceTree = "<group>"; };
-		AA0000000000000000001002 /* DemoDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDriver.swift; sourceTree = "<group>"; };
-		AA0000000000000000001003 /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
-		AA0000000000000000001004 /* OwnerKeyHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerKeyHelpView.swift; sourceTree = "<group>"; };
-		AA0000000000000000001005 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
-		AA0000000000000000001006 /* BatteryGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryGauge.swift; sourceTree = "<group>"; };
-		AA0000000000000000001007 /* SettingsControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControlView.swift; sourceTree = "<group>"; };
-		AA0000000000000000001008 /* SpeedGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedGauge.swift; sourceTree = "<group>"; };
-		AA0000000000000000001009 /* RideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideView.swift; sourceTree = "<group>"; };
-		AA0000000000000000001010 /* FindMyInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMyInfoView.swift; sourceTree = "<group>"; };
-		AA0000000000000000001011 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		AA0000000000000000001002 /* ScooterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScooterViewModel.swift; sourceTree = "<group>"; };
+		AA0000000000000000001003 /* DemoDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDriver.swift; sourceTree = "<group>"; };
+		AA0000000000000000001004 /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001005 /* OwnerKeyHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerKeyHelpView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001006 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001007 /* BatteryGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryGauge.swift; sourceTree = "<group>"; };
+		AA0000000000000000001008 /* SettingsControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControlView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001009 /* SpeedGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedGauge.swift; sourceTree = "<group>"; };
+		AA0000000000000000001010 /* RideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001011 /* FindMyInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMyInfoView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001012 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA00000000000000000000A6 /* NaveeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NaveeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -74,17 +76,18 @@
 			isa = PBXGroup;
 			children = (
 				AA0000000000000000001000 /* NaveeAppApp.swift */,
-				AA0000000000000000001001 /* ScooterViewModel.swift */,
-				AA0000000000000000001002 /* DemoDriver.swift */,
-				AA0000000000000000001003 /* ConnectView.swift */,
-				AA0000000000000000001004 /* OwnerKeyHelpView.swift */,
-				AA0000000000000000001005 /* HomeView.swift */,
-				AA0000000000000000001006 /* BatteryGauge.swift */,
-				AA0000000000000000001007 /* SettingsControlView.swift */,
-				AA0000000000000000001008 /* SpeedGauge.swift */,
-				AA0000000000000000001009 /* RideView.swift */,
-				AA0000000000000000001010 /* FindMyInfoView.swift */,
-				AA0000000000000000001011 /* DetailView.swift */,
+				AA0000000000000000001001 /* Theme.swift */,
+				AA0000000000000000001002 /* ScooterViewModel.swift */,
+				AA0000000000000000001003 /* DemoDriver.swift */,
+				AA0000000000000000001004 /* ConnectView.swift */,
+				AA0000000000000000001005 /* OwnerKeyHelpView.swift */,
+				AA0000000000000000001006 /* HomeView.swift */,
+				AA0000000000000000001007 /* BatteryGauge.swift */,
+				AA0000000000000000001008 /* SettingsControlView.swift */,
+				AA0000000000000000001009 /* SpeedGauge.swift */,
+				AA0000000000000000001010 /* RideView.swift */,
+				AA0000000000000000001011 /* FindMyInfoView.swift */,
+				AA0000000000000000001012 /* DetailView.swift */,
 				AA00000000000000000000C1 /* Assets.xcassets */,
 			);
 			path = NaveeApp;
@@ -160,17 +163,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000000000000000002000 /* NaveeAppApp.swift in Sources */,
-				AA0000000000000000002001 /* ScooterViewModel.swift in Sources */,
-				AA0000000000000000002002 /* DemoDriver.swift in Sources */,
-				AA0000000000000000002003 /* ConnectView.swift in Sources */,
-				AA0000000000000000002004 /* OwnerKeyHelpView.swift in Sources */,
-				AA0000000000000000002005 /* HomeView.swift in Sources */,
-				AA0000000000000000002006 /* BatteryGauge.swift in Sources */,
-				AA0000000000000000002007 /* SettingsControlView.swift in Sources */,
-				AA0000000000000000002008 /* SpeedGauge.swift in Sources */,
-				AA0000000000000000002009 /* RideView.swift in Sources */,
-				AA0000000000000000002010 /* FindMyInfoView.swift in Sources */,
-				AA0000000000000000002011 /* DetailView.swift in Sources */,
+				AA0000000000000000002001 /* Theme.swift in Sources */,
+				AA0000000000000000002002 /* ScooterViewModel.swift in Sources */,
+				AA0000000000000000002003 /* DemoDriver.swift in Sources */,
+				AA0000000000000000002004 /* ConnectView.swift in Sources */,
+				AA0000000000000000002005 /* OwnerKeyHelpView.swift in Sources */,
+				AA0000000000000000002006 /* HomeView.swift in Sources */,
+				AA0000000000000000002007 /* BatteryGauge.swift in Sources */,
+				AA0000000000000000002008 /* SettingsControlView.swift in Sources */,
+				AA0000000000000000002009 /* SpeedGauge.swift in Sources */,
+				AA0000000000000000002010 /* RideView.swift in Sources */,
+				AA0000000000000000002011 /* FindMyInfoView.swift in Sources */,
+				AA0000000000000000002012 /* DetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -220,6 +224,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -242,6 +247,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

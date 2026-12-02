@@ -5,7 +5,10 @@ struct NaveeAppApp: App {
     @StateObject private var vm = ScooterViewModel()
     var body: some Scene {
         WindowGroup {
-            RootView().environmentObject(vm)
+            RootView()
+                .environmentObject(vm)
+                .tint(Theme.accent)
+                .preferredColorScheme(.dark)
         }
     }
 }

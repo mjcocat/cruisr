@@ -29,7 +29,7 @@ struct HomeView: View {
                     if let s = vm.readings.speedKmh, s > 0.1 {
                         Text(String(format: "%.0f km/h", s))
                             .font(.system(.title2, design: .rounded)).fontWeight(.semibold)
-                            .foregroundStyle(.blue)
+                            .foregroundStyle(Theme.ok)
                     }
                 }
                 .frame(maxWidth: .infinity)
@@ -44,7 +44,7 @@ struct HomeView: View {
                         .frame(maxWidth: .infinity).fontWeight(.semibold)
                 }
                 .buttonStyle(.borderedProminent)
-                .tint(locked ? .green : .blue)
+                .tint(locked ? Theme.ok : Theme.accent)
             } footer: {
                 if let l = vm.readings.locked { Text("Currently \(l ? "locked" : "unlocked")") }
             }

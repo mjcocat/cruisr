@@ -12,12 +12,12 @@ struct SpeedGauge: View {
         ZStack {
             Circle()
                 .trim(from: 0, to: sweep)
-                .stroke(Color.secondary.opacity(0.15), style: StrokeStyle(lineWidth: 18, lineCap: .round))
+                .stroke(Theme.outline, style: StrokeStyle(lineWidth: 18, lineCap: .round))
                 .rotationEffect(.degrees(135))
             Circle()
                 .trim(from: 0, to: sweep * fraction)
                 .stroke(
-                    AngularGradient(colors: [.green, .yellow, .orange], center: .center,
+                    AngularGradient(colors: [Theme.ok, Theme.orange, Theme.accent], center: .center,
                                     startAngle: .degrees(135), endAngle: .degrees(135 + 270 * fraction)),
                     style: StrokeStyle(lineWidth: 18, lineCap: .round))
                 .rotationEffect(.degrees(135))
@@ -25,8 +25,8 @@ struct SpeedGauge: View {
             VStack(spacing: 0) {
                 Text(String(format: "%.0f", speedKmh))
                     .font(.system(size: 60, weight: .bold, design: .rounded))
-                    .monospacedDigit()
-                Text("km/h").font(.headline).foregroundStyle(.secondary)
+                    .monospacedDigit().foregroundStyle(Theme.text)
+                Text("km/h").font(.headline).foregroundStyle(Theme.muted)
             }
         }
         .frame(width: 220, height: 220)

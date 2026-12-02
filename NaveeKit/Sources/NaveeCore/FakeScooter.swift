@@ -93,6 +93,7 @@ public final class FakeScooter {
         case 0x61: put(13, data.first ?? 0)
         case 0x6b: put(20, data.first ?? 0)
         case 0x6e where data.count == 2 && data[0] == 1: put(25, data[1])   // maximum_speed
+        case 0x6e where data.count == 2 && data[0] == 3: put(42, data[1])   // drive_speed_limit
         case 0x6f where data.count == 2 && data[0] == 4: put(31, data[1])   // charge_limit
         default: break
         }

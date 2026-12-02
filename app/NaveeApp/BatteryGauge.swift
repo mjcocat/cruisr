@@ -8,16 +8,12 @@ struct BatteryGauge: View {
     var subtitle: String? = nil
 
     private var fraction: Double { Double(max(0, min(100, percent ?? 0))) / 100 }
-    private var tint: Color {
-        guard let p = percent else { return .gray }
-        if charging { return .green }
-        switch p { case ..<15: return .red; case ..<35: return .orange; default: return .green }
-    }
+    private var tint: Color { Theme.battery(percent, charging: charging) }
 
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.secondary.opacity(0.15), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                .stroke(Theme.outline, style: StrokeStyle(lineWidth: 16, lineCap: .round))
             Circle()
                 .trim(from: 0, to: fraction)
                 .stroke(tint, style: StrokeStyle(lineWidth: 16, lineCap: .round))
@@ -26,14 +22,15 @@ struct BatteryGauge: View {
             VStack(spacing: 2) {
                 if let p = percent {
                     HStack(spacing: 4) {
-                        if charging { Image(systemName: "bolt.fill").foregroundStyle(.green) }
+                        if charging { Image(systemName: "bolt.fill").foregroundStyle(Theme.ok) }
                         Text("\(p)").font(.system(size: 52, weight: .semibold, design: .rounded))
-                        Text("%").font(.title3).foregroundStyle(.secondary).offset(y: 6)
+                            .foregroundStyle(Theme.text)
+                        Text("%").font(.title3).foregroundStyle(Theme.muted).offset(y: 6)
                     }
                 } else {
                     ProgressView()
                 }
-                if let subtitle { Text(subtitle).font(.callout).foregroundStyle(.secondary) }
+                if let subtitle { Text(subtitle).font(.callout).foregroundStyle(Theme.muted) }
             }
         }
         .frame(width: 180, height: 180)

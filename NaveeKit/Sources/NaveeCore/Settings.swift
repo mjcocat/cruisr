@@ -92,9 +92,12 @@ public enum SettingsCatalog {
         ScooterSetting(key: "maximum_speed", label: "Top speed", group: .ride,
                        kind: .choice([.init("25 km/h", 25), .init("32 km/h", 32), .init("40 km/h", 40), .init("50 km/h", 50)]),
                        wire: .selector(0x6e, 1), models: [ScooterSetting.UT5], verified: false, readback: "maxSpeedRaw"),
-        ScooterSetting(key: "speed_limit", label: "Speed limit", group: .ride,
+        ScooterSetting(key: "speed_limit", label: "Overall speed limit", group: .ride,
                        kind: .speedCap(min: 8, max: 32),
                        wire: .speedCap(0x6b, -1), models: both, verified: false, readback: "speedLimitRaw"),
+        ScooterSetting(key: "drive_speed_limit", label: "Drive-mode speed limit", group: .ride,
+                       kind: .speedCap(min: 5, max: 20),
+                       wire: .speedCap(0x6e, 3), models: both, verified: false, readback: "driveSpeedLimitRaw"),
 
         ScooterSetting(key: "charge_limit", label: "Charge limit", group: .battery,
                        kind: .choice([.init("80%", 80), .init("85%", 85), .init("90%", 90), .init("95%", 95), .init("100%", 100)]),

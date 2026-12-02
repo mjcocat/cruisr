@@ -37,6 +37,7 @@ public struct Readings: Equatable {
     public var rangeAlgorithmRaw: Int?
     public var maxSpeedRaw: Int?
     public var speedLimitRaw: Int?
+    public var driveSpeedLimitRaw: Int?
 
     /// Current value for a setting key, for the control UI (nil if not reported). Mirrors Settings.readback.
     public func value(forReadback key: String?) -> Int? {
@@ -52,6 +53,7 @@ public struct Readings: Equatable {
         case "rangeAlgorithmRaw": return rangeAlgorithmRaw
         case "maxSpeedRaw": return maxSpeedRaw
         case "speedLimitRaw": return speedLimitRaw
+        case "driveSpeedLimitRaw": return driveSpeedLimitRaw
         default: return nil
         }
     }
@@ -151,6 +153,7 @@ public final class ReadingStore {
         if has(d, 12, 1), fresh("turnSound", t) { readings.turnSoundRaw = Int(d[12]) }
         if has(d, 25, 1), fresh("maxSpeed", t) { readings.maxSpeedRaw = Int(d[25]) }
         if has(d, 20, 1), fresh("speedLimit", t) { readings.speedLimitRaw = (d[20] & 0x80) == 0 ? 0 : Int(d[20] & 0x7F) }
+        if has(d, 42, 1), fresh("driveSpeedLimit", t) { readings.driveSpeedLimitRaw = (d[42] & 0x80) == 0 ? 0 : Int(d[42] & 0x7F) }
     }
 
     private func battery(_ d: [UInt8], _ t: Int64) {
