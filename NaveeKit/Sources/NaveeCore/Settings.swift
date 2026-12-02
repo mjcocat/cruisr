@@ -242,6 +242,15 @@ public enum SettingsCatalog {
         ScooterSetting(key: "ambient_light", label: "Ambient light", group: .lightsSound, kind: .ambient,
                        wire: .scalar(0x5e), rules: [ST3: .init(.official, [.freshStatus])],
                        readback: "ambientLightRaw"),
+        // The beep the scooter plays (on a settings change, among others). There's no mute or volume: this picks one
+        // of five sounds. Volt lab-tests it on the ST3 Pro (the official app hides it there) and on the UT5 MAX.
+        ScooterSetting(key: "prompt_tone", label: "Prompt sound", group: .lightsSound,
+                       kind: .choice([.init("Sound 1", 0), .init("Sound 2", 1), .init("Sound 3", 2),
+                                      .init("Sound 4", 3), .init("Sound 5", 4)]),
+                       wire: .scalar(0x6c),
+                       rules: [UT5: .init(.experimental, [.freshStatus]),
+                               ST3: .init(.experimental, [.freshStatus, .stationary, .unlocked])],
+                       readback: "promptToneRaw"),
         ScooterSetting(key: "turn_sound", label: "Turn signal sound", group: .lightsSound, kind: .toggle, wire: .scalar(0x60),
                        rules: [UT5: .init(.confirmed, [.freshStatus]), ST3: .init(.confirmed, [.freshStatus, .unlocked])],
                        readback: "turnSoundRaw"),

@@ -43,6 +43,8 @@ public struct Readings: Equatable {
     public var startSpeedRaw: Int?
     /// Ambient light: 0 when off, else the style code 1...15 (AmbientLight).
     public var ambientLightRaw: Int?
+    /// Which of the five prompt sounds the scooter plays (0x70 byte 21, Volt's "volume").
+    public var promptToneRaw: Int?
     /// The ambient style the scooter holds, even while the light is off.
     public var ambientStyleRaw: Int?
     /// Handlebar PIN state from an explicit 0x7A read. The digits are never kept here.
@@ -69,6 +71,7 @@ public struct Readings: Equatable {
         case "autoSensorRaw": return autoSensorRaw
         case "startSpeedRaw": return startSpeedRaw
         case "ambientLightRaw": return ambientLightRaw
+        case "promptToneRaw": return promptToneRaw
         default: return nil
         }
     }
@@ -167,6 +170,7 @@ public final class ReadingStore {
             readings.ambientStyleRaw = Int(d[10] & 0x0F)
             readings.ambientLightRaw = (d[10] & 0x10) != 0 ? Int(d[10] & 0x0F) : 0
         }
+        if has(d, 21, 1), d[21] <= 4, fresh("promptTone", t) { readings.promptToneRaw = Int(d[21]) }
         if has(d, 19, 1), d[19] <= 5, fresh("startSpeed", t) { readings.startSpeedRaw = Int(d[19]) }
         // Additional settings at Volt's 0x70 offsets (value byte sits at d[payloadOffset]).
         if has(d, 3, 1), fresh("cruise", t) { readings.cruiseControlRaw = Int(d[3]) }
