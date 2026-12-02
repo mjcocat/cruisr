@@ -160,32 +160,51 @@ Security → Bluetooth**; allow the terminal (or Xcode) that launched it.
 ## Getting the owner key WITHOUT Android
 
 Every connection — in Volt, in the official app, here — proves ownership with one `0x30` frame carrying six
-identity bytes. Daily use needs no account and no server; the trick is getting those six bytes once. The
-official Android capture reads them out of the NAVEE app's logs, which an iPhone can't do. Four routes avoid
-Android, in rough order of ease:
+identity bytes. Daily use needs no account and no server; the trick is getting those six bytes once. Those
+bytes are just your NAVEE account's numeric **user ID** (big-endian, with a `0x88` marker byte), so the
+easiest route is to read that number off the NAVEE app's own login with Proxyman.
+
+### Recommended: read your user ID with Proxyman (iPhone only, keeps the NAVEE app working)
+
+This is how we got the owner key for our ST3 Pro. The key you get is the same one the official app uses, so
+Cruisr and the NAVEE app both keep working on the same scooter, with nothing to release.
+
+1. Set up the scooter in the official **NAVEE** app first, if you haven't.
+2. Install **Proxyman – Capture HTTPS** from the App Store (the free tier is enough). It captures your
+   phone's own traffic through an on-device VPN: no Mac and no jailbreak.
+3. Follow Proxyman's one-time setup: install its certificate (Settings → General → VPN & Device Management →
+   trust the Proxyman profile), then turn on full trust for it in Settings → General → About → Certificate
+   Trust Settings.
+4. Start capturing in Proxyman. Open the NAVEE app, **sign out, then sign back in**: the fresh login is the
+   response that carries your user ID.
+5. In Proxyman, filter for the NAVEE login host (`lj.naveetech.com`, or the sign-in request to any
+   `*.naveetech.com` host) and open the **login** request. In the **Response** body, find **`userId`**, a
+   number up to 10 digits long.
+6. In Cruisr, open **How do I get my owner key?**, type the number into **NAVEE account user ID** and tap
+   **Use this ID**. With the CLI: `swift run navee key-from-id <userId>`.
+7. Delete Proxyman and remove its certificate afterward if you like.
+
+Your password never leaves the NAVEE app, and the user ID is your own account's data. If you enter a wrong
+number, the scooter simply refuses the key; nothing changes on it. Full details, including the other
+routes, are in [docs/owner-key-ios.md](docs/owner-key-ios.md).
+
+### Other routes
 
 1. **Make a new owner key (`newkey`).** If a scooter has never been added to the NAVEE app (or you remove it
    there first), it has no owner and adopts the first key it's offered. `newkey` mints one with the same
-   shape as a real account identity. This is the cleanest route and needs nothing but the app — but it was
-   only ever tested on a UT5 MAX, and once set this way the scooter must be *released* before the NAVEE app
-   can take it back. Good for a brand-new scooter you don't plan to use the official app with.
+   shape as a real account identity. It needs nothing but the app, but the NAVEE app can't use the scooter
+   until you release it from Cruisr (Release / unbind). Tested on a UT5 MAX.
 
-2. **Derive it from your account's user ID (`key-from-id`).** The six bytes are just your NAVEE account's
-   numeric user ID, big-endian, with a `0x88` top-byte marker. If you can find that number (some apps show it
-   in an account/debug screen, or it may appear in a NAVEE account data export), this reconstructs the
-   identity directly. Unconfirmed until we try it on your account.
-
-3. **Sniff the owner check off the air (`key-from-frame`).** The `0x30` frame normally goes out unencrypted.
+2. **Sniff the owner check off the air (`key-from-frame`).** The `0x30` frame normally goes out unencrypted.
    With a cheap BLE sniffer (e.g. an nRF52840 dongle running Wireshark, ~$10–30) you capture the official
    **iOS** NAVEE app connecting to your scooter once, find the frame that starts `55 aa 00 30 09`, and paste
-   it in. No Android involved at all. This is the most general route; it just needs the sniffer.
+   it in.
 
-4. **Borrow an Android phone once.** Install NAVEE, sign in, run the pairscooter.jjricks.com helper, save the
-   setup file, and feed it to `key-from-file`. One-time, then never again.
+3. **Borrow an Android phone once.** Install NAVEE, sign in, run the pairscooter.jjricks.com helper, save the
+   setup file, and feed it to `key-from-file`.
 
-Because both your scooters are (per the code comments) likely on the same NAVEE account, routes 2–4 should
-yield one identity that works for both. The ST3 Pro is owner-tested in Volt for readings, units, range
-estimate, turn sound and traction control; the UT5 Max is the fully verified reference model.
+The key belongs to your NAVEE account, not to one scooter, so every scooter on that account accepts the same
+key.
 
 ## What's deliberately NOT here
 
