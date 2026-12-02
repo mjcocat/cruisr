@@ -5,21 +5,44 @@ package (NaveeKit) for NAVEE scooters (UT5 Max, ST3 Pro) over Bluetooth,
 ported from the Android app **Volt** (JJRicks/volt, MIT): the portable core, a built-in simulator, a macOS
 command-line tool for hardware checks, and the SwiftUI app.
 
+## Screenshots
+
+Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred.
+
+<table>
+  <tr>
+    <td align="center" width="33%"><img src="docs/screenshots/connect.png" width="260" alt="Connect screen with a locked owner key and a saved scooter"><br><sub><b>Connect</b>: saved scooters and a locked owner key</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/home.png" width="260" alt="Home screen with battery ring and lock button"><br><sub><b>Home</b>: battery, range and one-tap lock</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/home-menu.png" width="260" alt="Home screen menu with Navigate, Ride, Settings and readings"><br><sub><b>At a glance</b>: drive mode, navigation and controls</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/settings-controls.png" width="260" alt="Settings with lock, proximity unlock, cruise control and start speed"><br><sub><b>Controls</b>: security and ride settings, confirmed by the scooter</sub></td>
+    <td align="center"><img src="docs/screenshots/settings-lights.png" width="260" alt="Lights settings with ambient light animation and color"><br><sub><b>Lights</b>: tail light, auto headlight and ambient light</sub></td>
+    <td align="center"><img src="docs/screenshots/readings.png" width="260" alt="Detailed battery and ride readings"><br><sub><b>Readings</b>: battery health, voltage, current and trip</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/navigate.png" width="260" alt="Route preview with a range check"><br><sub><b>Navigate</b>: route preview with a charge check and round trip</sub></td>
+    <td align="center"><img src="docs/screenshots/navigation.png" width="260" alt="Turn-by-turn navigation with range bar"><br><sub><b>Turn by turn</b>: arrival time, live speed and range left</sub></td>
+    <td align="center"><img src="docs/screenshots/ride.png" width="260" alt="Ride dashboard over a map"><br><sub><b>Ride</b>: speedometer, trip and odometer</sub></td>
+  </tr>
+</table>
+
 ## Status (Dec 2 2026)
 
 - **UT5 Max:** connects, logs in, reads live readings, and **Lock is confirmed on hardware**. The other
   controls send Volt's commands; Volt has confirmed most of them on a UT5 Max, we haven't yet.
-- **ST3 Pro:** just arrived; first connection and control tests follow the arrival checklist. Volt owners have
+- **ST3 Pro:** connects, logs in and reads live on our own scooter. Its settings read back correctly against the
+  official app, and its ambient light (`0x5E`) comes from our own capture of the official app. Volt owners have
   confirmed display units, range estimate, turn signal sound and traction control on one.
 - **App:** builds in Xcode and runs on iPhone (iOS 18). Demo mode runs the whole app with no scooter.
 - **Safety, from Volt's iOS port** (`JJRicks/volt` `ios/`): the owner key lives in the Keychain and only goes to a
   saved scooter or one you confirm; every change waits for a fresh status and a "stopped" report and is
   confirmed by readback; each model gets only the controls Volt's per-model rules allow.
 - **Parity:** `swift test` replays Volt's own parity data (frames, challenge replies, parsing, the stream
-  decoder, model IDs, and the UT5 Max / ST3 Pro control rules and value domains): 92 tests.
+  decoder, model IDs, and the UT5 Max / ST3 Pro control rules and value domains): 110 tests.
 - **Checked against the official app:** opcodes and per-model speed presets confirmed against NAVEE 2.2.0, and
   the ST3 Pro's firmware speed cap documented, in [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).
-- **Not yet:** proximity unlock, release, ride/charge recording. See *Next steps*. (Find My is an Apple FMNA
+- **Not yet:** ride/charge recording. See *Next steps*. (Find My is an Apple FMNA
   feature, not a NAVEE command — the iOS path is Apple's accessory setup, not a sniffable opcode; see
   [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).)
 
