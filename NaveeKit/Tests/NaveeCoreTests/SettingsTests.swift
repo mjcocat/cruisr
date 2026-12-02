@@ -51,12 +51,13 @@ final class SettingsCatalogTests: XCTestCase {
         XCTAssertTrue(ut5.contains("maximum_speed"))
         XCTAssertTrue(ut5.contains("charge_limit"))
         XCTAssertFalse(ut5.contains("speed_limit"))                       // experimental: hidden by default
-        XCTAssertTrue(ut5.contains("drive_speed_limit"))                  // experimental, but kept visible by the owner
+        XCTAssertFalse(ut5.contains("drive_speed_limit"))                 // experimental: behind the switch
         XCTAssertTrue(SettingsCatalog.forModel(25382, includeExperimental: true).map(\.key).contains("speed_limit"))
         XCTAssertTrue(st3.contains("acceleration"))                       // the official app offers it on the ST3 Pro
         XCTAssertTrue(st3.contains("traction_control"))
         XCTAssertFalse(st3.contains("charge_limit"))                      // hidden by the official app on the ST3 Pro
-        XCTAssertFalse(st3.contains("drive_speed_limit"))                 // no mapping for the ST3 Pro
+        XCTAssertFalse(st3.contains("drive_speed_limit"))                 // an experiment on the ST3 Pro too
+        XCTAssertEqual(setting("drive_speed_limit").evidence(for: 23452), .experimental)
         // Model-specific values: the ST3 Pro's top speeds stop at 45.
         XCTAssertTrue(setting("maximum_speed").allows(45, modelID: 23452))
         XCTAssertFalse(setting("maximum_speed").allows(50, modelID: 23452))

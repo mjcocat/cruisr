@@ -156,12 +156,14 @@ public enum SettingsCatalog {
                        rules: [UT5: .init(.experimental, parked),
                                ST3: .init(.experimental, [.freshStatus, .stationary, .unlocked])],
                        readback: "speedLimitRaw"),
-        // Per-mode (D/Drive) cap, UT5 MAX only (Volt has no mapping for the ST3 Pro). The official app stops at
-        // 20 km/h; we allow up to the overall-limit ceiling (32). A per-mode cap only lowers speed within the
-        // overall limit and region lock; the firmware may still reject a value above its own range.
+        // Per-mode (D/Drive) cap. Experimental on both: the official app hides it on the UT5 MAX, and Volt has
+        // no mapping for the ST3 Pro at all, so there it's the UT5 MAX's command, tried as an experiment. The
+        // official app stops at 20 km/h; we allow up to the overall-limit ceiling (32). A per-mode cap only
+        // lowers speed within the overall limit and region lock; the firmware may still reject a value above its
+        // own range.
         ScooterSetting(key: "drive_speed_limit", label: "Drive-mode speed limit", group: .ride,
                        kind: .speedCap(min: 5, max: 32), wire: .speedCap(0x6e, 3),
-                       rules: [UT5: .init(.experimental, parked)],
+                       rules: [UT5: .init(.experimental, parked), ST3: .init(.experimental, parked)],
                        readback: "driveSpeedLimitRaw"),
 
         // The official app hides the charge limit on the ST3 Pro.
@@ -194,15 +196,15 @@ public enum SettingsCatalog {
 
     public static func setting(_ key: String) -> ScooterSetting? { all.first { $0.key == key } }
 
-    /// Experimental controls the owner chose to keep visible without the experimental switch (still labelled
-    /// Experimental, still gated). The drive-mode cap is one the owner uses on the UT5 MAX.
-    public static let shownExperimental: Set<String> = ["drive_speed_limit"]
+    /// Experiments we run that Volt has no mapping for on that model (ParityTests allows exactly these).
+    /// The ST3 Pro drive-mode cap uses the UT5 MAX's command; untested on an ST3 Pro.
+    public static let unmappedExperiments: [String: Set<Int>] = ["drive_speed_limit": [ST3]]
 
-    /// The controls offered for a model. Experimental ones only when asked for, or when listed in `shownExperimental`.
+    /// The controls offered for a model. Experimental ones only when asked for.
     public static func forModel(_ modelID: Int, includeExperimental: Bool = false) -> [ScooterSetting] {
         all.filter { s in
             guard let r = s.rule(for: modelID) else { return false }
-            return includeExperimental || r.evidence != .experimental || shownExperimental.contains(s.key)
+            return includeExperimental || r.evidence != .experimental
         }
     }
 

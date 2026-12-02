@@ -134,6 +134,13 @@ final class ParityTests: XCTestCase {
                 let ours = SettingsCatalog.setting(key)?.rules[pid]
                 let at = "\(key) on \(pid)"
                 guard let ours else { continue }   // a control we don't offer is always fine
+                if SettingsCatalog.unmappedExperiments[key]?.contains(pid) == true {
+                    // Our own experiment where Volt has no mapping: must stay experimental and fully gated.
+                    XCTAssertEqual(def["support"] as? String, "UNKNOWN_MAPPING", "\(at): Volt now maps this; follow Volt")
+                    XCTAssertEqual(ours.evidence, .experimental, at)
+                    XCTAssertTrue(ours.gate.isSuperset(of: [.freshStatus, .stationary]), at)
+                    continue
+                }
                 let volt: [String: Any]
                 switch (def["support"] as! String, def["evidence"] as! String) {
                 case ("KNOWN_ENCODING", "VOLT_VERIFIED"):
@@ -161,8 +168,11 @@ final class ParityTests: XCTestCase {
         for setting in SettingsCatalog.all {
             for pid in setting.rules.keys {
                 let rules = (models[String(pid)]!["rules"] as! [String: [String: [String: Any]]])[setting.key]!
-                let variantID = (rules["default"]!["support"] as! String) == "KNOWN_ENCODING"
+                var variantID = (rules["default"]!["support"] as! String) == "KNOWN_ENCODING"
                     ? rules["default"]!["variant"] as! String : rules["experimental"]!["variant"] as! String
+                if SettingsCatalog.unmappedExperiments[setting.key]?.contains(pid) == true {
+                    variantID = "\(setting.key).ut5"   // the UT5 MAX's command, which the experiment reuses
+                }
                 let cases = variants[variantID]!["cases"] as! [[String: Any]]
                 for c in cases {
                     let v = c["value"] as! Int
@@ -185,6 +195,6 @@ final class ParityTests: XCTestCase {
     func testST3ProLineUp() {
         let st3 = Set(SettingsCatalog.forModel(23452).map(\.key))
         XCTAssertTrue(st3.isSuperset(of: ["traction_control", "turn_sound", "display_units", "range_algorithm"]))
-        XCTAssertTrue(st3.isDisjoint(with: ["charge_limit", "drive_speed_limit", "speed_limit"]))
+        XCTAssertTrue(st3.isDisjoint(with: ["charge_limit", "drive_speed_limit", "speed_limit"]))   // not by default
     }
 }
