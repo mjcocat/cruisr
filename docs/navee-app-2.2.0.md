@@ -60,16 +60,29 @@ These match what NaveeKit already sends (good news — our Volt-derived wire for
   live from the scooter over BLE. The scooter only receives a region byte once, at bind time (`0x6F` sub 8),
   from the cloud bind response. We don't send that.
 
-## Find My: there is no app command to grab
+## Find My: no proprietary command in the *Android* app — but iOS is a different mechanism
 
-One of the things we hoped to find was the opcode the official app sends to enable Apple Find My. **It doesn't
-send one.** The entire Find My (FMNA) stack — key exchange, crypto, pairing — lives in the **dashboard
-firmware** and talks to Apple's network directly (pepperonas found 33 `fmna_*` symbols in the dashboard
-binary; the app has none). The app has no "enable Find My" BLE command at all.
+The **Android** app sends no "enable Find My" NAVEE command, and the FMNA (Find My Network Accessory) stack —
+key exchange, crypto, pairing — lives in the **dashboard firmware** (pepperonas found 33 `fmna_*` symbols in
+the dashboard binary; the Android app has none).
 
-Consequence: our roadmap item "sniff the app to find the Find My enable command" is a dead end — there is
-nothing in the app to sniff. If Find My is to be toggled from NaveeApp at all, it would have to come from the
-scooter firmware's own BLE surface (not yet mapped) or be left to the official app, which is what Volt chose.
+But that's the Android app, and Find My is an Apple protocol Android can't speak, so its absence there tells us
+little about the iPhone. On iOS, enabling a Find My accessory doesn't go through a vendor's proprietary BLE
+command at all — it goes through **Apple's FMNA accessory-setup flow**: the system (via the Find My app, or a
+vendor app that calls Apple's accessory-setup APIs) pairs with the firmware's standard FMNA GATT service and
+exchanges keys. The scooter already implements that service (that's what the firmware symbols are). So the
+realistic iOS path is **not** "sniff a NAVEE opcode" but "drive Apple's FMNA accessory setup against the
+scooter's FMNA service" — something only an iOS app can do.
+
+What this changes:
+- Scrap "find the NAVEE Find My opcode by sniffing" — there probably isn't one, on either platform.
+- The open iOS questions are instead: does the firmware advertise the FMNA pairing service in a mode we can
+  reach, and can a third-party app invoke Apple's accessory setup, or does it require the official app's Apple
+  "network accessory" entitlement? Confirming this needs the **iPhone** NAVEE app (encrypted on the App Store,
+  so it needs a jailbroken device or a decrypted IPA to read) or a BLE scan of the scooter for Apple's FMNA
+  service UUID once it's in range.
+- Until then, Find My stays enabled through the official app, as Volt does. This is a firmware+Apple feature,
+  not a NAVEE-command feature.
 
 ## Proximity unlock: simpler than feared, but still needs testing
 

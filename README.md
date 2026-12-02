@@ -18,8 +18,9 @@ command-line tool for hardware checks, and the SwiftUI app.
   decoder, model IDs, and the UT5 Max / ST3 Pro control rules and value domains): 92 tests.
 - **Checked against the official app:** opcodes and per-model speed presets confirmed against NAVEE 2.2.0, and
   the ST3 Pro's firmware speed cap documented, in [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).
-- **Not yet:** proximity unlock, release, ride/charge recording. See *Next steps*. (Find My can't be added
-  as a BLE command — the official app has none; see [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).)
+- **Not yet:** proximity unlock, release, ride/charge recording. See *Next steps*. (Find My is an Apple FMNA
+  feature, not a NAVEE command — the iOS path is Apple's accessory setup, not a sniffable opcode; see
+  [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).)
 
 ## What's in it
 
@@ -157,9 +158,9 @@ estimate, turn sound and traction control; the UT5 Max is the fully verified ref
 
 - **No release/unbind, no firmware, no reset commands.** `Protocol.write` refuses anything outside a tiny
   allowlist (reads, lock, challenge reply), same guardrail as Volt.
-- **No Find My command.** Confirmed from the official app 2.2.0: it sends no "enable Find My" BLE command —
-  the whole Find My stack lives in the scooter's dashboard firmware and talks to Apple directly. There's
-  nothing to sniff from the app. See [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).
+- **No Find My command.** The *Android* app 2.2.0 sends no "enable Find My" BLE command; the FMNA stack lives
+  in the dashboard firmware. On iOS, Find My is enabled through Apple's own accessory-setup flow, not a NAVEE
+  opcode — a different, iOS-only path still to be worked out. See [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).
 - **Proximity unlock and the PIN** are understood (setting `0x61`; PIN `0x63`/`0x7A`) but are kept out of the
   controls: proximity needs the handlebar PIN and a phone bonded with the scooter, and the iOS side of that
   is step 3. Volt's own iOS port leaves them out for the same reason.
@@ -169,7 +170,8 @@ estimate, turn sound and traction control; the UT5 Max is the fully verified ref
 - **Step 2 (now):** confirm each control on both scooters with the arrival checklist, one at a time; mark
   each confirmed in `Settings.swift`.
 - **Step 3:** proximity-unlock pairing on iOS (the enable command is just `0x61`; the open question is the
-  pairing/unlock behavior on a real scooter). Find My has no app-side command to add (see the doc above).
+  pairing/unlock behavior on a real scooter). Find My on iOS means driving Apple's FMNA accessory setup against
+  the scooter's firmware service, not a NAVEE command (see the doc above) — a separate investigation.
 - **Step 4:** ride recording (GPS), charge tracking, estimates, encrypted backups.
 - **Step 5:** Live Activity for charging, widgets, riding screen.
 - **Done early:** turn-by-turn navigation with an energy-aware range check (`EnergyModel`, `RangePlanner`,
