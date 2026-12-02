@@ -31,8 +31,9 @@ In the app: **Owner key → "Make a new key"**. We generate a random `88`-marked
 unowned scooter you connect to adopts it as its owner, exactly like the NAVEE app binding it to an
 account. No account, no capture, no computer.
 
-Caveat: while the scooter holds *our* key, the official app can't own it at the same time. To hand
-it back, use **Release this scooter** in our app, then add it in NAVEE again.
+Caveat: while the scooter holds *our* key, the official app can't own it at the same time. NaveeApp
+doesn't send the release command (deliberately, like Volt's iOS port), so there's no "hand it back"
+from here yet: choose Route 2 if you want to keep the NAVEE app (Find My, firmware updates).
 
 ## Route 2 — Use your NAVEE account user ID (both apps coexist)
 
@@ -81,7 +82,10 @@ the 12-character key. One time, then never again.
 ## After you have it
 
 - Keep the key private — anyone with it can control the scooter.
-- Our app stores it on-device; **back it up** once it connects (the key lives only on this phone).
+- Our app keeps it in the iPhone's Keychain, on this device only (not in backups), so **write it down
+  somewhere safe** once it connects.
+- The key only goes to a scooter you've connected to before, or to one you confirm: a new or reset scooter
+  takes the first key it's offered.
 - The same key works for both your UT5 Max and ST3 Pro only if they're bound to the **same** NAVEE
   account; otherwise capture each account's user ID separately.
 

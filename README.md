@@ -1,13 +1,22 @@
-# NaveeKit — step 1
+# NaveeKit + NaveeApp
 
-A Swift foundation for an iOS/macOS app that talks to NAVEE scooters (UT5 Max, ST3 Pro) over Bluetooth,
-ported from the Android app **Volt** (JJRicks/volt, MIT). This is step 1 of the plan: the portable core, a
-built-in simulator, and a macOS command-line tool to prove it works against the real scooters before any
-iOS UI exists.
+An iOS app (NaveeApp) and Swift package (NaveeKit) for NAVEE scooters (UT5 Max, ST3 Pro) over Bluetooth,
+ported from the Android app **Volt** (JJRicks/volt, MIT): the portable core, a built-in simulator, a macOS
+command-line tool for hardware checks, and the SwiftUI app.
 
-**Nothing here has touched a real scooter yet.** Every test runs against a software scooter (`FakeScooter`)
-that speaks the same wire protocol. The point of the `navee` CLI is to confirm the protocol on your Mac the
-moment the scooters arrive.
+## Status (Dec 2 2026)
+
+- **UT5 Max:** connects, logs in, reads live readings, and **Lock is confirmed on hardware**. The other
+  controls send Volt's commands; Volt has confirmed most of them on a UT5 Max, we haven't yet.
+- **ST3 Pro:** just arrived; first connection and control tests follow the arrival checklist. Volt owners have
+  confirmed display units, range estimate, turn signal sound and traction control on one.
+- **App:** builds in Xcode and runs on iPhone (iOS 18). Demo mode runs the whole app with no scooter.
+- **Safety, from Volt's iOS port** (`JJRicks/volt` `ios/`): the owner key lives in the Keychain and only goes to a
+  saved scooter or one you confirm; every change waits for a fresh status and a "stopped" report and is
+  confirmed by readback; each model gets only the controls Volt's per-model rules allow.
+- **Parity:** `swift test` replays Volt's own parity data (frames, challenge replies, parsing, the stream
+  decoder, model IDs, and the UT5 Max / ST3 Pro control rules and value domains): 92 tests.
+- **Not yet:** proximity unlock, Find My enable, release, ride/charge recording. See *Next steps*.
 
 ## What's in it
 
@@ -17,9 +26,9 @@ moment the scooters arrive.
 | `NaveeBLE` | CoreBluetooth transport — the only platform-specific code | macOS/iOS (compiles to empty elsewhere) |
 | `navee` | Command-line test tool | key tools + simulator anywhere; live Bluetooth on macOS |
 
-64 tests pass on Linux and will pass identically on your Mac. The protocol tests use the exact OEM frames
-and independent AES vectors from Volt's own test suite, so a green run means byte-for-byte compatibility
-with the app the scooter already trusts.
+92 tests pass on Linux and macOS. The protocol tests use the exact OEM frames and AES vectors from Volt's
+own test suite, plus Volt's exported parity cases, so a green run means byte-for-byte compatibility with the
+app the scooter already trusts.
 
 ## Repo layout
 
@@ -38,10 +47,14 @@ swift build
 swift test
 ```
 
+On a Mac with only the Command Line Tools selected, `swift test` can't find XCTest. Point it at Xcode:
+`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test` (or `sudo xcode-select -s
+/Applications/Xcode.app` once).
+
 ## The iOS app
 
-Open `app/NaveeApp.xcodeproj` in Xcode, pick an iPhone simulator, and run (⌘R). It builds and runs on the
-iOS 16+ simulator (verified Dec 2026). The app references the local `NaveeKit` package, so open the
+Open `app/NaveeApp.xcodeproj` in Xcode, pick a simulator or your iPhone, and run (⌘R). It builds and runs on
+an iPhone and the simulator (iOS 18; verified on device Dec 2026). The app references the local `NaveeKit` package, so open the
 `.xcodeproj` directly — don't open the repo folder or `Package.swift` as a separate window at the same time,
 or Xcode reports the package as "already opened from another project or workspace".
 
@@ -143,12 +156,14 @@ estimate, turn sound and traction control; the UT5 Max is the fully verified ref
   allowlist (reads, lock, challenge reply), same guardrail as Volt.
 - **No Find My command.** Volt leaves it out on purpose; we'll need to find that single setting ourselves
   (sniffer or NAVEE source) before wiring it in.
-- **Proximity unlock** is understood (setting `0x61`) but needs the iOS pairing behavior worked out on a
-  real scooter — that's step 3.
+- **Proximity unlock and the PIN** are understood (setting `0x61`; PIN `0x63`/`0x7A`) but are kept out of the
+  controls: proximity needs the handlebar PIN and a phone bonded with the scooter, and the iOS side of that
+  is step 3. Volt's own iOS port leaves them out for the same reason.
 
 ## Next steps
 
-- **Step 2:** lock/unlock + live readings + every setting for your two models, behind a small SwiftUI app.
+- **Step 2 (now):** confirm each control on both scooters with the arrival checklist, one at a time; mark
+  each confirmed in `Settings.swift`.
 - **Step 3:** proximity-unlock pairing on iOS; find and add the Find My enable command.
 - **Step 4:** ride recording (GPS), charge tracking, estimates, encrypted backups.
 - **Step 5:** Live Activity for charging, widgets, riding screen.
