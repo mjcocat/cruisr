@@ -146,9 +146,12 @@ public enum SettingsCatalog {
                        kind: .choice([.init("25 km/h", 25), .init("32 km/h", 32), .init("40 km/h", 40), .init("50 km/h", 50)]),
                        wire: .selector(0x6e, 1),
                        rules: [UT5: .init(.confirmed, parked),
+                               // The 2.2.0 app offers these presets for the ST3 Pro (PID 2345). A region cap in the
+                               // controller firmware still bounds the top speed (22 km/h on DE units); on a US unit
+                               // the higher presets apply. Raising past the firmware cap is ignored (see docs).
                                ST3: .init(.official, [.freshStatus, .stationary, .firmwareRead],
-                                          kind: .choice([.init("25 km/h", 25), .init("32 km/h", 32),
-                                                         .init("40 km/h", 40), .init("45 km/h", 45)]))],
+                                          kind: .choice([.init("25 km/h", 25), .init("30 km/h", 30),
+                                                         .init("35 km/h", 35), .init("40 km/h", 40)]))],
                        readback: "maxSpeedRaw"),
         // The official app hides the overall limit on both models; Volt offers it as an experiment.
         ScooterSetting(key: "speed_limit", label: "Overall speed limit", group: .ride,

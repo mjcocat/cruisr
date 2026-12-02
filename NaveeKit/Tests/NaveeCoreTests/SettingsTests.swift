@@ -59,7 +59,8 @@ final class SettingsCatalogTests: XCTestCase {
         XCTAssertFalse(st3.contains("drive_speed_limit"))                 // an experiment on the ST3 Pro too
         XCTAssertEqual(setting("drive_speed_limit").evidence(for: 23452), .experimental)
         // Model-specific values: the ST3 Pro's top speeds stop at 45.
-        XCTAssertTrue(setting("maximum_speed").allows(45, modelID: 23452))
+        XCTAssertTrue(setting("maximum_speed").allows(30, modelID: 23452))   // 2.2.0 app: ST3 Pro 25/30/35/40
+        XCTAssertFalse(setting("maximum_speed").allows(45, modelID: 23452))
         XCTAssertFalse(setting("maximum_speed").allows(50, modelID: 23452))
         XCTAssertTrue(setting("maximum_speed").allows(50, modelID: 25382))
         // An unmapped model gets Lock only, never another model's controls.

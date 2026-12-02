@@ -103,10 +103,15 @@ final class ParityTests: XCTestCase {
 
     // MARK: controls-trim.json
 
-    /// Where we knowingly differ from Volt's value domains.
+    /// Where we knowingly differ from Volt's value domains (documented in docs/navee-app-2.2.0.md).
     private let allowedDomainDifferences: [String: ClosedRange<Int>] = [
         // We let the drive-mode cap go up to the overall-limit ceiling (Settings.swift); Volt stops at 20.
         "drive_speed_limit": 21...32,
+    ]
+    /// Controls whose value list we take from the official 2.2.0 app instead of Volt's export, per model.
+    private let appOverridesVolt: [String: Set<Int>] = [
+        // The 2.2.0 app offers the ST3 Pro 25/30/35/40; Volt's export had 25/32/40/45.
+        "maximum_speed": [23452],
     ]
 
     private func gate(_ names: [String]) -> Gate {
@@ -174,6 +179,7 @@ final class ParityTests: XCTestCase {
                     variantID = "\(setting.key).ut5"   // the UT5 MAX's command, which the experiment reuses
                 }
                 let cases = variants[variantID]!["cases"] as! [[String: Any]]
+                if appOverridesVolt[setting.key]?.contains(pid) == true { continue }
                 for c in cases {
                     let v = c["value"] as! Int
                     let at = "\(setting.key) = \(v) on \(pid) (\(variantID))"
