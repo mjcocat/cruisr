@@ -71,6 +71,11 @@ struct HomeView: View {
                 NavigationLink { SettingsControlView() } label: { Label("Settings & controls", systemImage: "slider.horizontal.3") }
                 NavigationLink { DetailView() } label: { Label("All readings", systemImage: "list.bullet") }
             }
+
+            Section {
+                NavigationLink { FindMyInfoView() } label: { Label("Find My & proximity", systemImage: "location.circle") }
+                NavigationLink { AboutView() } label: { Label("About", systemImage: "info.circle") }
+            }
         }
         .navigationTitle(vm.modelName)
         .toolbar {
