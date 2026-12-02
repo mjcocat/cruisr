@@ -33,6 +33,13 @@ public struct RangeForecast: Equatable {
     public var verdict: RangeVerdict
     /// Learned × this-trip factor that was used.
     public var consumptionFactor: Double
+    public init(remainingM: Double, neededWh: Double, arrivalPercent: Double, rangeToEmptyM: Double,
+                reserveHitM: Double?, verdict: RangeVerdict, consumptionFactor: Double) {
+        self.remainingM = remainingM; self.neededWh = neededWh; self.arrivalPercent = arrivalPercent
+        self.rangeToEmptyM = rangeToEmptyM; self.reserveHitM = reserveHitM; self.verdict = verdict
+        self.consumptionFactor = consumptionFactor
+    }
+
     /// Effective Wh/km over the rest of the route (for display).
     public var whPerKm: Double { remainingM > 0 ? neededWh / (remainingM / 1000) : 0 }
 }
