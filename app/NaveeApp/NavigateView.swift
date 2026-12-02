@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import AVFoundation
 import NaveeCore
 
 /// Pick a destination, see whether the charge covers it, then start turn-by-turn.
@@ -7,19 +8,19 @@ struct NavigateView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var nav: NavigationSession
     @StateObject private var search = PlaceSearch()
-    @FocusState private var searchFocused: Bool
 
     private var metric: Bool { nav.metric }
 
     var body: some View {
         List {
+            if !search.query.isEmpty { searchResults }
             switch nav.phase {
             case .preview where nav.route != nil:
                 preview(nav.route!)
             case .planning:
                 Section { HStack { ProgressView(); Text("Finding a route and checking the hills…").foregroundStyle(Theme.muted) } }
             default:
-                searchSection
+                if search.query.isEmpty { searchHint }
             }
             if let e = nav.error {
                 Section { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.orange) }
@@ -28,31 +29,29 @@ struct NavigateView: View {
         }
         .navigationTitle("Navigate")
         .navigationBarTitleDisplayMode(.inline)
+        // The system search bar owns its own text field and focus, so live updates elsewhere on this screen
+        // (battery, GPS) can't knock the keyboard out of it.
+        .searchable(text: $search.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Where to?")
+        .autocorrectionDisabled()
         .onAppear {
             nav.requestLocation()
             if let c = nav.bestKnownOrigin { search.setRegion(around: c) }
         }
+        .onDisappear { nav.stopLocationIfIdle() }
     }
 
     // MARK: Search
 
-    private var searchSection: some View {
+    private var searchResults: some View {
         Section {
-            HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
-                TextField("Where to?", text: $search.query)
-                    .focused($searchFocused)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                if !search.query.isEmpty {
-                    Button { search.query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted) }
-                        .buttonStyle(.plain)
-                }
-            }
             ForEach(search.results, id: \.self) { r in
                 Button {
-                    searchFocused = false
-                    Task { if let item = await search.mapItem(for: r) { nav.plan(to: item) } }
+                    Task {
+                        if let item = await search.mapItem(for: r) {
+                            search.query = ""
+                            nav.plan(to: item)
+                        }
+                    }
                 } label: {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(r.title).foregroundStyle(Theme.text)
@@ -60,6 +59,12 @@ struct NavigateView: View {
                     }
                 }
             }
+        }
+    }
+
+    private var searchHint: some View {
+        Section {
+            Label("Search for a place or address above", systemImage: "magnifyingglass").foregroundStyle(Theme.muted)
         } footer: {
             if vm.readings.batteryPercent == nil {
                 Text("Connect the scooter (or use demo mode) so the range check has a battery reading.")
@@ -162,14 +167,28 @@ struct NavigateView: View {
                     LabeledContent("Warn if arriving under", value: "\(Int(nav.settings.reservePercent + nav.settings.bufferPercent))%")
                 }
                 Toggle("Voice guidance", isOn: $nav.settings.voice)
+                if nav.settings.voice {
+                    Picker("Voice", selection: $nav.settings.voiceID) {
+                        Text(bestVoiceLabel).tag("")
+                        ForEach(voices, id: \.identifier) { v in
+                            Text("\(v.name) · \(VoiceGuide.qualityLabel(v))").tag(v.identifier)
+                        }
+                    }
+                    Button { nav.previewVoice() } label: { Label("Play sample", systemImage: "speaker.wave.2") }
+                }
                 LabeledContent("Your consumption vs. model", value: String(format: "%.2f×", nav.learnedFactor))
                 Button("Reset learned consumption") { nav.resetLearning() }
             }
         } footer: {
-            Text("The range check is physics — weight, speed, hills, wind and battery temperature — tuned by what your own rides actually use. Cruising speed is replaced by your real pace once you're riding.")
+            Text("The range check is physics — weight, speed, hills, wind and battery temperature — tuned by what your own rides actually use. Cruising speed is replaced by your real pace once you're riding.\n\niOS doesn't let other apps use Siri's voices. For the most natural directions, download a Premium voice in Settings → Accessibility → Read & Speak → Voices, then pick it here.")
         }
     }
 
+    private var voices: [AVSpeechSynthesisVoice] { VoiceGuide.installedVoices() }
+    private var bestVoiceLabel: String {
+        guard let v = VoiceGuide.bestVoice() else { return "Best available" }
+        return "Best available (\(v.name) · \(VoiceGuide.qualityLabel(v)))"
+    }
     private var weightRange: ClosedRange<Double> { metric ? 30...200 : 66...440 }
     private var speedRange: ClosedRange<Double> { metric ? 10...50 : 6...31 }
     private var displayWeight: Double { metric ? nav.settings.riderKg.rounded() : (nav.settings.riderKg * 2.20462 / 5).rounded() * 5 }

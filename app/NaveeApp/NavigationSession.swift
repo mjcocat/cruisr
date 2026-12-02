@@ -14,6 +14,8 @@ struct RangeSettings: Equatable {
     var reservePercent: Double = 5
     var bufferPercent: Double = 10
     var voice = true
+    /// AVSpeechSynthesisVoice identifier; empty = best quality voice installed for the device language.
+    var voiceID = ""
 
     private static let d = UserDefaults.standard
     static func load() -> RangeSettings {
@@ -23,13 +25,14 @@ struct RangeSettings: Equatable {
         if d.object(forKey: "range.reserve") != nil { s.reservePercent = d.double(forKey: "range.reserve") }
         if d.object(forKey: "range.buffer") != nil { s.bufferPercent = d.double(forKey: "range.buffer") }
         if d.object(forKey: "range.voice") != nil { s.voice = d.bool(forKey: "range.voice") }
+        s.voiceID = d.string(forKey: "range.voiceID") ?? ""
         return s
     }
     func save() {
         let d = Self.d
         d.set(riderKg, forKey: "range.riderKg"); d.set(cruiseKmh, forKey: "range.cruiseKmh")
         d.set(reservePercent, forKey: "range.reserve"); d.set(bufferPercent, forKey: "range.buffer")
-        d.set(voice, forKey: "range.voice")
+        d.set(voice, forKey: "range.voice"); d.set(voiceID, forKey: "range.voiceID")
     }
 
     static func learnedFactor(model: Int) -> Double {
@@ -70,7 +73,12 @@ final class NavigationSession: NSObject, ObservableObject {
     @Published private(set) var liveCruiseKmh: Double?
     @Published private(set) var usingStalePack = false
     @Published var error: String?
-    @Published var settings = RangeSettings.load() { didSet { settings.save(); refreshPreview() } }
+    @Published var settings = RangeSettings.load() {
+        didSet {
+            guard settings != oldValue else { return }
+            settings.save(); voice.voiceIdentifier = settings.voiceID; refreshPreview()
+        }
+    }
 
     var isNavigating: Bool { phase == .navigating || phase == .arrived }
     var metric: Bool { vm?.readings.metricUnits ?? !(Locale.current.measurementSystem == .us) }
@@ -97,7 +105,15 @@ final class NavigationSession: NSObject, ObservableObject {
         location.desiredAccuracy = kCLLocationAccuracyBestForNavigation
         location.activityType = .otherNavigation
         location.distanceFilter = kCLDistanceFilterNone
+        voice.voiceIdentifier = settings.voiceID
     }
+
+    /// Stop GPS when we're only browsing (saves battery and stops needless screen updates).
+    func stopLocationIfIdle() {
+        if !isNavigating { location.stopUpdatingLocation() }
+    }
+
+    func previewVoice() { voice.say("In a quarter mile, turn left onto N Michigan Ave.") }
 
     func attach(_ vm: ScooterViewModel) {
         guard self.vm !== vm else { return }
@@ -370,7 +386,13 @@ extension NavigationSession: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let l = locations.last else { return }
         Task { @MainActor in
-            self.userCoordinate = l.coordinate
+            // Only republish when we've actually moved — every fix would redraw any screen watching us.
+            if let old = self.userCoordinate {
+                let moved = CLLocation(latitude: old.latitude, longitude: old.longitude).distance(from: l)
+                if moved > 15 { self.userCoordinate = l.coordinate }
+            } else {
+                self.userCoordinate = l.coordinate
+            }
             guard self.phase == .navigating, !(self.vm?.isDemo ?? false),
                   l.horizontalAccuracy >= 0, l.horizontalAccuracy < 65, -l.timestamp.timeIntervalSinceNow < 5 else { return }
             // Prefer the scooter's speedometer; fall back to GPS speed.
@@ -390,27 +412,72 @@ extension NavigationSession: CLLocationManagerDelegate {
 
 /// Spoken prompts that duck music/podcasts only while talking. Audio-session (de)activation can block, so
 /// it runs on a private queue, never the main thread.
+///
+/// Voice: iOS doesn't let third-party apps use Siri's voices, so by default we pick the highest-quality voice
+/// installed for the device language (Premium > Enhanced > Compact). Premium voices are neural and sound close
+/// to Siri; they're a free download in Settings → Accessibility → Read & Speak → Voices.
 @MainActor
 final class VoiceGuide: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
     nonisolated private let audioQueue = DispatchQueue(label: "naveeapp.voice.audio")
+    /// Empty = best available.
+    var voiceIdentifier = ""
 
     override init() { super.init(); synth.delegate = self }
 
     func say(_ text: String) {
+        let spoken = SpokenText.expand(text)
         audioQueue.async {
             let session = AVAudioSession.sharedInstance()
             try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
             try? session.setActive(true)
             Task { @MainActor in
-                let u = AVSpeechUtterance(string: text)
-                u.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
+                let u = AVSpeechUtterance(string: spoken)
+                u.voice = self.selectedVoice
+                u.rate = AVSpeechUtteranceDefaultSpeechRate   // neural voices sound most natural at their default pace
+                u.pitchMultiplier = 1.0
+                u.postUtteranceDelay = 0.1
                 self.synth.speak(u)
             }
         }
     }
 
     func stop() { synth.stopSpeaking(at: .immediate) }
+
+    var selectedVoice: AVSpeechSynthesisVoice? {
+        if !voiceIdentifier.isEmpty, let v = AVSpeechSynthesisVoice(identifier: voiceIdentifier) { return v }
+        return Self.bestVoice()
+    }
+
+    /// Voices usable for the device language, best first. Excludes novelty voices (Bells, Whisper…) and
+    /// Personal Voice (needs its own permission).
+    static func installedVoices() -> [AVSpeechSynthesisVoice] {
+        let lang = AVSpeechSynthesisVoice.currentLanguageCode()
+        let base = String(lang.prefix(2))
+        let all = AVSpeechSynthesisVoice.speechVoices().filter { v in
+            if #available(iOS 17.0, *) {
+                if v.voiceTraits.contains(.isNoveltyVoice) || v.voiceTraits.contains(.isPersonalVoice) { return false }
+            }
+            return v.language.hasPrefix(base)
+        }
+        return all.sorted {
+            if $0.quality.rawValue != $1.quality.rawValue { return $0.quality.rawValue > $1.quality.rawValue }
+            if ($0.language == lang) != ($1.language == lang) { return $0.language == lang }
+            return $0.name < $1.name
+        }
+    }
+
+    static func bestVoice() -> AVSpeechSynthesisVoice? {
+        installedVoices().first ?? AVSpeechSynthesisVoice(language: AVSpeechSynthesisVoice.currentLanguageCode())
+    }
+
+    static func qualityLabel(_ v: AVSpeechSynthesisVoice) -> String {
+        switch v.quality {
+        case .premium: return "Premium"
+        case .enhanced: return "Enhanced"
+        default: return "Compact"
+        }
+    }
 
     nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         guard !synthesizer.isSpeaking else { return }
