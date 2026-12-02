@@ -357,3 +357,57 @@ final class GuidancePolicyTests: XCTestCase {
         XCTAssertEqual(steps[2].atM, path.lengthM, accuracy: 0.01)
     }
 }
+
+final class StepConventionTests: XCTestCase {
+    // North 500 m, right (east) 500 m, left (north) 500 m.
+    let p0 = GeoPoint(lat: 41.98, lon: -88.08)
+    lazy var c1 = GeoPoint(lat: p0.lat + 500 / 111_132, lon: p0.lon)
+    lazy var c2 = GeoPoint(lat: c1.lat, lon: c1.lon + 500 / (111_320 * cos(c1.lat * .pi / 180)))
+    lazy var end = GeoPoint(lat: c2.lat + 500 / 111_132, lon: c2.lon)
+    lazy var path = RoutePath(points: [p0, c1, c2, end])
+
+    func testTurnAngleSign() {
+        XCTAssertEqual(path.turnAngle(atDistance: 500)!, 90, accuracy: 3)    // right
+        XCTAssertEqual(path.turnAngle(atDistance: 1000)!, -90, accuracy: 3)  // left
+        XCTAssertEqual(path.turnAngle(atDistance: 250)!, 0, accuracy: 1)
+    }
+
+    func testInstructionAtEndOfStepGeometry() {
+        // Each step = the road you're on, its instruction = the turn at the end of it.
+        let steps = NavStep.fromRouteSteps([
+            (instruction: "Turn right onto Granville Ave", distanceM: 500, start: p0, end: c1),
+            (instruction: "Turn left onto Cherry St", distanceM: 500, start: c1, end: c2),
+            (instruction: "Arrive at Mr A's", distanceM: 500, start: c2, end: end),
+        ], path: path)
+        XCTAssertEqual(steps.map(\.kind), [.right, .left, .arrive])
+        XCTAssertEqual(steps[0].atM, 500, accuracy: 3)
+        XCTAssertEqual(steps[1].atM, 1000, accuracy: 3)
+        XCTAssertEqual(steps[2].atM, path.lengthM, accuracy: 0.01)
+    }
+
+    func testInstructionAtStartOfStepGeometry() {
+        // Each step = the turn, then the road after it.
+        let steps = NavStep.fromRouteSteps([
+            (instruction: "", distanceM: 0, start: p0, end: p0),
+            (instruction: "Head north on Town Acres Ln", distanceM: 500, start: p0, end: c1),
+            (instruction: "Turn right onto Granville Ave", distanceM: 500, start: c1, end: c2),
+            (instruction: "Turn left onto Cherry St", distanceM: 500, start: c2, end: end),
+            (instruction: "Arrive", distanceM: 0, start: end, end: end),
+        ], path: path)
+        XCTAssertEqual(steps.map(\.kind), [.depart, .right, .left, .arrive])
+        XCTAssertEqual(steps[1].atM, 500, accuracy: 3)
+        XCTAssertEqual(steps[2].atM, 1000, accuracy: 3)
+    }
+
+    func testDeparturePromptWithoutHeadStep() {
+        let steps = [NavStep(instruction: "Turn right onto Granville Ave", atM: 500, kind: .right),
+                     NavStep(instruction: "Arrive", atM: 1500, kind: .arrive)]
+        var g = GuidanceTracker(steps: steps, routeLengthM: 1500, metric: false)
+        XCTAssertEqual(g.departurePrompt(), "In a quarter mile, turn right onto Granville Ave.")
+        // Nothing more until the turn itself.
+        XCTAssertNil(g.update(match: RouteMatch(alongM: 200, offsetM: 1), accuracyM: 5, speedKmh: 25).speak)
+        XCTAssertNil(g.update(match: RouteMatch(alongM: 400, offsetM: 1), accuracyM: 5, speedKmh: 25).speak)
+        XCTAssertEqual(g.update(match: RouteMatch(alongM: 460, offsetM: 1), accuracyM: 5, speedKmh: 25).speak,
+                       "Turn right onto Granville Ave")
+    }
+}

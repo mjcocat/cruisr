@@ -81,6 +81,19 @@ public struct RoutePath {
         return Geo.bearingDeg(a, b)
     }
 
+    /// How sharply the route bends at `d` metres: degrees, positive = right (clockwise), negative = left.
+    /// Compares the direction ~25 m before with ~25 m after. Nil near the ends or on a degenerate path.
+    public func turnAngle(atDistance d: Double, span: Double = 25) -> Double? {
+        guard points.count >= 2, d - span >= 0, d + span <= lengthM,
+              let a0 = point(atDistance: d - span), let a1 = point(atDistance: d - 3),
+              let b0 = point(atDistance: d + 3), let b1 = point(atDistance: d + span) else { return nil }
+        let before = Geo.bearingDeg(a0, a1), after = Geo.bearingDeg(b0, b1)
+        var delta = (after - before).truncatingRemainder(dividingBy: 360)
+        if delta > 180 { delta -= 360 }
+        if delta <= -180 { delta += 360 }
+        return delta
+    }
+
     /// Snap a fix to the route. Searches only a window around the last known position (`hintM`) so a route
     /// that doubles back on itself can't make the rider "jump" ahead or behind. Pass nil to search it all.
     public func match(_ p: GeoPoint, hintM: Double? = nil, behindM: Double = 60, aheadM: Double = 600) -> RouteMatch? {
