@@ -61,7 +61,12 @@ enum RouteService {
         var coords = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: poly.pointCount)
         poly.getCoordinates(&coords, range: NSRange(location: 0, length: poly.pointCount))
         let path = RoutePath(points: coords.map { GeoPoint(lat: $0.latitude, lon: $0.longitude) })
-        let steps = NavStep.fromRouteSteps(route.steps.map { (instruction: $0.instructions, distanceM: $0.distance) })
+        let steps = NavStep.fromRouteSteps(route.steps.map { s -> (instruction: String, distanceM: Double, start: GeoPoint?) in
+            let start: GeoPoint? = s.polyline.pointCount > 0
+                ? { let c = s.polyline.points()[0].coordinate; return GeoPoint(lat: c.latitude, lon: c.longitude) }()
+                : nil
+            return (instruction: s.instructions, distanceM: s.distance, start: start)
+        }, path: path)
         let distances = path.sampleDistances()
         let samplePoints = distances.compactMap { path.point(atDistance: $0) }
         let elevations = await ElevationService.elevations(samplePoints)

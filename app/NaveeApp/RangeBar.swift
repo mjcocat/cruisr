@@ -1,26 +1,33 @@
 import SwiftUI
 import NaveeCore
 
-/// The "miles to empty" bar. One glance answers "do I make it?":
+/// Trip + range bar. The bar is the trip: start on the left, destination flag near the right.
 ///
-///   18.4 mi to empty                         arrive 31%
-///   [██████████████████████▒▒▒▒░░░░░░░░░░░]
-///                     ⚑ 9.8 mi
+///   30.6 mi to empty                               arrive 69%
+///   [░░░░░░🛴████████████████████████████████⚑███››]
+///   40% of trip · 0.4 mi to go                        29 Wh/mi
 ///
-/// The fill is how far the charge reaches *along this route* (hills, wind and pace included); the hatched
-/// tail is the reserve; the flag is the destination. Flag inside the fill = you make it. Flag past the
-/// fill = you don't, and the gap is how far short you'd be.
+/// - 🛴 moves along as you ride (share of the route completed); the part behind it is dimmed.
+/// - Green is how far the remaining charge reaches from where you are, along this route (hills, wind and
+///   pace included). It turns amber/red when the margin is thin or short. The hatched end is the reserve.
+/// - ›› at the right edge: the charge reaches well past the destination.
+/// - If the green stops before ⚑, the dashed red stretch is the part you can't reach.
 struct RangeBar: View {
     var forecast: RangeForecast?
     var reservePercent: Double
     var batteryPercent: Double?
     var metric: Bool
     var stale = false
+    /// Distance already ridden along the route, m.
+    var progressM: Double = 0
 
     private var tint: Color {
         guard let f = forecast else { return Theme.muted }
         switch f.verdict.severity { case 0: return Theme.ok; case 1: return Theme.orange; default: return Theme.danger }
     }
+
+    private var totalM: Double { progressM + (forecast?.remainingM ?? 0) }
+    private var tripFraction: Double { totalM > 0 ? min(1, progressM / totalM) : 0 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -44,36 +51,52 @@ struct RangeBar: View {
             GeometryReader { geo in
                 let w = geo.size.width
                 let f = forecast
-                let empty = f?.rangeToEmptyM ?? 0
-                let dest = f?.remainingM ?? 0
-                let scale = max(1000, max(empty, dest) * 1.08)
-                let fillW = w * min(1, empty / scale)
-                // Reserve tail: the last reserve/battery fraction of the reachable distance.
+                // Bar length = the trip, plus a little room past the flag.
+                let scale = max(1, totalM * 1.12)
+                let x: (Double) -> CGFloat = { m in w * CGFloat(min(1, max(0, m / scale))) }
+                let riderX = x(progressM)
+                let destX = x(totalM)
+                let emptyAt = progressM + (f?.rangeToEmptyM ?? 0)
+                let emptyX = x(emptyAt)
+                let overflow = emptyAt > scale
                 let reserveFrac = (batteryPercent ?? 0) > 0 ? min(1, reservePercent / batteryPercent!) : 0
-                let reserveW = fillW * reserveFrac
-                let destX = w * min(1, dest / scale)
-                let short = dest > empty
+                let reserveX = x(emptyAt - (f?.rangeToEmptyM ?? 0) * reserveFrac)
+                let short = f.map { $0.rangeToEmptyM < $0.remainingM } ?? false
 
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.raised)
-                    if short {
-                        // The stretch you can't cover, outlined in red.
-                        Capsule().strokeBorder(Theme.danger.opacity(0.7), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                            .frame(width: destX)
-                    }
-                    Capsule().fill(tint.gradient)
-                        .overlay(alignment: .trailing) {
-                            // Reserve: still in the pack, but not counted on.
-                            Stripes().stroke(Theme.bg.opacity(0.55), lineWidth: 2)
-                                .background(Theme.bg.opacity(0.25))
-                                .frame(width: max(0, reserveW))
+                    // Ridden so far.
+                    Capsule().fill(Theme.outline).frame(width: riderX)
+                    if f != nil {
+                        // Charge reach from here.
+                        Rectangle().fill(tint.gradient)
+                            .overlay(alignment: .trailing) {
+                                if !overflow {
+                                    Stripes().stroke(Theme.bg.opacity(0.55), lineWidth: 2)
+                                        .background(Theme.bg.opacity(0.25))
+                                        .frame(width: max(0, emptyX - max(riderX, reserveX)))
+                                }
+                            }
+                            .frame(width: max(0, emptyX - riderX))
+                            .offset(x: riderX)
+                        if short {
+                            Rectangle().strokeBorder(Theme.danger.opacity(0.8), style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                                .frame(width: max(0, destX - emptyX))
+                                .offset(x: emptyX)
                         }
-                        .clipShape(Capsule())
-                        .frame(width: max(0, fillW))
+                    }
                 }
                 .frame(height: 14)
+                .clipShape(Capsule())
+                .overlay(alignment: .trailing) {
+                    if overflow {
+                        Image(systemName: "chevron.right.2").font(.caption2.weight(.heavy))
+                            .foregroundStyle(Theme.bg.opacity(0.8)).padding(.trailing, 5)
+                    }
+                }
                 .overlay(alignment: .topLeading) {
                     if f != nil {
+                        // Destination flag.
                         VStack(spacing: 1) {
                             Rectangle().fill(Theme.text).frame(width: 2, height: 22)
                             Image(systemName: "flag.checkered").font(.caption2).foregroundStyle(Theme.text)
@@ -81,19 +104,30 @@ struct RangeBar: View {
                         .offset(x: destX - 1, y: -4)
                     }
                 }
-                .animation(.easeInOut(duration: 0.6), value: fillW)
-                .animation(.easeInOut(duration: 0.6), value: destX)
+                .overlay(alignment: .topLeading) {
+                    // You.
+                    Image(systemName: "scooter")
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(Theme.text)
+                        .frame(width: 24, height: 24)
+                        .background(Circle().fill(Theme.accent))
+                        .overlay(Circle().strokeBorder(Theme.bg, lineWidth: 2))
+                        .offset(x: min(max(0, riderX - 12), w - 24), y: -5)
+                }
+                .animation(.easeInOut(duration: 0.8), value: riderX)
+                .animation(.easeInOut(duration: 0.8), value: emptyX)
             }
             .frame(height: 36)
 
             HStack {
                 if let f = forecast {
-                    Text("Destination \(NavDistance.short(f.remainingM, metric: metric))")
+                    Text("\(Int((tripFraction * 100).rounded()))% of trip")
                     Text("·")
-                    Text(whPerDistance(f))
+                    Text("\(NavDistance.short(f.remainingM, metric: metric)) to go")
                 }
                 Spacer()
                 if stale { Label("last reading", systemImage: "antenna.radiowaves.left.and.right.slash") }
+                else if let f = forecast { Text(whPerDistance(f)) }
             }
             .font(.caption).foregroundStyle(Theme.muted).monospacedDigit()
         }
@@ -107,7 +141,7 @@ struct RangeBar: View {
 
     private var accessibilityText: String {
         guard let f = forecast else { return "Range unavailable" }
-        return "\(NavDistance.short(f.rangeToEmptyM, metric: metric)) to empty. Destination \(NavDistance.short(f.remainingM, metric: metric)). Arriving with \(max(0, Int(f.arrivalPercent.rounded()))) percent."
+        return "\(Int((tripFraction * 100).rounded())) percent of the trip done. \(NavDistance.short(f.remainingM, metric: metric)) to go. \(NavDistance.short(f.rangeToEmptyM, metric: metric)) to empty. Arriving with \(max(0, Int(f.arrivalPercent.rounded()))) percent."
     }
 }
 

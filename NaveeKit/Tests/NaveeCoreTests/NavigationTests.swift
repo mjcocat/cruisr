@@ -276,15 +276,15 @@ final class GuidanceTests: XCTestCase {
                      NavStep(instruction: "Turn left onto Oak Ave", atM: 1000, kind: .left),
                      NavStep(instruction: "Arrive", atM: 1500, kind: .arrive)]
         var g = GuidanceTracker(steps: steps, routeLengthM: 1500, metric: false)
+        g.minGapM = 0
         XCTAssertEqual(g.departurePrompt(), "Head east on Lake St, then in half a mile, turn left onto Oak Ave.")
         func at(_ d: Double, off: Double = 2, acc: Double = 5) -> GuidanceUpdate {
             g.update(match: RouteMatch(alongM: d, offsetM: off), accuracyM: acc, speedKmh: 25)
         }
         XCTAssertNil(at(100).speak)
-        let early = at(800)                 // 200 m out, early window at 25 km/h ≈ 208 m
-        XCTAssertEqual(early.speak, "In 700 feet, turn left onto Oak Ave.")
+        let early = at(800)                 // departure already named this turn → no repeat heads-up
+        XCTAssertNil(early.speak)
         XCTAssertEqual(early.nextStepIndex, 1)
-        XCTAssertNil(at(820).speak)         // said once
         XCTAssertEqual(at(950).speak, "Turn left onto Oak Ave")
         XCTAssertEqual(at(1010).nextStepIndex, 2)
         // Off-route: needs 3 consecutive confident fixes; a fuzzy fix doesn't count.
@@ -310,5 +310,50 @@ final class SpokenTextTests: XCTestCase {
         // Leaves ordinary words alone.
         XCTAssertEqual(SpokenText.expand("Drive to the destination"), "Drive to the destination")
         XCTAssertEqual(SpokenText.expand("Head east"), "Head east")
+    }
+}
+
+final class GuidancePolicyTests: XCTestCase {
+    let steps = [NavStep(instruction: "Head north on State St", atM: 0, kind: .depart),
+                 NavStep(instruction: "Turn right onto Lake St", atM: 300, kind: .right),
+                 NavStep(instruction: "Turn left onto Wabash Ave", atM: 1200, kind: .left),
+                 NavStep(instruction: "Turn right onto Randolph St", atM: 1240, kind: .right),
+                 NavStep(instruction: "Arrive", atM: 2000, kind: .arrive)]
+
+    func testNoBurstAtStartAndClosePairsCombined() {
+        var g = GuidanceTracker(steps: steps, routeLengthM: 2000, metric: false)
+        var spoken: [String] = []
+        if let d = g.departurePrompt() { spoken.append(d) }
+        // Ride the whole route at 25 km/h (≈7 m/s), one fix per second.
+        var m = 0.0
+        while m <= 2000 {
+            if let s = g.update(match: RouteMatch(alongM: m, offsetM: 2), accuracyM: 5, speedKmh: 25).speak { spoken.append(s) }
+            m += 7
+        }
+        XCTAssertEqual(spoken, [
+            "Head north on State St, then in 1000 feet, turn right onto Lake St.",
+            "Turn right onto Lake St",
+            "In 700 feet, turn left onto Wabash Ave.",
+            "Turn left onto Wabash Ave, then turn right onto Randolph St",
+            "Your destination is 700 feet ahead.",
+            "You have arrived.",
+        ])
+        // Every maneuver is announced at most twice (heads-up + now), never in a burst at the start.
+        XCTAssertEqual(spoken.filter { $0.contains("Lake St") }.count, 2)
+        XCTAssertEqual(spoken.filter { $0.contains("Randolph") }.count, 1)
+    }
+
+    func testStepPositionsComeFromStepGeometry() {
+        // Straight 2 km line north; Apple says step 1 is 520 m but its geometry starts at 500 m.
+        let a = GeoPoint(lat: 41.88, lon: -87.63)
+        let b = GeoPoint(lat: 41.88 + 2000 / 111_132, lon: -87.63)
+        let path = RoutePath(points: [a, b])
+        let at500 = path.point(atDistance: 500)!, at1500 = path.point(atDistance: 1500)!
+        let steps = NavStep.fromRouteSteps([("", 0, a), ("Turn right onto X", 520, at500),
+                                            ("Turn left onto Y", 1000, at1500), ("Arrive", 480, b)], path: path)
+        XCTAssertEqual(steps.map(\.kind), [.right, .left, .arrive])
+        XCTAssertEqual(steps[0].atM, 500, accuracy: 2)
+        XCTAssertEqual(steps[1].atM, 1500, accuracy: 2)
+        XCTAssertEqual(steps[2].atM, path.lengthM, accuracy: 0.01)
     }
 }

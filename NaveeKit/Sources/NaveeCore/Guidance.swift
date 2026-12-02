@@ -66,6 +66,33 @@ public struct NavStep: Equatable, Codable {
         if out.last?.kind != .arrive { out.append(NavStep(instruction: "Arrive at your destination", atM: at, kind: .arrive)) }
         return out
     }
+
+    /// Better: place each maneuver where its step's own geometry starts on the route line. Summing Apple's
+    /// step lengths drifts from the polyline (rounding, a zero-length first step, curved approaches), which
+    /// makes prompts fire early. Falls back to the running sum when a step has no start point or it doesn't
+    /// land near the route.
+    public static func fromRouteSteps(_ steps: [(instruction: String, distanceM: Double, start: GeoPoint?)],
+                                      path: RoutePath) -> [NavStep] {
+        var out: [NavStep] = [], sum = 0.0, last = 0.0
+        for (i, s) in steps.enumerated() {
+            var at = sum
+            if let p = s.start, let m = path.match(p, hintM: last, behindM: 1, aheadM: max(300, (sum - last) * 2 + 300)),
+               m.offsetM < 40 {
+                at = m.alongM
+            }
+            at = max(at, last)
+            let text = s.instruction.trimmingCharactersInWhitespace()
+            if !text.isEmpty {
+                out.append(NavStep(instruction: text, atM: at, kind: ManeuverKind.classify(text, isLast: i == steps.count - 1 && i > 0)))
+            }
+            last = at
+            sum = at + s.distanceM
+        }
+        let end = path.lengthM > 0 ? path.lengthM : sum
+        if out.last?.kind != .arrive { out.append(NavStep(instruction: "Arrive at your destination", atM: end, kind: .arrive)) }
+        else { out[out.count - 1].atM = end }     // "you have arrived" belongs at the end of the line
+        return out
+    }
 }
 
 extension String {
@@ -135,6 +162,12 @@ public struct GuidanceTracker {
     private var nowDone = Set<Int>()
     private var offRouteCount = 0
     private var arrivedFlag = false
+    private var lastSpokeAtM = -Double.infinity
+
+    /// Two maneuvers closer than this are announced together ("Turn left, then turn right").
+    public var combineWithinM: Double = 70
+    /// No heads-up prompt within this distance of the previous prompt (avoids a burst of speech).
+    public var minGapM: Double = 50
 
     /// Off-route when this far from the line on `offRouteFixes` consecutive good fixes.
     public var offRouteM: Double = 35
@@ -145,12 +178,15 @@ public struct GuidanceTracker {
         nextIndex = steps.count > 1 ? 1 : 0
     }
 
-    /// The opening prompt ("Head north on Main St…, then in 0.3 mi turn left").
-    public func departurePrompt() -> String? {
+    /// The opening prompt ("Head north on Main St, then in 0.3 mi turn left"). It already names the first
+    /// maneuver, so that maneuver's heads-up is marked as said — only its "turn now" prompt follows.
+    public mutating func departurePrompt() -> String? {
         guard let first = steps.first else { return nil }
+        lastSpokeAtM = 0
         guard steps.count > 1 else { return first.instruction }
         let next = steps[1]
         let d = next.atM - first.atM
+        earlyDone.insert(1)
         if next.kind == .arrive { return "\(first.instruction). Your destination is \(NavDistance.spoken(d, metric: metric).lowercased().dropFirst(3)) ahead." }
         return "\(first.instruction), then \(NavDistance.spoken(d, metric: metric).lowercased()), \(lowerFirst(next.instruction))."
     }
@@ -180,12 +216,24 @@ public struct GuidanceTracker {
             } else if d <= now, !nowDone.contains(nextIndex), step.kind != .arrive {
                 nowDone.insert(nextIndex); earlyDone.insert(nextIndex)
                 speak = step.instruction
-            } else if d <= early, d > now * 1.5, !earlyDone.contains(nextIndex) {
+                // A second maneuver right after this one: say it now, there won't be time later.
+                let j = nextIndex + 1
+                if j < steps.count, steps[j].atM - step.atM < combineWithinM {
+                    earlyDone.insert(j)
+                    if steps[j].kind == .arrive {
+                        speak! += ", then you'll arrive at your destination"; nowDone.insert(j)
+                    } else {
+                        speak! += ", then \(lowerFirst(steps[j].instruction))"
+                        nowDone.insert(j)     // already said — don't repeat it a few seconds later
+                    }
+                }
+            } else if d <= early, d > now * 1.5, !earlyDone.contains(nextIndex), alongM - lastSpokeAtM >= minGapM {
                 earlyDone.insert(nextIndex)
                 speak = step.kind == .arrive
                     ? "Your destination is \(NavDistance.spoken(d, metric: metric).lowercased().dropFirst(3)) ahead."
                     : "\(NavDistance.spoken(d, metric: metric)), \(lowerFirst(step.instruction))."
             }
+            if speak != nil { lastSpokeAtM = alongM }
         }
         let next = min(nextIndex, max(0, steps.count - 1))
         return GuidanceUpdate(nextStepIndex: next,

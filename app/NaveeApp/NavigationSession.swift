@@ -236,7 +236,8 @@ final class NavigationSession: NSObject, ObservableObject {
         tick = t
 
         if let f = recomputeForecast(), let a = monitor.initial(f, nowS: 0) { present(a) }
-        if settings.voice, let s = tracker?.departurePrompt() { voice.say(s) }
+        let departure = tracker?.departurePrompt()   // always called: it marks the first turn as announced
+        if settings.voice, let s = departure { voice.say(s, interrupt: true) }
     }
 
     func end() {
@@ -304,7 +305,7 @@ final class NavigationSession: NSObject, ObservableObject {
         // Learn the rider's actual cruising speed (moving only), smoothed over ~a minute.
         if speedKmh > 6 { liveCruiseKmh = (liveCruiseKmh ?? speedKmh) * 0.98 + speedKmh * 0.02 }
 
-        if let s = u.speak, settings.voice { voice.say(s) }
+        if let s = u.speak, settings.voice { voice.say(s, interrupt: true) }
         if u.arrived, phase == .navigating {
             phase = .arrived
             tick?.invalidate(); tick = nil
@@ -425,7 +426,10 @@ final class VoiceGuide: NSObject, AVSpeechSynthesizerDelegate {
 
     override init() { super.init(); synth.delegate = self }
 
-    func say(_ text: String) {
+    /// `interrupt`: a fresh turn instruction cuts off whatever is still being said (at a word boundary), so
+    /// prompts never queue up and play late.
+    func say(_ text: String, interrupt: Bool = false) {
+        if interrupt, synth.isSpeaking { synth.stopSpeaking(at: .word) }
         let spoken = SpokenText.expand(text)
         audioQueue.async {
             let session = AVAudioSession.sharedInstance()
