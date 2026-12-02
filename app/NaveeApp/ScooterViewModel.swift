@@ -16,6 +16,12 @@ final class ScooterViewModel: ObservableObject {
     @Published var status: String = "Not connected"
     @Published var bluetoothOff = false
     @Published private(set) var mode: Mode = .idle
+    /// The app's display units. Its own preference (default: miles), so it never flips back to km/h when the
+    /// app is reinstalled or a scooter/demo reports metric. Changing the scooter's "Display units" setting
+    /// in the app updates this too.
+    @Published var useMetric: Bool = UserDefaults.standard.object(forKey: "units.metric") as? Bool ?? false {
+        didSet { UserDefaults.standard.set(useMetric, forKey: "units.metric") }
+    }
 
     private var ble: ScooterBLE?
     private var demo: DemoDriver?
@@ -92,6 +98,7 @@ final class ScooterViewModel: ObservableObject {
     }
 
     func apply(_ setting: ScooterSetting, value: Int) {
+        if setting.key == "display_units" { useMetric = value == 1 }
         switch mode {
         case .demo: demo?.apply(setting, value: value)
         case .real: ble?.apply(setting, value: value)

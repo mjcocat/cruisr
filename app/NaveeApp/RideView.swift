@@ -6,7 +6,7 @@ struct RideView: View {
     @EnvironmentObject var vm: ScooterViewModel
 
     private var r: Readings { vm.readings }
-    private var metric: Bool { r.metricUnits ?? true }
+    private var metric: Bool { vm.useMetric }
     private func km(_ v: Double?) -> String { Units.distance(v, metric: metric) ?? "—" }
     private func kmh(_ v: Double?) -> String { Units.speed(v, metric: metric, decimals: 0) ?? "—" }
 

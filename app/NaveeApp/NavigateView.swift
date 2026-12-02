@@ -42,12 +42,13 @@ struct NavigateView: View {
 
     // MARK: Search
 
-    private var searchHint: some View {
-        Section {
-            Label("Search for a place or address above", systemImage: "magnifyingglass").foregroundStyle(Theme.muted)
-        } footer: {
-            if vm.readings.batteryPercent == nil {
-                Text("Connect the scooter (or use demo mode) so the range check has a battery reading.")
+    /// Shown under the search bar before anything is typed. Deliberately not search-shaped.
+    @ViewBuilder private var searchHint: some View {
+        if vm.readings.batteryPercent == nil {
+            Section {
+                Label("Connect the scooter (or use demo mode) so the range check has a battery reading.",
+                      systemImage: "battery.0")
+                    .font(.footnote).foregroundStyle(Theme.muted)
             }
         }
     }
