@@ -9,6 +9,11 @@ import NaveeCore
 struct RideView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @StateObject private var loc = RideLocationManager()
+    // Follow-mode lets MapKit own the camera; we never write region ourselves (avoids
+    // "publishing changes from within view updates"). The initial value is just the fallback.
+    @State private var region = MKCoordinateRegion(
+        center: CLLocationCoordinate2D(latitude: 41.9742, longitude: -88.0407),
+        span: MKCoordinateSpan(latitudeDelta: 0.006, longitudeDelta: 0.006))
 
     private var r: Readings { vm.readings }
     private var metric: Bool { vm.useMetric }
@@ -28,7 +33,7 @@ struct RideView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Map(coordinateRegion: $loc.region,
+            Map(coordinateRegion: $region,
                 showsUserLocation: true,
                 userTrackingMode: .constant(.follow))
                 .ignoresSafeArea()
@@ -97,30 +102,17 @@ struct RideView: View {
     }
 }
 
-/// Minimal CoreLocation wrapper: asks for when-in-use permission and keeps a region centered on the
-/// phone. The Map follows the user dot once authorized; until then it shows this default region.
-@MainActor
-final class RideLocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
+/// Minimal CoreLocation wrapper: just requests when-in-use permission. The Map's follow mode does the
+/// actual centering on the user dot once authorized, so there's nothing to publish here.
+final class RideLocationManager: NSObject, ObservableObject {
     private let manager = CLLocationManager()
-    @Published var region = MKCoordinateRegion(
-        center: CLLocationCoordinate2D(latitude: 41.9742, longitude: -88.0407),
-        span: MKCoordinateSpan(latitudeDelta: 0.006, longitudeDelta: 0.006))
 
     override init() {
         super.init()
-        manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyBest
     }
 
     func start() {
         manager.requestWhenInUseAuthorization()
-        manager.startUpdatingLocation()
-    }
-
-    nonisolated func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
-        guard let c = locs.last?.coordinate else { return }
-        Task { @MainActor in
-            region = MKCoordinateRegion(center: c, span: region.span)
-        }
     }
 }
