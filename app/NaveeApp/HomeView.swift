@@ -43,9 +43,11 @@ struct HomeView: View {
             }
 
             if vm.isDemo {
-                Section("Demo") {
+                Section {
                     Toggle("Riding", isOn: Binding(get: { vm.demoRiding }, set: { vm.setDemoRiding($0) }))
                     Toggle("Charging", isOn: Binding(get: { vm.demoCharging }, set: { vm.setDemoCharging($0) }))
+                } header: {
+                    Text("Demo")
                 } footer: {
                     Text("Simulated scooter — drive the battery, speed and charging to see the app react.")
                 }
