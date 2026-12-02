@@ -14,10 +14,12 @@ final class DemoDriver: SessionDelegate {
 
     var onState: ((SessionState) -> Void)?
     var onReadings: ((Readings) -> Void)?
+    var onChange: ((ChangeOutcome) -> Void)?
+    var onPin: (([Int]?) -> Void)?
 
     init() {
         loop = LoopbackTransport(scooter: scooter)
-        session = Session(transport: loop, key: OwnerKey(bytes: Self.identity))
+        session = Session(transport: loop, key: OwnerKey(bytes: Self.identity), modelID: Self.modelID)
         loop.session = session
         session.delegate = self
     }
@@ -38,8 +40,13 @@ final class DemoDriver: SessionDelegate {
         session.receive(scooter.rideFrame())   // live speed/trip
     }
 
-    func setLocked(_ locked: Bool) { session.setLocked(locked); loop.pump() }
-    func apply(_ setting: ScooterSetting, value: Int) { session.apply(setting, value: value); loop.pump() }
+    /// Goes through the same gate as a real scooter; returns why it wasn't sent, if it wasn't.
+    func setLocked(_ locked: Bool) -> ChangeRefusal? { defer { loop.pump() }; return session.setLocked(locked) }
+    func apply(_ setting: ScooterSetting, value: Int) -> ChangeRefusal? { defer { loop.pump() }; return session.change(setting, to: value) }
+    func setPin(_ digits: [Int]) -> ChangeRefusal? { defer { loop.pump() }; return session.setPin(digits) }
+    func clearPin() -> ChangeRefusal? { defer { loop.pump() }; return session.clearPin() }
+    func revealPin() { session.revealPin(); loop.pump() }
+    func release() -> ChangeRefusal? { defer { loop.pump() }; return session.release() }
 
     // Demo-only toggles exposed in the UI.
     var isRiding: Bool { scooter.demo.riding }
@@ -49,4 +56,6 @@ final class DemoDriver: SessionDelegate {
 
     func session(_ session: Session, didChangeState state: SessionState) { onState?(state) }
     func session(_ session: Session, didUpdate readings: Readings) { onReadings?(readings) }
+    func session(_ session: Session, didFinish change: ChangeOutcome) { onChange?(change) }
+    func session(_ session: Session, didRevealPin digits: [Int]?) { onPin?(digits) }
 }

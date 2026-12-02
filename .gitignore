@@ -7,3 +7,6 @@ DerivedData/
 # keep NaveeApp.xcodeproj tracked; ignore only its per-user state
 *.xcodeproj/xcuserdata/
 *.xcodeproj/project.xcworkspace/xcuserdata/
+
+# local build scratch
+/build/

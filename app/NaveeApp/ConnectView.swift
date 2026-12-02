@@ -5,15 +5,19 @@ import NaveeCore
 /// routes in the README (newkey / from user ID / sniffed frame / one-time Android capture).
 struct ConnectView: View {
     @EnvironmentObject var vm: ScooterViewModel
-    @State private var scanning = false
+    @State private var confirmEditKey = false
 
     var body: some View {
         Form {
             Section {
-                VStack(spacing: 8) {
-                    Image(systemName: "bolt.fill")
-                        .font(.system(size: 44)).foregroundStyle(.tint)
-                    Text("NaveeApp").font(.title2).fontWeight(.semibold)
+                VStack(spacing: 10) {
+                    Image("CruisrMark")
+                        .resizable().scaledToFit()
+                        .frame(width: 76, height: 76)
+                        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous)
+                            .strokeBorder(Theme.outline.opacity(0.6)))
+                    Text("Cruisr").font(.title2).fontWeight(.semibold)
                     Text("Control your NAVEE scooter").font(.callout).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -22,11 +26,28 @@ struct ConnectView: View {
             }
 
             Section {
-                TextField("12-hex owner identity, e.g. 886B33AF01C2", text: $vm.ownerKeyHex)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .font(.system(.body, design: .monospaced))
-                if let key = vm.ownerKey {
+                if vm.ownerKeyLocked, let key = vm.ownerKey {
+                    // Set and used to connect: shown read-only so it can't be changed by accident.
+                    HStack {
+                        Label {
+                            Text("••••••••" + String(key.hex.suffix(4)))
+                                .font(.system(.body, design: .monospaced))
+                        } icon: {
+                            Image(systemName: "lock.fill").foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Change…") { confirmEditKey = true }
+                            .font(.footnote)
+                    }
+                } else {
+                    TextField("12-hex owner identity, e.g. 886B33AF01C2", text: $vm.ownerKeyHex)
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
+                        .font(.system(.body, design: .monospaced))
+                }
+                if vm.ownerKeyLocked {
+                    EmptyView()
+                } else if let key = vm.ownerKey {
                     Label("Valid key: \(key.hex)", systemImage: "checkmark.circle")
                         .foregroundStyle(.green).font(.footnote)
                 } else if !vm.ownerKeyHex.isEmpty {
@@ -41,14 +62,45 @@ struct ConnectView: View {
                 }
             } header: {
                 Text("Owner key")
+            } footer: {
+                if vm.ownerKeyLocked {
+                    Text("Locked because your scooter accepts this key. You'd only change it after a factory reset or re-adding the scooter in the NAVEE app.")
+                }
+            }
+
+            if !vm.savedScooters.isEmpty {
+                Section {
+                    ForEach(vm.savedScooters) { s in
+                        Button { vm.reconnect(s) } label: {
+                            HStack {
+                                VStack(alignment: .leading) {
+                                    Text(s.name)
+                                    Text("Serial ending \(String(s.serial.suffix(4)))").font(.caption).foregroundStyle(.secondary)
+                                }
+                                Spacer()
+                                Image(systemName: "arrow.clockwise.circle").foregroundStyle(.tint)
+                            }
+                        }
+                        .disabled(vm.ownerKey == nil)
+                        .swipeActions { Button("Forget", role: .destructive) { vm.forget(s) } }
+                    }
+                } header: {
+                    Text("Your scooters")
+                } footer: {
+                    Text("Reconnects without scanning, and keeps trying until the scooter is in range. "
+                         + "A saved scooter must show the same serial after connecting, or nothing is sent.")
+                }
             }
 
             Section {
                 Button {
-                    scanning = true
-                    vm.startScan()
+                    if vm.isScanning { vm.stopScan() } else { vm.startScan() }
                 } label: {
-                    Label(scanning ? "Scanning…" : "Scan for scooters", systemImage: "dot.radiowaves.left.and.right")
+                    HStack {
+                        Label(vm.isScanning ? "Scanning… (tap to stop)" : "Scan for scooters",
+                              systemImage: "dot.radiowaves.left.and.right")
+                        if vm.isScanning { Spacer(); ProgressView() }
+                    }
                 }
                 .disabled(vm.ownerKey == nil)
             } footer: {
@@ -79,13 +131,19 @@ struct ConnectView: View {
                         Button { vm.connect(d) } label: {
                             HStack {
                                 VStack(alignment: .leading) {
-                                    Text(d.modelName)
-                                    if let ad = d.advertisement {
-                                        Text("model \(ad.productID)").font(.caption).foregroundStyle(.secondary)
+                                    Text(vm.saved(d)?.name ?? d.modelName)
+                                    if vm.saved(d) != nil {
+                                        Text(d.alreadyConnected ? "Saved · already connected to this phone" : "Saved")
+                                            .font(.caption).foregroundStyle(Theme.ok)
+                                    } else if d.alreadyConnected {
+                                        Text("Already connected to this phone (the NAVEE app may have it)")
+                                            .font(.caption).foregroundStyle(.secondary)
+                                    } else if let ad = d.advertisement {
+                                        Text("model \(ad.productID) · not saved").font(.caption).foregroundStyle(.secondary)
                                     }
                                 }
                                 Spacer()
-                                SignalBars(rssi: d.rssi)
+                                if !d.alreadyConnected { SignalBars(rssi: d.rssi) }
                             }
                         }
                     }
@@ -93,6 +151,25 @@ struct ConnectView: View {
             }
         }
         .navigationTitle("Connect")
+        .confirmationDialog("Change the owner key?", isPresented: $confirmEditKey, titleVisibility: .visible) {
+            Button("Change owner key", role: .destructive) { vm.editingOwnerKey = true }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Your saved scooters only accept the current key. A different key won't connect to them unless "
+                 + "they were reset or re-added with it.")
+        }
+        .confirmationDialog(
+            "Offer your owner key to this scooter?",
+            isPresented: Binding(get: { vm.confirmTarget != nil }, set: { if !$0 { vm.confirmTarget = nil } }),
+            titleVisibility: .visible,
+            presenting: vm.confirmTarget
+        ) { d in
+            Button("Connect to \(d.modelName)") { vm.confirmConnect(d) }
+            Button("Cancel", role: .cancel) { vm.confirmTarget = nil }
+        } message: { d in
+            Text("\(d.modelName) isn't one of your saved scooters. If it has no owner yet (new, or released), it "
+                 + "will take this key as its owner. Only continue if it's yours and it's the one in front of you.")
+        }
     }
 }
 

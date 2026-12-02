@@ -1,9 +1,10 @@
 // Writable scooter settings, ported from Volt's ScooterCommands + WireCommands (JJRicks/volt, MIT).
 //
-// IMPORTANT: except `lock`, these write commands are NOT yet verified on real NAVEE hardware. They reproduce
-// the opcodes, selectors and value domains Volt uses for the UT5 MAX, and the two models the owner has
-// (UT5 MAX 25382, ST3 Pro 23452). Each is strictly range-checked before it can be sent. Treat `verified ==
-// false` controls as "should work, test one at a time." The in-app demo (FakeScooter) exercises them fully.
+// Which controls each model gets, how sure we are of each, and what must be true before one is sent all come
+// from Volt's per-model rules (ModelRegistry / CapabilityResolver), exported in Volt's controls parity file
+// (NaveeKit/Tests/NaveeCoreTests/Parity/controls-trim.json; ParityTests checks the frames and domains).
+// Only the owner's two models are mapped (UT5 MAX 25382, ST3 Pro 23452). A model we haven't mapped gets
+// readings and Lock only, never another model's controls.
 //
 // Wire forms (from WireCommands.java):
 //   scalar(cmd, v)              -> [cmd][v]
@@ -14,12 +15,85 @@ public enum SettingKind: Equatable {
     case toggle                 // off/on
     case choice([SettingOption]) // pick one of a fixed list
     case speedCap(min: Int, max: Int) // 0 = off, else min...max km/h with enable bit
+    case level(min: Int, max: Int)    // a plain km/h value, min...max (start speed)
+    case ambient                      // ST3 Pro ambient light: 0 = off, 1...15 = animation x color (AmbientLight)
+}
+
+/// The ST3 Pro's ambient (deck) light, from a capture of the official app (Dec 2026), not Volt.
+/// Write: 0x5E [code]. 0 turns it off; 1...15 turns it on with that style. Read back at 0x70 byte 10:
+/// bit 4 = on, low nibble = the style (kept while off). Codes run color-major, code = color * 3 + slot + 1, with
+/// slots Always On / Breathing / Flowing. The app offers Always On in the four solid colors only, Breathing and
+/// Flowing in those plus rainbow, and Marquee in rainbow only — which takes the spare rainbow/Always On code, 13.
+public enum AmbientLight {
+    public static let animations = ["Always On", "Breathing", "Flowing", "Marquee"]
+    public static let colors = ["Red", "Green", "Blue", "Purple", "Rainbow"]
+    public static let rainbow = 4, marquee = 3
+    static let marqueeCode = 13
+
+    /// The colors the official app offers with an animation.
+    public static func colors(for animation: Int) -> [Int] {
+        switch animation {
+        case 0: return [0, 1, 2, 3]
+        case marquee: return [rainbow]
+        default: return [0, 1, 2, 3, rainbow]
+        }
+    }
+
+    /// The code for a choice, kept to combinations the app offers: Marquee is always rainbow, and Always On with
+    /// rainbow falls back to blue.
+    public static func code(color: Int, animation: Int) -> Int {
+        if animation == marquee { return marqueeCode }
+        let c = colors(for: animation).contains(color) ? color : 2
+        return c * 3 + animation + 1
+    }
+    public static func animation(of code: Int) -> Int { code == marqueeCode ? marquee : (code - 1) % 3 }
+    public static func color(of code: Int) -> Int { code == marqueeCode ? rainbow : (code - 1) / 3 }
+    /// The style the scooter last used, for turning it back on (falls back to Rainbow / Flowing).
+    public static func isValidStyle(_ code: Int) -> Bool { (1...15).contains(code) }
 }
 
 public struct SettingOption: Equatable {
     public let label: String
     public let value: Int
     public init(_ label: String, _ value: Int) { self.label = label; self.value = value }
+}
+
+
+/// How sure we are that a control works on a given model.
+public enum Evidence: String, Equatable {
+    /// Confirmed on this model's hardware by Volt (Android) or by us.
+    case confirmed
+    /// The official NAVEE app sends this for this model, but no one has confirmed it on hardware yet.
+    case official
+    /// The official app hides it for this model; Volt offers it only as an experiment. Hidden by default.
+    case experimental
+}
+
+/// What must be true before a change is sent (Volt's CapabilityResolver preconditions).
+public struct Gate: OptionSet, Equatable {
+    public let rawValue: Int
+    public init(rawValue: Int) { self.rawValue = rawValue }
+    /// A status (0x70) reply no older than `Session.statusMaxAgeMs`.
+    public static let freshStatus = Gate(rawValue: 1)
+    /// A motion report (0x90/0x92) within `Session.motionMaxAgeMs` showing 0 km/h.
+    public static let stationary = Gate(rawValue: 2)
+    /// The scooter reports itself unlocked.
+    public static let unlocked = Gate(rawValue: 4)
+    /// Firmware versions have been read (the official app checks them first for these controls).
+    public static let firmwareRead = Gate(rawValue: 8)
+    /// The handlebar PIN is set and turned on (read with 0x7A). Proximity unlock needs it.
+    public static let pinEnabled = Gate(rawValue: 16)
+}
+
+/// One model's rule for one control.
+public struct ModelRule: Equatable {
+    public let evidence: Evidence
+    public let gate: Gate
+    /// A model-specific value list, when it differs from the control's default.
+    public let kind: SettingKind?
+    public init(_ evidence: Evidence, _ gate: Gate, kind: SettingKind? = nil) {
+        self.evidence = evidence; self.gate = gate; self.kind = kind
+    }
 }
 
 public struct ScooterSetting: Equatable {
@@ -30,20 +104,32 @@ public struct ScooterSetting: Equatable {
     public let key: String
     public let label: String
     public let group: Group
+    /// The default value list; a model rule can replace it (`kind(for:)`).
     public let kind: SettingKind
     public let wire: Wire
-    /// Which owner models expose this control (by advertised model ID).
-    public let models: Set<Int>
-    /// true only where the command is confirmed against a real scooter (today: lock).
-    public let verified: Bool
-    /// The Readings keypath name this setting reads back from, for showing current state (nil if not parsed).
+    /// Per advertised model ID: evidence, preconditions and any model-specific values. No entry = not offered.
+    public let rules: [Int: ModelRule]
+    /// The Readings keypath name this setting reads back from, for showing current state and confirming a
+    /// change (nil if not parsed).
     public let readback: String?
 
     static let UT5 = 25382, ST3 = 23452
 
-    /// Build the wire frame for a value, or throw if the value is outside the setting's domain.
-    public func frame(_ value: Int) throws -> [UInt8] {
-        guard allows(value) else { throw ProtocolError.invalid("\(value) is outside \(key)'s allowed range") }
+    public func rule(for modelID: Int) -> ModelRule? {
+        if let r = rules[modelID] { return r }
+        // An unmapped model gets Lock only, with the strictest preconditions.
+        return key == "lock" ? ModelRule(.official, [.freshStatus, .stationary]) : nil
+    }
+
+    public func kind(for modelID: Int) -> SettingKind { rule(for: modelID)?.kind ?? kind }
+    public func evidence(for modelID: Int) -> Evidence? { rule(for: modelID)?.evidence }
+    public func isConfirmed(for modelID: Int) -> Bool { evidence(for: modelID) == .confirmed }
+    public func supports(modelID: Int) -> Bool { rule(for: modelID) != nil }
+
+    /// Build the wire frame for a value, or throw if the value is outside the setting's domain for this model.
+    /// Without a model, the default domain applies.
+    public func frame(_ value: Int, modelID: Int? = nil) throws -> [UInt8] {
+        guard allows(value, modelID: modelID) else { throw ProtocolError.invalid("\(value) is outside \(key)'s allowed range") }
         switch wire {
         case .scalar(let cmd):
             return try NaveeProtocol.settingWrite(cmd, [UInt8(value & 0xFF)])
@@ -58,76 +144,146 @@ public struct ScooterSetting: Equatable {
         }
     }
 
-    public func allows(_ value: Int) -> Bool {
-        switch kind {
+    public func allows(_ value: Int, modelID: Int? = nil) -> Bool {
+        switch modelID.map(kind(for:)) ?? kind {
         case .toggle: return value == 0 || value == 1
         case .choice(let options): return options.contains { $0.value == value }
         case .speedCap(let lo, let hi): return value == 0 || (value >= lo && value <= hi)
+        case .level(let lo, let hi): return value >= lo && value <= hi
+        case .ambient: return (0...15).contains(value)
         }
     }
-
-    public func supports(modelID: Int) -> Bool { models.contains(modelID) }
 }
 
 public enum SettingsCatalog {
-    private static let both: Set<Int> = [ScooterSetting.UT5, ScooterSetting.ST3]
+    private static let UT5 = ScooterSetting.UT5, ST3 = ScooterSetting.ST3
+    private static let parked: Gate = [.freshStatus, .stationary]
 
-    /// The curated, model-appropriate set. Order is display order within groups.
+    /// Order is display order within groups. Rules follow Volt's export for a US unit of each model.
     public static let all: [ScooterSetting] = [
-        ScooterSetting(key: "lock", label: "Lock", group: .security, kind: .toggle,
-                       wire: .scalar(Command.lock), models: both, verified: true, readback: "locked"),
+        // Lock: confirmed on our UT5 MAX; the ST3 Pro shares the same command (Volt's shared contract).
+        ScooterSetting(key: "lock", label: "Lock", group: .security, kind: .toggle, wire: .scalar(Command.lock),
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, parked)],
+                       readback: "locked"),
+        // Proximity unlock: 0x61 [0/1], read back at 0x70 byte 13 bit 0. The scooter needs a handlebar PIN set and
+        // turned on first, and some NAVEE scooters restart Bluetooth right after this change (Volt's
+        // ProximityFollowUp), so the confirmation can arrive after an automatic reconnect.
         ScooterSetting(key: "proximity_key", label: "Proximity unlock", group: .security, kind: .toggle,
-                       wire: .scalar(Command.proximityKey), models: both, verified: false, readback: "proximityKeyRaw"),
+                       wire: .scalar(Command.proximityKey),
+                       rules: [UT5: .init(.official, [.freshStatus, .stationary, .pinEnabled]),
+                               ST3: .init(.official, [.freshStatus, .stationary, .firmwareRead, .pinEnabled])],
+                       readback: "proximityKeyRaw"),
 
-        ScooterSetting(key: "cruise_control", label: "Cruise control", group: .ride, kind: .toggle,
-                       wire: .scalar(0x52), models: both, verified: false, readback: "cruiseControlRaw"),
-        ScooterSetting(key: "traction_control", label: "Traction control", group: .ride, kind: .toggle,
-                       wire: .scalar(0x5f), models: both, verified: false, readback: "tractionControlRaw"),
+        ScooterSetting(key: "cruise_control", label: "Cruise control", group: .ride, kind: .toggle, wire: .scalar(0x52),
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, [.freshStatus, .stationary, .unlocked])],
+                       readback: "cruiseControlRaw"),
+        ScooterSetting(key: "traction_control", label: "Traction control", group: .ride, kind: .toggle, wire: .scalar(0x5f),
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, parked)],
+                       readback: "tractionControlRaw"),
         ScooterSetting(key: "energy_recovery", label: "Energy recovery", group: .ride,
                        kind: .choice([.init("Off", 0), .init("Low", 30), .init("Medium", 60), .init("High", 90)]),
-                       wire: .scalar(0x53), models: both, verified: false, readback: "energyRecoveryRaw"),
+                       wire: .scalar(0x53),
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, [.freshStatus, .stationary, .unlocked])],
+                       readback: "energyRecoveryRaw"),
         ScooterSetting(key: "acceleration", label: "Acceleration", group: .ride,
-                       kind: .choice([.init("Eco", 3), .init("Turbo", 5)]),
-                       wire: .scalar(0x58), models: [ScooterSetting.UT5], verified: false, readback: nil),
+                       kind: .choice([.init("Eco", 3), .init("Turbo", 5)]), wire: .scalar(0x58),
+                       rules: [UT5: .init(.experimental, parked), ST3: .init(.official, parked)],
+                       readback: nil),
         ScooterSetting(key: "maximum_speed", label: "Top speed", group: .ride,
                        kind: .choice([.init("25 km/h", 25), .init("32 km/h", 32), .init("40 km/h", 40), .init("50 km/h", 50)]),
-                       wire: .selector(0x6e, 1), models: [ScooterSetting.UT5], verified: false, readback: "maxSpeedRaw"),
+                       wire: .selector(0x6e, 1),
+                       rules: [UT5: .init(.confirmed, parked),
+                               // The 2.2.0 app offers these presets for the ST3 Pro (PID 2345). A region cap in the
+                               // controller firmware still bounds the top speed (22 km/h on DE units); on a US unit
+                               // the higher presets apply. Raising past the firmware cap is ignored (see docs).
+                               ST3: .init(.official, [.freshStatus, .stationary, .firmwareRead],
+                                          kind: .choice([.init("25 km/h", 25), .init("30 km/h", 30),
+                                                         .init("35 km/h", 35), .init("40 km/h", 40)]))],
+                       readback: "maxSpeedRaw"),
+        // Start speed (kick-start threshold): the motor engages only once the scooter is pushed to this speed.
+        // 0 = zero-start. 0x6a [0...5 km/h], read back at 0x70 byte 19. The official app shows it as 0-3 mph.
+        ScooterSetting(key: "start_speed", label: "Start speed", group: .ride, kind: .level(min: 0, max: 5),
+                       wire: .scalar(0x6a),
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, [.freshStatus, .stationary, .firmwareRead])],
+                       readback: "startSpeedRaw"),
+        // The official app hides the overall limit on both models; Volt offers it as an experiment.
         ScooterSetting(key: "speed_limit", label: "Overall speed limit", group: .ride,
-                       kind: .speedCap(min: 8, max: 32),
-                       wire: .speedCap(0x6b, -1), models: both, verified: false, readback: "speedLimitRaw"),
-        // Per-mode (D/Drive) cap. The official app stops at 20 km/h; we allow up to the overall-limit
-        // ceiling (32) so the mode can run faster. It can never exceed the overall speed_limit or the
-        // region lock — a per-mode cap only reduces speed within those — so raising the slider is safe.
-        // Firmware may still reject a value above its own range; the setting is unverified.
+                       kind: .speedCap(min: 8, max: 32), wire: .speedCap(0x6b, -1),
+                       rules: [UT5: .init(.experimental, parked),
+                               ST3: .init(.experimental, [.freshStatus, .stationary, .unlocked])],
+                       readback: "speedLimitRaw"),
+        // Per-mode (D/Drive) cap. Experimental on both: the official app hides it on the UT5 MAX, and Volt has
+        // no mapping for the ST3 Pro at all, so there it's the UT5 MAX's command, tried as an experiment. The
+        // official app stops at 20 km/h; we allow up to the overall-limit ceiling (32). A per-mode cap only
+        // lowers speed within the overall limit and region lock; the firmware may still reject a value above its
+        // own range.
         ScooterSetting(key: "drive_speed_limit", label: "Drive-mode speed limit", group: .ride,
-                       kind: .speedCap(min: 5, max: 32),
-                       wire: .speedCap(0x6e, 3), models: both, verified: false, readback: "driveSpeedLimitRaw"),
+                       kind: .speedCap(min: 5, max: 32), wire: .speedCap(0x6e, 3),
+                       rules: [UT5: .init(.experimental, parked), ST3: .init(.experimental, parked)],
+                       readback: "driveSpeedLimitRaw"),
 
+        // The official app hides the charge limit on the ST3 Pro.
         ScooterSetting(key: "charge_limit", label: "Charge limit", group: .battery,
                        kind: .choice([.init("80%", 80), .init("85%", 85), .init("90%", 90), .init("95%", 95), .init("100%", 100)]),
-                       wire: .selector(0x6f, 4), models: both, verified: false, readback: "chargeLimitPercent"),
+                       wire: .selector(0x6f, 4),
+                       rules: [UT5: .init(.confirmed, parked)],
+                       readback: "chargeLimitPercent"),
 
-        ScooterSetting(key: "turn_sound", label: "Turn signal sound", group: .lightsSound, kind: .toggle,
-                       wire: .scalar(0x60), models: both, verified: false, readback: "turnSoundRaw"),
+        // Volt keeps the key "headlight" for 0x54, but the official app's DeviceLightType for it is the tail light
+        // (read back at 0x70 byte 4), so that's what we call it.
+        ScooterSetting(key: "headlight", label: "Tail light", group: .lightsSound, kind: .toggle, wire: .scalar(0x54),
+                       rules: [UT5: .init(.confirmed, [.freshStatus]), ST3: .init(.official, [.freshStatus, .unlocked])],
+                       readback: "tailLightRaw"),
+        // Light sensor: the headlight switches on by itself in the dark. 0x57, read back at 0x70 byte 8.
+        ScooterSetting(key: "auto_sensor", label: "Auto-sensing headlight", group: .lightsSound, kind: .toggle, wire: .scalar(0x57),
+                       rules: [UT5: .init(.confirmed, [.freshStatus]), ST3: .init(.official, [.freshStatus, .unlocked])],
+                       readback: "autoSensorRaw"),
+        // Captured from the official app on an ST3 Pro; Volt has no mapping. Needs the headlight on to light up.
+        ScooterSetting(key: "ambient_light", label: "Ambient light", group: .lightsSound, kind: .ambient,
+                       wire: .scalar(0x5e), rules: [ST3: .init(.official, [.freshStatus])],
+                       readback: "ambientLightRaw"),
+        ScooterSetting(key: "turn_sound", label: "Turn signal sound", group: .lightsSound, kind: .toggle, wire: .scalar(0x60),
+                       rules: [UT5: .init(.confirmed, [.freshStatus]), ST3: .init(.confirmed, [.freshStatus, .unlocked])],
+                       readback: "turnSoundRaw"),
 
         ScooterSetting(key: "display_units", label: "Display units", group: .preferences,
-                       kind: .choice([.init("Miles / mph", 0), .init("Kilometers / km/h", 1)]),
-                       wire: .scalar(0x55), models: both, verified: false, readback: "metricUnits"),
+                       kind: .choice([.init("Miles / mph", 0), .init("Kilometers / km/h", 1)]), wire: .scalar(0x55),
+                       rules: [UT5: .init(.confirmed, [.freshStatus]), ST3: .init(.confirmed, [.freshStatus])],
+                       readback: "metricUnits"),
         ScooterSetting(key: "range_algorithm", label: "Range estimate", group: .preferences,
                        kind: .choice([.init("Theoretical", 0), .init("Actual riding", 1), .init("D-mode", 2),
                                       .init("Sport", 3), .init("Eco", 4)]),
-                       wire: .scalar(0x56), models: both, verified: false, readback: "rangeAlgorithmRaw"),
+                       wire: .scalar(0x56),
+                       rules: [UT5: .init(.confirmed, [.freshStatus]),
+                               // The ST3 Pro has no "actual riding" estimate (Volt's range_algorithm.oem).
+                               ST3: .init(.confirmed, [.freshStatus],
+                                          kind: .choice([.init("Theoretical", 0), .init("D-mode", 2),
+                                                         .init("Sport", 3), .init("Eco", 4)]))],
+                       readback: "rangeAlgorithmRaw"),
+        // Not here on purpose: the PIN (its own guarded screen), release, firmware. Ambient lights: Volt has no
+        // mapping for the ST3 Pro or UT5 MAX yet, so they wait for a capture from the official app.
     ]
 
-    public static func forModel(_ modelID: Int) -> [ScooterSetting] {
-        // Unknown model: show the UT5 baseline so the UI is still useful.
-        let id = all.contains(where: { $0.supports(modelID: modelID) }) ? modelID : ScooterSetting.UT5
-        return all.filter { $0.supports(modelID: id) }
+    public static func setting(_ key: String) -> ScooterSetting? { all.first { $0.key == key } }
+
+    /// Experiments we run that Volt has no mapping for on that model (ParityTests allows exactly these).
+    /// The ST3 Pro drive-mode cap uses the UT5 MAX's command; untested on an ST3 Pro.
+    public static let unmappedExperiments: [String: Set<Int>] = ["drive_speed_limit": [ST3]]
+
+    /// Controls we took from our own captures of the official app, which Volt's export doesn't know at all.
+    public static let fromOwnCaptures: Set<String> = ["ambient_light"]
+
+    /// The controls offered for a model. Experimental ones only when asked for.
+    public static func forModel(_ modelID: Int, includeExperimental: Bool = false) -> [ScooterSetting] {
+        all.filter { s in
+            guard let r = s.rule(for: modelID) else { return false }
+            return includeExperimental || r.evidence != .experimental
+        }
     }
 
-    public static func grouped(_ modelID: Int) -> [(ScooterSetting.Group, [ScooterSetting])] {
+    public static func grouped(_ modelID: Int, includeExperimental: Bool = false) -> [(ScooterSetting.Group, [ScooterSetting])] {
         let order: [ScooterSetting.Group] = [.security, .ride, .battery, .lightsSound, .preferences]
-        let settings = forModel(modelID)
+        let settings = forModel(modelID, includeExperimental: includeExperimental)
         return order.compactMap { g in
             let items = settings.filter { $0.group == g }
             return items.isEmpty ? nil : (g, items)

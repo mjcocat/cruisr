@@ -129,7 +129,7 @@ public enum NaveeProtocol {
     /// The opcodes the writable-settings layer (Settings.swift) is allowed to send. Deliberately excludes
     /// release (0x50), firmware/reset, PIN (0x63/0x7a) and anything sensitive — those are not reachable here.
     static let settingCommands: Set<UInt8> = [
-        0x51, 0x52, 0x53, 0x55, 0x56, 0x58, 0x5f, 0x60, 0x61, 0x6b, 0x6e, 0x6f,
+        0x51, 0x52, 0x53, 0x54, 0x55, 0x56, 0x57, 0x58, 0x5e, 0x5f, 0x60, 0x61, 0x6a, 0x6b, 0x6e, 0x6f,
     ]
 
     /// Frame a validated settings write. The Settings catalog is the source of truth for value domains; this
@@ -138,6 +138,36 @@ public enum NaveeProtocol {
         try require(settingCommands.contains(cmd), "0x\(Hex.encode([cmd])) is not a settings opcode")
         try require(payload.count >= 1 && payload.count <= 4, "Settings payload must be 1–4 bytes")
         return encode(cmd: cmd, data: payload, lengthPresent: true, flag: 0)
+    }
+
+    // MARK: Handlebar PIN (0x63)
+    //
+    // Deliberately NOT in settingCommands: the PIN is built only here, by these two functions, so a generic
+    // settings write can never touch it. From the official app's DevicePasswordActivity: set = [0x63][01 01 d0
+    // d1 d2 d3] with four raw digit bytes 0-9; off = [0x63][00 00 00 00 00 00].
+    static let pinOpcode: UInt8 = 0x63
+
+    /// A "set 4-digit handlebar PIN" frame. `digits` must be exactly four bytes, each 0...9.
+    public static func setPin(_ digits: [UInt8]) throws -> [UInt8] {
+        try require(digits.count == 4 && digits.allSatisfy { $0 <= 9 }, "A handlebar PIN is four digits, each 0-9")
+        return encode(cmd: pinOpcode, data: [1, 1] + digits, lengthPresent: true, flag: 0)
+    }
+
+    /// A "turn the handlebar PIN lock off" frame.
+    public static func clearPin() -> [UInt8] {
+        encode(cmd: pinOpcode, data: [0, 0, 0, 0, 0, 0], lengthPresent: true, flag: 0)
+    }
+
+    // MARK: Release / unbind (0x50)
+    //
+    // Also deliberately OFF settingCommands and refused by the generic writer. The official app sends this
+    // (k(80, 1) = [0x50][01]) after its cloud unbind; it clears the scooter's stored owner so another app or a
+    // new key can claim it. Built only here and sent only by Session.release.
+    static let releaseOpcode: UInt8 = 0x50
+
+    /// A "release / unbind this scooter" frame: clears the scooter's owner so it will adopt the next key offered.
+    public static func release() -> [UInt8] {
+        encode(cmd: releaseOpcode, data: [1], lengthPresent: true, flag: 0)
     }
 
     static func encode(cmd: UInt8, data: [UInt8], lengthPresent: Bool, flag: UInt8) -> [UInt8] {

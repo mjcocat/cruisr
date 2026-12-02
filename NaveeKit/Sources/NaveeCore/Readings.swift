@@ -38,6 +38,17 @@ public struct Readings: Equatable {
     public var maxSpeedRaw: Int?
     public var speedLimitRaw: Int?
     public var driveSpeedLimitRaw: Int?
+    public var tailLightRaw: Int?
+    public var autoSensorRaw: Int?
+    public var startSpeedRaw: Int?
+    /// Ambient light: 0 when off, else the style code 1...15 (AmbientLight).
+    public var ambientLightRaw: Int?
+    /// The ambient style the scooter holds, even while the light is off.
+    public var ambientStyleRaw: Int?
+    /// Handlebar PIN state from an explicit 0x7A read. The digits are never kept here.
+    public var pinEnabled: Bool?
+    /// True when the scooter holds four valid digits (a PIN has been set at some point).
+    public var pinConfigured: Bool?
 
     /// Current value for a setting key, for the control UI (nil if not reported). Mirrors Settings.readback.
     public func value(forReadback key: String?) -> Int? {
@@ -54,6 +65,10 @@ public struct Readings: Equatable {
         case "maxSpeedRaw": return maxSpeedRaw
         case "speedLimitRaw": return speedLimitRaw
         case "driveSpeedLimitRaw": return driveSpeedLimitRaw
+        case "tailLightRaw": return tailLightRaw
+        case "autoSensorRaw": return autoSensorRaw
+        case "startSpeedRaw": return startSpeedRaw
+        case "ambientLightRaw": return ambientLightRaw
         default: return nil
         }
     }
@@ -103,6 +118,7 @@ public final class ReadingStore {
         case Command.readBattery: battery(d, nowMs)
         case Command.readFirmware: firmware(d, nowMs)
         case Command.readSerial: serial(d, nowMs)
+        case Command.readPin: pinState(d, nowMs)
         case Command.readBatteryExtra: signStates(d, nowMs)
         case Command.pushHome: home(d, nowMs)
         case Command.pushRideV0: ride(d, expanded: false, nowMs)
@@ -144,7 +160,14 @@ public final class ReadingStore {
         if has(d, 7, 1), fresh("units", t) { readings.metricUnits = d[7] == 1 ? true : (d[7] == 0 ? false : nil) }
         if !homeMode, has(d, 1, 1), fresh("mode", t) { readings.drivingModeRaw = Int(d[1]) }
         if has(d, 31, 1), d[31] <= 100, fresh("chargeLimit", t) { readings.chargeLimitPercent = Int(d[31]) }
-        if has(d, 13, 1), fresh("proximity", t) { readings.proximityKeyRaw = Int(d[13]) }
+        if has(d, 13, 1), fresh("proximity", t) { readings.proximityKeyRaw = Int(d[13] & 0x01) }   // bit 0 (Volt)
+        if has(d, 4, 1), fresh("tailLight", t) { readings.tailLightRaw = Int(d[4]) }
+        if has(d, 8, 1), fresh("autoSensor", t) { readings.autoSensorRaw = Int(d[8]) }
+        if has(d, 10, 1), fresh("ambient", t) {
+            readings.ambientStyleRaw = Int(d[10] & 0x0F)
+            readings.ambientLightRaw = (d[10] & 0x10) != 0 ? Int(d[10] & 0x0F) : 0
+        }
+        if has(d, 19, 1), d[19] <= 5, fresh("startSpeed", t) { readings.startSpeedRaw = Int(d[19]) }
         // Additional settings at Volt's 0x70 offsets (value byte sits at d[payloadOffset]).
         if has(d, 3, 1), fresh("cruise", t) { readings.cruiseControlRaw = Int(d[3]) }
         if has(d, 5, 1), fresh("ers", t) { readings.energyRecoveryRaw = Int(d[5]) }
@@ -250,6 +273,14 @@ public final class ReadingStore {
         if !text.isEmpty { readings.serial = text }
     }
 
+    /// 0x7A reply: [enabled 0/1][d][d][d][d]. Keeps only whether a PIN is on and whether one is set — never the
+    /// digits (Volt's parsePin does the same).
+    private func pinState(_ d: [UInt8], _ t: Int64) {
+        guard let state = PinState(payload: d), fresh("pin", t) else { return }
+        readings.pinEnabled = state.enabled
+        readings.pinConfigured = state.configured
+    }
+
     private func firmware(_ d: [UInt8], _ t: Int64) {
         let names = ["meter", "controller", "battery"]
         for (i, name) in names.enumerated() {
@@ -278,5 +309,20 @@ public enum DriveMode {
         default: break
         }
         return "\(code) (raw)"
+    }
+}
+
+/// A parsed 0x7A (handlebar PIN) reply payload (after the status byte). Shape from Volt's parsePin.
+public struct PinState: Equatable {
+    public let enabled: Bool
+    public let configured: Bool
+    /// The four digits, only when `configured`. Callers must not store or log these.
+    public let digits: [Int]?
+
+    public init?(payload d: [UInt8]) {
+        guard d.count == 5, d[0] <= 1 else { return nil }
+        enabled = d[0] == 1
+        configured = d[1...4].allSatisfy { $0 < 10 }
+        digits = configured ? d[1...4].map(Int.init) : nil
     }
 }

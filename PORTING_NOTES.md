@@ -6,8 +6,9 @@ is not affiliated with NAVEE. This document records what we carried over faithfu
 had to solve differently because iOS is not Android, and a couple of small things in the Volt source that were
 worth flagging.
 
-Everything here was validated against a software scooter only — **no physical NAVEE hardware yet** (units are
-shipping). The target scooters are a **UT5 Max** and an **ST3 Pro**.
+The target scooters are a **UT5 Max** and an **ST3 Pro**. The UT5 Max has connected through `NaveeBLE` and Lock
+is confirmed on it; the ST3 Pro is being set up now. Everything else is validated against a software scooter and
+against Volt's own parity data (below).
 
 ## Scope of this port (step 1)
 
@@ -57,18 +58,23 @@ simulator, and SwiftUI previews. This is the biggest structural departure.
 
 ### 3. Device identity: iOS hides the MAC address
 Volt keys everything off the scooter's Bluetooth MAC and has a "Find at a new address" flow around it. **iOS
-never exposes the MAC** — you get a per-install, rotating `CBPeripheral.identifier` (UUID) instead. So the port
-will have to identify a saved scooter by **that UUID plus the serial-number check Volt already does after
-auth** (`0x74`), and treat the UUID as potentially unstable rather than as a stable address. Not yet wired into
-persistence (that's step 2), but it changes the "which scooter is this" model.
+never exposes the MAC** — you get a per-install `CBPeripheral.identifier` (UUID) instead. The scooter's
+manufacturer data carries its address anyway (marker, model ID, then six address bytes), as Volt's iOS port found.
+So a saved scooter (`SavedScooter`, `KeyOfferPolicy`) is recognised before connecting by that **advertised
+address**, else by the saved identifier, and only when exactly one saved scooter fits; after the owner check its
+**serial** (`0x74`) must match or the session stops before anything is sent. This matters because an unowned
+scooter adopts the first key it's offered: the key never goes to an unsaved scooter unless the person picked and
+confirmed it, and the CLI won't connect to "the first scooter it sees".
 
 ### 4. Advertisement parsing: iOS gives you a dict, not the raw record
 Volt walks the raw AD bytes of `ScanRecord.getBytes()` and warns against
 `getManufacturerSpecificData()` because it eats the PID low byte. On iOS there is **no raw record at all** —
-`CBAdvertisementDataManufacturerDataKey` hands you the bytes *after* the 2-byte company ID. So we reconstruct:
-`marker = companyID & 0xFF`, `pid = (companyID >> 8) | (payload[0] << 8)`. `AdvertisementParser` has both the
-raw-record path (matching Volt, for tests) and the iOS path. Net effect: reading the model ID is actually
-*easier* on iOS, but the reconstruction is non-obvious and worth knowing.
+`CBAdvertisementDataManufacturerDataKey` hands you the type-0xFF structure's bytes, whose first two bytes
+CoreBluetooth calls the company ID. NAVEE puts the marker and model ID there, so `AdvertisementParser
+.fromManufacturerData` reads `marker = m[0]`, `pid = m[1] | m[2] << 8`, `address = m[3...8]`, matching the
+official app (checked against Volt's `models-v1.json`). The raw-record path is kept for tests. The advertised
+name isn't a stable key (a UT5 MAX switched between its custom name and plain "NAVEE"), so scans also list a
+scooter by its model ID and address.
 
 ### 5. Write type
 Volt prefers `WRITE_TYPE_NO_RESPONSE` when available. We prefer **write-with-response** when the characteristic
@@ -116,6 +122,23 @@ user-facing write-up in [`docs/owner-key-ios.md`](docs/owner-key-ios.md).
 give Volt a credential-light capture option on Android too (read the login response instead of logcat), if that's
 ever of interest.
 
+### 7. Changes go through a gate, as in Volt's MutationGate
+`Session.change(_:to:)` sends a change only when there's a status reply under 7 s old and a motion report under
+6 s old showing 0 km/h, plus, per control and model, "unlocked" or "firmware read" (Volt's CapabilityResolver
+preconditions). One change at a time; it's confirmed by reading the setting back (4 s timeout). Lock goes
+through the same gate. Status polling also follows the scooter's replies, because iOS suspends timers in the
+background and wakes the app only when the scooter sends something; a dropped link is reopened with a pending
+connect that never times out.
+
+### 8. Per-model controls and parity with Volt
+Which controls a model gets, how confirmed each is, and its preconditions follow Volt's per-model rules, checked
+by `ParityTests` against Volt's exported `controls-v1.json` (trimmed by `tools/parity/trim-controls.py`), with
+`frames-v1.json` and `models-v1.json` replayed as-is. For the ST3 Pro this removed charge limit (the official
+app hides it), added acceleration and the 25–45 km/h top speeds, and dropped "actual riding" from the range
+estimate. Two deliberate differences, both experimental and allowed by name in the tests: the drive-mode cap
+goes to 32 km/h (Volt stops at 20), and it's offered on the ST3 Pro using the UT5 MAX's command, where Volt has
+no mapping.
+
 ## Notes / questions for the Volt developer
 
 These would help the port and might be useful upstream:
@@ -139,10 +162,11 @@ These would help the port and might be useful upstream:
      useful thing to have — thank you for keeping them model-scoped with the "never infer the mode-change
      command from these" warning. We preserved that warning verbatim in spirit.
 
-## Status
+## Status (Dec 2 2026)
 
-- `NaveeCore` + the simulator: **working, 37 tests green** (Linux and macOS).
-- `NaveeBLE` (CoreBluetooth): written and reviewed, **not yet run against hardware**.
+- `NaveeCore` + the simulator: **working, 92 tests green** (Linux and macOS), including Volt's parity data.
+- `NaveeBLE` (CoreBluetooth): **connected to a UT5 Max**; Lock confirmed on hardware. ST3 Pro next.
+- NaveeApp runs on iPhone. Owner key in the Keychain; saved scooters reconnect without a scan.
 - Two real protocol subtleties were caught during the port by testing against the simulator: reads having no
   length byte, and the outbound challenge reply having no status byte. Both are handled and regression-tested.
 

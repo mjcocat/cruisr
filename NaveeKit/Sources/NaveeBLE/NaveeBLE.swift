@@ -21,7 +21,11 @@ public final class ScooterBLE: NSObject, SessionTransport {
         public let name: String
         public let advertisement: Advertisement?
         public let rssi: Int
+        /// Found already connected to this phone (by iOS or another app, e.g. the NAVEE app), not advertising.
+        public var alreadyConnected = false
         public var id: UUID { peripheral.identifier }
+        /// 12 hex digits from the advertisement, when it carries the address. Keep it out of logs.
+        public var address: String? { advertisement?.addressHex }
         public var modelName: String {
             advertisement.map { ModelCatalog.name(for: $0.productID) } ?? (name.isEmpty ? "NAVEE scooter" : name)
         }
@@ -32,7 +36,15 @@ public final class ScooterBLE: NSObject, SessionTransport {
         case discovered(Discovery)
         case stateChanged(SessionState)
         case readings(Readings)
+        /// A change wasn't sent, and why.
+        case changeRefused(ChangeRefusal)
+        /// A sent change finished (confirmed by readback, acknowledged, or failed).
+        case changeFinished(ChangeOutcome)
+        /// The handlebar PIN the owner asked to see, or nil. Show briefly; never store or log.
+        case pinRevealed([Int]?)
         case disconnected(Error?)
+        /// The link dropped and a reconnect is pending (it completes whenever the scooter is back in range).
+        case reconnecting
     }
 
     public var onEvent: ((Event) -> Void)?
@@ -45,6 +57,12 @@ public final class ScooterBLE: NSObject, SessionTransport {
     private var session: Session?
     private var pollTimer: DispatchSourceTimer?
     private var wantScan = false
+    private var modelID = 0
+    private var expectedSerial: String?
+    /// Keep reconnecting after a drop (a pending CoreBluetooth connect never times out).
+    private var stayConnected = false
+    /// A saved scooter to connect to once Bluetooth is on.
+    private var pendingTarget: UUID?
 
     public init(key: OwnerKey) {
         self.key = key
@@ -53,12 +71,19 @@ public final class ScooterBLE: NSObject, SessionTransport {
     }
 
     /// Begin scanning for NAVEE scooters. Discovered peripherals arrive via `.discovered`. If Bluetooth isn't
-    /// powered on yet, the scan starts as soon as it is.
+    /// powered on yet, the scan starts as soon as it is. Scooters don't advertise their service, so this is a
+    /// foreground scan with no service filter.
     public func startScan() {
         wantScan = true
         guard central.state == .poweredOn else { return }
-        // Pass nil services so we also catch scooters that advertise only a name; we filter in the delegate.
         central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
+        // A scooter that's already connected to this phone (often by the NAVEE app) stops advertising, so a scan
+        // never sees it. iOS can still hand it to us by service.
+        for p in central.retrieveConnectedPeripherals(withServices: [Self.serviceUUID]) {
+            var d = Discovery(peripheral: p, name: p.name ?? "", advertisement: nil, rssi: 0)
+            d.alreadyConnected = true
+            onEvent?(.discovered(d))
+        }
     }
 
     public func stopScan() {
@@ -66,18 +91,53 @@ public final class ScooterBLE: NSObject, SessionTransport {
         central.stopScan()
     }
 
-    /// Connect to a discovered peripheral and run the owner handshake.
-    public func connect(_ discovery: Discovery) {
+    /// Connect to a scooter from a scan and run the owner check. Pass the saved scooter's serial when it is
+    /// one: after the owner check the session stops unless the serial matches. Only call this for a saved
+    /// scooter (KeyOfferPolicy) or one the person picked and confirmed: an unowned scooter adopts the key.
+    public func connect(_ discovery: Discovery, modelID: Int? = nil, expectedSerial: String?, stayConnected: Bool = true) {
         stopScan()
-        peripheral = discovery.peripheral
-        discovery.peripheral.delegate = self
-        central.connect(discovery.peripheral, options: nil)
+        self.modelID = modelID ?? discovery.advertisement?.productID ?? 0
+        self.expectedSerial = expectedSerial
+        self.stayConnected = stayConnected
+        open(discovery.peripheral)
+    }
+
+    /// Reconnect to a saved scooter by its CoreBluetooth identifier, with no scan (the scooter doesn't advertise
+    /// its service, so a background scan can't find it). The connect stays pending until it's in range.
+    public func connect(savedPeripheralID id: UUID, modelID: Int, expectedSerial: String, stayConnected: Bool = true) {
+        self.modelID = modelID
+        self.expectedSerial = expectedSerial
+        self.stayConnected = stayConnected
+        queue.async {
+            guard self.central.state == .poweredOn else { self.pendingTarget = id; return }
+            self.connectNow(id)
+        }
+    }
+
+    private func connectNow(_ id: UUID) {
+        pendingTarget = nil
+        guard let p = central.retrievePeripherals(withIdentifiers: [id]).first else {
+            onEvent?(.disconnected(nil))
+            return
+        }
+        open(p)
+    }
+
+    private func open(_ p: CBPeripheral) {
+        peripheral = p
+        p.delegate = self
+        central.connect(p, options: nil)
     }
 
     public func disconnect() {
+        stayConnected = false
+        pendingTarget = nil
         pollTimer?.cancel(); pollTimer = nil
         if let p = peripheral { central.cancelPeripheralConnection(p) }
     }
+
+    /// The connected scooter's CoreBluetooth identifier (what a saved scooter keeps).
+    public var peripheralID: UUID? { peripheral?.identifier }
 
     // MARK: SessionTransport
 
@@ -91,11 +151,18 @@ public final class ScooterBLE: NSObject, SessionTransport {
     }
 
     private func startPolling() {
+        pollTimer?.cancel()
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now() + 2, repeating: 2)
         timer.setEventHandler { [weak self] in self?.session?.poll() }
         timer.resume()
         pollTimer = timer
+    }
+
+    private func linkLost() {
+        pollTimer?.cancel(); pollTimer = nil
+        writeChar = nil
+        session = nil
     }
 }
 
@@ -103,6 +170,7 @@ extension ScooterBLE: CBCentralManagerDelegate {
     public func centralManagerDidUpdateState(_ central: CBCentralManager) {
         if central.state == .poweredOn {
             if wantScan { startScan() }
+            if let id = pendingTarget { connectNow(id) }
         } else {
             onEvent?(.poweredOff)
         }
@@ -112,15 +180,10 @@ extension ScooterBLE: CBCentralManagerDelegate {
                                advertisementData: [String: Any], rssi RSSI: NSNumber) {
         let name = (advertisementData[CBAdvertisementDataLocalNameKey] as? String) ?? peripheral.name ?? ""
         let services = advertisementData[CBAdvertisementDataServiceUUIDsKey] as? [CBUUID] ?? []
-        let isNavee = services.contains(Self.serviceUUID) || name.lowercased().contains("navee")
-        guard isNavee else { return }
-
-        var ad: Advertisement?
-        if let mfr = advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data, mfr.count >= 2 {
-            let bytes = [UInt8](mfr)
-            let companyID = UInt16(bytes[0]) | UInt16(bytes[1]) << 8
-            ad = AdvertisementParser.fromIOSManufacturerData(companyID: companyID, payload: Array(bytes.dropFirst(2)))
-        }
+        let ad = (advertisementData[CBAdvertisementDataManufacturerDataKey] as? Data)
+            .flatMap { AdvertisementParser.fromManufacturerData([UInt8]($0)) }
+        guard AdvertisementParser.isScooter(name: name, advertisesService: services.contains(Self.serviceUUID),
+                                            advertisement: ad) else { return }
         onEvent?(.discovered(Discovery(peripheral: peripheral, name: name, advertisement: ad, rssi: RSSI.intValue)))
     }
 
@@ -129,12 +192,17 @@ extension ScooterBLE: CBCentralManagerDelegate {
     }
 
     public func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        onEvent?(.disconnected(error))
+        linkLost()
+        if stayConnected { central.connect(peripheral, options: nil); onEvent?(.reconnecting) }
+        else { onEvent?(.disconnected(error)) }
     }
 
     public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-        pollTimer?.cancel(); pollTimer = nil
-        onEvent?(.disconnected(error))
+        linkLost()
+        // A dropped link is reopened with a pending connect, which never times out (Volt's iOS port does the
+        // same), so the scooter reconnects by itself when it's back in range.
+        if stayConnected { central.connect(peripheral, options: nil); onEvent?(.reconnecting) }
+        else { onEvent?(.disconnected(error)) }
     }
 }
 
@@ -154,7 +222,7 @@ extension ScooterBLE: CBPeripheralDelegate {
     public func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         guard characteristic.uuid == Self.notifyUUID, writeChar != nil else { return }
         // Notify subscribed and a writer in hand: start the Session handshake.
-        let session = Session(transport: self, key: key)
+        let session = Session(transport: self, key: key, modelID: modelID, expectedSerial: expectedSerial)
         session.delegate = self
         self.session = session
         session.start()
@@ -168,13 +236,68 @@ extension ScooterBLE: CBPeripheralDelegate {
 }
 
 extension ScooterBLE: SessionDelegate {
-    public func session(_ session: Session, didChangeState state: SessionState) { onEvent?(.stateChanged(state)) }
+    public func session(_ session: Session, didChangeState state: SessionState) {
+        onEvent?(.stateChanged(state))
+        // A rejected key or a serial that isn't the saved scooter's: hang up and don't retry.
+        if case .failed = state {
+            stayConnected = false
+            pollTimer?.cancel(); pollTimer = nil
+            if let p = peripheral { central.cancelPeripheralConnection(p) }
+        }
+    }
     public func session(_ session: Session, didUpdate readings: Readings) { onEvent?(.readings(readings)) }
+    public func session(_ session: Session, didFinish change: ChangeOutcome) { onEvent?(.changeFinished(change)) }
+    public func session(_ session: Session, didRevealPin digits: [Int]?) { onEvent?(.pinRevealed(digits)) }
 }
 
 // Public passthroughs so the CLI can drive lock/unlock through the live session.
 extension ScooterBLE {
-    public func setLocked(_ locked: Bool) { queue.async { self.session?.setLocked(locked) } }
-    public func apply(_ setting: ScooterSetting, value: Int) { queue.async { self.session?.apply(setting, value: value) } }
+    /// Lock or unlock through the session's gate. A refusal arrives as `.changeRefused`.
+    public func setLocked(_ locked: Bool) {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.setLocked(locked) { self.onEvent?(.changeRefused(why)) }
+        }
+    }
+
+    /// Change a setting through the session's gate. A refusal arrives as `.changeRefused`.
+    public func apply(_ setting: ScooterSetting, value: Int) {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.change(setting, to: value) { self.onEvent?(.changeRefused(why)) }
+        }
+    }
+
+    /// Set the 4-digit handlebar PIN through the gate. A refusal arrives as `.changeRefused`.
+    public func setPin(_ digits: [Int]) {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.setPin(digits) { self.onEvent?(.changeRefused(why)) }
+        }
+    }
+
+    /// Turn the handlebar PIN off through the gate.
+    public func clearPin() {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.clearPin() { self.onEvent?(.changeRefused(why)) }
+        }
+    }
+
+    /// Read the handlebar PIN for the owner to see. The digits arrive as `.pinRevealed`.
+    public func revealPin() {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.revealPin() { self.onEvent?(.changeRefused(why)) }
+        }
+    }
+
+    /// Release / unbind the scooter through the gate.
+    public func release() {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.release() { self.onEvent?(.changeRefused(why)) }
+        }
+    }
 }
 #endif

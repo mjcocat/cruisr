@@ -8,24 +8,52 @@ import NaveeBLE
 final class ScooterViewModel: ObservableObject {
     enum Mode { case idle, real, demo }
 
-    @Published var ownerKeyHex: String = UserDefaults.standard.string(forKey: "ownerKeyHex") ?? ""
+    /// The owner key (Keychain; moved out of UserDefaults on first launch of this version).
+    @Published var ownerKeyHex: String = OwnerKeyStore.load()
     @Published var discoveries: [ScooterBLE.Discovery] = []
+    /// Scooters this phone has connected to. The key only goes to these, or to one the person confirms.
+    @Published private(set) var savedScooters: [SavedScooter] = SavedScooterStore.load()
+    /// A scooter that isn't saved, waiting for the person to confirm it may be offered the key.
+    @Published var confirmTarget: ScooterBLE.Discovery?
+    /// The last change's result, or why it was held back ("Stop the scooter first").
+    @Published var changeMessage: String?
+    /// Show the controls the official app hides on this model (Volt's experiments).
+    @Published var showExperimental: Bool = UserDefaults.standard.bool(forKey: "controls.experimental") {
+        didSet { UserDefaults.standard.set(showExperimental, forKey: "controls.experimental") }
+    }
     @Published var connectionState: SessionState = .idle
     @Published var readings = Readings()
     @Published var advertisedID: Int = 0
     @Published var status: String = "Not connected"
     @Published var bluetoothOff = false
     @Published private(set) var mode: Mode = .idle
-    /// The app's display units. Its own preference (default: miles), so it never flips back to km/h when the
-    /// app is reinstalled or a scooter/demo reports metric. Changing the scooter's "Display units" setting
-    /// in the app updates this too.
+    /// The app's display units. Follows the connected scooter's own "Display units" setting, so the app and the
+    /// dash always agree; remembered for when no scooter is connected (default: miles). The demo doesn't move
+    /// it unless you change Display units there.
     @Published var useMetric: Bool = UserDefaults.standard.object(forKey: "units.metric") as? Bool ?? false {
         didSet { UserDefaults.standard.set(useMetric, forKey: "units.metric") }
     }
 
+    @Published private(set) var isScanning = false
+    /// The setting whose change is in flight or just finished, so its row can show the result.
+    @Published private(set) var lastChangeKey: String?
+    /// The handlebar PIN, shown for a few seconds after the owner taps Show. Never stored.
+    @Published private(set) var revealedPin: String?
+    /// The owner key is locked once a scooter has connected with it; changing it takes a deliberate tap.
+    @Published var editingOwnerKey = false
+    var ownerKeyLocked: Bool { ownerKey != nil && !savedScooters.isEmpty && !editingOwnerKey }
+
+    private var scanTimeout: DispatchWorkItem?
+    private var pinHide: DispatchWorkItem?
+    /// A change that was in flight when the link dropped (proximity unlock can restart the scooter's Bluetooth).
+    private var droppedChangeKey: String?
+
     private var ble: ScooterBLE?
     private var demo: DemoDriver?
     private var connectedName = ""
+    /// The advertised address of the scooter being connected (for saving it), if it carried one.
+    private var connectingAddress: String?
+    private var savedThisConnection = false
 
     var ownerKey: OwnerKey? { OwnerKey(hex: ownerKeyHex.trimmingCharacters(in: .whitespaces)) }
     var isReady: Bool { if case .ready = connectionState { return true } else { return false } }
@@ -33,30 +61,121 @@ final class ScooterViewModel: ObservableObject {
     var modelName: String {
         advertisedID == 0 ? (connectedName.isEmpty ? "Scooter" : connectedName) : ModelCatalog.name(for: advertisedID)
     }
-    var settingsGroups: [(ScooterSetting.Group, [ScooterSetting])] { SettingsCatalog.grouped(advertisedID) }
+    var settingsGroups: [(ScooterSetting.Group, [ScooterSetting])] {
+        SettingsCatalog.grouped(advertisedID, includeExperimental: showExperimental)
+    }
 
-    func saveKey() { UserDefaults.standard.set(ownerKeyHex.trimmingCharacters(in: .whitespaces), forKey: "ownerKeyHex") }
+    func saveKey() { OwnerKeyStore.save(ownerKeyHex.trimmingCharacters(in: .whitespaces).uppercased()) }
 
     // MARK: Real Bluetooth
 
-    func startScan() {
-        guard let key = ownerKey else { status = "Enter a 12-hex owner key first"; return }
+    @discardableResult
+    private func makeBLE() -> ScooterBLE? {
+        guard let key = ownerKey else { status = "Enter a 12-hex owner key first"; return nil }
         saveKey()
-        mode = .real
-        discoveries = []
-        bluetoothOff = false
+        if let ble { return ble }
         let ble = ScooterBLE(key: key)
         self.ble = ble
         ble.onEvent = { [weak self] event in DispatchQueue.main.async { self?.handle(event) } }
-        status = "Scanning…"
-        ble.startScan()
+        return ble
     }
 
+    func startScan() {
+        guard let ble = makeBLE() else { return }
+        mode = .real
+        discoveries = []
+        bluetoothOff = false
+        isScanning = true
+        status = "Scanning…"
+        ble.startScan()
+        scanTimeout?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.scanTimedOut() }
+        scanTimeout = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12, execute: work)
+    }
+
+    func stopScan() {
+        scanTimeout?.cancel(); scanTimeout = nil
+        isScanning = false
+        ble?.stopScan()
+    }
+
+    /// Nothing turned up. The usual cause: the NAVEE app (on this phone or another) still holds the scooter, and a
+    /// connected scooter stops advertising.
+    private func scanTimedOut() {
+        guard isScanning else { return }
+        stopScan()
+        if discoveries.isEmpty {
+            status = "No scooter found. If the NAVEE app is open, close it, then turn the scooter off and on and scan again."
+        } else {
+            status = "Tap your scooter to connect."
+        }
+    }
+
+    /// The saved scooter a scan result is, if any.
+    func saved(_ d: ScooterBLE.Discovery) -> SavedScooter? {
+        if case .saved(let s) = KeyOfferPolicy.decide(peripheralID: d.id.uuidString, address: d.address, saved: savedScooters) { return s }
+        return nil
+    }
+
+    /// Tapped a scan result. A saved scooter connects (and must show its saved serial); any other one waits
+    /// for `confirmTarget` to be confirmed, because an unowned scooter adopts the first key it's offered.
     func connect(_ discovery: ScooterBLE.Discovery) {
-        connectedName = discovery.modelName
-        advertisedID = discovery.advertisement?.productID ?? 0
-        status = "Connecting to \(discovery.modelName)…"
-        ble?.connect(discovery)
+        switch KeyOfferPolicy.decide(peripheralID: discovery.id.uuidString, address: discovery.address, saved: savedScooters) {
+        case .saved(let s): open(discovery, expectedSerial: s.serial, name: s.name)
+        case .needsConfirmation: confirmTarget = discovery
+        case .refused(let why): status = why
+        }
+    }
+
+    /// The person confirmed an unsaved scooter.
+    func confirmConnect(_ discovery: ScooterBLE.Discovery) {
+        confirmTarget = nil
+        open(discovery, expectedSerial: nil, name: discovery.modelName)
+    }
+
+    private func open(_ d: ScooterBLE.Discovery, expectedSerial: String?, name: String) {
+        stopScan()
+        connectedName = name
+        // A scooter picked up already connected has no advertisement; a saved one still knows its model.
+        advertisedID = d.advertisement?.productID ?? saved(d)?.modelID ?? 0
+        connectingAddress = d.address
+        savedThisConnection = false
+        changeMessage = nil
+        status = "Connecting to \(name)…"
+        ble?.connect(d, modelID: advertisedID, expectedSerial: expectedSerial)
+        editingOwnerKey = false
+    }
+
+    /// Reconnect to a saved scooter by its identifier, without scanning. The connect waits until it's in range.
+    func reconnect(_ s: SavedScooter) {
+        guard let id = UUID(uuidString: s.peripheralID) else {
+            status = "Scan to find \(s.name) again"; startScan(); return
+        }
+        guard let ble = makeBLE() else { return }
+        mode = .real
+        connectedName = s.name
+        advertisedID = s.modelID
+        connectingAddress = s.address
+        savedThisConnection = false
+        changeMessage = nil
+        status = "Waiting for \(s.name)…"
+        ble.connect(savedPeripheralID: id, modelID: s.modelID, expectedSerial: s.serial)
+    }
+
+    func forget(_ s: SavedScooter) {
+        savedScooters.removeAll { $0.serial == s.serial }
+        SavedScooterStore.save(savedScooters)
+    }
+
+    private func rememberConnectedScooter() {
+        guard mode == .real, !savedThisConnection, isReady, let serial = readings.serial, !serial.isEmpty,
+              let id = ble?.peripheralID else { return }
+        savedThisConnection = true
+        let s = SavedScooter(peripheralID: id.uuidString, address: connectingAddress, serial: serial,
+                             modelID: advertisedID, name: connectedName)
+        savedScooters = KeyOfferPolicy.remember(s, in: savedScooters)
+        SavedScooterStore.save(savedScooters)
     }
 
     // MARK: Demo
@@ -69,6 +188,8 @@ final class ScooterViewModel: ObservableObject {
         connectedName = ModelCatalog.name(for: DemoDriver.modelID)
         d.onState = { [weak self] s in DispatchQueue.main.async { self?.setState(s) } }
         d.onReadings = { [weak self] r in DispatchQueue.main.async { self?.readings = r } }
+        d.onChange = { [weak self] o in DispatchQueue.main.async { self?.changeFinished(o) } }
+        d.onPin = { [weak self] p in DispatchQueue.main.async { self?.pinRevealed(p) } }
         d.start()
     }
 
@@ -80,7 +201,11 @@ final class ScooterViewModel: ObservableObject {
     // MARK: Shared controls
 
     func disconnect() {
+        stopScan()
+        hidePin()
+        lastChangeKey = nil; droppedChangeKey = nil
         ble?.disconnect(); ble = nil
+        changeMessage = nil
         demo?.stop(); demo = nil
         mode = .idle
         connectionState = .idle
@@ -89,20 +214,128 @@ final class ScooterViewModel: ObservableObject {
         status = "Not connected"
     }
 
+    /// Lock or unlock. The session sends it only when the scooter has just reported a fresh status and that
+    /// it's stopped; otherwise `changeMessage` says why.
     func setLocked(_ locked: Bool) {
+        changeMessage = locked ? "Locking…" : "Unlocking…"
         switch mode {
         case .real: ble?.setLocked(locked)
-        case .demo: demo?.setLocked(locked)
+        case .demo: if let why = demo?.setLocked(locked) { changeMessage = why.description }
         case .idle: break
         }
     }
 
     func apply(_ setting: ScooterSetting, value: Int) {
-        if setting.key == "display_units" { useMetric = value == 1 }
+        lastChangeKey = setting.key
+        changeMessage = "Sending \(setting.label)…"
         switch mode {
-        case .demo: demo?.apply(setting, value: value)
+        case .demo: if let why = demo?.apply(setting, value: value) { changeMessage = why.description }
         case .real: ble?.apply(setting, value: value)
         case .idle: break
+        }
+    }
+
+    /// Set the 4-digit handlebar PIN (0-9 each). Goes through the same gate as a control change; the result
+    /// comes back through `changeFinished`. The PIN is never stored or echoed.
+    func setPin(_ digits: [Int]) {
+        changeMessage = "Setting handlebar PIN…"
+        switch mode {
+        case .real: ble?.setPin(digits)
+        case .demo: if let why = demo?.setPin(digits) { changeMessage = why.description }
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
+    func clearPin() {
+        changeMessage = "Turning off the handlebar PIN…"
+        switch mode {
+        case .real: ble?.clearPin()
+        case .demo: if let why = demo?.clearPin() { changeMessage = why.description }
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
+    /// Whether the scooter reports a handlebar PIN turned on (nil until it has said).
+    var pinEnabled: Bool? { readings.pinEnabled }
+
+    /// Ask the scooter for the PIN and show it for 15 seconds.
+    func revealPin() {
+        switch mode {
+        case .real: ble?.revealPin()
+        case .demo: demo?.revealPin()
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
+    func hidePin() {
+        pinHide?.cancel(); pinHide = nil
+        revealedPin = nil
+    }
+
+    private func pinRevealed(_ digits: [Int]?) {
+        guard let digits else { revealedPin = nil; changeMessage = "The scooter didn't report a PIN"; return }
+        revealedPin = digits.map(String.init).joined()
+        pinHide?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.revealedPin = nil }
+        pinHide = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: work)
+    }
+
+    /// Why the PIN can't be set right now (nil = it can), for disabling the UI with a reason. Demo always allows.
+    var pinRefusal: ChangeRefusal? {
+        guard mode != .demo else { return nil }
+        guard isReady else { return .notReady }
+        return nil
+    }
+
+    /// Release / unbind the connected scooter. On success it becomes unowned, so we also forget it locally.
+    func release() {
+        changeMessage = "Releasing the scooter…"
+        switch mode {
+        case .real: ble?.release()
+        case .demo: if let why = demo?.release() { changeMessage = why.description }
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
+    /// Same readiness check as the PIN, for the release screen.
+    var releaseRefusal: ChangeRefusal? { pinRefusal }
+
+    private func changeFinished(_ o: ChangeOutcome) {
+        switch o {
+        case .confirmed(let key, let value):
+            droppedChangeKey = nil
+            if key == "display_units" { useMetric = value == 1 }
+            changeMessage = "\(label(key)) confirmed by the scooter"
+        case .acknowledged(let key, _):
+            if key == "release" {
+                // The scooter is now unowned. Forget it locally and drop the connection.
+                if let serial = readings.serial { savedScooters.removeAll { $0.serial == serial }; SavedScooterStore.save(savedScooters) }
+                changeMessage = "Released. The scooter is now unowned — add it in the NAVEE app (or re-bind here) before leaving it."
+                disconnect()
+            } else {
+                changeMessage = "\(label(key)) sent; the scooter doesn't report it back"
+            }
+        case .failed(let key, _, let reason):
+            changeMessage = "\(label(key)) didn't take: \(reason)"
+        }
+    }
+
+    /// After a reconnect, the first status read tells whether a change that was in flight when the link dropped took.
+    private func confirmDroppedChange() {
+        guard let key = droppedChangeKey, let setting = SettingsCatalog.setting(key),
+              let value = currentValue(setting) else { return }
+        droppedChangeKey = nil
+        changeMessage = "\(label(key)) is now \(value == 0 ? "off" : "on"), per the scooter"
+    }
+
+    private func label(_ key: String) -> String {
+        switch key {
+        case "lock": return "Lock"
+        case "pin": return "Handlebar PIN"
+        case "pin_off": return "Handlebar PIN (off)"
+        case "release": return "Release"
+        default: return SettingsCatalog.setting(key)?.label ?? key
         }
     }
 
@@ -130,7 +363,23 @@ final class ScooterViewModel: ObservableObject {
             else { discoveries.append(d) }
             discoveries.sort { $0.rssi > $1.rssi }
         case .stateChanged(let s): setState(s)
-        case .readings(let r): readings = r
+        case .readings(let r):
+            readings = r; rememberConnectedScooter()
+            // Keep the app's units in step with the scooter's dash.
+            if mode == .real, let m = r.metricUnits, m != useMetric { useMetric = m }
+            confirmDroppedChange()
+        case .changeRefused(let why): changeMessage = why.description
+        case .changeFinished(let o): changeFinished(o)
+        case .pinRevealed(let digits): pinRevealed(digits)
+        case .reconnecting:
+            connectionState = .idle
+            hidePin()
+            if let key = lastChangeKey, changeMessage?.hasPrefix("Sending") == true {
+                // Proximity unlock in particular can make the scooter restart Bluetooth right after the change.
+                droppedChangeKey = key
+                changeMessage = "\(label(key)) sent; the connection dropped. Reconnecting to confirm…"
+            }
+            status = "Connection lost. Reconnecting to \(connectedName) when it's in range…"
         case .disconnected(let e):
             connectionState = .idle
             status = e == nil ? "Disconnected" : "Disconnected: \(e!.localizedDescription)"

@@ -16,6 +16,7 @@ let package = Package(
         .target(name: "NaveeBLE", dependencies: ["NaveeCore"]),
         // Command-line test tool. Bluetooth commands need macOS; key tools and the simulator run anywhere.
         .executableTarget(name: "navee", dependencies: ["NaveeCore", "NaveeBLE"]),
-        .testTarget(name: "NaveeCoreTests", dependencies: ["NaveeCore"]),
+        // Parity/ holds Volt fixtures the tests read by path (#filePath), not bundle resources.
+        .testTarget(name: "NaveeCoreTests", dependencies: ["NaveeCore"], exclude: ["Parity"]),
     ]
 )

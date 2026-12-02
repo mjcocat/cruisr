@@ -40,9 +40,14 @@ struct HomeView: View {
             }
 
             Section {
-                LockControl(locked: vm.readings.locked) { vm.setLocked(!locked) }
-                    .frame(maxWidth: .infinity)
-                    .listRowBackground(Color.clear)
+                VStack(spacing: 6) {
+                    LockControl(locked: vm.readings.locked) { vm.setLocked(!locked) }
+                    if let m = vm.changeMessage {
+                        Text(m).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .listRowBackground(Color.clear)
             }
 
             if vm.isDemo {
@@ -70,8 +75,19 @@ struct HomeView: View {
             }
 
             Section {
-                NavigationLink { FindMyInfoView() } label: { Label("Find My & proximity", systemImage: "location.circle") }
+                NavigationLink { FindMyInfoView() } label: { Label("Find My, PIN & proximity", systemImage: "location.circle") }
                 NavigationLink { AboutView() } label: { Label("About", systemImage: "info.circle") }
+            }
+
+            if !vm.isDemo {
+                Section {
+                    NavigationLink { ReleaseView() } label: {
+                        Label("Release / unbind scooter", systemImage: "link.badge.minus")
+                            .foregroundStyle(Theme.danger)
+                    }
+                } footer: {
+                    Text("Hands the scooter back so the NAVEE app (or a new key) can own it.")
+                }
             }
         }
         .navigationTitle(vm.modelName)
@@ -91,7 +107,7 @@ struct LockControl: View {
     @State private var pending = false
 
     private var isLocked: Bool { locked ?? false }
-    private var tint: Color { locked == nil ? Theme.muted : (isLocked ? Theme.accent : Theme.ok) }
+    private var tint: Color { locked == nil ? Theme.muted : (isLocked ? Theme.danger : Theme.ok) }
 
     var body: some View {
         Button {

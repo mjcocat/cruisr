@@ -1,34 +1,45 @@
 import SwiftUI
 import NaveeCore
 
-/// Explains proximity unlock and Apple Find My for NAVEE scooters. Proximity is a real setting (toggle in
-/// Settings). Find My binding is done in Apple's Find My app after the scooter broadcasts; the command to
-/// enable that broadcast isn't known to this app yet, so this screen documents the official steps.
+/// Walks through Apple Find My setup and proximity unlock. Find My needs no command from Cruisr: the handlebar
+/// gesture puts the scooter's Find My chip into pairing mode, and Apple's own Find My app does the pairing
+/// directly with the scooter. This screen is a guide, plus a link to set the handlebar PIN.
 struct FindMyInfoView: View {
-    private let intro = "Two different features. Proximity unlock is handled by the scooter over Bluetooth and is a setting in this app. Find My uses Apple's network and is set up in Apple's Find My app."
-    private let proximity = "When on, the scooter unlocks as your paired phone comes near. Turn it on under Settings → Security. It needs the handlebar PIN set and the phone paired with the scooter first. On iOS the pairing prompt appears when the scooter asks for it — this part still needs testing on a real scooter."
-    private let footer = "Source: NAVEE support. Not all models include Find My hardware. This app can't yet send the \u{201C}Enable Find My\u{201D} command — that command still has to be found (sniffer or NAVEE source) and added. Tracking always happens in Apple's Find My app, not here."
+    private let intro = "Two separate things. The handlebar PIN and proximity unlock are the scooter's own features, over Bluetooth. Apple Find My is Apple's — Cruisr only shows you how to set it up; the pairing happens in Apple's Find My app."
 
     var body: some View {
         List {
             Section { Text(intro).font(.callout) }
 
-            Section("Proximity unlock") {
-                Text(proximity).font(.callout).foregroundStyle(.secondary)
+            Section {
+                NavigationLink {
+                    PinSetupView()
+                } label: {
+                    Label("Set the handlebar PIN", systemImage: "key.horizontal")
+                }
+                NavigationLink {
+                    ProximityInfoView()
+                } label: {
+                    Label("About proximity unlock", systemImage: "location.circle")
+                }
+            } header: {
+                Text("On the scooter")
+            } footer: {
+                Text("Proximity unlock needs a handlebar PIN set first.")
             }
 
             Section {
-                step(1, "In the NAVEE app, power on and bind the scooter, then Laboratory Features → Enable Find My.")
-                step(2, "On the scooter, hold the brake and press the throttle 3 times to start Find My broadcast mode.")
-                step(3, "Open Apple's Find My app → Add Other Item, and follow the prompts to bind the scooter.")
-                step(4, "To remove it: with the scooter on and neither locked nor charging, hold the brake and press the throttle 5 times (factory reset).")
+                step(1, "Make sure the scooter is on and awake, and that you're signed in to iCloud on this iPhone.")
+                step(2, "Put the scooter's Find My chip into pairing mode with the handlebar gesture: hold the brake and press the throttle three times. (Confirm the exact gesture for your scooter — it may differ.)")
+                step(3, "Open Apple's Find My app → Items → Add Item → Other Supported Item, and follow the prompts. Apple pairs with the scooter directly.")
+                step(4, "To move it to another Apple ID later, remove it in Find My first, then redo the gesture and pair again.")
             } header: {
                 Text("Apple Find My")
             } footer: {
-                Text(footer)
+                Text("Find My is built into the scooter's firmware and talks to Apple directly — there's no setting for it in Cruisr or the NAVEE app, and nothing for Cruisr to send. If the scooter doesn't appear as an item to add, its Find My may not be active; the official app or a firmware update can enable it. Tracking always lives in Apple's Find My app.")
             }
         }
-        .navigationTitle("Find My & proximity")
+        .navigationTitle("Find My & PIN")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -38,6 +49,21 @@ struct FindMyInfoView: View {
             Text(text).font(.callout)
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Explains proximity unlock (a real `0x61` setting), and why Cruisr doesn't flip it on for you yet.
+struct ProximityInfoView: View {
+    private let body1 = "When it's on, the scooter unlocks as your paired phone comes near, and re-locks when you walk away. It falls back to the handlebar PIN when your phone isn't there, so a PIN must be set first."
+    private let body2 = "Cruisr doesn't toggle proximity unlock yet: on iOS the phone has to be bonded with the scooter, and that pairing step still needs working out on a real scooter. For now, turn it on in the official NAVEE app once your PIN is set."
+
+    var body: some View {
+        List {
+            Section { Text(body1).font(.callout) }
+            Section { Text(body2).font(.callout).foregroundStyle(.secondary) }
+        }
+        .navigationTitle("Proximity unlock")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -54,9 +80,12 @@ struct AboutView: View {
     var body: some View {
         List {
             Section {
-                VStack(spacing: 8) {
-                    Image(systemName: "bolt.fill").font(.system(size: 40)).foregroundStyle(.tint)
-                    Text("NaveeApp").font(.title2).fontWeight(.semibold)
+                VStack(spacing: 10) {
+                    Image("CruisrMark")
+                        .resizable().scaledToFit()
+                        .frame(width: 64, height: 64)
+                        .clipShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    Text("Cruisr").font(.title2).fontWeight(.semibold)
                     Text("Version \(version)").font(.footnote).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity).padding(.vertical, 8)
