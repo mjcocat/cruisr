@@ -3,10 +3,13 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA00000000000000000000B9 /* NaveeCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B7 /* NaveeCore */; };
+		AA00000000000000000000C0 /* NaveeBLE in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B8 /* NaveeBLE */; };
+		AA00000000000000000000C2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* Assets.xcassets */; };
 		AA0000000000000000002000 /* NaveeAppApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001000 /* NaveeAppApp.swift */; };
 		AA0000000000000000002001 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001001 /* Theme.swift */; };
 		AA0000000000000000002002 /* ScooterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001002 /* ScooterViewModel.swift */; };
@@ -20,9 +23,6 @@
 		AA0000000000000000002010 /* RideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001010 /* RideView.swift */; };
 		AA0000000000000000002011 /* FindMyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001011 /* FindMyInfoView.swift */; };
 		AA0000000000000000002012 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001012 /* DetailView.swift */; };
-		AA00000000000000000000B9 /* NaveeCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B7 /* NaveeCore */; };
-		AA00000000000000000000C0 /* NaveeBLE in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B8 /* NaveeBLE */; };
-		AA00000000000000000000C2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* Assets.xcassets */; };
 		AA0000000000000000002013 /* NavServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001013 /* NavServices.swift */; };
 		AA0000000000000000002014 /* NavigationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001014 /* NavigationSession.swift */; };
 		AA0000000000000000002015 /* RangeBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001015 /* RangeBar.swift */; };
@@ -32,6 +32,8 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		AA00000000000000000000A6 /* NaveeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NaveeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA00000000000000000000C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000000000000000001000 /* NaveeAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaveeAppApp.swift; sourceTree = "<group>"; };
 		AA0000000000000000001001 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		AA0000000000000000001002 /* ScooterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScooterViewModel.swift; sourceTree = "<group>"; };
@@ -45,8 +47,6 @@
 		AA0000000000000000001010 /* RideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001011 /* FindMyInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMyInfoView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001012 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
-		AA00000000000000000000C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		AA00000000000000000000A6 /* NaveeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NaveeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA0000000000000000001013 /* NavServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavServices.swift; sourceTree = "<group>"; };
 		AA0000000000000000001014 /* NavigationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSession.swift; sourceTree = "<group>"; };
 		AA0000000000000000001015 /* RangeBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangeBar.swift; sourceTree = "<group>"; };
@@ -145,24 +145,31 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
-				LastUpgradeCheck = 1500;
+				LastUpgradeCheck = 2720;
 				TargetAttributes = {
-					AA00000000000000000000A5 = { CreatedOnToolsVersion = 15.0; };
+					AA00000000000000000000A5 = {
+						CreatedOnToolsVersion = 15.0;
+					};
 				};
 			};
 			buildConfigurationList = AA00000000000000000000A7 /* Build configuration list for PBXProject "NaveeApp" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = ( en, Base, );
+			knownRegions = (
+				en,
+				Base,
+			);
 			mainGroup = AA00000000000000000000A2;
 			packageReferences = (
-				AA00000000000000000000B6 /* XCLocalSwiftPackageReference "NaveeKit" */,
+				AA00000000000000000000B6 /* XCLocalSwiftPackageReference "../NaveeKit" */,
 			);
 			productRefGroup = AA00000000000000000000A3 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
-			targets = ( AA00000000000000000000A5 /* NaveeApp */, );
+			targets = (
+				AA00000000000000000000A5 /* NaveeApp */,
+			);
 		};
 /* End PBXProject section */
 
@@ -213,15 +220,44 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu17;
-				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
-				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 6WRHX8NZP3;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
 			};
 			name = Debug;
 		};
@@ -231,12 +267,41 @@
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 6WRHX8NZP3;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				SDKROOT = iphoneos;
-				SWIFT_VERSION = 5.0;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
 		};
@@ -249,15 +314,20 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
 				INFOPLIST_FILE = NaveeApp/Info.plist;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation.";
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mjcocat.naveeios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -275,15 +345,20 @@
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
 				INFOPLIST_FILE = NaveeApp/Info.plist;
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation.";
-				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
-				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mjcocat.naveeios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -297,20 +372,26 @@
 /* Begin XCConfigurationList section */
 		AA00000000000000000000A7 /* Build configuration list for PBXProject "NaveeApp" */ = {
 			isa = XCConfigurationList;
-			buildConfigurations = ( AA00000000000000000000A9 /* Debug */, AA00000000000000000000B0 /* Release */, );
+			buildConfigurations = (
+				AA00000000000000000000A9 /* Debug */,
+				AA00000000000000000000B0 /* Release */,
+			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 		AA00000000000000000000A8 /* Build configuration list for PBXNativeTarget "NaveeApp" */ = {
 			isa = XCConfigurationList;
-			buildConfigurations = ( AA00000000000000000000B1 /* Debug */, AA00000000000000000000B2 /* Release */, );
+			buildConfigurations = (
+				AA00000000000000000000B1 /* Debug */,
+				AA00000000000000000000B2 /* Release */,
+			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
-		AA00000000000000000000B6 /* XCLocalSwiftPackageReference "NaveeKit" */ = {
+		AA00000000000000000000B6 /* XCLocalSwiftPackageReference "../NaveeKit" */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../NaveeKit;
 		};
@@ -319,16 +400,15 @@
 /* Begin XCSwiftPackageProductDependency section */
 		AA00000000000000000000B7 /* NaveeCore */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = AA00000000000000000000B6 /* XCLocalSwiftPackageReference "NaveeKit" */;
+			package = AA00000000000000000000B6 /* XCLocalSwiftPackageReference "../NaveeKit" */;
 			productName = NaveeCore;
 		};
 		AA00000000000000000000B8 /* NaveeBLE */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = AA00000000000000000000B6 /* XCLocalSwiftPackageReference "NaveeKit" */;
+			package = AA00000000000000000000B6 /* XCLocalSwiftPackageReference "../NaveeKit" */;
 			productName = NaveeBLE;
 		};
 /* End XCSwiftPackageProductDependency section */
-
 	};
 	rootObject = AA00000000000000000000A1 /* Project object */;
 }

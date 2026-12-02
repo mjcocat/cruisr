@@ -135,7 +135,8 @@ struct ActiveNavView: View {
     private var energyPanel: some View {
         VStack(spacing: 12) {
             RangeBar(forecast: nav.forecast, reservePercent: nav.settings.reservePercent,
-                     batteryPercent: vm.readings.batteryPercent.map(Double.init), metric: metric, stale: nav.usingStalePack)
+                     batteryPercent: vm.readings.batteryPercent.map(Double.init), metric: metric, stale: nav.usingStalePack,
+                     progressM: nav.progressM)
 
             HStack(alignment: .bottom) {
                 stat(eta, "arrival")

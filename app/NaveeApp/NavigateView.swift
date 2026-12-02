@@ -13,7 +13,7 @@ struct NavigateView: View {
 
     var body: some View {
         List {
-            if !search.query.isEmpty { searchResults }
+            if !search.query.isEmpty { SearchResultsSection(search: search) }
             switch nav.phase {
             case .preview where nav.route != nil:
                 preview(nav.route!)
@@ -41,26 +41,6 @@ struct NavigateView: View {
     }
 
     // MARK: Search
-
-    private var searchResults: some View {
-        Section {
-            ForEach(search.results, id: \.self) { r in
-                Button {
-                    Task {
-                        if let item = await search.mapItem(for: r) {
-                            search.query = ""
-                            nav.plan(to: item)
-                        }
-                    }
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(r.title).foregroundStyle(Theme.text)
-                        if !r.subtitle.isEmpty { Text(r.subtitle).font(.caption).foregroundStyle(Theme.muted) }
-                    }
-                }
-            }
-        }
-    }
 
     private var searchHint: some View {
         Section {
@@ -195,4 +175,34 @@ struct NavigateView: View {
     private func setWeight(_ v: Double) { nav.settings.riderKg = metric ? v : v / 2.20462 }
     private var displaySpeed: Double { metric ? nav.settings.cruiseKmh.rounded() : (nav.settings.cruiseKmh * Units.milesPerKm).rounded() }
     private func setSpeed(_ v: Double) { nav.settings.cruiseKmh = metric ? v : v / Units.milesPerKm }
+}
+
+/// Search suggestions. A separate view so it can read `dismissSearch` (only available *inside* a
+/// `.searchable` view): picking a place closes the search and drops the keyboard.
+private struct SearchResultsSection: View {
+    @ObservedObject var search: PlaceSearch
+    @EnvironmentObject var nav: NavigationSession
+    @Environment(\.dismissSearch) private var dismissSearch
+
+    var body: some View {
+        Section {
+            ForEach(search.results, id: \.self) { r in
+                Button {
+                    dismissSearch()
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                    Task {
+                        if let item = await search.mapItem(for: r) {
+                            search.query = ""
+                            nav.plan(to: item)
+                        }
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(r.title).foregroundStyle(Theme.text)
+                        if !r.subtitle.isEmpty { Text(r.subtitle).font(.caption).foregroundStyle(Theme.muted) }
+                    }
+                }
+            }
+        }
+    }
 }
