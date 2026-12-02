@@ -113,3 +113,8 @@ Not in Volt. From a PacketLogger capture of the official iOS app on Mike's ST3 P
 
 The same status reply showed byte 13 bit 0 = 1 (proximity unlock on) and byte 19 = 3 (start speed 3 km/h), matching the app (proximity on; start speed 1.8 mph, the default). The
 app labels start speed 0, 0.6, 1.2, 1.8, 2.4, 3 mph for 0–5 km/h.
+
+## ST3 Pro: no prompt-sound or volume control
+
+The scooter beeps on every settings change, and nothing in the protocol mutes it. Volt's lab-only prompt sound
+(`0x6C`, Sound 1–5) was tried on our ST3 Pro (Dec 2026) and refused with status 255, so it isn't offered.
