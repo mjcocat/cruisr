@@ -76,11 +76,45 @@ supports `.write`, because on CoreBluetooth that avoids the `canSendWriteWithout
 and, usefully, lets iOS fragment writes larger than the ATT MTU. The 24-byte AES challenge reply exceeds the
 default 20-byte usable MTU; with-response makes that a non-issue regardless of MTU negotiation.
 
-### 6. No Android capture path — Android-free owner-key routes
-Volt's three capture helpers (Chrome/USB, Shizuku, ADB) all read the NAVEE app's logcat, which an iPhone can't
-do. Since the identity is just data, we exposed four Android-free routes in the CLI (`OwnerKey.swift`):
-`newkey` (unowned scooter), `key-from-id` (derive from the account user ID), `key-from-frame` (paste a sniffed
-`0x30` frame — no Android at all), `key-from-file` (one-time borrowed Android phone). See the README.
+### 6. The owner-ID story on iOS — no logcat, so a different capture path
+This is the part that changes most on iPhone, so it's worth spelling out.
+
+**Why Volt's capture helpers don't port.** All three (Chrome/USB, Shizuku, ADB) work by flipping on the NAVEE
+app's own debug logging and reading the `Send authData:` line out of **logcat**. iOS has no logcat and no way for
+one app to read another's logs or sandbox — so the entire capture mechanism is Android-only, not just the
+tooling around it. There's also no equivalent of reading the key back from the scooter: the `0x30` exchange only
+accepts or rejects an offered identity and **no command carries the stored identity back**, so "just read it off
+the scooter over BLE" is impossible on any platform.
+
+**What's left, and how friendly each is.** Since the identity is only data — the account's numeric user ID — we
+lean on that. `OwnerKey.swift` implements four routes; the UI now orders them by how painless they are on an
+iPhone:
+
+1. **Make a new key** (`OwnerKey.generate()`) — for a scooter not yet bound in the NAVEE app (or released from
+   it first). One tap, no account, no capture. This is the recommended path for a new scooter and needs nothing
+   external. Trade-off is the usual one: while the scooter holds our key the official app can't also own it
+   until released.
+2. **Derive from the account user ID** (`OwnerKey.fromUserID()`) — the route that lets **both apps coexist**,
+   because reconstructing the key from the same user ID yields the identical six bytes the official app uses. The
+   friendly iOS way to *read* that number without Android: run **Proxyman** (free, App Store — captures your own
+   traffic through an on-device VPN, no computer, no jailbreak), sign out/in of NAVEE, and read the **`userId`**
+   field from the login response to **`lj.naveetech.com`** (a number ≤10 digits). The app now has a decimal
+   account-ID field that converts this live, so the user never hand-packs hex. (Host/field are
+   community-documented and may vary by app version/region; the app validates by connecting, so a wrong number
+   simply won't take.)
+3. **Sniff the `0x30` owner-check** (`OwnerKeyExtraction.fromAuthFrame()`) — for someone who'd rather not touch
+   their login. The frame is unencrypted; capture the official iOS app connecting once with a cheap BLE sniffer
+   (e.g. nRF52840 + Wireshark) and read the six identity bytes. No Android, no account credentials.
+4. **One-time borrowed Android phone** (`OwnerKeyExtraction.parse()` of a setup file) — last resort, and the only
+   route that actually needs Android, exactly once.
+
+The iPhone-specific contribution over Volt is therefore (a) surfacing the **decimal user-ID entry** in the UI
+and (b) documenting the **Proxyman login-capture** route as the stand-in for the missing logcat path. Full
+user-facing write-up in [`docs/owner-key-ios.md`](docs/owner-key-ios.md).
+
+**Possible upstream interest:** the `lj.naveetech.com` → `userId` login finding is platform-independent and would
+give Volt a credential-light capture option on Android too (read the login response instead of logcat), if that's
+ever of interest.
 
 ## Notes / questions for the Volt developer
 
@@ -107,7 +141,7 @@ These would help the port and might be useful upstream:
 
 ## Status
 
-- `NaveeCore` + the simulator: **working, 21 tests green** (Linux and macOS).
+- `NaveeCore` + the simulator: **working, 37 tests green** (Linux and macOS).
 - `NaveeBLE` (CoreBluetooth): written and reviewed, **not yet run against hardware**.
 - Two real protocol subtleties were caught during the port by testing against the simulator: reads having no
   length byte, and the outbound challenge reply having no status byte. Both are handled and regression-tested.
