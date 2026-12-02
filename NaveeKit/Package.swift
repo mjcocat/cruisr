@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "NaveeKit",
-    platforms: [.macOS(.v13), .iOS(.v18)],
+    platforms: [.macOS(.v13), .iOS(.v16)],
     products: [
         .library(name: "NaveeCore", targets: ["NaveeCore"]),
         .library(name: "NaveeBLE", targets: ["NaveeBLE"]),
