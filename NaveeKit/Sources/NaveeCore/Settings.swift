@@ -194,11 +194,15 @@ public enum SettingsCatalog {
 
     public static func setting(_ key: String) -> ScooterSetting? { all.first { $0.key == key } }
 
-    /// The controls offered for a model. Experimental ones only when asked for.
+    /// Experimental controls the owner chose to keep visible without the experimental switch (still labelled
+    /// Experimental, still gated). The drive-mode cap is one the owner uses on the UT5 MAX.
+    public static let shownExperimental: Set<String> = ["drive_speed_limit"]
+
+    /// The controls offered for a model. Experimental ones only when asked for, or when listed in `shownExperimental`.
     public static func forModel(_ modelID: Int, includeExperimental: Bool = false) -> [ScooterSetting] {
         all.filter { s in
             guard let r = s.rule(for: modelID) else { return false }
-            return includeExperimental || r.evidence != .experimental
+            return includeExperimental || r.evidence != .experimental || shownExperimental.contains(s.key)
         }
     }
 

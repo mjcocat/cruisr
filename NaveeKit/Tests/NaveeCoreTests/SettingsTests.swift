@@ -51,6 +51,7 @@ final class SettingsCatalogTests: XCTestCase {
         XCTAssertTrue(ut5.contains("maximum_speed"))
         XCTAssertTrue(ut5.contains("charge_limit"))
         XCTAssertFalse(ut5.contains("speed_limit"))                       // experimental: hidden by default
+        XCTAssertTrue(ut5.contains("drive_speed_limit"))                  // experimental, but kept visible by the owner
         XCTAssertTrue(SettingsCatalog.forModel(25382, includeExperimental: true).map(\.key).contains("speed_limit"))
         XCTAssertTrue(st3.contains("acceleration"))                       // the official app offers it on the ST3 Pro
         XCTAssertTrue(st3.contains("traction_control"))
