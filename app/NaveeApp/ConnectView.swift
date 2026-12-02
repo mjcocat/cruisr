@@ -5,6 +5,7 @@ import NaveeCore
 /// routes in the README (newkey / from user ID / sniffed frame / one-time Android capture).
 struct ConnectView: View {
     @EnvironmentObject var vm: ScooterViewModel
+    @EnvironmentObject var rideStore: RideStore
     @State private var confirmEditKey = false
 
     var body: some View {
@@ -89,6 +90,18 @@ struct ConnectView: View {
                 } footer: {
                     Text("Reconnects without scanning, and keeps trying until the scooter is in range. "
                          + "A saved scooter must show the same serial after connecting, or nothing is sent.")
+                }
+            }
+
+            if !rideStore.summaries.isEmpty {
+                Section {
+                    NavigationLink { RidesListView() } label: {
+                        HStack {
+                            Label("Your rides", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                            Spacer()
+                            Text("\(rideStore.summaries.count)").foregroundStyle(Theme.muted)
+                        }
+                    }
                 }
             }
 

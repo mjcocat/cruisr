@@ -4,12 +4,15 @@ import SwiftUI
 struct NaveeAppApp: App {
     @StateObject private var vm = ScooterViewModel()
     @StateObject private var nav = NavigationSession()
+    @StateObject private var recorder = RideRecorder()
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environmentObject(vm)
                 .environmentObject(nav)
-                .onAppear { nav.attach(vm) }
+                .environmentObject(recorder)
+                .environmentObject(recorder.store)
+                .onAppear { nav.attach(vm); recorder.attach(vm) }
                 .tint(Theme.accent)
                 .preferredColorScheme(.dark)
         }
@@ -20,6 +23,7 @@ struct NaveeAppApp: App {
 struct RootView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var nav: NavigationSession
+    @EnvironmentObject var recorder: RideRecorder
     var body: some View {
         NavigationStack {
             if vm.isReady {
@@ -33,6 +37,8 @@ struct RootView: View {
             ActiveNavView()
                 .environmentObject(vm)
                 .environmentObject(nav)
+                .environmentObject(recorder)
+                .environmentObject(recorder.store)
         }
     }
 }

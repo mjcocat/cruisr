@@ -5,6 +5,8 @@ import NaveeCore
 /// shows Ride/Charge toggles so the simulation can be exercised.
 struct HomeView: View {
     @EnvironmentObject var vm: ScooterViewModel
+    @EnvironmentObject var recorder: RideRecorder
+    @EnvironmentObject var rideStore: RideStore
 
     private var locked: Bool { vm.readings.locked ?? false }
     private var charging: Bool { (vm.readings.chargingStateRaw ?? 0) != 0 || (vm.readings.current ?? 0) < -0.05 }
@@ -70,6 +72,20 @@ struct HomeView: View {
             Section {
                 NavigationLink { NavigateView() } label: { Label("Navigate", systemImage: "location.north.line.fill") }
                 NavigationLink { RideView() } label: { Label("Ride", systemImage: "speedometer") }
+                NavigationLink { RidesListView() } label: {
+                    HStack {
+                        Label("Rides", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                        Spacer()
+                        if recorder.isRecording {
+                            HStack(spacing: 5) {
+                                Circle().fill(recorder.state == .paused ? Theme.orange : Theme.danger).frame(width: 8, height: 8)
+                                Text(recorder.state == .paused ? "Paused" : "Recording")
+                            }
+                            .font(.footnote).foregroundStyle(Theme.muted)
+                        }
+                        else if !rideStore.summaries.isEmpty { Text("\(rideStore.summaries.count)").foregroundStyle(Theme.muted) }
+                    }
+                }
                 NavigationLink { SettingsControlView() } label: { Label("Settings & controls", systemImage: "slider.horizontal.3") }
                 NavigationLink { DetailView() } label: { Label("All readings", systemImage: "list.bullet") }
             }

@@ -21,6 +21,10 @@
 		AA0000000000000000002008 /* SettingsControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001008 /* SettingsControlView.swift */; };
 		AA0000000000000000002009 /* SpeedGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* SpeedGauge.swift */; };
 		AA0000000000000000002010 /* RideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001010 /* RideView.swift */; };
+		AA00000000000000000020A4 /* RidesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A4 /* RidesListView.swift */; };
+		AA00000000000000000020A3 /* RideDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A3 /* RideDetailView.swift */; };
+		AA00000000000000000020A2 /* RideMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A2 /* RideMapView.swift */; };
+		AA00000000000000000020A1 /* RideRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A1 /* RideRecorder.swift */; };
 		AA0000000000000000002011 /* FindMyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001011 /* FindMyInfoView.swift */; };
 		AA0000000000000000002012 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001012 /* DetailView.swift */; };
 		AA0000000000000000002013 /* NavServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001013 /* NavServices.swift */; };
@@ -48,6 +52,10 @@
 		AA0000000000000000001008 /* SettingsControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControlView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001009 /* SpeedGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedGauge.swift; sourceTree = "<group>"; };
 		AA0000000000000000001010 /* RideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A4 /* RidesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidesListView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A3 /* RideDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideDetailView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A2 /* RideMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideMapView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A1 /* RideRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecorder.swift; sourceTree = "<group>"; };
 		AA0000000000000000001011 /* FindMyInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMyInfoView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001012 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001013 /* NavServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavServices.swift; sourceTree = "<group>"; };
@@ -105,6 +113,10 @@
 				AA0000000000000000001008 /* SettingsControlView.swift */,
 				AA0000000000000000001009 /* SpeedGauge.swift */,
 				AA0000000000000000001010 /* RideView.swift */,
+				AA00000000000000000010A4 /* RidesListView.swift */,
+				AA00000000000000000010A3 /* RideDetailView.swift */,
+				AA00000000000000000010A2 /* RideMapView.swift */,
+				AA00000000000000000010A1 /* RideRecorder.swift */,
 				AA0000000000000000001011 /* FindMyInfoView.swift */,
 				AA0000000000000000001012 /* DetailView.swift */,
 				AA0000000000000000001013 /* NavServices.swift */,
@@ -209,6 +221,10 @@
 				AA0000000000000000002008 /* SettingsControlView.swift in Sources */,
 				AA0000000000000000002009 /* SpeedGauge.swift in Sources */,
 				AA0000000000000000002010 /* RideView.swift in Sources */,
+				AA00000000000000000020A4 /* RidesListView.swift in Sources */,
+				AA00000000000000000020A3 /* RideDetailView.swift in Sources */,
+				AA00000000000000000020A2 /* RideMapView.swift in Sources */,
+				AA00000000000000000020A1 /* RideRecorder.swift in Sources */,
 				AA0000000000000000002011 /* FindMyInfoView.swift in Sources */,
 				AA0000000000000000002012 /* DetailView.swift in Sources */,
 				AA0000000000000000002013 /* NavServices.swift in Sources */,
