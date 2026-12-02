@@ -9,7 +9,14 @@ struct HomeView: View {
     private var locked: Bool { vm.readings.locked ?? false }
     private var charging: Bool { (vm.readings.chargingStateRaw ?? 0) != 0 || (vm.readings.current ?? 0) < -0.05 }
     private var rangeSubtitle: String? {
-        if charging { return "charging" }
+        if charging {
+            if let m = Estimates.minutesToChargeLimit(percent: vm.readings.batteryPercent,
+                                                       limit: vm.readings.chargeLimitPercent,
+                                                       amps: vm.readings.current) {
+                return "charging · \(Estimates.humanDuration(minutes: m)) to \(vm.readings.chargeLimitPercent ?? 100)%"
+            }
+            return "charging"
+        }
         if let r = vm.readings.remainingRangeKm { return "about \(Int(r)) km" }
         return nil
     }
@@ -60,6 +67,7 @@ struct HomeView: View {
             }
 
             Section {
+                NavigationLink { RideView() } label: { Label("Ride", systemImage: "speedometer") }
                 NavigationLink { SettingsControlView() } label: { Label("Settings & controls", systemImage: "slider.horizontal.3") }
                 NavigationLink { DetailView() } label: { Label("All readings", systemImage: "list.bullet") }
             }

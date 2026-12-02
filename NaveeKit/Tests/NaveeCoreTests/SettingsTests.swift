@@ -134,3 +134,22 @@ final class DemoTests: XCTestCase {
         XCTAssertNotNil(store.readings.odometerKm)
     }
 }
+
+final class EstimatesTests: XCTestCase {
+    func testChargeTime() {
+        // 50% -> 90% = 40% of 13.5 Ah = 5.4 Ah at 2.4 A ≈ 2.25 h ≈ 135 min.
+        let m = Estimates.minutesToChargeLimit(percent: 50, limit: 90, amps: -2.4)
+        XCTAssertNotNil(m); XCTAssertEqual(m!, 135, accuracy: 2)
+        XCTAssertNil(Estimates.minutesToChargeLimit(percent: 90, limit: 90, amps: -2.4)) // already at target
+        XCTAssertNil(Estimates.minutesToChargeLimit(percent: 50, limit: 90, amps: 1.0))  // not charging
+    }
+    func testHumanDuration() {
+        XCTAssertEqual(Estimates.humanDuration(minutes: 45), "45m")
+        XCTAssertEqual(Estimates.humanDuration(minutes: 60), "1h")
+        XCTAssertEqual(Estimates.humanDuration(minutes: 135), "2h 15m")
+    }
+    func testRange() {
+        XCTAssertEqual(Estimates.rangeKm(percent: 50, fullRangeKm: 45)!, 22.5, accuracy: 0.01)
+        XCTAssertNil(Estimates.rangeKm(percent: nil, fullRangeKm: 45))
+    }
+}

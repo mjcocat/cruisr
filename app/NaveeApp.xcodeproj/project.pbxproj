@@ -14,7 +14,9 @@
 		AA0000000000000000002004 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001004 /* HomeView.swift */; };
 		AA0000000000000000002005 /* BatteryGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001005 /* BatteryGauge.swift */; };
 		AA0000000000000000002006 /* SettingsControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* SettingsControlView.swift */; };
-		AA0000000000000000002007 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001007 /* DetailView.swift */; };
+		AA0000000000000000002007 /* SpeedGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001007 /* SpeedGauge.swift */; };
+		AA0000000000000000002008 /* RideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001008 /* RideView.swift */; };
+		AA0000000000000000002009 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* DetailView.swift */; };
 		AA00000000000000000000B9 /* NaveeCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B7 /* NaveeCore */; };
 		AA00000000000000000000C0 /* NaveeBLE in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B8 /* NaveeBLE */; };
 		AA00000000000000000000C2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* Assets.xcassets */; };
@@ -28,7 +30,9 @@
 		AA0000000000000000001004 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001005 /* BatteryGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryGauge.swift; sourceTree = "<group>"; };
 		AA0000000000000000001006 /* SettingsControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControlView.swift; sourceTree = "<group>"; };
-		AA0000000000000000001007 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001007 /* SpeedGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedGauge.swift; sourceTree = "<group>"; };
+		AA0000000000000000001008 /* RideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001009 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA00000000000000000000A6 /* NaveeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NaveeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -72,7 +76,9 @@
 				AA0000000000000000001004 /* HomeView.swift */,
 				AA0000000000000000001005 /* BatteryGauge.swift */,
 				AA0000000000000000001006 /* SettingsControlView.swift */,
-				AA0000000000000000001007 /* DetailView.swift */,
+				AA0000000000000000001007 /* SpeedGauge.swift */,
+				AA0000000000000000001008 /* RideView.swift */,
+				AA0000000000000000001009 /* DetailView.swift */,
 				AA00000000000000000000C1 /* Assets.xcassets */,
 			);
 			path = NaveeApp;
@@ -154,7 +160,9 @@
 				AA0000000000000000002004 /* HomeView.swift in Sources */,
 				AA0000000000000000002005 /* BatteryGauge.swift in Sources */,
 				AA0000000000000000002006 /* SettingsControlView.swift in Sources */,
-				AA0000000000000000002007 /* DetailView.swift in Sources */,
+				AA0000000000000000002007 /* SpeedGauge.swift in Sources */,
+				AA0000000000000000002008 /* RideView.swift in Sources */,
+				AA0000000000000000002009 /* DetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
