@@ -9,7 +9,19 @@ struct ConnectView: View {
 
     var body: some View {
         Form {
-            Section("Owner key") {
+            Section {
+                VStack(spacing: 8) {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: 44)).foregroundStyle(.tint)
+                    Text("NaveeApp").font(.title2).fontWeight(.semibold)
+                    Text("Control your NAVEE scooter").font(.callout).foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+                .listRowBackground(Color.clear)
+            }
+
+            Section {
                 TextField("12-hex owner identity, e.g. 886B33AF01C2", text: $vm.ownerKeyHex)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
@@ -21,10 +33,14 @@ struct ConnectView: View {
                     Label("Needs 12 hex digits", systemImage: "exclamationmark.triangle")
                         .foregroundStyle(.orange).font(.footnote)
                 }
-                Button("Generate a new key (unowned scooter only)") {
-                    vm.ownerKeyHex = OwnerKey.generate().hex
+                NavigationLink {
+                    OwnerKeyHelpView()
+                } label: {
+                    Label("How do I get my owner key?", systemImage: "questionmark.circle")
+                        .font(.footnote)
                 }
-                .font(.footnote)
+            } header: {
+                Text("Owner key")
             }
 
             Section {
