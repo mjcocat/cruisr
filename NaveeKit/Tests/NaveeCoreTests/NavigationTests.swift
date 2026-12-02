@@ -298,3 +298,17 @@ final class GuidanceTests: XCTestCase {
         XCTAssertEqual(end.speak, "You have arrived.")
     }
 }
+
+final class SpokenTextTests: XCTestCase {
+    func testExpandsStreetAbbreviations() {
+        XCTAssertEqual(SpokenText.expand("Continue onto N Michigan Ave"), "Continue onto North Michigan Avenue")
+        XCTAssertEqual(SpokenText.expand("Turn right onto St Charles Rd"), "Turn right onto Saint Charles Road")
+        XCTAssertEqual(SpokenText.expand("Turn left onto Main St"), "Turn left onto Main Street")
+        XCTAssertEqual(SpokenText.expand("Keep right onto Lake Shore Dr N"), "Keep right onto Lake Shore Drive North")
+        XCTAssertEqual(SpokenText.expand("Turn left onto W. Madison St."), "Turn left onto West Madison Street")
+        XCTAssertEqual(SpokenText.expand("In 700 feet, turn left onto E Wacker Dr."), "In 700 feet, turn left onto East Wacker Drive")
+        // Leaves ordinary words alone.
+        XCTAssertEqual(SpokenText.expand("Drive to the destination"), "Drive to the destination")
+        XCTAssertEqual(SpokenText.expand("Head east"), "Head east")
+    }
+}

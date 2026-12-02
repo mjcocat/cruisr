@@ -144,7 +144,12 @@ enum WeatherService {
 
 /// Destination autocomplete (MKLocalSearchCompleter) for the search field.
 final class PlaceSearch: NSObject, ObservableObject, MKLocalSearchCompleterDelegate {
-    @Published var query = "" { didSet { completer.queryFragment = query } }
+    @Published var query = "" {
+        didSet {
+            guard query != oldValue else { return }
+            if query.trimmingCharacters(in: .whitespaces).isEmpty { results = [] } else { completer.queryFragment = query }
+        }
+    }
     @Published private(set) var results: [MKLocalSearchCompletion] = []
     private let completer = MKLocalSearchCompleter()
 

@@ -198,3 +198,56 @@ public struct GuidanceTracker {
         return f.lowercased() + s.dropFirst()
     }
 }
+
+/// Makes Apple's terse instruction text read naturally aloud: "Turn left onto N Michigan Ave" →
+/// "Turn left onto North Michigan Avenue". Display text keeps the short form.
+public enum SpokenText {
+    static let suffixes: [String: String] = [
+        "Ave": "Avenue", "Av": "Avenue", "Blvd": "Boulevard", "Rd": "Road", "Dr": "Drive", "Ln": "Lane",
+        "Ct": "Court", "Pl": "Place", "Pkwy": "Parkway", "Hwy": "Highway", "Expy": "Expressway", "Fwy": "Freeway",
+        "Ter": "Terrace", "Cir": "Circle", "Trl": "Trail", "Sq": "Square", "Rte": "Route", "Mt": "Mount",
+    ]
+    static let directions: [String: String] = [
+        "N": "North", "S": "South", "E": "East", "W": "West",
+        "NE": "Northeast", "NW": "Northwest", "SE": "Southeast", "SW": "Southwest",
+    ]
+
+    public static func expand(_ text: String) -> String {
+        // Split into word / non-word runs so punctuation and spacing survive untouched.
+        var tokens: [String] = []
+        var current = "", inWord = false
+        for ch in text {
+            let w = ch.isLetter || ch.isNumber || ch == "."
+            if w != inWord, !current.isEmpty { tokens.append(current); current = "" }
+            inWord = w; current.append(ch)
+        }
+        if !current.isEmpty { tokens.append(current) }
+
+        func isWord(_ t: String) -> Bool { t.first.map { $0.isLetter || $0.isNumber } ?? false }
+        let wordIdx = tokens.indices.filter { isWord(tokens[$0]) }
+        for (n, i) in wordIdx.enumerated() {
+            let raw = tokens[i]
+            let bare = raw.hasSuffix(".") ? String(raw.dropLast()) : raw
+            let hasNext = n + 1 < wordIdx.count
+            let hasPrev = n > 0
+            if let d = directions[bare], hasNext {
+                tokens[i] = d                                   // "N Michigan" → "North Michigan"
+            } else if let d = directions[bare], hasPrev, !hasNext {
+                tokens[i] = d                                   // "Lake Shore Dr N" → "… North"
+            } else if bare == "St" {
+                tokens[i] = hasNext && isCapitalised(tokens[wordIdx[n + 1]]) && !isStreetEnd(n, wordIdx, tokens)
+                    ? "Saint" : "Street"                        // "St Charles Rd" vs "Main St"
+            } else if let s = suffixes[bare], hasPrev {
+                tokens[i] = s
+            }
+        }
+        return tokens.joined()
+    }
+
+    private static func isCapitalised(_ s: String) -> Bool { s.first?.isUppercase ?? false }
+
+    /// "St" followed only by a direction ("Main St N") is still a street.
+    private static func isStreetEnd(_ n: Int, _ idx: [Int], _ tokens: [String]) -> Bool {
+        n + 1 == idx.count - 1 && directions[tokens[idx[n + 1]]] != nil
+    }
+}
