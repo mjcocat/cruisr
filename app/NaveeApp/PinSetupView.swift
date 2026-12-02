@@ -33,7 +33,7 @@ struct PinSetupView: View {
                     .font(.callout).foregroundStyle(.secondary)
             }
 
-            Section("New PIN") {
+            Section {
                 PinField(text: $pin, placeholder: "4 digits").focused($focus, equals: .pin)
                 PinField(text: $confirm, placeholder: "Re-enter to confirm").focused($focus, equals: .confirm)
                 if !pin.isEmpty && !confirm.isEmpty && !matches {
@@ -44,6 +44,8 @@ struct PinSetupView: View {
                     Label("That PIN is easy to guess — consider a less obvious one", systemImage: "exclamationmark.triangle")
                         .font(.footnote).foregroundStyle(Theme.orange)
                 }
+            } header: {
+                Text("New PIN")
             } footer: {
                 Text("Write it down somewhere safe. You'll need it on the handlebar, and Cruisr can't recover it "
                      + "for you — the scooter never reports it back.")
