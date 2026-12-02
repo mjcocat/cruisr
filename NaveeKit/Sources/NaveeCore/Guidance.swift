@@ -25,6 +25,15 @@ public enum ManeuverKind: String, Equatable, Codable {
         return .straight
     }
 
+    /// +1 for a right-hand maneuver, −1 for left, 0 when the direction isn't a turn.
+    public var turnSign: Int {
+        switch self {
+        case .right, .sharpRight, .slightRight: return 1
+        case .left, .sharpLeft, .slightLeft: return -1
+        default: return 0
+        }
+    }
+
     /// SF Symbol for the maneuver banner.
     public var symbolName: String {
         switch self {
@@ -67,31 +76,55 @@ public struct NavStep: Equatable, Codable {
         return out
     }
 
-    /// Better: place each maneuver where its step's own geometry starts on the route line. Summing Apple's
-    /// step lengths drifts from the polyline (rounding, a zero-length first step, curved approaches), which
-    /// makes prompts fire early. Falls back to the running sum when a step has no start point or it doesn't
-    /// land near the route.
-    public static func fromRouteSteps(_ steps: [(instruction: String, distanceM: Double, start: GeoPoint?)],
+    /// Place maneuvers using each step's own geometry instead of summing Apple's step lengths (which
+    /// drifts). Apple doesn't document whether a step's instruction happens where its polyline *starts* or
+    /// where it *ends*, so we let the road decide: at both candidate points we measure how the route
+    /// actually bends, and whichever convention agrees with the instructions ("turn right" ⇒ the route
+    /// bends right there) more often is used for every step.
+    public static func fromRouteSteps(_ steps: [(instruction: String, distanceM: Double, start: GeoPoint?, end: GeoPoint?)],
                                       path: RoutePath) -> [NavStep] {
-        var out: [NavStep] = [], sum = 0.0, last = 0.0
+        // Candidate positions along the route, kept monotonic.
+        var starts: [Double] = [], ends: [Double] = []
+        var sum = 0.0, last = 0.0
+        for s in steps {
+            func locate(_ p: GeoPoint?, _ fallback: Double) -> Double {
+                guard let p, let m = path.match(p, hintM: last, behindM: 1, aheadM: max(400, s.distanceM * 2 + 400)),
+                      m.offsetM < 40 else { return fallback }
+                return m.alongM
+            }
+            let st = max(last, locate(s.start, sum))
+            last = st
+            let en = max(st, locate(s.end, st + s.distanceM))
+            starts.append(st); ends.append(en)
+            sum = en; last = st
+        }
+
+        var votesStart = 0, votesEnd = 0
         for (i, s) in steps.enumerated() {
-            var at = sum
-            if let p = s.start, let m = path.match(p, hintM: last, behindM: 1, aheadM: max(300, (sum - last) * 2 + 300)),
-               m.offsetM < 40 {
-                at = m.alongM
-            }
-            at = max(at, last)
+            let sign = ManeuverKind.classify(s.instruction).turnSign
+            guard sign != 0 else { continue }
+            if let a = path.turnAngle(atDistance: starts[i]), Double(sign) * a > 25 { votesStart += 1 }
+            if let a = path.turnAngle(atDistance: ends[i]), Double(sign) * a > 25 { votesEnd += 1 }
+        }
+        let useEnd = votesEnd > votesStart
+
+        var out: [NavStep] = []
+        for (i, s) in steps.enumerated() {
             let text = s.instruction.trimmingCharactersInWhitespace()
-            if !text.isEmpty {
-                out.append(NavStep(instruction: text, atM: at, kind: ManeuverKind.classify(text, isLast: i == steps.count - 1 && i > 0)))
-            }
-            last = at
-            sum = at + s.distanceM
+            guard !text.isEmpty else { continue }
+            let kind = ManeuverKind.classify(text, isLast: i == steps.count - 1 && i > 0)
+            out.append(NavStep(instruction: text, atM: useEnd ? ends[i] : starts[i], kind: kind))
         }
         let end = path.lengthM > 0 ? path.lengthM : sum
         if out.last?.kind != .arrive { out.append(NavStep(instruction: "Arrive at your destination", atM: end, kind: .arrive)) }
         else { out[out.count - 1].atM = end }     // "you have arrived" belongs at the end of the line
         return out
+    }
+
+    /// Start-points only (kept for callers without end geometry).
+    public static func fromRouteSteps(_ steps: [(instruction: String, distanceM: Double, start: GeoPoint?)],
+                                      path: RoutePath) -> [NavStep] {
+        fromRouteSteps(steps.map { (instruction: $0.instruction, distanceM: $0.distanceM, start: $0.start, end: nil) }, path: path)
     }
 }
 
@@ -175,20 +208,25 @@ public struct GuidanceTracker {
 
     public init(steps: [NavStep], routeLengthM: Double, metric: Bool) {
         self.steps = steps; self.routeLengthM = routeLengthM; self.metric = metric
-        nextIndex = steps.count > 1 ? 1 : 0
+        nextIndex = steps.firstIndex { $0.atM > 15 } ?? max(0, steps.count - 1)
     }
 
-    /// The opening prompt ("Head north on Main St, then in 0.3 mi turn left"). It already names the first
-    /// maneuver, so that maneuver's heads-up is marked as said — only its "turn now" prompt follows.
+    /// The opening prompt. With a "Head north on …" step: "Head north on Main St, then in 0.3 mi turn left";
+    /// otherwise just the first maneuver: "In 900 feet, turn right onto Granville Ave." Either way that
+    /// maneuver's heads-up counts as said — only its "turn now" prompt follows.
     public mutating func departurePrompt() -> String? {
-        guard let first = steps.first else { return nil }
+        guard !steps.isEmpty else { return nil }
         lastSpokeAtM = 0
-        guard steps.count > 1 else { return first.instruction }
-        let next = steps[1]
-        let d = next.atM - first.atM
-        earlyDone.insert(1)
-        if next.kind == .arrive { return "\(first.instruction). Your destination is \(NavDistance.spoken(d, metric: metric).lowercased().dropFirst(3)) ahead." }
-        return "\(first.instruction), then \(NavDistance.spoken(d, metric: metric).lowercased()), \(lowerFirst(next.instruction))."
+        let target = steps[nextIndex]
+        let d = max(0, target.atM)
+        earlyDone.insert(nextIndex)
+        let ahead = target.kind == .arrive
+            ? "your destination is \(NavDistance.spoken(d, metric: metric).lowercased().dropFirst(3)) ahead"
+            : "\(NavDistance.spoken(d, metric: metric).lowercased()), \(lowerFirst(target.instruction))"
+        if nextIndex > 0, steps[0].kind == .depart {
+            return "\(steps[0].instruction), then \(ahead)."
+        }
+        return ahead.prefix(1).uppercased() + ahead.dropFirst() + "."
     }
 
     /// Feed a map-matched position. `accuracyM` is the GPS horizontal accuracy; poor fixes never trigger

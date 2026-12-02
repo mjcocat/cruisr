@@ -61,12 +61,17 @@ enum RouteService {
         var coords = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: poly.pointCount)
         poly.getCoordinates(&coords, range: NSRange(location: 0, length: poly.pointCount))
         let path = RoutePath(points: coords.map { GeoPoint(lat: $0.latitude, lon: $0.longitude) })
-        let steps = NavStep.fromRouteSteps(route.steps.map { s -> (instruction: String, distanceM: Double, start: GeoPoint?) in
-            let start: GeoPoint? = s.polyline.pointCount > 0
-                ? { let c = s.polyline.points()[0].coordinate; return GeoPoint(lat: c.latitude, lon: c.longitude) }()
-                : nil
-            return (instruction: s.instructions, distanceM: s.distance, start: start)
+        let steps = NavStep.fromRouteSteps(route.steps.map { s -> (instruction: String, distanceM: Double, start: GeoPoint?, end: GeoPoint?) in
+            let n = s.polyline.pointCount
+            let pts = s.polyline.points()
+            let start = n > 0 ? GeoPoint(lat: pts[0].coordinate.latitude, lon: pts[0].coordinate.longitude) : nil
+            let end = n > 0 ? GeoPoint(lat: pts[n - 1].coordinate.latitude, lon: pts[n - 1].coordinate.longitude) : nil
+            return (instruction: s.instructions, distanceM: s.distance, start: start, end: end)
         }, path: path)
+        #if DEBUG
+        print("[nav] route \(Int(path.lengthM)) m, \(route.steps.count) Apple steps → maneuvers:")
+        for st in steps { print("[nav]   @\(Int(st.atM)) m  \(st.kind.rawValue)  \(st.instruction)") }
+        #endif
         let distances = path.sampleDistances()
         let samplePoints = distances.compactMap { path.point(atDistance: $0) }
         let elevations = await ElevationService.elevations(samplePoints)

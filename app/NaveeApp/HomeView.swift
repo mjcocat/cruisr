@@ -40,16 +40,9 @@ struct HomeView: View {
             }
 
             Section {
-                Button {
-                    vm.setLocked(!locked)
-                } label: {
-                    Label(locked ? "Unlock" : "Lock", systemImage: locked ? "lock.open.fill" : "lock.fill")
-                        .frame(maxWidth: .infinity).fontWeight(.semibold)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(locked ? Theme.ok : Theme.accent)
-            } footer: {
-                if let l = vm.readings.locked { Text("Currently \(l ? "locked" : "unlocked")") }
+                LockControl(locked: vm.readings.locked) { vm.setLocked(!locked) }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
             }
 
             if vm.isDemo {
@@ -87,5 +80,54 @@ struct HomeView: View {
                 Button(vm.isDemo ? "Exit demo" : "Disconnect") { vm.disconnect() }
             }
         }
+    }
+}
+
+/// Big, unambiguous lock state: the padlock shows what the scooter IS (closed + red = locked, open + green =
+/// unlocked); the caption under it says what a tap will DO.
+struct LockControl: View {
+    var locked: Bool?
+    var toggle: () -> Void
+    @State private var pending = false
+
+    private var isLocked: Bool { locked ?? false }
+    private var tint: Color { locked == nil ? Theme.muted : (isLocked ? Theme.accent : Theme.ok) }
+
+    var body: some View {
+        Button {
+            pending = true
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            toggle()
+        } label: {
+            VStack(spacing: 10) {
+                ZStack {
+                    Circle().fill(tint.opacity(0.15))
+                    Circle().strokeBorder(tint, lineWidth: 3)
+                    Image(systemName: isLocked ? "lock.fill" : "lock.open.fill")
+                        .font(.system(size: 44, weight: .semibold))
+                        .foregroundStyle(tint)
+                        .symbolReplaceTransition()
+                    if pending { ProgressView().offset(y: 46) }
+                }
+                .frame(width: 112, height: 112)
+                Text(locked == nil ? "Lock status unknown" : (isLocked ? "Locked" : "Unlocked"))
+                    .font(.title3.weight(.bold)).foregroundStyle(Theme.text)
+                Text(isLocked ? "Tap to unlock" : "Tap to lock")
+                    .font(.subheadline).foregroundStyle(Theme.muted)
+            }
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(.plain)
+        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: locked)
+        .task(id: locked) { pending = false }     // a fresh lock reading ends the spinner
+        .accessibilityLabel(locked == nil ? "Lock status unknown" : (isLocked ? "Scooter locked" : "Scooter unlocked"))
+        .accessibilityHint(isLocked ? "Double-tap to unlock" : "Double-tap to lock")
+    }
+}
+
+private extension View {
+    /// Animated padlock swap on iOS 17+, plain swap before that.
+    @ViewBuilder func symbolReplaceTransition() -> some View {
+        if #available(iOS 17.0, *) { self.contentTransition(.symbolEffect(.replace)) } else { self }
     }
 }
