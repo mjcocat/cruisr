@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Merged with the generated Info.plist (GENERATE_INFOPLIST_FILE = YES). Background modes can't be
+	     set with INFOPLIST_KEY_ build settings, so they live here:
+	     location         – keep turn-by-turn and the range forecast running with the screen locked
+	     audio            – speak turn and range prompts while in the background
+	     bluetooth-central – keep receiving scooter battery/speed while backgrounded -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+		<string>audio</string>
+		<string>bluetooth-central</string>
+	</array>
+</dict>
+</plist>

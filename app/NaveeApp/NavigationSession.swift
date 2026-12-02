@@ -1,0 +1,413 @@
+import Foundation
+import Combine
+import CoreLocation
+import MapKit
+import AVFoundation
+import UIKit
+import UserNotifications
+import NaveeCore
+
+/// Rider-adjustable range settings, persisted. Speeds/weights are stored metric; the UI converts.
+struct RangeSettings: Equatable {
+    var riderKg: Double = 80
+    var cruiseKmh: Double = 25
+    var reservePercent: Double = 5
+    var bufferPercent: Double = 10
+    var voice = true
+
+    private static let d = UserDefaults.standard
+    static func load() -> RangeSettings {
+        var s = RangeSettings()
+        if d.object(forKey: "range.riderKg") != nil { s.riderKg = d.double(forKey: "range.riderKg") }
+        if d.object(forKey: "range.cruiseKmh") != nil { s.cruiseKmh = d.double(forKey: "range.cruiseKmh") }
+        if d.object(forKey: "range.reserve") != nil { s.reservePercent = d.double(forKey: "range.reserve") }
+        if d.object(forKey: "range.buffer") != nil { s.bufferPercent = d.double(forKey: "range.buffer") }
+        if d.object(forKey: "range.voice") != nil { s.voice = d.bool(forKey: "range.voice") }
+        return s
+    }
+    func save() {
+        let d = Self.d
+        d.set(riderKg, forKey: "range.riderKg"); d.set(cruiseKmh, forKey: "range.cruiseKmh")
+        d.set(reservePercent, forKey: "range.reserve"); d.set(bufferPercent, forKey: "range.buffer")
+        d.set(voice, forKey: "range.voice")
+    }
+
+    static func learnedFactor(model: Int) -> Double {
+        let v = d.double(forKey: "range.learned.\(model)")
+        return v > 0 ? v : 1.0
+    }
+    static func setLearnedFactor(_ k: Double, model: Int) { d.set(k, forKey: "range.learned.\(model)") }
+}
+
+/// A range alert ready to show.
+struct RangeBanner: Identifiable, Equatable {
+    let id = UUID()
+    let alert: RangeAlert
+    let title: String
+    let detail: String
+    var severity: Int {
+        switch alert { case .recovered: return 0; case .tight: return 1; case .slowDown: return 2; case .cannotReach: return 3 }
+    }
+}
+
+/// Owns a navigation: planning, GPS map-matching, guidance prompts, the live energy forecast, and alerts.
+/// Lives at app level so a Bluetooth drop (which sends the UI back to the connect screen) never kills an
+/// active navigation — it carries on with GPS and the last battery reading.
+@MainActor
+final class NavigationSession: NSObject, ObservableObject {
+    enum Phase: Equatable { case idle, planning, preview, navigating, arrived }
+
+    @Published private(set) var phase: Phase = .idle
+    @Published private(set) var route: PlannedRoute?
+    @Published private(set) var forecast: RangeForecast?
+    @Published private(set) var roundTripArrival: Double?
+    @Published private(set) var guidance: GuidanceUpdate?
+    @Published private(set) var banner: RangeBanner?
+    @Published private(set) var weather: RideWeather?
+    @Published private(set) var userCoordinate: CLLocationCoordinate2D?
+    @Published private(set) var riderCoordinate: CLLocationCoordinate2D?   // map-matched (demo: simulated)
+    @Published private(set) var progressM: Double = 0
+    @Published private(set) var liveCruiseKmh: Double?
+    @Published private(set) var usingStalePack = false
+    @Published var error: String?
+    @Published var settings = RangeSettings.load() { didSet { settings.save(); refreshPreview() } }
+
+    var isNavigating: Bool { phase == .navigating || phase == .arrived }
+    var metric: Bool { vm?.readings.metricUnits ?? !(Locale.current.measurementSystem == .us) }
+    var modelID: Int { vm?.advertisedID ?? 0 }
+    var learnedFactor: Double { RangeSettings.learnedFactor(model: modelID) }
+
+    private weak var vm: ScooterViewModel?
+    private let location = CLLocationManager()
+    private let voice = VoiceGuide()
+    private var tracker: GuidanceTracker?
+    private var monitor = RangeAlertMonitor()
+    private var meter: TripEnergyMeter?
+    private var lastPack: PackState?
+    private var lastMatchAlong: Double = 0
+    private var lastFixTime: Date?
+    private var tick: Timer?
+    private var startTime = Date()
+    private var lastReroute = Date.distantPast
+    private var cancellables: Set<AnyCancellable> = []
+
+    override init() {
+        super.init()
+        location.delegate = self
+        location.desiredAccuracy = kCLLocationAccuracyBestForNavigation
+        location.activityType = .otherNavigation
+        location.distanceFilter = kCLDistanceFilterNone
+    }
+
+    func attach(_ vm: ScooterViewModel) {
+        guard self.vm !== vm else { return }
+        self.vm = vm
+        vm.$readings.receive(on: RunLoop.main).sink { [weak self] r in
+            if let p = PackState(r) { self?.lastPack = p }
+        }.store(in: &cancellables)
+    }
+
+    // MARK: Model
+
+    private var planner: RangePlanner {
+        var profile = VehicleProfile.defaults(forModel: modelID, riderKg: settings.riderKg)
+        profile = profile.adjusted(ratedCapacityAh: vm?.readings.ratedCapacityAh)
+        return RangePlanner(model: EnergyModel(profile: profile, learnedFactor: learnedFactor),
+                            reservePercent: settings.reservePercent, bufferPercent: settings.bufferPercent)
+    }
+
+    /// Live battery state; falls back to the last one we saw if the scooter dropped off.
+    private var pack: PackState? {
+        let live = vm.flatMap { PackState($0.readings) }
+        let stale = live == nil && lastPack != nil
+        if stale != usingStalePack { usingStalePack = stale }
+        return live ?? lastPack
+    }
+
+    private var cruiseKmh: Double { liveCruiseKmh ?? settings.cruiseKmh }
+
+    // MARK: Planning
+
+    func requestLocation() {
+        if location.authorizationStatus == .notDetermined { location.requestWhenInUseAuthorization() }
+        location.startUpdatingLocation()
+    }
+
+    /// Where routes start. In demo mode with no location permission, start downtown Chicago so the whole
+    /// flow can still be tried on the simulator.
+    var bestKnownOrigin: CLLocationCoordinate2D? {
+        userCoordinate ?? location.location?.coordinate
+            ?? ((vm?.isDemo ?? false) ? CLLocationCoordinate2D(latitude: 41.8827, longitude: -87.6233) : nil)
+    }
+
+    func plan(to destination: MKMapItem) {
+        guard let origin = bestKnownOrigin else {
+            error = "Waiting for your location — make sure Location is allowed for NaveeApp."
+            requestLocation(); return
+        }
+        phase = .planning; error = nil
+        Task {
+            do {
+                let (routes, bike) = try await RouteService.directions(from: origin, to: destination)
+                async let wx = WeatherService.current(at: GeoPoint(lat: origin.latitude, lon: origin.longitude))
+                var candidates: [PlannedRoute] = []
+                for r in routes.prefix(3) { candidates.append(await RouteService.prepare(r, destination: destination, bike: bike)) }
+                self.weather = await wx
+                self.route = choose(candidates)
+                self.phase = .preview
+                refreshPreview()
+            } catch {
+                self.error = error.localizedDescription
+                self.phase = .idle
+            }
+        }
+    }
+
+    /// Apple's first route, unless it won't comfortably make it and another one would (or uses less energy).
+    private func choose(_ candidates: [PlannedRoute]) -> PlannedRoute? {
+        guard let first = candidates.first, let pack else { return candidates.first }
+        let p = planner, w = weather ?? .calm
+        let f = candidates.map { p.forecast(segments: $0.segments, pack: pack, cruiseKmh: settings.cruiseKmh, weather: w) }
+        if f[0].verdict.severity <= 1 { return first }
+        let best = f.indices.min { (f[$0].verdict.severity, -f[$0].arrivalPercent) < (f[$1].verdict.severity, -f[$1].arrivalPercent) }!
+        var r = candidates[best]
+        r.choseForEnergy = best != 0
+        return r
+    }
+
+    func refreshPreview() {
+        guard phase == .preview, let route, let pack else { return }
+        let p = planner, w = weather ?? .calm
+        forecast = p.forecast(segments: route.segments, pack: pack, cruiseKmh: settings.cruiseKmh, weather: w)
+        // Round trip: the way back starts with whatever's left on arrival.
+        if let f = forecast {
+            let back = PackState(percent: f.arrivalPercent, healthPercent: pack.healthPercent, temperatureC: pack.temperatureC)
+            roundTripArrival = p.forecast(segments: RouteProfile.reversed(route.segments), pack: back,
+                                          cruiseKmh: settings.cruiseKmh, weather: w).arrivalPercent
+        }
+    }
+
+    func cancelPreview() { phase = .idle; route = nil; forecast = nil; roundTripArrival = nil }
+
+    // MARK: Navigating
+
+    func start() {
+        guard let route else { return }
+        let isDemo = vm?.isDemo ?? false
+        tracker = GuidanceTracker(steps: route.steps, routeLengthM: route.path.lengthM, metric: metric)
+        monitor = RangeAlertMonitor()
+        progressM = 0; lastMatchAlong = 0; liveCruiseKmh = nil; banner = nil; guidance = nil
+        startTime = Date()
+        if let pack { meter = TripEnergyMeter(startPercent: pack.percent, fullUsableWh: planner.model.fullPackUsableWh(pack)) }
+        phase = .navigating
+        UIApplication.shared.isIdleTimerDisabled = true
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+
+        if isDemo {
+            vm?.setDemoRiding(true)
+            riderCoordinate = route.path.points.first.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+        } else {
+            if location.authorizationStatus == .authorizedWhenInUse || location.authorizationStatus == .authorizedAlways {
+                location.allowsBackgroundLocationUpdates = true
+                location.showsBackgroundLocationIndicator = true
+            }
+            location.pausesLocationUpdatesAutomatically = false
+            location.startUpdatingLocation()
+        }
+        // 1 Hz loop: integrate pack power, advance the demo rider, recompute the forecast.
+        let t = Timer(timeInterval: 1, repeats: true) { [weak self] _ in Task { @MainActor in self?.onTick() } }
+        RunLoop.main.add(t, forMode: .common)
+        tick = t
+
+        if let f = recomputeForecast(), let a = monitor.initial(f, nowS: 0) { present(a) }
+        if settings.voice, let s = tracker?.departurePrompt() { voice.say(s) }
+    }
+
+    func end() {
+        if let meter, let pct = pack?.percent {
+            RangeSettings.setLearnedFactor(meter.updatedLearnedFactor(prior: learnedFactor, endPercent: pct), model: modelID)
+        }
+        tick?.invalidate(); tick = nil
+        if vm?.isDemo ?? false { vm?.setDemoRiding(false) }
+        location.allowsBackgroundLocationUpdates = false
+        UIApplication.shared.isIdleTimerDisabled = false
+        voice.stop()
+        tracker = nil; meter = nil; banner = nil; guidance = nil
+        phase = .idle; route = nil; forecast = nil; riderCoordinate = nil
+    }
+
+    func dismissBanner() { banner = nil }
+
+    func resetLearning() { RangeSettings.setLearnedFactor(1.0, model: modelID); refreshPreview() }
+
+    private func onTick() {
+        guard phase == .navigating else { return }
+        let nowMs = Int64(Date().timeIntervalSince(startTime) * 1000)
+        if let w = vm?.readings.power, vm?.readings.batteryPercent != nil { meter?.addPower(watts: w, atMs: nowMs) }
+
+        if vm?.isDemo ?? false, let route {
+            // Simulated rider: move along the route at the demo scooter's speed.
+            let kmh = vm?.readings.speedKmh ?? 0
+            let along = min(route.path.lengthM, progressM + kmh / 3.6)
+            if let p = route.path.point(atDistance: along) {
+                handleFix(GeoPoint(lat: p.lat, lon: p.lon), accuracyM: 5, speedKmh: kmh)
+            }
+        }
+        if let f = recomputeForecast(), let a = monitor.update(f, nowS: Double(nowMs) / 1000) { present(a) }
+    }
+
+    @discardableResult
+    private func recomputeForecast() -> RangeForecast? {
+        guard let route, let pack else { forecast = nil; return nil }
+        let p = planner
+        let k = meter?.blendedFactor(prior: p.model.learnedFactor, currentPercent: pack.percent) ?? p.model.learnedFactor
+        let f = p.forecast(segments: route.segments, progressM: progressM, pack: pack, cruiseKmh: cruiseKmh,
+                           weather: weather ?? .calm, factor: k)
+        forecast = f
+        return f
+    }
+
+    private func handleFix(_ p: GeoPoint, accuracyM: Double, speedKmh: Double) {
+        guard phase == .navigating, let route, var tracker else { return }
+        guard let match = route.path.match(p, hintM: lastMatchAlong) else { return }
+        let u = tracker.update(match: match, accuracyM: accuracyM, speedKmh: speedKmh)
+        self.tracker = tracker
+        guidance = u
+
+        // Energy bookkeeping: what the model says the stretch just ridden should have cost.
+        if tracker.alongM > progressM {
+            let modelled = planner.modelledWh(segments: route.segments, fromM: progressM, toM: tracker.alongM,
+                                              speedKmh: max(8, speedKmh), weather: weather ?? .calm)
+            meter?.addModelled(modelled)
+        }
+        progressM = tracker.alongM
+        lastMatchAlong = match.offsetM < 40 ? match.alongM : lastMatchAlong
+        if let c = route.path.point(atDistance: progressM) {
+            riderCoordinate = CLLocationCoordinate2D(latitude: c.lat, longitude: c.lon)
+        }
+        // Learn the rider's actual cruising speed (moving only), smoothed over ~a minute.
+        if speedKmh > 6 { liveCruiseKmh = (liveCruiseKmh ?? speedKmh) * 0.98 + speedKmh * 0.02 }
+
+        if let s = u.speak, settings.voice { voice.say(s) }
+        if u.arrived, phase == .navigating {
+            phase = .arrived
+            tick?.invalidate(); tick = nil
+            if vm?.isDemo ?? false { vm?.setDemoRiding(false) }
+        } else if u.offRoute {
+            reroute(from: p)
+        }
+    }
+
+    private func reroute(from p: GeoPoint) {
+        guard Date().timeIntervalSince(lastReroute) > 15, let dest = route?.destination else { return }
+        lastReroute = Date()
+        if settings.voice { voice.say("Rerouting.") }
+        Task {
+            let origin = CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon)
+            guard let result = try? await RouteService.directions(from: origin, to: dest),
+                  let first = result.routes.first else { return }
+            let fresh = await RouteService.prepare(first, destination: dest, bike: result.bike)
+            guard phase == .navigating else { return }
+            route = fresh
+            tracker = GuidanceTracker(steps: fresh.steps, routeLengthM: fresh.path.lengthM, metric: metric)
+            progressM = 0; lastMatchAlong = 0
+            recomputeForecast()
+        }
+    }
+
+    // MARK: Alerts
+
+    private func present(_ a: RangeAlert) {
+        let b = Self.banner(for: a, metric: metric)
+        banner = b
+        if settings.voice { voice.say(Self.spoken(a, metric: metric)) }
+        UINotificationFeedbackGenerator().notificationOccurred(b.severity >= 2 ? .warning : .success)
+        if UIApplication.shared.applicationState != .active {
+            let content = UNMutableNotificationContent()
+            content.title = b.title
+            content.body = b.detail
+            content.sound = .default
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "range", content: content, trigger: nil))
+        }
+    }
+
+    nonisolated static func speedText(_ kmh: Double, metric: Bool) -> String {
+        metric ? "\(Int(kmh.rounded(.down))) km/h" : "\(Int((kmh * Units.milesPerKm).rounded(.down))) mph"
+    }
+
+    nonisolated static func banner(for a: RangeAlert, metric: Bool) -> RangeBanner {
+        switch a {
+        case .tight(let pct):
+            return RangeBanner(alert: a, title: "Arriving with about \(max(0, pct))%",
+                               detail: "Little margin left. An easier pace or ECO mode will stretch it.")
+        case .slowDown(let v, _):
+            return RangeBanner(alert: a, title: "Slow down to reach your destination",
+                               detail: "Not enough charge at your current pace. Stay under \(speedText(v, metric: metric)) to arrive with your reserve.")
+        case .cannotReach(let short):
+            let detail = short < 150
+                ? "You'd arrive with almost nothing left, even riding slowly. Plan a charging stop."
+                : "About \(NavDistance.short(short, metric: metric)) short, even riding slowly. Plan a charging stop."
+            return RangeBanner(alert: a, title: "Not enough charge to get there", detail: detail)
+        case .recovered(let pct):
+            return RangeBanner(alert: a, title: "Back on track", detail: "Now arriving with about \(max(0, pct))%.")
+        }
+    }
+
+    nonisolated static func spoken(_ a: RangeAlert, metric: Bool) -> String {
+        switch a {
+        case .tight(let pct): return "Heads up. You'll arrive with about \(max(0, pct)) percent."
+        case .slowDown(let v, _):
+            let unit = metric ? "kilometers per hour" : "miles per hour"
+            let n = metric ? Int(v.rounded(.down)) : Int((v * Units.milesPerKm).rounded(.down))
+            return "Range warning. Keep under \(n) \(unit) to reach your destination."
+        case .cannotReach: return "Range warning. Not enough charge to reach your destination. Plan a charging stop."
+        case .recovered(let pct): return "Range is back on track. Arriving with about \(max(0, pct)) percent."
+        }
+    }
+}
+
+extension NavigationSession: CLLocationManagerDelegate {
+    nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let l = locations.last else { return }
+        Task { @MainActor in
+            self.userCoordinate = l.coordinate
+            guard self.phase == .navigating, !(self.vm?.isDemo ?? false),
+                  l.horizontalAccuracy >= 0, l.horizontalAccuracy < 65, -l.timestamp.timeIntervalSinceNow < 5 else { return }
+            // Prefer the scooter's speedometer; fall back to GPS speed.
+            let kmh = self.vm?.readings.speedKmh ?? max(0, l.speed * 3.6)
+            self.handleFix(GeoPoint(lat: l.coordinate.latitude, lon: l.coordinate.longitude),
+                           accuracyM: l.horizontalAccuracy, speedKmh: kmh)
+        }
+    }
+
+    nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        let s = manager.authorizationStatus
+        if s == .authorizedWhenInUse || s == .authorizedAlways { manager.startUpdatingLocation() }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+}
+
+/// Spoken prompts that duck music/podcasts only while talking.
+final class VoiceGuide: NSObject, AVSpeechSynthesizerDelegate {
+    private let synth = AVSpeechSynthesizer()
+
+    override init() { super.init(); synth.delegate = self }
+
+    func say(_ text: String) {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+        try? session.setActive(true)
+        let u = AVSpeechUtterance(string: text)
+        u.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
+        synth.speak(u)
+    }
+
+    func stop() { synth.stopSpeaking(at: .immediate) }
+
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        if !synthesizer.isSpeaking {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+}

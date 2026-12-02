@@ -25,6 +25,9 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: "NaveeApp connects to your NAVEE scooter over Bluetooth."
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination."
+        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation."
+        INFOPLIST_FILE: NaveeApp/Info.plist   # background modes: location, audio, bluetooth-central
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         TARGETED_DEVICE_FAMILY: "1,2"
