@@ -283,7 +283,13 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
     // MARK: Inputs
 
     private func startLocation() {
-        if manager.authorizationStatus == .notDetermined { manager.requestWhenInUseAuthorization() }
+        switch manager.authorizationStatus {
+        case .notDetermined: manager.requestWhenInUseAuthorization()
+        // Automatic recording can begin while Cruisr is in the background (the scooter wakes it over Bluetooth),
+        // and iOS only starts GPS from the background with "Always" permission. Ask once; iOS shows it once.
+        case .authorizedWhenInUse where autoRecord: manager.requestAlwaysAuthorization()
+        default: break
+        }
         manager.allowsBackgroundLocationUpdates = true
         manager.showsBackgroundLocationIndicator = true
         manager.startUpdatingLocation()

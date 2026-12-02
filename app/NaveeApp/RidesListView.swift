@@ -63,7 +63,7 @@ struct RidesListView: View {
             Section {
                 Toggle("Record rides automatically", isOn: $recorder.autoRecord)
             } footer: {
-                Text("Starts recording when the scooter has been moving for a few seconds, and saves the ride after five minutes stopped. Rides you start yourself keep going until you stop them.")
+                Text("Starts recording when the scooter has been moving for a few seconds, and saves the ride after five minutes stopped. Rides you start yourself keep going until you stop them. To record with Cruisr closed, allow location access \"Always\" when iOS asks.")
             }
         }
         .navigationTitle("Rides")

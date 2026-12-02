@@ -344,8 +344,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NaveeApp/Info.plist;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Cruisr keeps guiding you, watching your range and recording your ride while the screen is locked or Cruisr is in the background.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Cruisr uses your location for turn-by-turn directions, to check your scooter has enough charge to reach your destination, and to map your rides.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -375,8 +375,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NaveeApp/Info.plist;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Cruisr keeps guiding you, watching your range and recording your ride while the screen is locked or Cruisr is in the background.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Cruisr uses your location for turn-by-turn directions, to check your scooter has enough charge to reach your destination, and to map your rides.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
