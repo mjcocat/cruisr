@@ -98,3 +98,18 @@ tested on hardware.
 - The user ID that becomes the owner key comes from the **login response** at `https://lj.naveetech.com/...`
   (field `userId`), which is the Proxyman route in the arrival checklist.
 - The cloud API uses a session cookie, no request signing.
+
+## ST3 Pro ambient light (captured from the iOS app, Dec 2026)
+
+Not in Volt. From a PacketLogger capture of the official iOS app on Mike's ST3 Pro:
+
+- Write `0x5E [code]`. `0` turns the light off; `1…15` turns it on with a style.
+- Read back at `0x70` payload byte 10: bit 4 (`0x10`) = on, low nibble = style (kept while off).
+- Codes are color-major, `code = color × 3 + slot + 1` (colors red, green, blue, purple, rainbow; slots
+  Always On, Breathing, Flowing). The app offers Always On in the four solid colors, Breathing and Flowing in
+  those plus rainbow, and Marquee in rainbow only — Marquee is code 13 (the unused rainbow/Always On slot).
+- The app warns that the headlight must be on for the ambient light to show. The ST3 Pro has no app headlight
+  toggle; `0x54` is the tail light ("Tail Light On") and `0x57` is "Auto-Sensing Headlight".
+
+The same status reply showed byte 13 bit 0 = 1 (proximity unlock on) and byte 19 = 3 (start speed 3 km/h), matching the app (proximity on; start speed 1.8 mph, the default). The
+app labels start speed 0, 0.6, 1.2, 1.8, 2.4, 3 mph for 0–5 km/h.

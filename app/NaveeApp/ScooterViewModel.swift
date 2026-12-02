@@ -27,12 +27,26 @@ final class ScooterViewModel: ObservableObject {
     @Published var status: String = "Not connected"
     @Published var bluetoothOff = false
     @Published private(set) var mode: Mode = .idle
-    /// The app's display units. Its own preference (default: miles), so it never flips back to km/h when the
-    /// app is reinstalled or a scooter/demo reports metric. Changing the scooter's "Display units" setting
-    /// in the app updates this too.
+    /// The app's display units. Follows the connected scooter's own "Display units" setting, so the app and the
+    /// dash always agree; remembered for when no scooter is connected (default: miles). The demo doesn't move
+    /// it unless you change Display units there.
     @Published var useMetric: Bool = UserDefaults.standard.object(forKey: "units.metric") as? Bool ?? false {
         didSet { UserDefaults.standard.set(useMetric, forKey: "units.metric") }
     }
+
+    @Published private(set) var isScanning = false
+    /// The setting whose change is in flight or just finished, so its row can show the result.
+    @Published private(set) var lastChangeKey: String?
+    /// The handlebar PIN, shown for a few seconds after the owner taps Show. Never stored.
+    @Published private(set) var revealedPin: String?
+    /// The owner key is locked once a scooter has connected with it; changing it takes a deliberate tap.
+    @Published var editingOwnerKey = false
+    var ownerKeyLocked: Bool { ownerKey != nil && !savedScooters.isEmpty && !editingOwnerKey }
+
+    private var scanTimeout: DispatchWorkItem?
+    private var pinHide: DispatchWorkItem?
+    /// A change that was in flight when the link dropped (proximity unlock can restart the scooter's Bluetooth).
+    private var droppedChangeKey: String?
 
     private var ble: ScooterBLE?
     private var demo: DemoDriver?
@@ -71,8 +85,31 @@ final class ScooterViewModel: ObservableObject {
         mode = .real
         discoveries = []
         bluetoothOff = false
+        isScanning = true
         status = "Scanning…"
         ble.startScan()
+        scanTimeout?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.scanTimedOut() }
+        scanTimeout = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12, execute: work)
+    }
+
+    func stopScan() {
+        scanTimeout?.cancel(); scanTimeout = nil
+        isScanning = false
+        ble?.stopScan()
+    }
+
+    /// Nothing turned up. The usual cause: the NAVEE app (on this phone or another) still holds the scooter, and a
+    /// connected scooter stops advertising.
+    private func scanTimedOut() {
+        guard isScanning else { return }
+        stopScan()
+        if discoveries.isEmpty {
+            status = "No scooter found. If the NAVEE app is open, close it, then turn the scooter off and on and scan again."
+        } else {
+            status = "Tap your scooter to connect."
+        }
     }
 
     /// The saved scooter a scan result is, if any.
@@ -98,13 +135,16 @@ final class ScooterViewModel: ObservableObject {
     }
 
     private func open(_ d: ScooterBLE.Discovery, expectedSerial: String?, name: String) {
+        stopScan()
         connectedName = name
-        advertisedID = d.advertisement?.productID ?? 0
+        // A scooter picked up already connected has no advertisement; a saved one still knows its model.
+        advertisedID = d.advertisement?.productID ?? saved(d)?.modelID ?? 0
         connectingAddress = d.address
         savedThisConnection = false
         changeMessage = nil
         status = "Connecting to \(name)…"
-        ble?.connect(d, expectedSerial: expectedSerial)
+        ble?.connect(d, modelID: advertisedID, expectedSerial: expectedSerial)
+        editingOwnerKey = false
     }
 
     /// Reconnect to a saved scooter by its identifier, without scanning. The connect waits until it's in range.
@@ -149,6 +189,7 @@ final class ScooterViewModel: ObservableObject {
         d.onState = { [weak self] s in DispatchQueue.main.async { self?.setState(s) } }
         d.onReadings = { [weak self] r in DispatchQueue.main.async { self?.readings = r } }
         d.onChange = { [weak self] o in DispatchQueue.main.async { self?.changeFinished(o) } }
+        d.onPin = { [weak self] p in DispatchQueue.main.async { self?.pinRevealed(p) } }
         d.start()
     }
 
@@ -160,6 +201,9 @@ final class ScooterViewModel: ObservableObject {
     // MARK: Shared controls
 
     func disconnect() {
+        stopScan()
+        hidePin()
+        lastChangeKey = nil; droppedChangeKey = nil
         ble?.disconnect(); ble = nil
         changeMessage = nil
         demo?.stop(); demo = nil
@@ -182,6 +226,7 @@ final class ScooterViewModel: ObservableObject {
     }
 
     func apply(_ setting: ScooterSetting, value: Int) {
+        lastChangeKey = setting.key
         changeMessage = "Sending \(setting.label)…"
         switch mode {
         case .demo: if let why = demo?.apply(setting, value: value) { changeMessage = why.description }
@@ -210,6 +255,32 @@ final class ScooterViewModel: ObservableObject {
         }
     }
 
+    /// Whether the scooter reports a handlebar PIN turned on (nil until it has said).
+    var pinEnabled: Bool? { readings.pinEnabled }
+
+    /// Ask the scooter for the PIN and show it for 15 seconds.
+    func revealPin() {
+        switch mode {
+        case .real: ble?.revealPin()
+        case .demo: demo?.revealPin()
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
+    func hidePin() {
+        pinHide?.cancel(); pinHide = nil
+        revealedPin = nil
+    }
+
+    private func pinRevealed(_ digits: [Int]?) {
+        guard let digits else { revealedPin = nil; changeMessage = "The scooter didn't report a PIN"; return }
+        revealedPin = digits.map(String.init).joined()
+        pinHide?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.revealedPin = nil }
+        pinHide = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15, execute: work)
+    }
+
     /// Why the PIN can't be set right now (nil = it can), for disabling the UI with a reason. Demo always allows.
     var pinRefusal: ChangeRefusal? {
         guard mode != .demo else { return nil }
@@ -233,6 +304,7 @@ final class ScooterViewModel: ObservableObject {
     private func changeFinished(_ o: ChangeOutcome) {
         switch o {
         case .confirmed(let key, let value):
+            droppedChangeKey = nil
             if key == "display_units" { useMetric = value == 1 }
             changeMessage = "\(label(key)) confirmed by the scooter"
         case .acknowledged(let key, _):
@@ -247,6 +319,14 @@ final class ScooterViewModel: ObservableObject {
         case .failed(let key, _, let reason):
             changeMessage = "\(label(key)) didn't take: \(reason)"
         }
+    }
+
+    /// After a reconnect, the first status read tells whether a change that was in flight when the link dropped took.
+    private func confirmDroppedChange() {
+        guard let key = droppedChangeKey, let setting = SettingsCatalog.setting(key),
+              let value = currentValue(setting) else { return }
+        droppedChangeKey = nil
+        changeMessage = "\(label(key)) is now \(value == 0 ? "off" : "on"), per the scooter"
     }
 
     private func label(_ key: String) -> String {
@@ -283,11 +363,22 @@ final class ScooterViewModel: ObservableObject {
             else { discoveries.append(d) }
             discoveries.sort { $0.rssi > $1.rssi }
         case .stateChanged(let s): setState(s)
-        case .readings(let r): readings = r; rememberConnectedScooter()
+        case .readings(let r):
+            readings = r; rememberConnectedScooter()
+            // Keep the app's units in step with the scooter's dash.
+            if mode == .real, let m = r.metricUnits, m != useMetric { useMetric = m }
+            confirmDroppedChange()
         case .changeRefused(let why): changeMessage = why.description
         case .changeFinished(let o): changeFinished(o)
+        case .pinRevealed(let digits): pinRevealed(digits)
         case .reconnecting:
             connectionState = .idle
+            hidePin()
+            if let key = lastChangeKey, changeMessage?.hasPrefix("Sending") == true {
+                // Proximity unlock in particular can make the scooter restart Bluetooth right after the change.
+                droppedChangeKey = key
+                changeMessage = "\(label(key)) sent; the connection dropped. Reconnecting to confirm…"
+            }
             status = "Connection lost. Reconnecting to \(connectedName) when it's in range…"
         case .disconnected(let e):
             connectionState = .idle

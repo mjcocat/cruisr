@@ -15,6 +15,7 @@ final class DemoDriver: SessionDelegate {
     var onState: ((SessionState) -> Void)?
     var onReadings: ((Readings) -> Void)?
     var onChange: ((ChangeOutcome) -> Void)?
+    var onPin: (([Int]?) -> Void)?
 
     init() {
         loop = LoopbackTransport(scooter: scooter)
@@ -44,6 +45,7 @@ final class DemoDriver: SessionDelegate {
     func apply(_ setting: ScooterSetting, value: Int) -> ChangeRefusal? { defer { loop.pump() }; return session.change(setting, to: value) }
     func setPin(_ digits: [Int]) -> ChangeRefusal? { defer { loop.pump() }; return session.setPin(digits) }
     func clearPin() -> ChangeRefusal? { defer { loop.pump() }; return session.clearPin() }
+    func revealPin() { session.revealPin(); loop.pump() }
     func release() -> ChangeRefusal? { defer { loop.pump() }; return session.release() }
 
     // Demo-only toggles exposed in the UI.
@@ -55,4 +57,5 @@ final class DemoDriver: SessionDelegate {
     func session(_ session: Session, didChangeState state: SessionState) { onState?(state) }
     func session(_ session: Session, didUpdate readings: Readings) { onReadings?(readings) }
     func session(_ session: Session, didFinish change: ChangeOutcome) { onChange?(change) }
+    func session(_ session: Session, didRevealPin digits: [Int]?) { onPin?(digits) }
 }

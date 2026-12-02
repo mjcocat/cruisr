@@ -6,7 +6,9 @@ import NaveeCore
 ///   - obvious PINs (0000, 1234, all-same) get a warning,
 ///   - it's only sent when the scooter is connected, stopped and has just reported a fresh status (the gate),
 ///   - sending is confirmed in an alert first, and the fields are cleared afterwards,
-///   - Cruisr never stores, reads back or displays the PIN once set — the scooter doesn't echo it.
+///   - Cruisr never stores the PIN. Like the official app, it can ask the scooter for it and show it for a few
+///     seconds when the owner taps Show.
+///   - "Turn off" only appears when the scooter reports a PIN turned on (0x7A, read once per connection).
 struct PinSetupView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @FocusState private var focus: Field?
@@ -34,6 +36,32 @@ struct PinSetupView: View {
             }
 
             Section {
+                HStack {
+                    Text("Handlebar PIN")
+                    Spacer()
+                    switch vm.pinEnabled {
+                    case true?: Text("On").foregroundStyle(Theme.ok)
+                    case false?: Text("Off").foregroundStyle(.secondary)
+                    case nil: Text(vm.isReady || vm.isDemo ? "Checking…" : "—").foregroundStyle(.secondary)
+                    }
+                }
+                if vm.pinEnabled == true {
+                    if let shown = vm.revealedPin {
+                        HStack {
+                            Text(shown).font(.system(.title2, design: .monospaced)).fontWeight(.semibold)
+                            Spacer()
+                            Button("Hide") { vm.hidePin() }
+                        }
+                    } else {
+                        Button { vm.revealPin() } label: { Label("Show current PIN", systemImage: "eye") }
+                            .disabled(vm.pinRefusal != nil)
+                    }
+                }
+            } footer: {
+                if vm.revealedPin != nil { Text("Hides again in a few seconds. Cruisr doesn't save it.") }
+            }
+
+            Section {
                 PinField(text: $pin, placeholder: "4 digits").focused($focus, equals: .pin)
                 PinField(text: $confirm, placeholder: "Re-enter to confirm").focused($focus, equals: .confirm)
                 if !pin.isEmpty && !confirm.isEmpty && !matches {
@@ -45,10 +73,9 @@ struct PinSetupView: View {
                         .font(.footnote).foregroundStyle(Theme.orange)
                 }
             } header: {
-                Text("New PIN")
+                Text(vm.pinEnabled == true ? "Change PIN" : "New PIN")
             } footer: {
-                Text("Write it down somewhere safe. You'll need it on the handlebar, and Cruisr can't recover it "
-                     + "for you — the scooter never reports it back.")
+                Text("Write it down somewhere safe. You'll need it on the handlebar when your phone isn't with you.")
             }
 
             Section {
@@ -69,22 +96,25 @@ struct PinSetupView: View {
                 }
             }
 
-            Section {
-                Button(role: .destructive) {
-                    confirmClear = true
-                } label: {
-                    Label("Turn off the handlebar PIN", systemImage: "lock.open")
+            if vm.pinEnabled == true {
+                Section {
+                    Button(role: .destructive) {
+                        confirmClear = true
+                    } label: {
+                        Label("Turn off the handlebar PIN", systemImage: "lock.open")
+                    }
+                    .disabled(vm.pinRefusal != nil)
+                } footer: {
+                    Text("Removes the PIN lock. Proximity unlock won't work without a PIN.")
                 }
-                .disabled(vm.pinRefusal != nil)
-            } footer: {
-                Text("Removes the PIN lock. Proximity unlock won't work without a PIN.")
             }
         }
         .navigationTitle("Handlebar PIN")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { focus = .pin }
+        .onDisappear { vm.hidePin() }
         .confirmationDialog("Set the handlebar PIN to these four digits?", isPresented: $confirmSend, titleVisibility: .visible) {
-            Button("Set PIN") {
+            Button(vm.pinEnabled == true ? "Change PIN" : "Set PIN") {
                 vm.setPin(pin.compactMap { $0.wholeNumberValue })
                 pin = ""; confirm = ""
             }

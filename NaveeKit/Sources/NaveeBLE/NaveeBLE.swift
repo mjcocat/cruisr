@@ -21,6 +21,8 @@ public final class ScooterBLE: NSObject, SessionTransport {
         public let name: String
         public let advertisement: Advertisement?
         public let rssi: Int
+        /// Found already connected to this phone (by iOS or another app, e.g. the NAVEE app), not advertising.
+        public var alreadyConnected = false
         public var id: UUID { peripheral.identifier }
         /// 12 hex digits from the advertisement, when it carries the address. Keep it out of logs.
         public var address: String? { advertisement?.addressHex }
@@ -38,6 +40,8 @@ public final class ScooterBLE: NSObject, SessionTransport {
         case changeRefused(ChangeRefusal)
         /// A sent change finished (confirmed by readback, acknowledged, or failed).
         case changeFinished(ChangeOutcome)
+        /// The handlebar PIN the owner asked to see, or nil. Show briefly; never store or log.
+        case pinRevealed([Int]?)
         case disconnected(Error?)
         /// The link dropped and a reconnect is pending (it completes whenever the scooter is back in range).
         case reconnecting
@@ -73,6 +77,13 @@ public final class ScooterBLE: NSObject, SessionTransport {
         wantScan = true
         guard central.state == .poweredOn else { return }
         central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
+        // A scooter that's already connected to this phone (often by the NAVEE app) stops advertising, so a scan
+        // never sees it. iOS can still hand it to us by service.
+        for p in central.retrieveConnectedPeripherals(withServices: [Self.serviceUUID]) {
+            var d = Discovery(peripheral: p, name: p.name ?? "", advertisement: nil, rssi: 0)
+            d.alreadyConnected = true
+            onEvent?(.discovered(d))
+        }
     }
 
     public func stopScan() {
@@ -236,6 +247,7 @@ extension ScooterBLE: SessionDelegate {
     }
     public func session(_ session: Session, didUpdate readings: Readings) { onEvent?(.readings(readings)) }
     public func session(_ session: Session, didFinish change: ChangeOutcome) { onEvent?(.changeFinished(change)) }
+    public func session(_ session: Session, didRevealPin digits: [Int]?) { onEvent?(.pinRevealed(digits)) }
 }
 
 // Public passthroughs so the CLI can drive lock/unlock through the live session.
@@ -269,6 +281,14 @@ extension ScooterBLE {
         queue.async {
             guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
             if let why = s.clearPin() { self.onEvent?(.changeRefused(why)) }
+        }
+    }
+
+    /// Read the handlebar PIN for the owner to see. The digits arrive as `.pinRevealed`.
+    public func revealPin() {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.revealPin() { self.onEvent?(.changeRefused(why)) }
         }
     }
 

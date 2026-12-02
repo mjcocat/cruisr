@@ -109,6 +109,8 @@ func runBluetooth(command: String, args: [String]) {
             case .acknowledged: print("Sent and acknowledged."); exit(0)
             case .failed(_, _, let reason): print("Failed: \(reason)"); exit(1)
             }
+        case .pinRevealed:
+            break   // the CLI never asks for the PIN
         case .reconnecting:
             print("Link dropped; reconnecting…")
         case .disconnected(let e):

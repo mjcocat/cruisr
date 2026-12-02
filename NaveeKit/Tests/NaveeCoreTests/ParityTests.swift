@@ -172,7 +172,10 @@ final class ParityTests: XCTestCase {
         var checked = 0
         for setting in SettingsCatalog.all {
             for pid in setting.rules.keys {
-                let rules = (models[String(pid)]!["rules"] as! [String: [String: [String: Any]]])[setting.key]!
+                guard let rules = (models[String(pid)]!["rules"] as! [String: [String: [String: Any]]])[setting.key] else {
+                    XCTAssertTrue(SettingsCatalog.fromOwnCaptures.contains(setting.key), "\(setting.key) isn't in Volt's export")
+                    continue
+                }
                 var variantID = (rules["default"]!["support"] as! String) == "KNOWN_ENCODING"
                     ? rules["default"]!["variant"] as! String : rules["experimental"]!["variant"] as! String
                 if SettingsCatalog.unmappedExperiments[setting.key]?.contains(pid) == true {

@@ -20,15 +20,19 @@ public protocol SessionDelegate: AnyObject {
     func session(_ session: Session, didUpdate readings: Readings)
     /// A change sent with `change(_:to:)` finished: confirmed by readback, sent with nothing to read back, or failed.
     func session(_ session: Session, didFinish change: ChangeOutcome)
+    /// The handlebar PIN the owner asked to see (`revealPin()`), or nil if the scooter has none / refused.
+    /// Show it briefly; never store or log it.
+    func session(_ session: Session, didRevealPin digits: [Int]?)
 }
 
 public extension SessionDelegate {
     func session(_ session: Session, didFinish change: ChangeOutcome) {}
+    func session(_ session: Session, didRevealPin digits: [Int]?) {}
 }
 
 /// Why a change wasn't sent. Mirrors Volt's CapabilityResolver reasons for the preconditions we check.
 public enum ChangeRefusal: Error, Equatable, CustomStringConvertible {
-    case notReady, busy, notOffered, outOfRange, serialUnchecked, staleStatus, noMotionReport, moving, locked, firmwareUnknown
+    case notReady, busy, notOffered, outOfRange, serialUnchecked, staleStatus, noMotionReport, moving, locked, firmwareUnknown, pinOff
 
     public var description: String {
         switch self {
@@ -42,6 +46,7 @@ public enum ChangeRefusal: Error, Equatable, CustomStringConvertible {
         case .moving: return "Stop the scooter first"
         case .locked: return "Unlock the scooter first"
         case .firmwareUnknown: return "Waiting for the scooter's firmware versions"
+        case .pinOff: return "Set a handlebar PIN first (Find My, PIN & proximity → Handlebar PIN)"
         }
     }
 }
@@ -89,6 +94,8 @@ public final class Session {
     private var lastPollMs: Int64?
     private struct Pending { let key: String; let value: Int; let readback: String?; let cmd: UInt8; let deadline: Int64; var acked: Bool }
     private var pending: Pending?
+    /// The owner asked to see the PIN: the next 0x7A reply's digits go to `didRevealPin`, once.
+    private var revealRequested = false
 
     /// `clock` must count time while the device sleeps (CLOCK_MONOTONIC on Darwin and Linux does), so a status
     /// from before a sleep is never mistaken for a fresh one.
@@ -112,6 +119,7 @@ public final class Session {
         serialChecked = false
         lastStatusMs = nil; lastMotionMs = nil; lastPollMs = nil
         pending = nil
+        revealRequested = false
         state = .authenticating
         sendAuth()
     }
@@ -161,6 +169,11 @@ public final class Session {
                 return
             }
             store.accept(frame, nowMs: now)
+            if frame.cmd == Command.readPin, revealRequested {
+                revealRequested = false
+                let digits = frame.status == 0 ? PinState(payload: frame.payload)?.digits : nil
+                delegate?.session(self, didRevealPin: digits)
+            }
             if frame.status == 0 {
                 if frame.cmd == Command.readVehicle { lastStatusMs = now }
                 if frame.cmd == Command.pushRideV0 || frame.cmd == Command.pushRideV1 { lastMotionMs = now }
@@ -186,8 +199,10 @@ public final class Session {
         state = .ready
         challengePending = false
         lastPollMs = clock()
-        // Volt's after-auth bundle: serial, status, battery, sign states, firmware.
-        for cmd in [Command.readSerial, Command.readVehicle, Command.readBattery, Command.readBatteryExtra, Command.readFirmware] {
+        // Volt's after-auth bundle: serial, status, battery, sign states, firmware. Then the PIN state (0x7A),
+        // once, so the app knows whether a handlebar PIN is on; it's never polled.
+        for cmd in [Command.readSerial, Command.readVehicle, Command.readBattery, Command.readBatteryExtra, Command.readFirmware,
+                    Command.readPin] {
             if let f = try? NaveeProtocol.read(cmd) { transport.send(f) }
         }
     }
@@ -239,6 +254,7 @@ public final class Session {
         }
         if gate.contains(.unlocked), r.locked != false { return .locked }
         if gate.contains(.firmwareRead), r.meterVersion == nil && r.controllerVersion == nil { return .firmwareUnknown }
+        if gate.contains(.pinEnabled), r.pinEnabled != true { return .pinOff }
         return nil
     }
 
@@ -285,6 +301,17 @@ public final class Session {
         pending = Pending(key: "pin_off", value: 0, readback: nil, cmd: frame[3],
                           deadline: clock() + Session.confirmTimeoutMs, acked: false)
         transport.send(frame)
+        return nil
+    }
+
+    /// Read the handlebar PIN so the owner can see it (the official app shows it too). The digits arrive once via
+    /// `didRevealPin` and are not kept by the session or the readings.
+    @discardableResult
+    public func revealPin() -> ChangeRefusal? {
+        guard state == .ready else { return .notReady }
+        guard serialChecked else { return .serialUnchecked }
+        revealRequested = true
+        if let f = try? NaveeProtocol.read(Command.readPin) { transport.send(f) }
         return nil
     }
 
@@ -343,6 +370,12 @@ public final class Session {
     private func finish(_ outcome: ChangeOutcome) {
         pending = nil
         delegate?.session(self, didFinish: outcome)
+        // A PIN change: refresh the PIN state (on/off) so the app shows the right buttons.
+        switch outcome {
+        case .acknowledged(let key, _) where key == "pin" || key == "pin_off":
+            if let f = try? NaveeProtocol.read(Command.readPin) { transport.send(f) }
+        default: break
+        }
     }
 
     /// Serials compare without case or surrounding whitespace/NULs.

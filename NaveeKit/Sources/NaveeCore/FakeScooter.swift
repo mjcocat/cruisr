@@ -95,6 +95,12 @@ public final class FakeScooter {
         case 0x5f: put(11, data.first ?? 0)
         case 0x60: put(12, data.first ?? 0)
         case 0x61: put(13, data.first ?? 0)
+        case 0x54: put(4, data.first ?? 0)
+        case 0x57: put(8, data.first ?? 0)
+        case 0x6a: put(19, data.first ?? 0)
+        case 0x5e:
+            let v = data.first ?? 0
+            put(10, v == 0 ? (settingsBuf[10] & 0x0F) : (0x10 | (v & 0x0F)))
         case 0x6b: put(20, data.first ?? 0)
         case 0x6e where data.count == 2 && data[0] == 1: put(25, data[1])   // maximum_speed
         case 0x6e where data.count == 2 && data[0] == 3: put(42, data[1])   // drive_speed_limit
@@ -178,6 +184,11 @@ public final class FakeScooter {
             // Password lock: [1,1,d,d,d,d] sets a PIN; [0,...] turns it off. Just record and acknowledge.
             if data.count == 6, data[0] == 1, data[1] == 1 { pin = Array(data[2..<6]) } else { pin = nil }
             return notify(0x63, [0])
+
+        case Command.readPin where authenticated:
+            // [enabled][4 digits]; 0xFF digits when none has been set.
+            if let pin { return notify(Command.readPin, [0, 1] + pin) }
+            return notify(Command.readPin, [0, 0, 0xFF, 0xFF, 0xFF, 0xFF])
 
         case 0x50 where authenticated:
             // Release / unbind: the scooter clears its owner. Acknowledge, then it would accept a new key.
