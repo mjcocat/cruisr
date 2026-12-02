@@ -102,6 +102,30 @@ final class SettingsRoundTripTests: XCTestCase {
         // The value()-for-readback helper the UI uses.
         XCTAssertEqual(r.value(forReadback: "chargeLimitPercent"), 80)
         XCTAssertEqual(r.value(forReadback: "metricUnits"), 0)
+
+        // Drive-mode cap now accepts beyond the old 20 ceiling, up to the overall-limit max.
+        set("drive_speed_limit", 28)
+        XCTAssertEqual(session.store.readings.driveSpeedLimitRaw, 28)
+    }
+
+    func testDriveSpeedLimitDomainRaised() {
+        let s = SettingsCatalog.all.first { $0.key == "drive_speed_limit" }!
+        XCTAssertTrue(s.allows(20))   // old ceiling still fine
+        XCTAssertTrue(s.allows(28))   // newly allowed
+        XCTAssertTrue(s.allows(32))   // top of the overall-limit range
+        XCTAssertFalse(s.allows(33))  // nothing above the overall cap
+        XCTAssertTrue(s.allows(0))    // Off
+        XCTAssertFalse(s.allows(4))   // below the 5 km/h floor
+    }
+
+    func testUnitConversion() {
+        // 20 km/h ≈ 12.4 mph; metric passes through unchanged.
+        XCTAssertEqual(Units.speedValue(20, metric: true), 20, accuracy: 0.001)
+        XCTAssertEqual(Units.speedValue(20, metric: false), 12.427, accuracy: 0.01)
+        XCTAssertEqual(Units.speed(20, metric: false, decimals: 0), "12 mph")
+        XCTAssertEqual(Units.speed(20, metric: true, decimals: 0), "20 km/h")
+        XCTAssertEqual(Units.distance(10, metric: false, decimals: 1), "6.2 mi")
+        XCTAssertEqual(Units.speed(nil, metric: false), nil)
     }
 }
 

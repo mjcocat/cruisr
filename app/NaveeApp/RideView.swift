@@ -6,13 +6,14 @@ struct RideView: View {
     @EnvironmentObject var vm: ScooterViewModel
 
     private var r: Readings { vm.readings }
-    private func km(_ v: Double?) -> String { v.map { String(format: "%.1f km", $0) } ?? "—" }
-    private func kmh(_ v: Double?) -> String { v.map { String(format: "%.0f km/h", $0) } ?? "—" }
+    private var metric: Bool { r.metricUnits ?? true }
+    private func km(_ v: Double?) -> String { Units.distance(v, metric: metric) ?? "—" }
+    private func kmh(_ v: Double?) -> String { Units.speed(v, metric: metric, decimals: 0) ?? "—" }
 
     var body: some View {
         List {
             Section {
-                SpeedGauge(speedKmh: r.speedKmh ?? 0, maxKmh: Double(r.maxSpeedRaw ?? 40))
+                SpeedGauge(speedKmh: r.speedKmh ?? 0, maxKmh: Double(r.maxSpeedRaw ?? 40), metric: metric)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 8)
                     .listRowBackground(Color.clear)

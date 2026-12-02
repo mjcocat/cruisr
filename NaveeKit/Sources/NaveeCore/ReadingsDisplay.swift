@@ -1,7 +1,8 @@
 import Foundation
 
 // Formats Readings into labelled rows for the UI. Pure and testable; the SwiftUI layer just renders what
-// this returns. Units follow Volt's stored convention (metric); a later settings pass can add imperial.
+// this returns. Speed and distance follow the scooter's own units flag (`metricUnits`), defaulting to
+// metric when it hasn't been read yet, so flipping Display units to miles changes these rows too.
 
 public struct DisplayRow: Equatable {
     public let label: String
@@ -24,10 +25,11 @@ public enum ReadingsDisplay {
 
     /// The headline rows for a home screen: battery, range, speed, lock, drive mode.
     public static func headline(_ r: Readings, advertisedID: Int) -> [DisplayRow] {
+        let metric = r.metricUnits ?? true
         var rows: [DisplayRow] = []
         if let b = r.batteryPercent { rows.append(DisplayRow("Battery", "\(b)%")) }
-        if let range = f(r.remainingRangeKm, 0, "km") { rows.append(DisplayRow("Range", range)) }
-        if let s = f(r.speedKmh, 1, "km/h") { rows.append(DisplayRow("Speed", s)) }
+        if let range = Units.distance(r.remainingRangeKm, metric: metric, decimals: 0) { rows.append(DisplayRow("Range", range)) }
+        if let s = Units.speed(r.speedKmh, metric: metric) { rows.append(DisplayRow("Speed", s)) }
         if let locked = r.locked { rows.append(DisplayRow("Lock", locked ? "Locked" : "Unlocked")) }
         if let mode = r.drivingModeRaw {
             rows.append(DisplayRow("Drive mode", DriveMode.label(productID: ModelCatalog.driveModeProduct(for: advertisedID), code: mode)))
@@ -37,6 +39,7 @@ public enum ReadingsDisplay {
 
     /// Full read-only detail, grouped. Only rows the scooter actually reported appear.
     public static func sections(_ r: Readings, advertisedID: Int) -> [DisplaySection] {
+        let metric = r.metricUnits ?? true
         var out: [DisplaySection] = []
 
         var battery: [DisplayRow] = []
@@ -52,13 +55,13 @@ public enum ReadingsDisplay {
         if !battery.isEmpty { out.append(DisplaySection("Battery", battery)) }
 
         var ride: [DisplayRow] = []
-        if let s = f(r.speedKmh, 1, "km/h") { ride.append(DisplayRow("Speed", s)) }
-        if let range = f(r.remainingRangeKm, 0, "km") { ride.append(DisplayRow("Range", range)) }
-        if let trip = f(r.tripKm, 1, "km") { ride.append(DisplayRow("Trip", trip)) }
+        if let s = Units.speed(r.speedKmh, metric: metric) { ride.append(DisplayRow("Speed", s)) }
+        if let range = Units.distance(r.remainingRangeKm, metric: metric, decimals: 0) { ride.append(DisplayRow("Range", range)) }
+        if let trip = Units.distance(r.tripKm, metric: metric) { ride.append(DisplayRow("Trip", trip)) }
         if let tm = r.tripMinutes { ride.append(DisplayRow("Trip time", "\(tm) min")) }
-        if let mx = f(r.maxSpeedKmh, 1, "km/h") { ride.append(DisplayRow("Trip max", mx)) }
-        if let av = f(r.avgSpeedKmh, 1, "km/h") { ride.append(DisplayRow("Trip avg", av)) }
-        if let odo = f(r.odometerKm, 1, "km") { ride.append(DisplayRow("Odometer", odo)) }
+        if let mx = Units.speed(r.maxSpeedKmh, metric: metric) { ride.append(DisplayRow("Trip max", mx)) }
+        if let av = Units.speed(r.avgSpeedKmh, metric: metric) { ride.append(DisplayRow("Trip avg", av)) }
+        if let odo = Units.distance(r.odometerKm, metric: metric) { ride.append(DisplayRow("Odometer", odo)) }
         if let mode = r.drivingModeRaw {
             ride.append(DisplayRow("Drive mode", DriveMode.label(productID: ModelCatalog.driveModeProduct(for: advertisedID), code: mode)))
         }

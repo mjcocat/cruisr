@@ -52,7 +52,7 @@ private struct SettingRow: View {
         case .speedCap(let lo, let hi):
             VStack(alignment: .leading, spacing: 6) {
                 HStack { label; Spacer()
-                    Text((current ?? 0) == 0 ? "Off" : "\(current ?? lo) km/h").foregroundStyle(.secondary)
+                    Text(capReadout(current ?? 0)).foregroundStyle(.secondary)
                 }
                 Slider(
                     value: Binding(
@@ -63,6 +63,15 @@ private struct SettingRow: View {
                 )
             }
         }
+    }
+
+    /// Speed caps are km/h on the wire; when the scooter is set to miles we show the mph equivalent too,
+    /// but never change the value we send.
+    private func capReadout(_ v: Int) -> String {
+        guard v != 0 else { return "Off" }
+        let metric = vm.readings.metricUnits ?? true
+        if metric { return "\(v) km/h" }
+        return "\(Int(Units.speedValue(Double(v), metric: false).rounded())) mph (\(v) km/h)"
     }
 
     private var label: some View {

@@ -95,8 +95,12 @@ public enum SettingsCatalog {
         ScooterSetting(key: "speed_limit", label: "Overall speed limit", group: .ride,
                        kind: .speedCap(min: 8, max: 32),
                        wire: .speedCap(0x6b, -1), models: both, verified: false, readback: "speedLimitRaw"),
+        // Per-mode (D/Drive) cap. The official app stops at 20 km/h; we allow up to the overall-limit
+        // ceiling (32) so the mode can run faster. It can never exceed the overall speed_limit or the
+        // region lock — a per-mode cap only reduces speed within those — so raising the slider is safe.
+        // Firmware may still reject a value above its own range; the setting is unverified.
         ScooterSetting(key: "drive_speed_limit", label: "Drive-mode speed limit", group: .ride,
-                       kind: .speedCap(min: 5, max: 20),
+                       kind: .speedCap(min: 5, max: 32),
                        wire: .speedCap(0x6e, 3), models: both, verified: false, readback: "driveSpeedLimitRaw"),
 
         ScooterSetting(key: "charge_limit", label: "Charge limit", group: .battery,

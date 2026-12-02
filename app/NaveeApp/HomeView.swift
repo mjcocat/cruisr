@@ -17,7 +17,9 @@ struct HomeView: View {
             }
             return "charging"
         }
-        if let r = vm.readings.remainingRangeKm { return "about \(Int(r)) km" }
+        if let d = Units.distance(vm.readings.remainingRangeKm, metric: vm.readings.metricUnits ?? true, decimals: 0) {
+            return "about \(d)"
+        }
         return nil
     }
 
@@ -26,8 +28,9 @@ struct HomeView: View {
             Section {
                 VStack(spacing: 10) {
                     BatteryGauge(percent: vm.readings.batteryPercent, charging: charging, subtitle: rangeSubtitle)
-                    if let s = vm.readings.speedKmh, s > 0.1 {
-                        Text(String(format: "%.0f km/h", s))
+                    if let s = vm.readings.speedKmh, s > 0.1,
+                       let text = Units.speed(s, metric: vm.readings.metricUnits ?? true, decimals: 0) {
+                        Text(text)
                             .font(.system(.title2, design: .rounded)).fontWeight(.semibold)
                             .foregroundStyle(Theme.ok)
                     }

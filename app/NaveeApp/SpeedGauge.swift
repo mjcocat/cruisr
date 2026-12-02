@@ -1,9 +1,11 @@
 import SwiftUI
+import NaveeCore
 
 /// A 240° speedometer arc that fills to the current speed, with the number in the middle. Pure SwiftUI.
 struct SpeedGauge: View {
     var speedKmh: Double
     var maxKmh: Double = 40
+    var metric: Bool = true
 
     private let sweep = 0.75   // fraction of the circle used (270°)
     private var fraction: Double { min(1, max(0, speedKmh / maxKmh)) }
@@ -23,10 +25,10 @@ struct SpeedGauge: View {
                 .rotationEffect(.degrees(135))
                 .animation(.easeOut(duration: 0.4), value: fraction)
             VStack(spacing: 0) {
-                Text(String(format: "%.0f", speedKmh))
+                Text(String(format: "%.0f", Units.speedValue(speedKmh, metric: metric)))
                     .font(.system(size: 60, weight: .bold, design: .rounded))
                     .monospacedDigit().foregroundStyle(Theme.text)
-                Text("km/h").font(.headline).foregroundStyle(Theme.muted)
+                Text(Units.speedUnit(metric)).font(.headline).foregroundStyle(Theme.muted)
             }
         }
         .frame(width: 220, height: 220)
