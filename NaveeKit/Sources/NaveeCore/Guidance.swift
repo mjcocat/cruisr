@@ -1,0 +1,200 @@
+// Turn-by-turn guidance logic, independent of MapKit: which maneuver is next, how far away, when to speak,
+// when the rider has left the route, and when they've arrived. The app feeds it route steps (from
+// MKDirections) and matched GPS positions; everything here is deterministic and unit-tested.
+
+public enum ManeuverKind: String, Equatable, Codable {
+    case depart, straight, slightLeft, left, sharpLeft, slightRight, right, sharpRight, uTurn
+    case roundabout, merge, keepLeft, keepRight, arrive
+
+    /// Best-effort classification of an MKRoute.Step instruction (Apple gives text, not a maneuver enum).
+    public static func classify(_ instruction: String, isLast: Bool = false) -> ManeuverKind {
+        let s = instruction.lowercased()
+        if isLast || s.contains("destination") || s.hasPrefix("arrive") { return .arrive }
+        if s.contains("u-turn") || s.contains("make a u") { return .uTurn }
+        if s.contains("roundabout") || s.contains("traffic circle") || s.contains("rotary") { return .roundabout }
+        if s.contains("sharp left") { return .sharpLeft }
+        if s.contains("sharp right") { return .sharpRight }
+        if s.contains("slight left") || s.contains("bear left") { return .slightLeft }
+        if s.contains("slight right") || s.contains("bear right") { return .slightRight }
+        if s.contains("keep left") { return .keepLeft }
+        if s.contains("keep right") { return .keepRight }
+        if s.contains("merge") { return .merge }
+        if s.contains("turn left") || s.hasPrefix("left") { return .left }
+        if s.contains("turn right") || s.hasPrefix("right") { return .right }
+        if s.hasPrefix("head") || s.hasPrefix("start") || s.hasPrefix("proceed") { return .depart }
+        return .straight
+    }
+
+    /// SF Symbol for the maneuver banner.
+    public var symbolName: String {
+        switch self {
+        case .depart, .straight: return "arrow.up"
+        case .slightLeft, .keepLeft: return "arrow.up.left"
+        case .left: return "arrow.turn.up.left"
+        case .sharpLeft: return "arrow.down.left"
+        case .slightRight, .keepRight: return "arrow.up.right"
+        case .right: return "arrow.turn.up.right"
+        case .sharpRight: return "arrow.down.right"
+        case .uTurn: return "arrow.uturn.down"
+        case .roundabout: return "arrow.triangle.turn.up.right.circle"
+        case .merge: return "arrow.merge"
+        case .arrive: return "mappin.and.ellipse"
+        }
+    }
+}
+
+/// One maneuver on the route. `atM` is where along the route it happens.
+public struct NavStep: Equatable, Codable {
+    public var instruction: String
+    public var atM: Double
+    public var kind: ManeuverKind
+    public init(instruction: String, atM: Double, kind: ManeuverKind) {
+        self.instruction = instruction; self.atM = atM; self.kind = kind
+    }
+
+    /// Build steps from MKRoute.Step-like pairs (instruction, step distance in m). Apple's step *i* begins
+    /// where step *i−1* ends, and its instruction describes the maneuver at its start; step 0 is "start".
+    public static func fromRouteSteps(_ steps: [(instruction: String, distanceM: Double)]) -> [NavStep] {
+        var out: [NavStep] = [], at = 0.0
+        for (i, s) in steps.enumerated() {
+            let text = s.instruction.trimmingCharactersInWhitespace()
+            if !text.isEmpty {
+                out.append(NavStep(instruction: text, atM: at, kind: ManeuverKind.classify(text, isLast: i == steps.count - 1 && i > 0)))
+            }
+            at += s.distanceM
+        }
+        if out.last?.kind != .arrive { out.append(NavStep(instruction: "Arrive at your destination", atM: at, kind: .arrive)) }
+        return out
+    }
+}
+
+extension String {
+    func trimmingCharactersInWhitespace() -> String {
+        var s = Substring(self)
+        while let f = s.first, f.isWhitespace { s.removeFirst() }
+        while let l = s.last, l.isWhitespace { s.removeLast() }
+        return String(s)
+    }
+}
+
+/// Speakable / displayable distances, rounded the way nav apps do it.
+public enum NavDistance {
+    /// "0.3 mi", "800 ft", "450 m", "1.2 km".
+    public static func short(_ m: Double, metric: Bool) -> String {
+        let m = max(0, m)
+        if metric {
+            if m < 1000 { return "\(roundTo(m, m < 100 ? 10 : 50)) m" }
+            return oneDecimal(m / 1000) + " km"
+        }
+        let feet = m * 3.28084
+        if feet < 1000 { return "\(roundTo(feet, feet < 300 ? 25 : 100)) ft" }
+        return oneDecimal(m / 1609.344) + " mi"
+    }
+
+    /// "In 800 feet", "In a quarter mile", "In 400 meters" — for the voice.
+    public static func spoken(_ m: Double, metric: Bool) -> String {
+        if metric {
+            if m < 1000 { return "In \(roundTo(m, m < 100 ? 10 : 50)) meters" }
+            return "In " + oneDecimal(m / 1000) + " kilometers"
+        }
+        let miles = m / 1609.344
+        if miles >= 0.9 { return "In " + oneDecimal(miles) + (miles < 1.05 ? " mile" : " miles") }
+        if miles >= 0.65 { return "In three quarters of a mile" }
+        if miles >= 0.4 { return "In half a mile" }
+        if miles >= 0.2 { return "In a quarter mile" }
+        return "In \(roundTo(m * 3.28084, 100)) feet"
+    }
+
+    static func roundTo(_ v: Double, _ step: Double) -> Int { max(Int(step), Int((v / step).rounded() * step)) }
+    static func oneDecimal(_ v: Double) -> String {
+        let tenths = Int((v * 10).rounded())
+        return "\(tenths / 10).\(tenths % 10)"
+    }
+}
+
+/// What the guidance wants the app to do after a position update.
+public struct GuidanceUpdate: Equatable {
+    public var nextStepIndex: Int            // index into steps of the upcoming maneuver
+    public var distanceToNextM: Double
+    public var remainingM: Double
+    public var speak: String?                // a voice prompt to say now, if any
+    public var offRoute: Bool                // true once → app should reroute
+    public var arrived: Bool
+}
+
+/// Tracks progress along one route. Prompts are tuned for scooter speeds (~15–30 km/h): an early heads-up
+/// about 30 s out (scaled with speed, 150–400 m) and a "now" prompt ~8 s out (min 30 m).
+public struct GuidanceTracker {
+    public let steps: [NavStep]
+    public let routeLengthM: Double
+    public var metric: Bool
+
+    public private(set) var alongM: Double = 0
+    private var nextIndex = 1
+    private var earlyDone = Set<Int>()
+    private var nowDone = Set<Int>()
+    private var offRouteCount = 0
+    private var arrivedFlag = false
+
+    /// Off-route when this far from the line on `offRouteFixes` consecutive good fixes.
+    public var offRouteM: Double = 35
+    public var offRouteFixes = 3
+
+    public init(steps: [NavStep], routeLengthM: Double, metric: Bool) {
+        self.steps = steps; self.routeLengthM = routeLengthM; self.metric = metric
+        nextIndex = steps.count > 1 ? 1 : 0
+    }
+
+    /// The opening prompt ("Head north on Main St…, then in 0.3 mi turn left").
+    public func departurePrompt() -> String? {
+        guard let first = steps.first else { return nil }
+        guard steps.count > 1 else { return first.instruction }
+        let next = steps[1]
+        let d = next.atM - first.atM
+        if next.kind == .arrive { return "\(first.instruction). Your destination is \(NavDistance.spoken(d, metric: metric).lowercased().dropFirst(3)) ahead." }
+        return "\(first.instruction), then \(NavDistance.spoken(d, metric: metric).lowercased()), \(lowerFirst(next.instruction))."
+    }
+
+    /// Feed a map-matched position. `accuracyM` is the GPS horizontal accuracy; poor fixes never trigger
+    /// off-route. `speedKmh` scales prompt timing.
+    public mutating func update(match: RouteMatch, accuracyM: Double, speedKmh: Double) -> GuidanceUpdate {
+        // Progress only moves forward (small GPS jitter backwards is ignored).
+        if match.alongM > alongM || alongM - match.alongM > 80 { alongM = max(0, match.alongM) }
+
+        if match.offsetM > offRouteM && accuracyM <= max(25, match.offsetM * 0.6) { offRouteCount += 1 }
+        else if match.offsetM <= offRouteM * 0.7 { offRouteCount = 0 }
+        let offRoute = offRouteCount >= offRouteFixes
+
+        while nextIndex < steps.count - 1, steps[nextIndex].atM <= alongM + 5 { nextIndex += 1 }
+        let remaining = max(0, routeLengthM - alongM)
+        if !arrivedFlag, remaining <= 20 || (steps.last.map { alongM >= $0.atM - 20 } ?? false) { arrivedFlag = true }
+
+        var speak: String?
+        if nextIndex < steps.count, !offRoute {
+            let step = steps[nextIndex]
+            let d = max(0, step.atM - alongM)
+            let v = max(4, speedKmh / 3.6)
+            let early = min(400, max(150, v * 30)), now = max(30, v * 8)
+            if arrivedFlag, step.kind == .arrive, !nowDone.contains(nextIndex) {
+                nowDone.insert(nextIndex); speak = "You have arrived."
+            } else if d <= now, !nowDone.contains(nextIndex), step.kind != .arrive {
+                nowDone.insert(nextIndex); earlyDone.insert(nextIndex)
+                speak = step.instruction
+            } else if d <= early, d > now * 1.5, !earlyDone.contains(nextIndex) {
+                earlyDone.insert(nextIndex)
+                speak = step.kind == .arrive
+                    ? "Your destination is \(NavDistance.spoken(d, metric: metric).lowercased().dropFirst(3)) ahead."
+                    : "\(NavDistance.spoken(d, metric: metric)), \(lowerFirst(step.instruction))."
+            }
+        }
+        let next = min(nextIndex, max(0, steps.count - 1))
+        return GuidanceUpdate(nextStepIndex: next,
+                              distanceToNextM: steps.isEmpty ? remaining : max(0, steps[next].atM - alongM),
+                              remainingM: remaining, speak: speak, offRoute: offRoute, arrived: arrivedFlag)
+    }
+
+    private func lowerFirst(_ s: String) -> String {
+        guard let f = s.first else { return s }
+        return f.lowercased() + s.dropFirst()
+    }
+}

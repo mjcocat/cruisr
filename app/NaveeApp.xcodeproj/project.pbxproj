@@ -23,6 +23,12 @@
 		AA00000000000000000000B9 /* NaveeCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B7 /* NaveeCore */; };
 		AA00000000000000000000C0 /* NaveeBLE in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B8 /* NaveeBLE */; };
 		AA00000000000000000000C2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* Assets.xcassets */; };
+		AA0000000000000000002013 /* NavServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001013 /* NavServices.swift */; };
+		AA0000000000000000002014 /* NavigationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001014 /* NavigationSession.swift */; };
+		AA0000000000000000002015 /* RangeBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001015 /* RangeBar.swift */; };
+		AA0000000000000000002016 /* RouteMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001016 /* RouteMapView.swift */; };
+		AA0000000000000000002017 /* NavigateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001017 /* NavigateView.swift */; };
+		AA0000000000000000002018 /* ActiveNavView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001018 /* ActiveNavView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +47,13 @@
 		AA0000000000000000001012 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		AA00000000000000000000C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA00000000000000000000A6 /* NaveeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NaveeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA0000000000000000001013 /* NavServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavServices.swift; sourceTree = "<group>"; };
+		AA0000000000000000001014 /* NavigationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSession.swift; sourceTree = "<group>"; };
+		AA0000000000000000001015 /* RangeBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RangeBar.swift; sourceTree = "<group>"; };
+		AA0000000000000000001016 /* RouteMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RouteMapView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001017 /* NavigateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigateView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001018 /* ActiveNavView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveNavView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001019 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -88,6 +101,13 @@
 				AA0000000000000000001010 /* RideView.swift */,
 				AA0000000000000000001011 /* FindMyInfoView.swift */,
 				AA0000000000000000001012 /* DetailView.swift */,
+				AA0000000000000000001013 /* NavServices.swift */,
+				AA0000000000000000001014 /* NavigationSession.swift */,
+				AA0000000000000000001015 /* RangeBar.swift */,
+				AA0000000000000000001016 /* RouteMapView.swift */,
+				AA0000000000000000001017 /* NavigateView.swift */,
+				AA0000000000000000001018 /* ActiveNavView.swift */,
+				AA0000000000000000001019 /* Info.plist */,
 				AA00000000000000000000C1 /* Assets.xcassets */,
 			);
 			path = NaveeApp;
@@ -175,6 +195,12 @@
 				AA0000000000000000002010 /* RideView.swift in Sources */,
 				AA0000000000000000002011 /* FindMyInfoView.swift in Sources */,
 				AA0000000000000000002012 /* DetailView.swift in Sources */,
+				AA0000000000000000002013 /* NavServices.swift in Sources */,
+				AA0000000000000000002014 /* NavigationSession.swift in Sources */,
+				AA0000000000000000002015 /* RangeBar.swift in Sources */,
+				AA0000000000000000002016 /* RouteMapView.swift in Sources */,
+				AA0000000000000000002017 /* NavigateView.swift in Sources */,
+				AA0000000000000000002018 /* ActiveNavView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -224,6 +250,9 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
+				INFOPLIST_FILE = NaveeApp/Info.plist;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation.";
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -247,6 +276,9 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
+				INFOPLIST_FILE = NaveeApp/Info.plist;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation.";
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

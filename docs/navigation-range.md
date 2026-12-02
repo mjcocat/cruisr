@@ -1,0 +1,122 @@
+# Turn-by-turn navigation with a range check
+
+**Navigate** (on the Home screen) gives you turn-by-turn directions plus a "miles to empty" bar that answers
+one question all the way there: *will the charge get me to my destination?* It warns you, out loud if
+you want, when the answer changes.
+
+## What you see
+
+**Route preview.** Search for a place and you get the route on a map, distance / time / total climb, and the
+range check:
+
+- A verdict: *Plenty of charge* · *You'll make it, with little to spare* · *Ride under 15 mph to make it* ·
+  *Not enough charge to get there*.
+- The **range bar**. The fill shows how far your charge reaches along *this* route, and the hatched tail is
+  your reserve. The flag marks the destination. If the flag sits inside the fill, you make it. If it sits
+  past the fill, you don't, and the dashed red stretch is how far short you'd be.
+- **Round trip**: what you'd have left after riding back.
+- If you can't make it, the map shows the route in blue up to where the charge runs out, then in dashed red
+  past it, with a ⚡︎ marker at the spot the battery hits 0%.
+- If Apple's fastest route won't comfortably make it but one of its alternatives would, that one is picked
+  automatically, and the screen says so.
+
+**While riding.** A maneuver card (arrow, distance, instruction) sits on top, a map that follows you fills
+the middle, and an energy panel is at the bottom: the range bar, ETA, distance to go, speed, battery %, and
+the verdict. Voice prompts come about 30 s before a turn and again as you reach it. If you leave the route,
+it reroutes.
+
+**Range alerts.** These show as a banner, a haptic, a voice prompt and, when the phone is locked, a
+notification.
+
+| Alert | When |
+| --- | --- |
+| Arriving with about N% | You'll arrive above your reserve, but inside your warning buffer |
+| Slow down to reach your destination | Not enough charge at your current pace, but enough if you stay under a speed, which the alert names |
+| Not enough charge to get there | You'd run short even riding slowly; the alert says roughly how far short |
+| Back on track | It recovered after a warning |
+
+Alerts are debounced so they don't nag:
+
+- A worse state has to last 10 s before you're told, so one hill or GPS glitch doesn't set one off.
+- "Back on track" only comes after a warning, and only once the better state has held for 30 s.
+- A warning that's still true is repeated every 3 min, or sooner if the speed you need to hold drops by
+  3 km/h or more.
+
+## How the estimate works (`NaveeCore/EnergyModel.swift`, `RangePlanner.swift`)
+
+The estimate isn't based on a flat Wh/mile figure. The route is split into ~75 m stretches, and for each
+one the model works out the battery energy needed to push you and the scooter along it:
+
+- **Rolling resistance**: weight × tire coefficient. The UT5 Max's 12" off-road tubeless tires get a higher
+  figure than the ST3 Pro's 10" tires.
+- **Aerodynamic drag** at your speed *plus the headwind on that stretch*. Current wind and temperature come
+  from Open-Meteo, with the 10 m forecast wind scaled down to rider height. Cold air is denser, so it costs
+  more.
+- **Climbing**, from a terrain profile along the route (Open-Meteo / Copernicus DEM). The profile is smoothed
+  so DEM noise doesn't count as phantom hills. Descents give some energy back through regen, but never as
+  much as the climb cost.
+- **Drivetrain efficiency, stop-and-go overhead, and lights/controller draw.**
+
+Usable energy is the pack's rated capacity (what the BMS reports, else the spec sheet: UT5 Max 716 Wh,
+ST3 Pro 596.7 Wh) × battery health × a **cold-pack derate** (about −0.8% per °C below 20 °C, from the
+pack's own temperature sensor). December in Chicago matters here.
+
+**Calibration.** Without any tuning, the model with an 80 kg rider reproduces ERideHero's independent
+ST3 Pro range tests to within 4%:
+
+| Test | Measured | Model |
+| --- | --- | --- |
+| 12.1 mph avg | 29.7 mi | 31.0 mi |
+| 15.2 mph avg | 24.9 mi | 25.5 mi |
+| 19.8 mph avg | 19.2 mi | 18.9 mi |
+
+**It learns you.** During a ride, two meters track the actual cost: integrated pack power (V × A) and the
+battery %. The larger of the two is used, so a current sensor that under-reads can't make the estimate
+optimistic. That actual cost is compared with what the physics predicted for the same stretch:
+
+- **Live**, the forecast blends your saved factor with today's evidence. At first the saved factor
+  dominates; after a few km, today's ride does (a headwind, a backpack, soft tires…).
+- **After each ride** (if it was long enough), your long-term "consumption vs. model" factor moves 20%
+  toward that ride's. You can see it and reset it under Navigate → Range settings.
+
+The planned speed starts at your "usual cruising speed" setting. Once you're moving, your real (smoothed)
+pace takes over.
+
+## Settings (Navigate → Range settings)
+
+Rider + gear weight, usual cruising speed, reserve % (default 5), warning buffer (warn below
+reserve + buffer, default 15%), voice on/off, and the learned factor with a reset button.
+
+## Platform notes
+
+- **Bike routing** uses MapKit's `.cycling` directions on iOS 26+. On older iOS it falls back to road
+  directions that avoid highways (walking routes can include stairs).
+- **Background**: `Info.plist` adds the `location`, `audio` and `bluetooth-central` background modes, so
+  guidance, voice prompts and battery readings keep going with the screen locked. The first time you start
+  navigation, iOS asks for location and notification permission.
+- **Bluetooth drops**: navigation is presented from the app root, so losing the scooter mid-ride doesn't end
+  it. It carries on with GPS and the last battery reading, and the bar shows "last reading".
+- **Demo mode**: start the demo, open Navigate, pick anywhere. Without location permission, routes start
+  in downtown Chicago. The simulated rider moves along the route at the demo scooter's speed. The demo
+  battery drains about 10× faster than a real one, so you'll watch the learned factor climb and the range
+  warnings fire within a couple of minutes, which is a handy way to see the alerts.
+
+## Tests
+
+`NavigationTests.swift` has 25 tests, all running on Linux/CI:
+
+- the ST3 Pro calibration against the published range tests
+- physics behaviour: speed, weight, hills, headwind vs tailwind, regen, cold pack
+- map-matching, including out-and-back routes that overlap themselves
+- elevation smoothing
+- forecasts: progress, range-to-empty arithmetic, speed advice that actually arrives
+- the trip energy meter
+- alert debounce, repeat and recovery
+- instruction parsing, spoken distances, prompt timing, off-route detection and arrival
+
+## Not yet
+
+- Charger stops (suggest a stop when it can't make it).
+- Learning per drive mode (ECO vs SPORT).
+- Tracking how temperature changes over a long ride.
+- A Live Activity / Lock Screen widget for the range bar.

@@ -70,6 +70,7 @@ struct HomeView: View {
             }
 
             Section {
+                NavigationLink { NavigateView() } label: { Label("Navigate", systemImage: "location.north.line.fill") }
                 NavigationLink { RideView() } label: { Label("Ride", systemImage: "speedometer") }
                 NavigationLink { SettingsControlView() } label: { Label("Settings & controls", systemImage: "slider.horizontal.3") }
                 NavigationLink { DetailView() } label: { Label("All readings", systemImage: "list.bullet") }

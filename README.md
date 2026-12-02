@@ -17,7 +17,7 @@ moment the scooters arrive.
 | `NaveeBLE` | CoreBluetooth transport — the only platform-specific code | macOS/iOS (compiles to empty elsewhere) |
 | `navee` | Command-line test tool | key tools + simulator anywhere; live Bluetooth on macOS |
 
-37 tests pass on Linux and will pass identically on your Mac. The protocol tests use the exact OEM frames
+64 tests pass on Linux and will pass identically on your Mac. The protocol tests use the exact OEM frames
 and independent AES vectors from Volt's own test suite, so a green run means byte-for-byte compatibility
 with the app the scooter already trusts.
 
@@ -59,6 +59,10 @@ from toggles. What's in the app today:
   confirmed on real hardware; every other control is flagged with a flask icon because it reproduces Volt's
   command but hasn't been tested on a scooter yet — try those one at a time.
 - **All readings** — every value the scooter reports, grouped.
+- **Navigate** — turn-by-turn directions with a "miles to empty" range bar and range warnings. The estimate is
+  physics-based: weight, speed, hills, wind and a cold battery all count, and it learns from your own rides.
+  It warns you, by voice too, if you won't make it and tells you what speed will get you there. See
+  [docs/navigation-range.md](docs/navigation-range.md).
 
 Controls and demo behaviour are covered by the package's unit tests, so the logic is verified even though the
 scooter hasn't arrived.
@@ -135,6 +139,8 @@ sound and traction control; the UT5 Max is the fully verified reference model.
 - **Step 3:** proximity-unlock pairing on iOS; find and add the Find My enable command.
 - **Step 4:** ride recording (GPS), charge tracking, estimates, encrypted backups.
 - **Step 5:** Live Activity for charging, widgets, riding screen.
+- **Done early:** turn-by-turn navigation with an energy-aware range check (`EnergyModel`, `RangePlanner`,
+  `RoutePath`, `Guidance` in NaveeCore; `Navigate` in the app).
 
 ## Attribution
 
