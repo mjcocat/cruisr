@@ -96,7 +96,7 @@ struct LockControl: View {
     @State private var pending = false
 
     private var isLocked: Bool { locked ?? false }
-    private var tint: Color { locked == nil ? Theme.muted : (isLocked ? Theme.accent : Theme.ok) }
+    private var tint: Color { locked == nil ? Theme.muted : (isLocked ? Theme.danger : Theme.ok) }
 
     var body: some View {
         Button {

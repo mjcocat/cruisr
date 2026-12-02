@@ -10,10 +10,14 @@ struct ConnectView: View {
     var body: some View {
         Form {
             Section {
-                VStack(spacing: 8) {
-                    Image(systemName: "bolt.fill")
-                        .font(.system(size: 44)).foregroundStyle(.tint)
-                    Text("NaveeApp").font(.title2).fontWeight(.semibold)
+                VStack(spacing: 10) {
+                    Image("CruisrMark")
+                        .resizable().scaledToFit()
+                        .frame(width: 76, height: 76)
+                        .clipShape(RoundedRectangle(cornerRadius: 17, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 17, style: .continuous)
+                            .strokeBorder(Theme.outline.opacity(0.6)))
+                    Text("Cruisr").font(.title2).fontWeight(.semibold)
                     Text("Control your NAVEE scooter").font(.callout).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity)

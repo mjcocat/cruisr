@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleDisplayName</key>
+	<string>Cruisr</string>
 	<!-- Merged with the generated Info.plist (GENERATE_INFOPLIST_FILE = YES). Background modes can't be
 	     set with INFOPLIST_KEY_ build settings, so they live here:
 	     location         – keep turn-by-turn and the range forecast running with the screen locked

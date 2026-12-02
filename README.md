@@ -1,6 +1,7 @@
-# NaveeKit + NaveeApp
+# NaveeKit + Cruisr
 
-An iOS app (NaveeApp) and Swift package (NaveeKit) for NAVEE scooters (UT5 Max, ST3 Pro) over Bluetooth,
+An iOS app — **Cruisr** (the Xcode target and `app/NaveeApp/` folder keep the name NaveeApp) — and a Swift
+package (NaveeKit) for NAVEE scooters (UT5 Max, ST3 Pro) over Bluetooth,
 ported from the Android app **Volt** (JJRicks/volt, MIT): the portable core, a built-in simulator, a macOS
 command-line tool for hardware checks, and the SwiftUI app.
 

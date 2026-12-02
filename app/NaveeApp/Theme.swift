@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// NaveeApp follows Volt's dark-first palette: near-black page, soft rounded cards, one scooter-red accent,
-/// and semantic greens/ambers/reds for charge and speed. Hex values are taken from Volt's Ui.java (MIT).
+/// Cruisr uses a dark-first palette: near-black page, soft rounded cards, one teal brand accent, and semantic
+/// greens/ambers/reds for status (charge, lock, speed). The teal matches the app icon's wheels.
 enum Theme {
     static let bg       = Color(hex: 0x111211)   // page
     static let surface  = Color(hex: 0x1F201E)   // card
@@ -9,8 +9,8 @@ enum Theme {
     static let text     = Color(hex: 0xF4F5F0)
     static let muted    = Color(hex: 0x9A9C95)
     static let dim       = Color(hex: 0x878982)
-    static let accent   = Color(hex: 0xE32B2F)   // scooter red
-    static let accentText = Color(hex: 0xFF8A8C)
+    static let accent   = Color(hex: 0x20D3A3)   // Cruisr teal (icon wheels)
+    static let accentText = Color(hex: 0x74ECCB) // teal text on dark
     static let ok       = Color(hex: 0x5FCB7E)   // confirmed-good green
     static let blue     = Color(hex: 0x8FC2FF)
     static let orange   = Color(hex: 0xE8A23A)
@@ -24,11 +24,11 @@ enum Theme {
         switch p { case ..<15: return danger; case ..<35: return orange; default: return ok }
     }
 
-    /// Drive-mode colour (Volt: Sport red, Eco green, Walk/other plain, last-known grey).
+    /// Drive-mode colour (Sport red, Eco/Drive green, Walk/other plain, last-known grey).
     static func driveMode(_ label: String, live: Bool) -> Color {
         if !live { return muted }
         let l = label.uppercased()
-        if l.contains("SPORT") { return accent }
+        if l.contains("SPORT") { return danger }
         if l.contains("ECO") || l.contains("DRIVE") { return ok }
         return text
     }
