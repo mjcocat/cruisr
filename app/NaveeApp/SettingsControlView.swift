@@ -14,6 +14,17 @@ struct SettingsControlView: View {
                       + "unverified — try them one at a time on a real scooter.", systemImage: "exclamationmark.triangle")
                     .font(.footnote).foregroundStyle(.secondary)
             }
+            Section {
+                Picker("Units", selection: $vm.useMetric) {
+                    Text("Miles").tag(false)
+                    Text("Kilometers").tag(true)
+                }
+                .pickerStyle(.segmented)
+            } header: {
+                Text("App display")
+            } footer: {
+                Text("How speeds and distances show in this app. Remembered across updates. The scooter's own dash is set separately under Display units below.")
+            }
             ForEach(vm.settingsGroups, id: \.0) { group, settings in
                 Section(group.rawValue) {
                     ForEach(settings, id: \.key) { setting in
@@ -69,7 +80,7 @@ private struct SettingRow: View {
     /// but never change the value we send.
     private func capReadout(_ v: Int) -> String {
         guard v != 0 else { return "Off" }
-        let metric = vm.readings.metricUnits ?? true
+        let metric = vm.useMetric
         if metric { return "\(v) km/h" }
         return "\(Int(Units.speedValue(Double(v), metric: false).rounded())) mph (\(v) km/h)"
     }

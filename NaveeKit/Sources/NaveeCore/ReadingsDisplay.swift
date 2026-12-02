@@ -24,8 +24,9 @@ public enum ReadingsDisplay {
     }
 
     /// The headline rows for a home screen: battery, range, speed, lock, drive mode.
-    public static func headline(_ r: Readings, advertisedID: Int) -> [DisplayRow] {
-        let metric = r.metricUnits ?? true
+    /// `metric` overrides the scooter's units flag (the app has its own units preference).
+    public static func headline(_ r: Readings, advertisedID: Int, metric: Bool? = nil) -> [DisplayRow] {
+        let metric = metric ?? r.metricUnits ?? true
         var rows: [DisplayRow] = []
         if let b = r.batteryPercent { rows.append(DisplayRow("Battery", "\(b)%")) }
         if let range = Units.distance(r.remainingRangeKm, metric: metric, decimals: 0) { rows.append(DisplayRow("Range", range)) }
@@ -38,8 +39,8 @@ public enum ReadingsDisplay {
     }
 
     /// Full read-only detail, grouped. Only rows the scooter actually reported appear.
-    public static func sections(_ r: Readings, advertisedID: Int) -> [DisplaySection] {
-        let metric = r.metricUnits ?? true
+    public static func sections(_ r: Readings, advertisedID: Int, metric: Bool? = nil) -> [DisplaySection] {
+        let metric = metric ?? r.metricUnits ?? true
         var out: [DisplaySection] = []
 
         var battery: [DisplayRow] = []

@@ -81,7 +81,7 @@ final class NavigationSession: NSObject, ObservableObject {
     }
 
     var isNavigating: Bool { phase == .navigating || phase == .arrived }
-    var metric: Bool { vm?.readings.metricUnits ?? !(Locale.current.measurementSystem == .us) }
+    var metric: Bool { vm?.useMetric ?? false }
     var modelID: Int { vm?.advertisedID ?? 0 }
     var learnedFactor: Double { RangeSettings.learnedFactor(model: modelID) }
 
