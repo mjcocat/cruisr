@@ -205,7 +205,7 @@ private struct AmbientLightControl<Label: View>: View {
         if let s = style, AmbientLight.isValidStyle(s) { return s }
         return AmbientLight.code(color: 4, animation: 2)
     }
-    private static let swatches: [Color] = [.red, .green, .blue, .purple]
+    private static var swatches: [Color] { [.red, .green, .blue, .purple] }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
