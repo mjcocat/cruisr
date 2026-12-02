@@ -8,6 +8,10 @@ struct ActiveNavView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var nav: NavigationSession
     @State private var confirmEnd = false
+    @AppStorage("nav.mapMode") private var mapModeRaw = NavMapMode.perspective.rawValue
+    @AppStorage("nav.satellite") private var satellite = false
+
+    private var mapMode: NavMapMode { NavMapMode(rawValue: mapModeRaw) ?? .perspective }
 
     private var metric: Bool { nav.metric }
 
@@ -17,15 +21,19 @@ struct ActiveNavView: View {
                 RouteMapView(path: route.path,
                              emptyAtM: emptyAt,
                              destination: route.destination.placemark.coordinate,
-                             follow: true,
-                             simulatedRider: vm.isDemo ? nav.riderCoordinate : nil,
-                             headingDeg: route.path.bearing(atDistance: nav.progressM))
+                             mode: mapMode,
+                             rider: nav.riderCoordinate,
+                             showRiderMarker: vm.isDemo,
+                             headingDeg: route.path.bearing(atDistance: nav.progressM),
+                             progressM: nav.progressM,
+                             satellite: satellite)
                     .ignoresSafeArea()
             }
 
             VStack(spacing: 10) {
                 maneuverCard
                 if let b = nav.banner { bannerView(b).transition(.move(edge: .top).combined(with: .opacity)) }
+                HStack { Spacer(); mapViewMenu }
                 Spacer()
                 energyPanel
             }
@@ -44,6 +52,28 @@ struct ActiveNavView: View {
     private var emptyAt: Double? {
         guard let f = nav.forecast, f.rangeToEmptyM < f.remainingM else { return nil }
         return nav.progressM + f.rangeToEmptyM
+    }
+
+    // MARK: Map view
+
+    /// Floating button: pick 3D / 2D heading-up / 2D north-up / overview, and satellite imagery.
+    private var mapViewMenu: some View {
+        Menu {
+            Picker("Map view", selection: $mapModeRaw) {
+                ForEach(NavMapMode.allCases) { m in
+                    Label(m.label, systemImage: m.symbol).tag(m.rawValue)
+                }
+            }
+            Toggle(isOn: $satellite) { Label("Satellite", systemImage: "globe.americas.fill") }
+        } label: {
+            Image(systemName: mapMode.symbol)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Theme.text)
+                .frame(width: 48, height: 48)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(Theme.outline.opacity(0.6)))
+        }
+        .accessibilityLabel("Map view: \(mapMode.label)")
     }
 
     // MARK: Maneuver

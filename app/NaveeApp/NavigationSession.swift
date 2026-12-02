@@ -388,25 +388,33 @@ extension NavigationSession: CLLocationManagerDelegate {
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
 }
 
-/// Spoken prompts that duck music/podcasts only while talking.
+/// Spoken prompts that duck music/podcasts only while talking. Audio-session (de)activation can block, so
+/// it runs on a private queue, never the main thread.
+@MainActor
 final class VoiceGuide: NSObject, AVSpeechSynthesizerDelegate {
     private let synth = AVSpeechSynthesizer()
+    nonisolated private let audioQueue = DispatchQueue(label: "naveeapp.voice.audio")
 
     override init() { super.init(); synth.delegate = self }
 
     func say(_ text: String) {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
-        try? session.setActive(true)
-        let u = AVSpeechUtterance(string: text)
-        u.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
-        synth.speak(u)
+        audioQueue.async {
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
+            try? session.setActive(true)
+            Task { @MainActor in
+                let u = AVSpeechUtterance(string: text)
+                u.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
+                self.synth.speak(u)
+            }
+        }
     }
 
     func stop() { synth.stopSpeaking(at: .immediate) }
 
-    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
-        if !synthesizer.isSpeaking {
+    nonisolated func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        guard !synthesizer.isSpeaking else { return }
+        audioQueue.async {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
     }
