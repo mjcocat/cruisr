@@ -12,6 +12,8 @@ import Darwin
 public final class FakeScooter {
     public private(set) var locked = false
     public private(set) var authenticated = false
+    /// The 4-digit PIN the demo scooter currently holds (nil = none), for tests.
+    public private(set) var pin: [UInt8]?
 
     /// Evolving demo state, so an app can show live-changing readings with no hardware.
     public struct Demo {
@@ -169,6 +171,11 @@ public final class FakeScooter {
         case Command.lock where authenticated:
             locked = data.first == 1
             return notify(Command.lock, [0])
+
+        case 0x63 where authenticated:
+            // Password lock: [1,1,d,d,d,d] sets a PIN; [0,...] turns it off. Just record and acknowledge.
+            if data.count == 6, data[0] == 1, data[1] == 1 { pin = Array(data[2..<6]) } else { pin = nil }
+            return notify(0x63, [0])
 
         case Command.readSerial where authenticated:
             return notify(Command.readSerial, [0] + Array("A1B2C3D4E5F6G7H8".utf8))

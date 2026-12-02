@@ -251,3 +251,81 @@ final class KeyOfferTests: XCTestCase {
         XCTAssertEqual(split, ad)
     }
 }
+
+/// The handlebar PIN workflow: exact frame format (from the official app), validation, gate, and that the
+/// PIN is never read back.
+final class PinTests: XCTestCase {
+    let id: [UInt8] = [0x88, 0x6B, 0x33, 0xAF, 0x01, 0xC2]
+    var now: Int64 = 1_000
+
+    final class Delegate: SessionDelegate {
+        var outcomes: [ChangeOutcome] = []
+        func session(_ s: Session, didChangeState state: SessionState) {}
+        func session(_ s: Session, didUpdate readings: Readings) {}
+        func session(_ s: Session, didFinish change: ChangeOutcome) { outcomes.append(change) }
+    }
+
+    private func connect() -> (Session, LoopbackTransport, Delegate) {
+        let loop = LoopbackTransport(scooter: FakeScooter(ownerIdentity: id))
+        let s = Session(transport: loop, key: OwnerKey(bytes: id), modelID: 23452, clock: { [unowned self] in self.now })
+        let d = Delegate(); s.delegate = d; loop.session = s
+        s.start(); loop.pump()
+        return (s, loop, d)
+    }
+    private func stopped(_ s: Session, _ loop: LoopbackTransport) { s.receive(loop.scooter.rideFrame()); s.poll(); loop.pump() }
+
+    func testSetPinFrameFormat() throws {
+        // [55 AA][00][63][06][01 01 0d 0d 0d 0d][sum][FE FD]; digits are raw 0-9, not ASCII.
+        let f = try NaveeProtocol.setPin([1, 2, 3, 4])
+        XCTAssertEqual(Array(f.prefix(5)), [0x55, 0xAA, 0x00, 0x63, 0x06])
+        XCTAssertEqual(Array(f[5..<11]), [1, 1, 1, 2, 3, 4])
+        XCTAssertEqual(Array(f.suffix(2)), [0xFE, 0xFD])
+        XCTAssertEqual(NaveeProtocol.clearPin()[5..<11].map { $0 }, [0, 0, 0, 0, 0, 0])
+    }
+
+    func testPinValidation() {
+        XCTAssertThrowsError(try NaveeProtocol.setPin([1, 2, 3]))       // too short
+        XCTAssertThrowsError(try NaveeProtocol.setPin([1, 2, 3, 10]))   // digit > 9
+        XCTAssertNoThrow(try NaveeProtocol.setPin([0, 0, 0, 0]))
+        // The PIN opcode is not reachable through the generic settings writer.
+        XCTAssertThrowsError(try NaveeProtocol.settingWrite(0x63, [1, 1, 1, 2, 3, 4]))
+    }
+
+    func testSetPinGoesThroughGateAndIsAcknowledged() {
+        let (s, loop, d) = connect()
+        XCTAssertEqual(s.setPin([1, 2, 3, 4]), .noMotionReport)   // needs a "stopped" report first
+        stopped(s, loop)
+        XCTAssertEqual(s.refusal(SettingsCatalog.setting("lock")!, 1), nil)
+        XCTAssertNil(s.setPin([1, 2, 3, 4])); loop.pump()
+        XCTAssertEqual(d.outcomes, [.acknowledged(key: "pin", value: 0)])
+        XCTAssertEqual(loop.scooter.pin, [1, 2, 3, 4])
+        // No value is ever read back for the PIN (nothing in readings exposes it).
+        XCTAssertNil(s.store.readings.value(forReadback: "pin"))
+    }
+
+    func testSetPinRefusedWhileMoving() {
+        let (s, loop, _) = connect()
+        stopped(s, loop)
+        loop.scooter.demo.riding = true
+        for _ in 0..<5 { loop.scooter.tick() }
+        s.receive(loop.scooter.rideFrame()); s.poll(); loop.pump()
+        XCTAssertEqual(s.setPin([1, 2, 3, 4]), .moving)
+    }
+
+    func testBadDigitsRefused() {
+        let (s, loop, _) = connect()
+        stopped(s, loop)
+        XCTAssertEqual(s.setPin([1, 2, 3]), .outOfRange)
+        XCTAssertEqual(s.setPin([1, 2, 3, 99]), .outOfRange)
+    }
+
+    func testClearPin() {
+        let (s, loop, d) = connect()
+        stopped(s, loop)
+        XCTAssertNil(s.setPin([5, 5, 5, 5])); loop.pump()
+        stopped(s, loop)
+        XCTAssertNil(s.clearPin()); loop.pump()
+        XCTAssertNil(loop.scooter.pin)
+        XCTAssertEqual(d.outcomes.last, .acknowledged(key: "pin_off", value: 0))
+    }
+}

@@ -42,6 +42,8 @@ final class DemoDriver: SessionDelegate {
     /// Goes through the same gate as a real scooter; returns why it wasn't sent, if it wasn't.
     func setLocked(_ locked: Bool) -> ChangeRefusal? { defer { loop.pump() }; return session.setLocked(locked) }
     func apply(_ setting: ScooterSetting, value: Int) -> ChangeRefusal? { defer { loop.pump() }; return session.change(setting, to: value) }
+    func setPin(_ digits: [Int]) -> ChangeRefusal? { defer { loop.pump() }; return session.setPin(digits) }
+    func clearPin() -> ChangeRefusal? { defer { loop.pump() }; return session.clearPin() }
 
     // Demo-only toggles exposed in the UI.
     var isRiding: Bool { scooter.demo.riding }

@@ -255,5 +255,21 @@ extension ScooterBLE {
             if let why = s.change(setting, to: value) { self.onEvent?(.changeRefused(why)) }
         }
     }
+
+    /// Set the 4-digit handlebar PIN through the gate. A refusal arrives as `.changeRefused`.
+    public func setPin(_ digits: [Int]) {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.setPin(digits) { self.onEvent?(.changeRefused(why)) }
+        }
+    }
+
+    /// Turn the handlebar PIN off through the gate.
+    public func clearPin() {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.clearPin() { self.onEvent?(.changeRefused(why)) }
+        }
+    }
 }
 #endif

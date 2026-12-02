@@ -82,6 +82,11 @@ from toggles. What's in the app today:
   only when the scooter has just reported a fresh status and that it's stopped (and, per control, unlocked or
   its firmware read), one at a time, and is confirmed by reading it back — Volt's MutationGate.
 - **All readings** — every value the scooter reports, grouped.
+- **Handlebar PIN** — set or clear the scooter's 4-digit unlock PIN (`0x63`, the format the official app uses).
+  Guard-railed: typed twice to confirm, a nudge on obvious PINs, sent only while connected and stopped,
+  confirmed by the scooter, and never stored or read back. Needed before proximity unlock.
+- **Find My & PIN guide** — a walkthrough for Apple Find My (the handlebar gesture puts the scooter in pairing
+  mode, then Apple's Find My app pairs with it — Cruisr sends nothing) and proximity unlock.
 - **Navigate** — turn-by-turn directions with a "miles to empty" range bar and range warnings. The estimate is
   physics-based: weight, speed, hills, wind and a cold battery all count, and it learns from your own rides.
   It warns you, by voice too, if you won't make it and tells you what speed will get you there. See
@@ -169,7 +174,7 @@ estimate, turn sound and traction control; the UT5 Max is the fully verified ref
 ## Next steps
 
 - **Step 2 (now):** confirm each control on both scooters with the arrival checklist, one at a time; mark
-  each confirmed in `Settings.swift`.
+  each confirmed in `Settings.swift`. Handlebar PIN is in (guarded); confirm it on hardware.
 - **Step 3:** proximity-unlock pairing on iOS (the enable command is just `0x61`; the open question is the
   pairing/unlock behavior on a real scooter). Find My on iOS means driving Apple's FMNA accessory setup against
   the scooter's firmware service, not a NAVEE command (see the doc above) — a separate investigation.

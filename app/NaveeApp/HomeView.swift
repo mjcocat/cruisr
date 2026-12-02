@@ -75,7 +75,7 @@ struct HomeView: View {
             }
 
             Section {
-                NavigationLink { FindMyInfoView() } label: { Label("Find My & proximity", systemImage: "location.circle") }
+                NavigationLink { FindMyInfoView() } label: { Label("Find My, PIN & proximity", systemImage: "location.circle") }
                 NavigationLink { AboutView() } label: { Label("About", systemImage: "info.circle") }
             }
         }

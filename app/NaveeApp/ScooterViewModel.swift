@@ -190,6 +190,33 @@ final class ScooterViewModel: ObservableObject {
         }
     }
 
+    /// Set the 4-digit handlebar PIN (0-9 each). Goes through the same gate as a control change; the result
+    /// comes back through `changeFinished`. The PIN is never stored or echoed.
+    func setPin(_ digits: [Int]) {
+        changeMessage = "Setting handlebar PIN…"
+        switch mode {
+        case .real: ble?.setPin(digits)
+        case .demo: if let why = demo?.setPin(digits) { changeMessage = why.description }
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
+    func clearPin() {
+        changeMessage = "Turning off the handlebar PIN…"
+        switch mode {
+        case .real: ble?.clearPin()
+        case .demo: if let why = demo?.clearPin() { changeMessage = why.description }
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
+    /// Why the PIN can't be set right now (nil = it can), for disabling the UI with a reason. Demo always allows.
+    var pinRefusal: ChangeRefusal? {
+        guard mode != .demo else { return nil }
+        guard isReady else { return .notReady }
+        return nil
+    }
+
     private func changeFinished(_ o: ChangeOutcome) {
         switch o {
         case .confirmed(let key, let value):
@@ -203,7 +230,12 @@ final class ScooterViewModel: ObservableObject {
     }
 
     private func label(_ key: String) -> String {
-        key == "lock" ? "Lock" : SettingsCatalog.setting(key)?.label ?? key
+        switch key {
+        case "lock": return "Lock"
+        case "pin": return "Handlebar PIN"
+        case "pin_off": return "Handlebar PIN (off)"
+        default: return SettingsCatalog.setting(key)?.label ?? key
+        }
     }
 
     /// Current value of a setting for the UI, read back from live readings (nil if not reported).

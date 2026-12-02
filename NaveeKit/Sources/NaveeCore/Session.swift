@@ -87,7 +87,7 @@ public final class Session {
     private var lastStatusMs: Int64?
     private var lastMotionMs: Int64?
     private var lastPollMs: Int64?
-    private struct Pending { let setting: ScooterSetting; let value: Int; let cmd: UInt8; let deadline: Int64; var acked: Bool }
+    private struct Pending { let key: String; let value: Int; let readback: String?; let cmd: UInt8; let deadline: Int64; var acked: Bool }
     private var pending: Pending?
 
     /// `clock` must count time while the device sleeps (CLOCK_MONOTONIC on Darwin and Linux does), so a status
@@ -218,19 +218,27 @@ public final class Session {
         guard let rule = setting.rule(for: modelID) else { return .notOffered }
         guard setting.allows(value, modelID: modelID) else { return .outOfRange }
         guard serialChecked else { return .serialUnchecked }
+        return gateRefusal(rule.gate)
+    }
+
+    /// Whether the connection's state currently satisfies `gate` (fresh status, stopped, unlocked, firmware
+    /// read). nil = it does. Shared by control changes and the PIN workflow.
+    private func gateRefusal(_ gate: Gate) -> ChangeRefusal? {
+        guard state == .ready else { return .notReady }
+        guard serialChecked else { return .serialUnchecked }
         let now = clock()
         let r = store.readings
-        if rule.gate.contains(.freshStatus) {
+        if gate.contains(.freshStatus) {
             guard let t = lastStatusMs, now - t <= Session.statusMaxAgeMs else { return .staleStatus }
         }
-        if rule.gate.contains(.stationary) {
+        if gate.contains(.stationary) {
             guard let t = lastMotionMs, now - t <= Session.motionMaxAgeMs else {
                 return lastMotionMs == nil ? .noMotionReport : .staleStatus
             }
             guard let speed = r.speedKmh, speed == 0 else { return .moving }
         }
-        if rule.gate.contains(.unlocked), r.locked != false { return .locked }
-        if rule.gate.contains(.firmwareRead), r.meterVersion == nil && r.controllerVersion == nil { return .firmwareUnknown }
+        if gate.contains(.unlocked), r.locked != false { return .locked }
+        if gate.contains(.firmwareRead), r.meterVersion == nil && r.controllerVersion == nil { return .firmwareUnknown }
         return nil
     }
 
@@ -240,10 +248,43 @@ public final class Session {
     public func change(_ setting: ScooterSetting, to value: Int) -> ChangeRefusal? {
         if let why = refusal(setting, value) { return why }
         guard let frame = try? setting.frame(value, modelID: modelID) else { return .outOfRange }
-        pending = Pending(setting: setting, value: value, cmd: frame[3],
+        pending = Pending(key: setting.key, value: value, readback: setting.readback, cmd: frame[3],
                           deadline: clock() + Session.confirmTimeoutMs, acked: false)
         transport.send(frame)
         if let f = try? NaveeProtocol.read(Command.readVehicle) { transport.send(f) }
+        return nil
+    }
+
+    // MARK: Handlebar PIN
+    //
+    // The PIN command (0x63) is NOT reachable through the generic control path (it's off the settings
+    // allowlist). It's only ever sent through these two methods, which validate the digits, go through the
+    // same gate as a change (ready, fresh status, stopped), and never read the PIN back — the scooter doesn't
+    // echo it, and we don't want it. "Confirmed" is the scooter's acknowledgement of the write.
+
+    /// Set the 4-digit handlebar PIN. `digits` must be exactly four values 0...9. The result arrives via
+    /// `didFinish` as `.acknowledged(key: "pin")` on success.
+    @discardableResult
+    public func setPin(_ digits: [Int]) -> ChangeRefusal? {
+        guard pending == nil else { return .busy }
+        guard digits.count == 4, digits.allSatisfy({ (0...9).contains($0) }) else { return .outOfRange }
+        if let why = gateRefusal([.freshStatus, .stationary]) { return why }
+        guard let frame = try? NaveeProtocol.setPin(digits.map { UInt8($0) }) else { return .outOfRange }
+        pending = Pending(key: "pin", value: 0, readback: nil, cmd: frame[3],
+                          deadline: clock() + Session.confirmTimeoutMs, acked: false)
+        transport.send(frame)
+        return nil
+    }
+
+    /// Turn the handlebar PIN lock off. Result via `didFinish` as `.acknowledged(key: "pin_off")`.
+    @discardableResult
+    public func clearPin() -> ChangeRefusal? {
+        guard pending == nil else { return .busy }
+        if let why = gateRefusal([.freshStatus, .stationary]) { return why }
+        let frame = NaveeProtocol.clearPin()
+        pending = Pending(key: "pin_off", value: 0, readback: nil, cmd: frame[3],
+                          deadline: clock() + Session.confirmTimeoutMs, acked: false)
+        transport.send(frame)
         return nil
     }
 
@@ -260,23 +301,23 @@ public final class Session {
 
     private func acknowledge(_ frame: NaveeProtocol.Frame, _ p: Pending) {
         if frame.status != 0 {
-            finish(.failed(key: p.setting.key, value: p.value, reason: "The scooter refused it (status \(frame.status))"))
+            finish(.failed(key: p.key, value: p.value, reason: "The scooter refused it (status \(frame.status))"))
             return
         }
         pending?.acked = true
-        if p.setting.readback == nil { finish(.acknowledged(key: p.setting.key, value: p.value)) }
+        if p.readback == nil { finish(.acknowledged(key: p.key, value: p.value)) }
         else { checkPendingReadback() }
     }
 
     private func checkPendingReadback() {
-        guard let p = pending, let field = p.setting.readback,
+        guard let p = pending, let field = p.readback,
               store.readings.value(forReadback: field) == p.value else { return }
-        finish(.confirmed(key: p.setting.key, value: p.value))
+        finish(.confirmed(key: p.key, value: p.value))
     }
 
     private func checkPendingTimeout(_ now: Int64) {
         guard let p = pending, now > p.deadline else { return }
-        finish(.failed(key: p.setting.key, value: p.value,
+        finish(.failed(key: p.key, value: p.value,
                        reason: p.acked ? "The scooter didn't report the new value" : "No reply from the scooter"))
     }
 

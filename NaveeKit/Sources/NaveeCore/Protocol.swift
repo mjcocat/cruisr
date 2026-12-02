@@ -140,6 +140,24 @@ public enum NaveeProtocol {
         return encode(cmd: cmd, data: payload, lengthPresent: true, flag: 0)
     }
 
+    // MARK: Handlebar PIN (0x63)
+    //
+    // Deliberately NOT in settingCommands: the PIN is built only here, by these two functions, so a generic
+    // settings write can never touch it. From the official app's DevicePasswordActivity: set = [0x63][01 01 d0
+    // d1 d2 d3] with four raw digit bytes 0-9; off = [0x63][00 00 00 00 00 00].
+    static let pinOpcode: UInt8 = 0x63
+
+    /// A "set 4-digit handlebar PIN" frame. `digits` must be exactly four bytes, each 0...9.
+    public static func setPin(_ digits: [UInt8]) throws -> [UInt8] {
+        try require(digits.count == 4 && digits.allSatisfy { $0 <= 9 }, "A handlebar PIN is four digits, each 0-9")
+        return encode(cmd: pinOpcode, data: [1, 1] + digits, lengthPresent: true, flag: 0)
+    }
+
+    /// A "turn the handlebar PIN lock off" frame.
+    public static func clearPin() -> [UInt8] {
+        encode(cmd: pinOpcode, data: [0, 0, 0, 0, 0, 0], lengthPresent: true, flag: 0)
+    }
+
     static func encode(cmd: UInt8, data: [UInt8], lengthPresent: Bool, flag: UInt8) -> [UInt8] {
         var packet: [UInt8] = [0x55, 0xAA, flag, cmd]
         if lengthPresent { packet.append(UInt8(data.count)) }
