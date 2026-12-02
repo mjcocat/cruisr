@@ -1,0 +1,136 @@
+import XCTest
+@testable import NaveeCore
+
+final class SettingsCatalogTests: XCTestCase {
+    private func setting(_ key: String) -> ScooterSetting { SettingsCatalog.all.first { $0.key == key }! }
+    /// Extract (cmd, payload) from an outbound write frame.
+    private func parts(_ f: [UInt8]) -> (UInt8, [UInt8]) { (f[3], Array(f[5..<(5 + Int(f[4]))])) }
+
+    private func assertFrame(_ f: [UInt8], _ cmd: UInt8, _ payload: [UInt8], _ msg: String = "") {
+        let (c, p) = parts(f)
+        XCTAssertEqual(c, cmd, msg); XCTAssertEqual(p, payload, msg)
+        XCTAssertEqual(Array(f.prefix(3)), [0x55, 0xAA, 0x00], "header \(msg)")
+        XCTAssertEqual(Array(f.suffix(2)), [0xFE, 0xFD], "footer \(msg)")
+    }
+
+    func testWireEncodings() throws {
+        assertFrame(try setting("turn_sound").frame(1), 0x60, [1])
+        assertFrame(try setting("traction_control").frame(0), 0x5f, [0])
+        assertFrame(try setting("energy_recovery").frame(60), 0x53, [60])
+        assertFrame(try setting("display_units").frame(0), 0x55, [0])
+        assertFrame(try setting("range_algorithm").frame(4), 0x56, [4])
+        assertFrame(try setting("charge_limit").frame(85), 0x6f, [4, 85])
+        assertFrame(try setting("maximum_speed").frame(32), 0x6e, [1, 32])
+        assertFrame(try setting("speed_limit").frame(25), 0x6b, [UInt8(25) | 0x80])
+        assertFrame(try setting("speed_limit").frame(0), 0x6b, [0])
+    }
+
+    func testDomainValidation() {
+        XCTAssertFalse(setting("charge_limit").allows(83))   // not a 5% step option
+        XCTAssertTrue(setting("charge_limit").allows(85))
+        XCTAssertFalse(setting("turn_sound").allows(2))
+        XCTAssertFalse(setting("speed_limit").allows(5))     // below 8
+        XCTAssertTrue(setting("speed_limit").allows(0))      // off
+        XCTAssertTrue(setting("speed_limit").allows(32))
+        XCTAssertFalse(setting("speed_limit").allows(40))    // above 32
+        XCTAssertThrowsError(try setting("charge_limit").frame(83))
+        XCTAssertThrowsError(try setting("energy_recovery").frame(45))
+    }
+
+    func testOnlyLockIsVerified() {
+        XCTAssertTrue(setting("lock").verified)
+        for s in SettingsCatalog.all where s.key != "lock" { XCTAssertFalse(s.verified, "\(s.key) marked verified") }
+    }
+
+    func testModelFiltering() {
+        let ut5 = SettingsCatalog.forModel(25382).map(\.key)
+        let st3 = SettingsCatalog.forModel(23452).map(\.key)
+        XCTAssertTrue(ut5.contains("maximum_speed"))
+        XCTAssertTrue(ut5.contains("acceleration"))
+        XCTAssertFalse(st3.contains("acceleration"))     // UT5-only in our curated set
+        XCTAssertTrue(st3.contains("traction_control"))  // owner-tested on ST3
+        // Unknown model falls back to the UT5 baseline so the UI still works.
+        XCTAssertEqual(SettingsCatalog.forModel(99999).map(\.key), ut5)
+    }
+
+    func testProtocolRejectsNonSettingOpcodes() {
+        XCTAssertThrowsError(try NaveeProtocol.settingWrite(0x50, [1]))   // release not allowed
+        XCTAssertThrowsError(try NaveeProtocol.settingWrite(0x63, [1]))   // PIN not allowed
+        XCTAssertThrowsError(try NaveeProtocol.settingWrite(0x6f, []))    // empty payload
+        XCTAssertNoThrow(try NaveeProtocol.settingWrite(0x6f, [4, 90]))
+    }
+}
+
+/// End-to-end: apply settings through a Session+FakeScooter and confirm the readings reflect them.
+final class SettingsRoundTripTests: XCTestCase {
+    final class Loop: SessionTransport {
+        let scooter: FakeScooter; var session: Session!
+        init(_ s: FakeScooter) { scooter = s }
+        private var outbox: [[UInt8]] = []
+        func send(_ f: [UInt8]) { outbox.append(f) }
+        func pump() { while !outbox.isEmpty { let f = outbox.removeFirst(); let r = scooter.write(f); if !r.isEmpty { session.receive(r) } } }
+    }
+
+    func testApplySettingsReflectInReadings() {
+        let id: [UInt8] = [0x88, 1, 2, 3, 4, 5]
+        let loop = Loop(FakeScooter(ownerIdentity: id))
+        let session = Session(transport: loop, key: OwnerKey(bytes: id))
+        loop.session = session
+        session.start(); loop.pump()
+        XCTAssertEqual(session.state, .ready)
+
+        func set(_ key: String, _ v: Int) { session.apply(SettingsCatalog.all.first { $0.key == key }!, value: v); loop.pump() }
+        set("charge_limit", 80)
+        set("traction_control", 1)
+        set("turn_sound", 1)
+        set("display_units", 0)
+        set("energy_recovery", 90)
+        set("maximum_speed", 40)
+        set("speed_limit", 25)
+
+        let r = session.store.readings
+        XCTAssertEqual(r.chargeLimitPercent, 80)
+        XCTAssertEqual(r.tractionControlRaw, 1)
+        XCTAssertEqual(r.turnSoundRaw, 1)
+        XCTAssertEqual(r.metricUnits, false)       // 0 = miles
+        XCTAssertEqual(r.energyRecoveryRaw, 90)
+        XCTAssertEqual(r.maxSpeedRaw, 40)
+        XCTAssertEqual(r.speedLimitRaw, 25)
+
+        // The value()-for-readback helper the UI uses.
+        XCTAssertEqual(r.value(forReadback: "chargeLimitPercent"), 80)
+        XCTAssertEqual(r.value(forReadback: "metricUnits"), 0)
+    }
+}
+
+
+final class DemoTests: XCTestCase {
+    func testRidingDrainsBatteryAndMovesSpeed() {
+        let s = FakeScooter(ownerIdentity: [0x88,1,2,3,4,5])
+        s.demo.riding = true
+        let startPct = s.demo.batteryPct
+        for _ in 0..<40 { s.tick(seconds: 1) }
+        XCTAssertGreaterThan(s.demo.speedKmh, 0)
+        XCTAssertLessThan(s.demo.batteryPct, startPct)     // drained while riding
+        XCTAssertGreaterThan(s.demo.tripKm, 0)
+    }
+
+    func testChargingRaisesBatteryAndFlipsCurrentSign() {
+        let s = FakeScooter(ownerIdentity: [0x88,1,2,3,4,5])
+        s.demo.batteryPct = 50; s.demo.charging = true
+        s.tick(seconds: 1)
+        XCTAssertEqual(s.demo.batteryPct, 51)
+        XCTAssertLessThan(s.demo.currentMa, 0)             // charging draws negative
+    }
+
+    func testRideFrameParsesIntoReadings() {
+        let s = FakeScooter(ownerIdentity: [0x88,1,2,3,4,5])
+        s.demo.riding = true
+        for _ in 0..<10 { s.tick(seconds: 1) }
+        let frame = try! NaveeProtocol.parse(s.rideFrame())
+        let store = ReadingStore()
+        store.accept(frame, nowMs: 100)
+        XCTAssertNotNil(store.readings.speedKmh)
+        XCTAssertNotNil(store.readings.odometerKm)
+    }
+}

@@ -39,6 +39,16 @@ struct ConnectView: View {
                 Text(vm.status)
             }
 
+            Section {
+                Button {
+                    vm.startDemo()
+                } label: {
+                    Label("Try demo mode", systemImage: "play.circle")
+                }
+            } footer: {
+                Text("Explore the full app against a simulated UT5 MAX — no scooter or owner key needed.")
+            }
+
             if vm.bluetoothOff {
                 Section {
                     Label("Bluetooth is off or this app isn't allowed to use it. Enable it in Settings.",

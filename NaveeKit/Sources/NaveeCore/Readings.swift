@@ -29,6 +29,32 @@ public struct Readings: Equatable {
     public var metricUnits: Bool?
     public var chargeLimitPercent: Int?
     public var proximityKeyRaw: Int?
+    // Additional settings read back from the 0x70 frame (raw values; the Settings catalog maps them to labels).
+    public var cruiseControlRaw: Int?
+    public var tractionControlRaw: Int?
+    public var energyRecoveryRaw: Int?
+    public var turnSoundRaw: Int?
+    public var rangeAlgorithmRaw: Int?
+    public var maxSpeedRaw: Int?
+    public var speedLimitRaw: Int?
+
+    /// Current value for a setting key, for the control UI (nil if not reported). Mirrors Settings.readback.
+    public func value(forReadback key: String?) -> Int? {
+        switch key {
+        case "locked": return locked.map { $0 ? 1 : 0 }
+        case "metricUnits": return metricUnits.map { $0 ? 1 : 0 }
+        case "chargeLimitPercent": return chargeLimitPercent
+        case "proximityKeyRaw": return proximityKeyRaw
+        case "cruiseControlRaw": return cruiseControlRaw
+        case "tractionControlRaw": return tractionControlRaw
+        case "energyRecoveryRaw": return energyRecoveryRaw
+        case "turnSoundRaw": return turnSoundRaw
+        case "rangeAlgorithmRaw": return rangeAlgorithmRaw
+        case "maxSpeedRaw": return maxSpeedRaw
+        case "speedLimitRaw": return speedLimitRaw
+        default: return nil
+        }
+    }
 
     // Device
     public var serial: String?
@@ -117,6 +143,14 @@ public final class ReadingStore {
         if !homeMode, has(d, 1, 1), fresh("mode", t) { readings.drivingModeRaw = Int(d[1]) }
         if has(d, 31, 1), d[31] <= 100, fresh("chargeLimit", t) { readings.chargeLimitPercent = Int(d[31]) }
         if has(d, 13, 1), fresh("proximity", t) { readings.proximityKeyRaw = Int(d[13]) }
+        // Additional settings at Volt's 0x70 offsets (value byte sits at d[payloadOffset]).
+        if has(d, 3, 1), fresh("cruise", t) { readings.cruiseControlRaw = Int(d[3]) }
+        if has(d, 5, 1), fresh("ers", t) { readings.energyRecoveryRaw = Int(d[5]) }
+        if has(d, 6, 1), fresh("rangeAlgo", t) { readings.rangeAlgorithmRaw = Int(d[6]) }
+        if has(d, 11, 1), fresh("tcs", t) { readings.tractionControlRaw = Int(d[11]) }
+        if has(d, 12, 1), fresh("turnSound", t) { readings.turnSoundRaw = Int(d[12]) }
+        if has(d, 25, 1), fresh("maxSpeed", t) { readings.maxSpeedRaw = Int(d[25]) }
+        if has(d, 20, 1), fresh("speedLimit", t) { readings.speedLimitRaw = (d[20] & 0x80) == 0 ? 0 : Int(d[20] & 0x7F) }
     }
 
     private func battery(_ d: [UInt8], _ t: Int64) {

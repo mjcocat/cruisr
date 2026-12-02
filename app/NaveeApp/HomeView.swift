@@ -1,44 +1,53 @@
 import SwiftUI
 import NaveeCore
 
-/// Connected home: big battery, lock/unlock, headline readings, and a link to full detail.
+/// Connected home: battery gauge, lock/unlock, headline readings, link to settings. In demo mode it also
+/// shows Ride/Charge toggles so the simulation can be exercised.
 struct HomeView: View {
     @EnvironmentObject var vm: ScooterViewModel
 
     private var locked: Bool { vm.readings.locked ?? false }
+    private var charging: Bool { (vm.readings.chargingStateRaw ?? 0) != 0 || (vm.readings.current ?? 0) < -0.05 }
+    private var rangeSubtitle: String? {
+        if charging { return "charging" }
+        if let r = vm.readings.remainingRangeKm { return "about \(Int(r)) km" }
+        return nil
+    }
 
     var body: some View {
         List {
             Section {
-                VStack(spacing: 12) {
-                    if let b = vm.readings.batteryPercent {
-                        Text("\(b)%").font(.system(size: 56, weight: .semibold, design: .rounded))
-                        if let range = vm.readings.remainingRangeKm {
-                            Text("about \(Int(range)) km range").foregroundStyle(.secondary)
-                        }
-                    } else {
-                        ProgressView().padding()
-                        Text("Reading…").foregroundStyle(.secondary)
+                VStack(spacing: 10) {
+                    BatteryGauge(percent: vm.readings.batteryPercent, charging: charging, subtitle: rangeSubtitle)
+                    if let s = vm.readings.speedKmh, s > 0.1 {
+                        Text(String(format: "%.0f km/h", s))
+                            .font(.system(.title2, design: .rounded)).fontWeight(.semibold)
+                            .foregroundStyle(.blue)
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 8)
+                .listRowBackground(Color.clear)
             }
 
             Section {
                 Button {
                     vm.setLocked(!locked)
                 } label: {
-                    Label(locked ? "Unlock" : "Lock",
-                          systemImage: locked ? "lock.open.fill" : "lock.fill")
-                        .frame(maxWidth: .infinity)
-                        .fontWeight(.semibold)
+                    Label(locked ? "Unlock" : "Lock", systemImage: locked ? "lock.open.fill" : "lock.fill")
+                        .frame(maxWidth: .infinity).fontWeight(.semibold)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(locked ? .green : .blue)
             } footer: {
-                if let l = vm.readings.locked {
-                    Text("Currently \(l ? "locked" : "unlocked")")
+                if let l = vm.readings.locked { Text("Currently \(l ? "locked" : "unlocked")") }
+            }
+
+            if vm.isDemo {
+                Section("Demo") {
+                    Toggle("Riding", isOn: Binding(get: { vm.demoRiding }, set: { vm.setDemoRiding($0) }))
+                    Toggle("Charging", isOn: Binding(get: { vm.demoCharging }, set: { vm.setDemoCharging($0) }))
+                } footer: {
+                    Text("Simulated scooter — drive the battery, speed and charging to see the app react.")
                 }
             }
 
@@ -49,13 +58,14 @@ struct HomeView: View {
             }
 
             Section {
-                NavigationLink("All readings & settings") { DetailView() }
+                NavigationLink { SettingsControlView() } label: { Label("Settings & controls", systemImage: "slider.horizontal.3") }
+                NavigationLink { DetailView() } label: { Label("All readings", systemImage: "list.bullet") }
             }
         }
         .navigationTitle(vm.modelName)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Disconnect") { vm.disconnect() }
+                Button(vm.isDemo ? "Exit demo" : "Disconnect") { vm.disconnect() }
             }
         }
     }

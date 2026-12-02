@@ -3,12 +3,100 @@
 // Session login + readings flow be tested end to end with no hardware and no Bluetooth — the same role
 // Volt's ScooterSimulation plays. When the real scooters arrive, the CoreBluetooth transport replaces this.
 
+#if canImport(Glibc)
+import Glibc
+#elseif canImport(Darwin)
+import Darwin
+#endif
+
 public final class FakeScooter {
     public private(set) var locked = false
     public private(set) var authenticated = false
+
+    /// Evolving demo state, so an app can show live-changing readings with no hardware.
+    public struct Demo {
+        public var batteryPct = 78
+        public var voltageMv = 52_300
+        public var currentMa = 1_500        // >0 draw, <0 charging
+        public var tempC = 24
+        public var charging = false
+        public var riding = false
+        public var speedKmh = 0.0
+        public var tripKm = 0.0
+        public var tripSeconds = 0
+        public var odometerKm = 1_284.6
+        public var maxSpeedKmh = 0.0
+        public var rangeKm = 31
+    }
+    public var demo = Demo()
+
+    /// Advance the simulation by `seconds`. Battery drains while riding, rises while charging; speed drifts.
+    public func tick(seconds: Double = 1) {
+        if demo.charging {
+            demo.currentMa = -2_400
+            if demo.batteryPct < 100 { demo.batteryPct = min(100, demo.batteryPct + 1) }
+            demo.speedKmh = 0; demo.riding = false
+        } else if demo.riding && !locked {
+            // Oscillate speed 15–28 km/h, drain battery, accumulate trip.
+            let target = 21.0 + 7.0 * sin(Double(demo.tripSeconds) / 6.0)
+            demo.speedKmh = max(0, demo.speedKmh + (target - demo.speedKmh) * 0.4)
+            demo.currentMa = Int(400 + demo.speedKmh * 120)
+            demo.tripSeconds += Int(seconds)
+            demo.tripKm += demo.speedKmh * seconds / 3600.0
+            demo.odometerKm += demo.speedKmh * seconds / 3600.0
+            demo.maxSpeedKmh = max(demo.maxSpeedKmh, demo.speedKmh)
+            if demo.tripSeconds % 8 == 0, demo.batteryPct > 0 { demo.batteryPct -= 1 }
+            demo.rangeKm = max(0, demo.batteryPct * 45 / 100)
+        } else {
+            demo.speedKmh = max(0, demo.speedKmh - 6)
+            demo.currentMa = 120                 // idle draw
+        }
+        // Voltage tracks charge (roughly 44–54.6 V across 0–100%).
+        demo.voltageMv = 44_000 + demo.batteryPct * 106
+        demo.tempC = 23 + (demo.riding ? 6 : 0) + (demo.charging ? 3 : 0)
+    }
+
+    /// A ride-push (0x92) notification reflecting current demo motion, for the app to inject for live speed.
+    public func rideFrame() -> [UInt8] {
+        var d = [UInt8](repeating: 0, count: 18)
+        d[0] = UInt8(max(0, min(100, demo.batteryPct)))
+        le(&d, 2, UInt64(demo.speedKmh * 10), 2)
+        d[4] = UInt8(max(0, min(255, demo.rangeKm)))
+        le(&d, 5, UInt64(demo.tripKm * 10), 2)
+        d[7] = UInt8(max(0, min(255, demo.tripSeconds / 60)))
+        le(&d, 8, UInt64(demo.maxSpeedKmh * 10), 2)
+        le(&d, 14, UInt64(demo.odometerKm * 10), 4)
+        return notify(Command.pushRideV1, [0] + d)
+    }
+
     private let ownerIdentity: [UInt8]
     private let keyIndex: Int
     private var challengePassed = false
+    /// Mutable 0x70 settings payload (value byte at each Volt offset). Lets demo-mode controls change state.
+    private var settingsBuf: [UInt8] = {
+        var d = [UInt8](repeating: 0, count: 48)
+        d[1] = 2    // drive mode (ECO)
+        d[6] = 1    // range algorithm: actual riding
+        d[7] = 1    // metric
+        d[31] = 90  // charge limit 90%
+        return d
+    }()
+    private func applySetting(cmd: UInt8, data: [UInt8]) {
+        func put(_ off: Int, _ v: UInt8) { if off < settingsBuf.count { settingsBuf[off] = v } }
+        switch cmd {
+        case 0x52: put(3, data.first ?? 0)
+        case 0x53: put(5, data.first ?? 0)
+        case 0x55: put(7, data.first ?? 0)
+        case 0x56: put(6, data.first ?? 0)
+        case 0x5f: put(11, data.first ?? 0)
+        case 0x60: put(12, data.first ?? 0)
+        case 0x61: put(13, data.first ?? 0)
+        case 0x6b: put(20, data.first ?? 0)
+        case 0x6e where data.count == 2 && data[0] == 1: put(25, data[1])   // maximum_speed
+        case 0x6f where data.count == 2 && data[0] == 4: put(31, data[1])   // charge_limit
+        default: break
+        }
+    }
 
     /// `ownerIdentity` is the six bytes this scooter will accept as its owner. `useChallenge` picks the
     /// AES challenge path (as the UT5 MAX does) rather than the challenge-free N65i style.
@@ -88,9 +176,13 @@ public final class FakeScooter {
         case Command.readVehicle where authenticated:
             return notify(Command.readVehicle, [0] + sampleSettings())
         case Command.readBatteryExtra where authenticated:
-            return notify(Command.readBatteryExtra, [0, 0, 0])  // both sign states positive
+            let currentSign: UInt8 = demo.currentMa < 0 ? 1 : 0   // negative = charging
+            return notify(Command.readBatteryExtra, [0, 0, currentSign])
         case Command.readFirmware where authenticated:
             return notify(Command.readFirmware, [0] + Array("1234".utf8) + Array("0011".utf8) + Array("0205".utf8))
+        case let c where authenticated && NaveeProtocol.settingCommands.contains(c):
+            applySetting(cmd: c, data: data)
+            return notify(c, [0])
         default:
             return authenticated ? notify(cmd, [0]) : []
         }
@@ -98,21 +190,18 @@ public final class FakeScooter {
 
     private func sampleBattery() -> [UInt8] {
         var d = [UInt8](repeating: 0, count: 24)
-        d[1] = 78                                  // 78%
-        le(&d, 2, 52345, 4)                        // 52.345 V
-        le(&d, 6, 1500, 4)                         // 1.5 A draw
-        d[10] = 97                                 // health 97%
-        d[11] = 24                                 // 24 °C
-        d[12] = locked ? 0 : 0                     // charging state
+        d[1] = UInt8(max(0, min(100, demo.batteryPct)))
+        le(&d, 2, UInt64(demo.voltageMv), 4)
+        le(&d, 6, UInt64(abs(demo.currentMa)), 4)   // magnitude; sign state below
+        d[10] = 97                                  // health 97%
+        d[11] = UInt8(max(0, min(60, demo.tempC)))
+        d[12] = demo.charging ? 1 : 0               // charging state
         return d
     }
 
     private func sampleSettings() -> [UInt8] {
-        var d = [UInt8](repeating: 0, count: 32)
-        d[2] = locked ? 1 : 0                      // lock
-        d[7] = 1                                   // metric
-        d[31] = 90                                 // charge limit 90%
-        d[1] = 2                                   // drive mode (ECO on UT5 MAX)
+        var d = settingsBuf
+        d[2] = locked ? 1 : 0                      // lock reflects the lock/unlock command
         return d
     }
 

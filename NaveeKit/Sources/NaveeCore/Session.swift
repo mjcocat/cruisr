@@ -114,6 +114,16 @@ public final class Session {
         transport.send(NaveeProtocol.lock(locked))
     }
 
+    /// Apply a writable setting. Returns false (and sends nothing) if not ready or the value is out of range.
+    @discardableResult
+    public func apply(_ setting: ScooterSetting, value: Int) -> Bool {
+        guard state == .ready, let frame = try? setting.frame(value) else { return false }
+        transport.send(frame)
+        // Refresh settings promptly so the UI reflects the change.
+        if let f = try? NaveeProtocol.read(Command.readVehicle) { transport.send(f) }
+        return true
+    }
+
     /// A monotonic millisecond clock that needs no Foundation.
     public static func monotonicMillis() -> Int64 {
         #if canImport(Glibc)

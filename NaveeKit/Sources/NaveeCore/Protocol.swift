@@ -126,6 +126,20 @@ public enum NaveeProtocol {
         return encode(cmd: cmd, data: payload, lengthPresent: true, flag: 0)
     }
 
+    /// The opcodes the writable-settings layer (Settings.swift) is allowed to send. Deliberately excludes
+    /// release (0x50), firmware/reset, PIN (0x63/0x7a) and anything sensitive — those are not reachable here.
+    static let settingCommands: Set<UInt8> = [
+        0x51, 0x52, 0x53, 0x55, 0x56, 0x58, 0x5f, 0x60, 0x61, 0x6b, 0x6e, 0x6f,
+    ]
+
+    /// Frame a validated settings write. The Settings catalog is the source of truth for value domains; this
+    /// is the final guardrail: a known setting opcode and a short payload only.
+    public static func settingWrite(_ cmd: UInt8, _ payload: [UInt8]) throws -> [UInt8] {
+        try require(settingCommands.contains(cmd), "0x\(Hex.encode([cmd])) is not a settings opcode")
+        try require(payload.count >= 1 && payload.count <= 4, "Settings payload must be 1–4 bytes")
+        return encode(cmd: cmd, data: payload, lengthPresent: true, flag: 0)
+    }
+
     static func encode(cmd: UInt8, data: [UInt8], lengthPresent: Bool, flag: UInt8) -> [UInt8] {
         var packet: [UInt8] = [0x55, 0xAA, flag, cmd]
         if lengthPresent { packet.append(UInt8(data.count)) }

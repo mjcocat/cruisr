@@ -175,5 +175,6 @@ extension ScooterBLE: SessionDelegate {
 // Public passthroughs so the CLI can drive lock/unlock through the live session.
 extension ScooterBLE {
     public func setLocked(_ locked: Bool) { queue.async { self.session?.setLocked(locked) } }
+    public func apply(_ setting: ScooterSetting, value: Int) { queue.async { self.session?.apply(setting, value: value) } }
 }
 #endif
