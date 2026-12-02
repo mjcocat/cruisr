@@ -34,19 +34,20 @@ enum NavMapMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// Shared map-view button: pick 3D / 2D heading-up / 2D north-up / overview, and toggle satellite imagery.
-/// Both the Ride page and turn-by-turn navigation use this, bound to the same UserDefaults keys, so the
-/// two screens stay one consistent interface.
+/// Shared map-view button: pick the framing mode and toggle satellite imagery. Both the Ride page and
+/// turn-by-turn navigation use this. The owner passes bindings (its own @AppStorage) so toggling reliably
+/// re-renders the map, and `modes` lets a screen offer a subset (the Ride page omits Overview).
 struct MapModeButton: View {
-    @AppStorage("nav.mapMode") private var mapModeRaw = NavMapMode.perspective.rawValue
-    @AppStorage("nav.satellite") private var satellite = false
+    @Binding var mapModeRaw: String
+    @Binding var satellite: Bool
+    var modes: [NavMapMode] = NavMapMode.allCases
 
     private var mapMode: NavMapMode { NavMapMode(rawValue: mapModeRaw) ?? .perspective }
 
     var body: some View {
         Menu {
             Picker("Map view", selection: $mapModeRaw) {
-                ForEach(NavMapMode.allCases) { m in
+                ForEach(modes) { m in
                     Label(m.label, systemImage: m.symbol).tag(m.rawValue)
                 }
             }

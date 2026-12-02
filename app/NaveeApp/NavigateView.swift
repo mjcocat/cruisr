@@ -8,19 +8,25 @@ struct NavigateView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var nav: NavigationSession
     @StateObject private var search = PlaceSearch()
+    @State private var recents = RecentSearches.load()
 
     private var metric: Bool { nav.metric }
 
     var body: some View {
         List {
-            if !search.query.isEmpty { SearchResultsSection(search: search) }
+            if !search.query.isEmpty {
+                SearchResultsSection(search: search) { recordRecent($0) }
+            }
             switch nav.phase {
             case .preview where nav.route != nil:
                 preview(nav.route!)
             case .planning:
                 Section { HStack { ProgressView(); Text("Finding a route and checking the hills…").foregroundStyle(Theme.muted) } }
             default:
-                if search.query.isEmpty { searchHint }
+                if search.query.isEmpty {
+                    recentsSection
+                    searchHint
+                }
             }
             if let e = nav.error {
                 Section { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.orange) }
@@ -41,6 +47,46 @@ struct NavigateView: View {
     }
 
     // MARK: Search
+
+    private func recordRecent(_ p: RecentPlace) {
+        RecentSearches.add(p)
+        recents = RecentSearches.load()
+    }
+
+    /// Recently chosen destinations, shown under the search bar before anything is typed. Tap to re-plan.
+    @ViewBuilder private var recentsSection: some View {
+        if !recents.isEmpty {
+            Section {
+                ForEach(recents) { p in
+                    Button {
+                        recordRecent(p)   // bump to top
+                        nav.plan(to: p.mapItem)
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "clock.arrow.circlepath").foregroundStyle(Theme.muted)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(p.name).foregroundStyle(Theme.text)
+                                if !p.subtitle.isEmpty {
+                                    Text(p.subtitle).font(.caption).foregroundStyle(Theme.muted)
+                                }
+                            }
+                        }
+                    }
+                }
+                .onDelete { idx in
+                    recents.remove(atOffsets: idx)
+                    RecentSearches.save(recents)
+                }
+            } header: {
+                HStack {
+                    Text("Recent")
+                    Spacer()
+                    Button("Clear") { recents = []; RecentSearches.save([]) }
+                        .font(.caption).textCase(nil)
+                }
+            }
+        }
+    }
 
     /// Shown under the search bar before anything is typed. Deliberately not search-shaped.
     @ViewBuilder private var searchHint: some View {
@@ -184,6 +230,7 @@ private struct SearchResultsSection: View {
     @ObservedObject var search: PlaceSearch
     @EnvironmentObject var nav: NavigationSession
     @Environment(\.dismissSearch) private var dismissSearch
+    var onPick: (RecentPlace) -> Void
 
     var body: some View {
         Section {
@@ -193,6 +240,9 @@ private struct SearchResultsSection: View {
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                     Task {
                         if let item = await search.mapItem(for: r) {
+                            let c = item.placemark.coordinate
+                            onPick(RecentPlace(name: item.name ?? r.title, subtitle: r.subtitle,
+                                               lat: c.latitude, lon: c.longitude))
                             search.query = ""
                             nav.plan(to: item)
                         }
@@ -205,5 +255,45 @@ private struct SearchResultsSection: View {
                 }
             }
         }
+    }
+}
+
+/// A previously chosen destination, persisted so the Navigate search shows recent places.
+struct RecentPlace: Codable, Identifiable, Hashable {
+    var name: String
+    var subtitle: String
+    var lat: Double
+    var lon: Double
+
+    var id: String { "\(name)|\(lat)|\(lon)" }
+    var coordinate: CLLocationCoordinate2D { .init(latitude: lat, longitude: lon) }
+    var mapItem: MKMapItem {
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
+        item.name = name
+        return item
+    }
+}
+
+/// Recent-destination store (UserDefaults, newest first, capped). No coordinates leave the device.
+enum RecentSearches {
+    private static let key = "nav.recentSearches"
+    private static let limit = 8
+
+    static func load() -> [RecentPlace] {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let list = try? JSONDecoder().decode([RecentPlace].self, from: data) else { return [] }
+        return list
+    }
+
+    static func save(_ list: [RecentPlace]) {
+        if list.isEmpty { UserDefaults.standard.removeObject(forKey: key); return }
+        if let data = try? JSONEncoder().encode(list) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    /// Insert at the top, de-duplicating, keeping the most recent `limit`.
+    static func add(_ p: RecentPlace) {
+        var list = load().filter { $0.id != p.id }
+        list.insert(p, at: 0)
+        save(Array(list.prefix(limit)))
     }
 }

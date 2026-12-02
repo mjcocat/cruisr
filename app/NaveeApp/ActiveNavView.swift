@@ -57,7 +57,7 @@ struct ActiveNavView: View {
     // MARK: Map view
 
     /// Floating map-view button, shared with the Ride page (same modes, same satellite toggle).
-    private var mapViewMenu: some View { MapModeButton() }
+    private var mapViewMenu: some View { MapModeButton(mapModeRaw: $mapModeRaw, satellite: $satellite) }
 
     // MARK: Maneuver
 

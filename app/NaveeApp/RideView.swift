@@ -62,7 +62,8 @@ struct RideView: View {
                     circleButton("chevron.left", size: 44) { dismiss() }
                     Spacer()
                     VStack(spacing: 10) {
-                        MapModeButton()
+                        MapModeButton(mapModeRaw: $mapModeRaw, satellite: $satellite,
+                                      modes: [.perspective, .headingUp, .northUp])
                         circleButton("location.fill", size: 48) { recenter += 1 }
                     }
                 }
@@ -75,7 +76,10 @@ struct RideView: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { trip.start() }
+        .onAppear {
+            trip.start()
+            if mapMode == .overview { mapModeRaw = NavMapMode.perspective.rawValue }  // not offered on Ride
+        }
     }
 
     private func circleButton(_ symbol: String, size: CGFloat, action: @escaping () -> Void) -> some View {
