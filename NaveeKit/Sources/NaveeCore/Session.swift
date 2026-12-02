@@ -288,6 +288,25 @@ public final class Session {
         return nil
     }
 
+    // MARK: Release / unbind
+    //
+    // Clears the scooter's stored owner so another app (or a new key) can claim it — the only way to hand a
+    // Cruisr-bound scooter back to the official app. Off the generic path, gated, confirmed by acknowledgement.
+    // After this succeeds the scooter is unowned and will adopt the next key offered, so the caller should stop
+    // advertising ownership (forget the saved scooter) and let the person re-bind deliberately.
+
+    /// Release / unbind the scooter. Result via `didFinish` as `.acknowledged(key: "release")`.
+    @discardableResult
+    public func release() -> ChangeRefusal? {
+        guard pending == nil else { return .busy }
+        if let why = gateRefusal([.freshStatus, .stationary]) { return why }
+        let frame = NaveeProtocol.release()
+        pending = Pending(key: "release", value: 0, readback: nil, cmd: frame[3],
+                          deadline: clock() + Session.confirmTimeoutMs, acked: false)
+        transport.send(frame)
+        return nil
+    }
+
     /// Lock or unlock, through the same gate as every other change.
     @discardableResult
     public func setLocked(_ locked: Bool) -> ChangeRefusal? {

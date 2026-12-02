@@ -14,6 +14,8 @@ public final class FakeScooter {
     public private(set) var authenticated = false
     /// The 4-digit PIN the demo scooter currently holds (nil = none), for tests.
     public private(set) var pin: [UInt8]?
+    /// True once the owner has been released/unbound (for tests).
+    public private(set) var released = false
 
     /// Evolving demo state, so an app can show live-changing readings with no hardware.
     public struct Demo {
@@ -176,6 +178,11 @@ public final class FakeScooter {
             // Password lock: [1,1,d,d,d,d] sets a PIN; [0,...] turns it off. Just record and acknowledge.
             if data.count == 6, data[0] == 1, data[1] == 1 { pin = Array(data[2..<6]) } else { pin = nil }
             return notify(0x63, [0])
+
+        case 0x50 where authenticated:
+            // Release / unbind: the scooter clears its owner. Acknowledge, then it would accept a new key.
+            released = true; pin = nil
+            return notify(0x50, [0])
 
         case Command.readSerial where authenticated:
             return notify(Command.readSerial, [0] + Array("A1B2C3D4E5F6G7H8".utf8))

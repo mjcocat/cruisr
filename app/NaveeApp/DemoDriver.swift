@@ -44,6 +44,7 @@ final class DemoDriver: SessionDelegate {
     func apply(_ setting: ScooterSetting, value: Int) -> ChangeRefusal? { defer { loop.pump() }; return session.change(setting, to: value) }
     func setPin(_ digits: [Int]) -> ChangeRefusal? { defer { loop.pump() }; return session.setPin(digits) }
     func clearPin() -> ChangeRefusal? { defer { loop.pump() }; return session.clearPin() }
+    func release() -> ChangeRefusal? { defer { loop.pump() }; return session.release() }
 
     // Demo-only toggles exposed in the UI.
     var isRiding: Bool { scooter.demo.riding }

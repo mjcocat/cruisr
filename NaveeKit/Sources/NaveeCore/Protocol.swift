@@ -158,6 +158,18 @@ public enum NaveeProtocol {
         encode(cmd: pinOpcode, data: [0, 0, 0, 0, 0, 0], lengthPresent: true, flag: 0)
     }
 
+    // MARK: Release / unbind (0x50)
+    //
+    // Also deliberately OFF settingCommands and refused by the generic writer. The official app sends this
+    // (k(80, 1) = [0x50][01]) after its cloud unbind; it clears the scooter's stored owner so another app or a
+    // new key can claim it. Built only here and sent only by Session.release.
+    static let releaseOpcode: UInt8 = 0x50
+
+    /// A "release / unbind this scooter" frame: clears the scooter's owner so it will adopt the next key offered.
+    public static func release() -> [UInt8] {
+        encode(cmd: releaseOpcode, data: [1], lengthPresent: true, flag: 0)
+    }
+
     static func encode(cmd: UInt8, data: [UInt8], lengthPresent: Bool, flag: UInt8) -> [UInt8] {
         var packet: [UInt8] = [0x55, 0xAA, flag, cmd]
         if lengthPresent { packet.append(UInt8(data.count)) }

@@ -78,6 +78,17 @@ struct HomeView: View {
                 NavigationLink { FindMyInfoView() } label: { Label("Find My, PIN & proximity", systemImage: "location.circle") }
                 NavigationLink { AboutView() } label: { Label("About", systemImage: "info.circle") }
             }
+
+            if !vm.isDemo {
+                Section {
+                    NavigationLink { ReleaseView() } label: {
+                        Label("Release / unbind scooter", systemImage: "link.badge.minus")
+                            .foregroundStyle(Theme.danger)
+                    }
+                } footer: {
+                    Text("Hands the scooter back so the NAVEE app (or a new key) can own it.")
+                }
+            }
         }
         .navigationTitle(vm.modelName)
         .toolbar {

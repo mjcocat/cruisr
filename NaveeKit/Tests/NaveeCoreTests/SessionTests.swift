@@ -329,3 +329,49 @@ final class PinTests: XCTestCase {
         XCTAssertEqual(d.outcomes.last, .acknowledged(key: "pin_off", value: 0))
     }
 }
+
+/// Release / unbind: the exact frame, that it's off the generic path, gated, and acknowledged.
+final class ReleaseTests: XCTestCase {
+    let id: [UInt8] = [0x88, 0x6B, 0x33, 0xAF, 0x01, 0xC2]
+    var now: Int64 = 1_000
+
+    final class Delegate: SessionDelegate {
+        var outcomes: [ChangeOutcome] = []
+        func session(_ s: Session, didChangeState state: SessionState) {}
+        func session(_ s: Session, didUpdate readings: Readings) {}
+        func session(_ s: Session, didFinish change: ChangeOutcome) { outcomes.append(change) }
+    }
+    private func connect() -> (Session, LoopbackTransport, Delegate) {
+        let loop = LoopbackTransport(scooter: FakeScooter(ownerIdentity: id))
+        let s = Session(transport: loop, key: OwnerKey(bytes: id), modelID: 23452, clock: { [unowned self] in self.now })
+        let d = Delegate(); s.delegate = d; loop.session = s
+        s.start(); loop.pump()
+        return (s, loop, d)
+    }
+    private func stopped(_ s: Session, _ loop: LoopbackTransport) { s.receive(loop.scooter.rideFrame()); s.poll(); loop.pump() }
+
+    func testReleaseFrame() {
+        XCTAssertEqual(NaveeProtocol.release(), [0x55, 0xAA, 0x00, 0x50, 0x01, 0x01, 0x51, 0xFE, 0xFD])
+        // Not reachable through the generic writers.
+        XCTAssertThrowsError(try NaveeProtocol.write(0x50, [1]))
+        XCTAssertThrowsError(try NaveeProtocol.settingWrite(0x50, [1]))
+    }
+
+    func testReleaseIsGatedAndAcknowledged() {
+        let (s, loop, d) = connect()
+        XCTAssertEqual(s.release(), .noMotionReport)
+        stopped(s, loop)
+        XCTAssertNil(s.release()); loop.pump()
+        XCTAssertEqual(d.outcomes, [.acknowledged(key: "release", value: 0)])
+        XCTAssertTrue(loop.scooter.released)
+    }
+
+    func testReleaseRefusedWhileMoving() {
+        let (s, loop, _) = connect()
+        stopped(s, loop)
+        loop.scooter.demo.riding = true
+        for _ in 0..<5 { loop.scooter.tick() }
+        s.receive(loop.scooter.rideFrame()); s.poll(); loop.pump()
+        XCTAssertEqual(s.release(), .moving)
+    }
+}

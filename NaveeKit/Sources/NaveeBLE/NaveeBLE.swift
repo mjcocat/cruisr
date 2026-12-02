@@ -271,5 +271,13 @@ extension ScooterBLE {
             if let why = s.clearPin() { self.onEvent?(.changeRefused(why)) }
         }
     }
+
+    /// Release / unbind the scooter through the gate.
+    public func release() {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            if let why = s.release() { self.onEvent?(.changeRefused(why)) }
+        }
+    }
 }
 #endif

@@ -85,6 +85,10 @@ from toggles. What's in the app today:
 - **Handlebar PIN** — set or clear the scooter's 4-digit unlock PIN (`0x63`, the format the official app uses).
   Guard-railed: typed twice to confirm, a nudge on obvious PINs, sent only while connected and stopped,
   confirmed by the scooter, and never stored or read back. Needed before proximity unlock.
+- **Release / unbind** — hand the scooter back so the official app or a new key can own it (`0x50`, the command
+  the official app sends on unbind). Guard-railed: type RELEASE to arm, a confirmation dialog, connected and
+  stopped only, and on success Cruisr forgets the scooter and disconnects. This is the escape hatch if you
+  bound a scooter with Cruisr first and later want the NAVEE app.
 - **Find My & PIN guide** — a walkthrough for Apple Find My (the handlebar gesture puts the scooter in pairing
   mode, then Apple's Find My app pairs with it — Cruisr sends nothing) and proximity unlock.
 - **Navigate** — turn-by-turn directions with a "miles to empty" range bar and range warnings. The estimate is
@@ -162,8 +166,10 @@ estimate, turn sound and traction control; the UT5 Max is the fully verified ref
 
 ## What's deliberately NOT here
 
-- **No release/unbind, no firmware, no reset commands.** `Protocol.write` refuses anything outside a tiny
-  allowlist (reads, lock, challenge reply), same guardrail as Volt.
+- **No firmware or reset commands.** `Protocol.write` refuses anything outside a tiny allowlist (reads, lock,
+  challenge reply), same guardrail as Volt. Two sensitive owner actions — the handlebar PIN (`0x63`) and
+  release/unbind (`0x50`) — are reachable only through their own dedicated, gated, confirmed methods, never
+  the generic path.
 - **No Find My command.** The *Android* app 2.2.0 sends no "enable Find My" BLE command; the FMNA stack lives
   in the dashboard firmware. On iOS, Find My is enabled through Apple's own accessory-setup flow, not a NAVEE
   opcode — a different, iOS-only path still to be worked out. See [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).

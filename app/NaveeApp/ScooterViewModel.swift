@@ -217,13 +217,33 @@ final class ScooterViewModel: ObservableObject {
         return nil
     }
 
+    /// Release / unbind the connected scooter. On success it becomes unowned, so we also forget it locally.
+    func release() {
+        changeMessage = "Releasing the scooter…"
+        switch mode {
+        case .real: ble?.release()
+        case .demo: if let why = demo?.release() { changeMessage = why.description }
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
+    /// Same readiness check as the PIN, for the release screen.
+    var releaseRefusal: ChangeRefusal? { pinRefusal }
+
     private func changeFinished(_ o: ChangeOutcome) {
         switch o {
         case .confirmed(let key, let value):
             if key == "display_units" { useMetric = value == 1 }
             changeMessage = "\(label(key)) confirmed by the scooter"
         case .acknowledged(let key, _):
-            changeMessage = "\(label(key)) sent; the scooter doesn't report it back"
+            if key == "release" {
+                // The scooter is now unowned. Forget it locally and drop the connection.
+                if let serial = readings.serial { savedScooters.removeAll { $0.serial == serial }; SavedScooterStore.save(savedScooters) }
+                changeMessage = "Released. The scooter is now unowned — add it in the NAVEE app (or re-bind here) before leaving it."
+                disconnect()
+            } else {
+                changeMessage = "\(label(key)) sent; the scooter doesn't report it back"
+            }
         case .failed(let key, _, let reason):
             changeMessage = "\(label(key)) didn't take: \(reason)"
         }
@@ -234,6 +254,7 @@ final class ScooterViewModel: ObservableObject {
         case "lock": return "Lock"
         case "pin": return "Handlebar PIN"
         case "pin_off": return "Handlebar PIN (off)"
+        case "release": return "Release"
         default: return SettingsCatalog.setting(key)?.label ?? key
         }
     }
