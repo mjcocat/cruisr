@@ -10,7 +10,7 @@ enum NavMapMode: String, CaseIterable, Identifiable {
     case headingUp
     /// Flat top-down view with north always up — like a paper map.
     case northUp
-    /// The whole remaining route on screen, north up; pan and zoom freely.
+    /// The whole remaining route on screen (or free pan with no route), north up.
     case overview
 
     var id: String { rawValue }
@@ -20,7 +20,7 @@ enum NavMapMode: String, CaseIterable, Identifiable {
         case .perspective: return "3D"
         case .headingUp: return "2D heading up"
         case .northUp: return "2D north up"
-        case .overview: return "Route overview"
+        case .overview: return "Overview"
         }
     }
 
@@ -34,27 +34,55 @@ enum NavMapMode: String, CaseIterable, Identifiable {
     }
 }
 
-/// MKMapView wrapper (works on iOS 16). Draws the route split where the charge runs out: the reachable part
-/// in blue, the part you can't reach in dashed red, with a marker at the out-of-charge point.
-///
-/// With `mode == nil` (route preview) it simply fits the route. During navigation it frames the rider
-/// according to `mode`, driven by the map-matched rider position so every mode behaves the same on a real
-/// ride and in demo mode.
+/// Shared map-view button: pick 3D / 2D heading-up / 2D north-up / overview, and toggle satellite imagery.
+/// Both the Ride page and turn-by-turn navigation use this, bound to the same UserDefaults keys, so the
+/// two screens stay one consistent interface.
+struct MapModeButton: View {
+    @AppStorage("nav.mapMode") private var mapModeRaw = NavMapMode.perspective.rawValue
+    @AppStorage("nav.satellite") private var satellite = false
+
+    private var mapMode: NavMapMode { NavMapMode(rawValue: mapModeRaw) ?? .perspective }
+
+    var body: some View {
+        Menu {
+            Picker("Map view", selection: $mapModeRaw) {
+                ForEach(NavMapMode.allCases) { m in
+                    Label(m.label, systemImage: m.symbol).tag(m.rawValue)
+                }
+            }
+            Toggle(isOn: $satellite) { Label("Satellite", systemImage: "globe.americas.fill") }
+        } label: {
+            Image(systemName: mapMode.symbol)
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Theme.text)
+                .frame(width: 48, height: 48)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(Theme.outline.opacity(0.6)))
+        }
+        .accessibilityLabel("Map view: \(mapMode.label)")
+    }
+}
+
+/// MKMapView wrapper (works on iOS 16+). With a route it draws the reachable part in blue and the part the
+/// charge can't reach in dashed red, with a marker at the out-of-charge point. With `path == nil` (the Ride
+/// page) it's just a live follow map — same framing modes, same styling, no route overlays.
 struct RouteMapView: UIViewRepresentable {
-    var path: RoutePath
+    var path: RoutePath? = nil
     /// Absolute distance along the route at which the pack would be empty (nil = reaches the destination).
-    var emptyAtM: Double?
-    var destination: CLLocationCoordinate2D
+    var emptyAtM: Double? = nil
+    var destination: CLLocationCoordinate2D? = nil
     var mode: NavMapMode? = nil
-    /// Map-matched rider position (navigation only).
+    /// Rider position: map-matched during navigation, raw GPS on the Ride page.
     var rider: CLLocationCoordinate2D? = nil
-    /// Draw our own scooter marker at `rider` (demo mode — there's no real GPS dot to show).
+    /// Draw our own scooter marker at `rider` (demo navigation — there's no real GPS dot to show).
     var showRiderMarker = false
     /// Direction of travel, degrees true.
     var headingDeg: Double? = nil
     /// How far along the route the rider is, for the overview framing.
     var progressM: Double = 0
     var satellite = false
+    /// Bump this to recenter the map on the rider (used by the Ride page's recenter button).
+    var recenterTick: Int = 0
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -64,6 +92,9 @@ struct RouteMapView: UIViewRepresentable {
         map.showsUserLocation = true
         map.showsCompass = true
         map.overrideUserInterfaceStyle = .dark
+        // A sensible default so the map never flashes the whole globe before the first fix/route.
+        map.region = MKCoordinateRegion(center: CLLocationCoordinate2D(latitude: 41.97, longitude: -88.04),
+                                        span: MKCoordinateSpan(latitudeDelta: 0.05, longitudeDelta: 0.05))
         return map
     }
 
@@ -81,27 +112,34 @@ struct RouteMapView: UIViewRepresentable {
             }
         }
 
-        // Only rebuild overlays when the split moves meaningfully (≥ 50 m) or the route changes.
-        let key = "\(path.points.count)-\(path.lengthM.rounded())-\(emptyAtM.map { Int($0 / 50) } ?? -1)"
-        if key != c.overlayKey {
-            c.overlayKey = key
+        if let path, let destination {
+            // Only rebuild overlays when the split moves meaningfully (≥ 50 m) or the route changes.
+            let key = "\(path.points.count)-\(path.lengthM.rounded())-\(emptyAtM.map { Int($0 / 50) } ?? -1)"
+            if key != c.overlayKey {
+                c.overlayKey = key
+                map.removeOverlays(map.overlays)
+                map.removeAnnotations(map.annotations.filter { !($0 is MKUserLocation) && $0 !== c.riderMarker })
+                let split = emptyAtM.map { min($0, path.lengthM) } ?? path.lengthM
+                let reach = coords(from: 0, to: split)
+                if reach.count >= 2 { map.addOverlay(Tagged(coordinates: reach, count: reach.count, tag: .reachable)) }
+                if split < path.lengthM {
+                    let rest = coords(from: split, to: path.lengthM)
+                    if rest.count >= 2 { map.addOverlay(Tagged(coordinates: rest, count: rest.count, tag: .unreachable)) }
+                    if let p = path.point(atDistance: split) {
+                        let a = MKPointAnnotation(); a.title = "Out of charge"
+                        a.coordinate = CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon)
+                        map.addAnnotation(a)
+                    }
+                }
+                let dest = MKPointAnnotation(); dest.coordinate = destination; dest.title = "Destination"
+                map.addAnnotation(dest)
+                if mode == nil { fit(map, from: 0, animated: false) }
+            }
+        } else if c.overlayKey != "none" {
+            // No route (Ride page): clear any route overlays/markers left from a previous use.
+            c.overlayKey = "none"
             map.removeOverlays(map.overlays)
             map.removeAnnotations(map.annotations.filter { !($0 is MKUserLocation) && $0 !== c.riderMarker })
-            let split = emptyAtM.map { min($0, path.lengthM) } ?? path.lengthM
-            let reach = coords(from: 0, to: split)
-            if reach.count >= 2 { map.addOverlay(Tagged(coordinates: reach, count: reach.count, tag: .reachable)) }
-            if split < path.lengthM {
-                let rest = coords(from: split, to: path.lengthM)
-                if rest.count >= 2 { map.addOverlay(Tagged(coordinates: rest, count: rest.count, tag: .unreachable)) }
-                if let p = path.point(atDistance: split) {
-                    let a = MKPointAnnotation(); a.title = "Out of charge"
-                    a.coordinate = CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon)
-                    map.addAnnotation(a)
-                }
-            }
-            let dest = MKPointAnnotation(); dest.coordinate = destination; dest.title = "Destination"
-            map.addAnnotation(dest)
-            if mode == nil { fit(map, from: 0, animated: false) }
         }
 
         // Demo rider marker (a real ride shows the system's blue location dot instead).
@@ -115,6 +153,12 @@ struct RouteMapView: UIViewRepresentable {
             map.showsUserLocation = true
         }
 
+        // Manual recenter request (Ride page button).
+        if c.lastRecenter != recenterTick {
+            c.lastRecenter = recenterTick
+            if let rider { map.setCenter(rider, animated: true) }
+        }
+
         guard let mode else { return }
         let modeChanged = c.lastMode != mode
         c.lastMode = mode
@@ -123,8 +167,13 @@ struct RouteMapView: UIViewRepresentable {
 
         switch mode {
         case .overview:
-            // Frame once on entering the mode, then leave the map to the rider's fingers.
-            if modeChanged { fit(map, from: progressM, animated: true) }
+            if path != nil {
+                // Frame the route once on entering the mode, then leave it to the rider's fingers.
+                if modeChanged { fit(map, from: progressM, animated: true) }
+            } else if modeChanged, let rider {
+                // No route: just center on the rider, then free pan/zoom.
+                map.setCenter(rider, animated: true)
+            }
         case .perspective, .headingUp, .northUp:
             guard let rider else { return }
             let heading = mode == .northUp ? 0 : (headingDeg ?? map.camera.heading)
@@ -138,6 +187,7 @@ struct RouteMapView: UIViewRepresentable {
 
     /// Zoom to the route from `from` metres onward (whole route when 0), north up and flat.
     private func fit(_ map: MKMapView, from: Double, animated: Bool) {
+        guard let path, let destination else { return }
         let pts = coords(from: from, to: path.lengthM) + [destination]
         guard pts.count >= 2 else { return }
         let line = MKPolyline(coordinates: pts, count: pts.count)
@@ -148,6 +198,7 @@ struct RouteMapView: UIViewRepresentable {
     }
 
     private func coords(from a: Double, to b: Double) -> [CLLocationCoordinate2D] {
+        guard let path else { return [] }
         var out: [CLLocationCoordinate2D] = []
         if let p = path.point(atDistance: a) { out.append(.init(latitude: p.lat, longitude: p.lon)) }
         for (i, d) in path.cumulativeM.enumerated() where d > a && d < b {
@@ -171,6 +222,7 @@ struct RouteMapView: UIViewRepresentable {
         var riderMarker: MKPointAnnotation?
         var lastMode: NavMapMode?
         var satellite: Bool?
+        var lastRecenter = 0
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             guard let line = overlay as? Tagged else { return MKOverlayRenderer(overlay: overlay) }

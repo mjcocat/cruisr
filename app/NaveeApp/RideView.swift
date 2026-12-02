@@ -3,18 +3,22 @@ import MapKit
 import CoreLocation
 import NaveeCore
 
-/// Live ride dashboard (iOS 18+): a real-time map fills the background; a frosted panel floats over it
-/// with the tick-mark speedometer flanked by trip + battery stats.
+/// Live ride dashboard (iOS 18+): the shared navigation map fills the background (same framing modes and
+/// satellite toggle as turn-by-turn), with a frosted panel of trip + battery stats floating over it.
 ///
 /// Speed/distance/avg/max/trip-time come from a GPS trip tracker on a real ride (the scooter's reported
-/// speed is unreliable); battery, range and odometer come from the scooter. In demo mode everything is
-/// driven by the simulated scooter instead, so the dashboard still animates without moving.
+/// speed is unreliable); battery, range and odometer come from the scooter. In demo mode the dashboard is
+/// driven by the simulated scooter so it still animates without moving; the map always shows real GPS.
 struct RideView: View {
     @EnvironmentObject var vm: ScooterViewModel
+    @Environment(\.dismiss) private var dismiss
     @StateObject private var trip = RideTripTracker()
-    // Starts following the user; after a pinch/pan the framework keeps the user's camera (no snap-back).
-    @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
 
+    @AppStorage("nav.mapMode") private var mapModeRaw = NavMapMode.perspective.rawValue
+    @AppStorage("nav.satellite") private var satellite = false
+    @State private var recenter = 0
+
+    private var mapMode: NavMapMode { NavMapMode(rawValue: mapModeRaw) ?? .perspective }
     private var r: Readings { vm.readings }
     private var metric: Bool { vm.useMetric }
     private var demo: Bool { vm.isDemo }
@@ -45,21 +49,44 @@ struct RideView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Map(position: $camera) {
-                UserAnnotation()
+            RouteMapView(mode: mapMode,
+                         rider: trip.coordinate,
+                         headingDeg: trip.headingDeg,
+                         satellite: satellite,
+                         recenterTick: recenter)
+                .ignoresSafeArea()
+
+            // Floating controls — placed inside the safe area so nothing hides under the status bar.
+            VStack {
+                HStack(alignment: .top) {
+                    circleButton("chevron.left", size: 44) { dismiss() }
+                    Spacer()
+                    VStack(spacing: 10) {
+                        MapModeButton()
+                        circleButton("location.fill", size: 48) { recenter += 1 }
+                    }
+                }
+                Spacer()
             }
-            .mapControls {
-                MapUserLocationButton()
-                MapCompass()
-            }
-            .ignoresSafeArea()
+            .padding(.horizontal, 14)
+            .padding(.top, 6)
 
             panel
         }
-        .navigationTitle("Ride")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
         .onAppear { trip.start() }
+    }
+
+    private func circleButton(_ symbol: String, size: CGFloat, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(Theme.text)
+                .frame(width: size, height: size)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(Theme.outline.opacity(0.6)))
+        }
     }
 
     private var panel: some View {
@@ -130,9 +157,9 @@ struct RideView: View {
     }
 }
 
-/// GPS trip tracker: accumulates distance, moving time, max and current speed from the phone's GPS while
-/// the ride screen is open. Noise is filtered by requiring a usable fix and real movement, so a parked
-/// scooter doesn't rack up drift. All figures are km / km·h; the view converts to the user's units.
+/// GPS trip tracker for the Ride page: accumulates distance, moving time, max and current speed, and
+/// exposes the rider's coordinate + heading for the map. Noise is filtered by requiring a usable fix and
+/// real movement, and the max speed ignores untrustworthy or implausible GPS spikes.
 final class RideTripTracker: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
 
@@ -140,12 +167,16 @@ final class RideTripTracker: NSObject, ObservableObject, CLLocationManagerDelega
     @Published var maxSpeedKmh: Double = 0
     @Published var distanceKm: Double = 0
     @Published var tripSeconds: Int = 0
+    @Published var coordinate: CLLocationCoordinate2D?
+    @Published var headingDeg: Double?
 
     private var lastLoc: CLLocation?
     private var lastStamp: Date?
     private var movingSeconds: Double = 0
 
-    /// Moving-average: trip distance over time actually spent moving (stops excluded).
+    /// A scooter won't exceed this; readings above it are GPS spikes and are ignored for the dial and max.
+    private let plausibleMaxKmh = 80.0
+
     var avgSpeedKmh: Double { movingSeconds > 0 ? distanceKm / (movingSeconds / 3600) : 0 }
 
     override init() {
@@ -167,16 +198,24 @@ final class RideTripTracker: NSObject, ObservableObject, CLLocationManagerDelega
     }
 
     func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
-        guard let loc = locs.last,
-              loc.horizontalAccuracy >= 0, loc.horizontalAccuracy < 30 else { return }
+        guard let loc = locs.last else { return }
 
-        let s = loc.speed >= 0 ? loc.speed * 3.6 : 0      // m/s -> km/h; negative = unmeasured
-        speedKmh = s
-        if s > maxSpeedKmh { maxSpeedKmh = s }
+        coordinate = loc.coordinate
+        if loc.course >= 0 { headingDeg = loc.course }
 
-        let moving = s > 1.0                               // ignore GPS jitter when essentially stopped
+        // Need a usable positional fix for distance work.
+        guard loc.horizontalAccuracy >= 0, loc.horizontalAccuracy < 30 else { return }
+
+        let raw = loc.speed >= 0 ? loc.speed * 3.6 : 0        // m/s -> km/h; negative = unmeasured
+        // Trust the speed only with a good speed-accuracy and within a plausible range — this is the
+        // max-speed smoothing: one bad fix can't set a bogus Max or jolt the dial.
+        let trustworthy = loc.speedAccuracy >= 0 && loc.speedAccuracy < 3 && raw <= plausibleMaxKmh
+        if trustworthy || raw == 0 { speedKmh = raw }
+        if trustworthy, raw > maxSpeedKmh { maxSpeedKmh = raw }
+
+        let moving = speedKmh > 1.0                            // ignore GPS jitter when essentially stopped
         if let last = lastLoc, moving {
-            let d = loc.distance(from: last)               // metres
+            let d = loc.distance(from: last)                   // metres
             if d >= 2 { distanceKm += d / 1000 }
         }
         if let lt = lastStamp, moving {

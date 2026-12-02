@@ -56,25 +56,8 @@ struct ActiveNavView: View {
 
     // MARK: Map view
 
-    /// Floating button: pick 3D / 2D heading-up / 2D north-up / overview, and satellite imagery.
-    private var mapViewMenu: some View {
-        Menu {
-            Picker("Map view", selection: $mapModeRaw) {
-                ForEach(NavMapMode.allCases) { m in
-                    Label(m.label, systemImage: m.symbol).tag(m.rawValue)
-                }
-            }
-            Toggle(isOn: $satellite) { Label("Satellite", systemImage: "globe.americas.fill") }
-        } label: {
-            Image(systemName: mapMode.symbol)
-                .font(.title3.weight(.semibold))
-                .foregroundStyle(Theme.text)
-                .frame(width: 48, height: 48)
-                .background(.ultraThinMaterial, in: Circle())
-                .overlay(Circle().strokeBorder(Theme.outline.opacity(0.6)))
-        }
-        .accessibilityLabel("Map view: \(mapMode.label)")
-    }
+    /// Floating map-view button, shared with the Ride page (same modes, same satellite toggle).
+    private var mapViewMenu: some View { MapModeButton() }
 
     // MARK: Maneuver
 
