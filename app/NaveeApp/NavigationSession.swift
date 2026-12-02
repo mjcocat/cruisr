@@ -402,10 +402,10 @@ final class VoiceGuide: NSObject, AVSpeechSynthesizerDelegate {
             let session = AVAudioSession.sharedInstance()
             try? session.setCategory(.playback, mode: .voicePrompt, options: [.duckOthers, .interruptSpokenAudioAndMixWithOthers])
             try? session.setActive(true)
-            Task { @MainActor [weak self] in
+            Task { @MainActor in
                 let u = AVSpeechUtterance(string: text)
                 u.rate = AVSpeechUtteranceDefaultSpeechRate * 1.05
-                self?.synth.speak(u)
+                self.synth.speak(u)
             }
         }
     }
