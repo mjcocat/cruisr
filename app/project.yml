@@ -4,7 +4,7 @@ name: NaveeApp
 options:
   bundleIdPrefix: com.mjcocat
   deploymentTarget:
-    iOS: "16.0"
+    iOS: "18.0"   # Xcode now uses $(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)
 packages:
   NaveeKit:
     path: ../NaveeKit
