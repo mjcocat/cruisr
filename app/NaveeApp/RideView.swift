@@ -3,17 +3,14 @@ import MapKit
 import CoreLocation
 import NaveeCore
 
-/// Live ride dashboard: a real-time map fills the background while a compact bottom panel holds the
-/// tick-mark speedometer and trip + battery stats. Speed/trip come from the scooter over BLE; the map
-/// shows the phone's GPS position. Keeps the Volt dark/red palette.
+/// Live ride dashboard (iOS 18+): a real-time map fills the background; a frosted panel floats over it
+/// with the tick-mark speedometer flanked by trip + battery stats. The dial reads the phone's GPS speed
+/// (the scooter's reported speed is unreliable); battery, range and odometer come from the scooter.
 struct RideView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @StateObject private var loc = RideLocationManager()
-    // Follow-mode lets MapKit own the camera; we never write region ourselves (avoids
-    // "publishing changes from within view updates"). The initial value is just the fallback.
-    @State private var region = MKCoordinateRegion(
-        center: CLLocationCoordinate2D(latitude: 41.9742, longitude: -88.0407),
-        span: MKCoordinateSpan(latitudeDelta: 0.006, longitudeDelta: 0.006))
+    // Starts following the user; after a pinch/pan the framework keeps the user's camera (no snap-back).
+    @State private var camera: MapCameraPosition = .userLocation(fallback: .automatic)
 
     private var r: Readings { vm.readings }
     private var metric: Bool { vm.useMetric }
@@ -33,10 +30,14 @@ struct RideView: View {
 
     var body: some View {
         ZStack(alignment: .bottom) {
-            Map(coordinateRegion: $region,
-                showsUserLocation: true,
-                userTrackingMode: .constant(.follow))
-                .ignoresSafeArea()
+            Map(position: $camera) {
+                UserAnnotation()
+            }
+            .mapControls {
+                MapUserLocationButton()
+                MapCompass()
+            }
+            .ignoresSafeArea()
 
             panel
         }
@@ -48,71 +49,90 @@ struct RideView: View {
 
     private var panel: some View {
         VStack(spacing: 12) {
-            SpeedGauge(speedKmh: r.speedKmh ?? 0, maxKmh: Double(r.maxSpeedRaw ?? 40), metric: metric)
-                .frame(height: 148)
+            HStack(alignment: .center, spacing: 8) {
+                VStack(alignment: .leading, spacing: 14) {
+                    tile("DISTANCE", dist(r.tripKm), align: .leading)
+                    tile("AVG", spd(r.avgSpeedKmh), align: .leading)
+                    tile("TRIP", tripTime, align: .leading)
+                }
+                .frame(maxWidth: .infinity)
 
-            VStack(spacing: 12) {
-                HStack(spacing: 10) {
-                    tile("DISTANCE", dist(r.tripKm))
-                    tile("AVG", spd(r.avgSpeedKmh))
-                    tile("MAX", spd(r.maxSpeedKmh))
+                SpeedGauge(speedKmh: loc.speedKmh ?? 0, maxKmh: Double(r.maxSpeedRaw ?? 40), metric: metric)
+                    .frame(width: 150, height: 150)
+
+                VStack(alignment: .trailing, spacing: 14) {
+                    tile("BATTERY", (r.batteryPercent.map { "\($0)" } ?? "—", r.batteryPercent == nil ? "" : "%"),
+                         accent: true, align: .trailing)
+                    tile("MAX", spd(r.maxSpeedKmh), align: .trailing)
+                    tile("RANGE LEFT", dist(r.remainingRangeKm, 0), align: .trailing)
                 }
-                HStack(spacing: 10) {
-                    tile("BATTERY", (r.batteryPercent.map { "\($0)" } ?? "—", r.batteryPercent == nil ? "" : "%"), accent: true)
-                    tile("RANGE", dist(r.remainingRangeKm, 0))
-                    tile("TRIP TIME", tripTime)
-                }
+                .frame(maxWidth: .infinity)
             }
 
-            if vm.isDemo {
-                Toggle("Riding", isOn: Binding(get: { vm.demoRiding }, set: { vm.setDemoRiding($0) }))
-                    .tint(Theme.accent)
-                    .font(.subheadline)
+            HStack(spacing: 8) {
+                let odo = dist(r.odometerKm)
+                Text("ODOMETER").font(.caption2).tracking(0.8).foregroundStyle(Theme.dim)
+                Text("\(odo.0) \(odo.1)").font(.caption).foregroundStyle(Theme.muted)
+                Spacer()
+                if vm.isDemo {
+                    Toggle("Riding", isOn: Binding(get: { vm.demoRiding }, set: { vm.setDemoRiding($0) }))
+                        .tint(Theme.accent).font(.subheadline).fixedSize()
+                }
             }
         }
         .padding(.horizontal, 18)
         .padding(.top, 14)
         .padding(.bottom, 10)
         .frame(maxWidth: .infinity)
-        .background(Theme.surface.opacity(0.95))
+        .background(.ultraThinMaterial)
         .clipShape(UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous))
         .overlay(
             UnevenRoundedRectangle(topLeadingRadius: 26, topTrailingRadius: 26, style: .continuous)
-                .strokeBorder(Theme.outline.opacity(0.6), lineWidth: 0.5)
+                .strokeBorder(Theme.outline.opacity(0.5), lineWidth: 0.5)
         )
-        .shadow(color: .black.opacity(0.4), radius: 12, y: -4)
+        .shadow(color: .black.opacity(0.35), radius: 14, y: -4)
     }
 
-    /// One compact stat: small-caps label, value, small unit.
-    private func tile(_ label: String, _ value: (String, String), accent: Bool = false) -> some View {
-        VStack(spacing: 3) {
+    /// One compact stat: small-caps label, value, small unit, aligned to flank the gauge.
+    private func tile(_ label: String, _ value: (String, String), accent: Bool = false,
+                      align: HorizontalAlignment = .center) -> some View {
+        VStack(alignment: align, spacing: 2) {
             Text(label)
-                .font(.caption2).tracking(1)
+                .font(.caption2).tracking(0.8)
                 .foregroundStyle(Theme.dim)
             HStack(alignment: .firstTextBaseline, spacing: 2) {
                 Text(value.0)
                     .font(.system(.title3, design: .rounded)).fontWeight(.semibold)
                     .foregroundStyle(accent ? Theme.accentText : Theme.text)
                 if !value.1.isEmpty {
-                    Text(value.1).font(.caption).foregroundStyle(Theme.muted)
+                    Text(value.1).font(.caption2).foregroundStyle(Theme.muted)
                 }
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity,
+               alignment: align == .leading ? .leading : (align == .trailing ? .trailing : .center))
     }
 }
 
-/// Minimal CoreLocation wrapper: just requests when-in-use permission. The Map's follow mode does the
-/// actual centering on the user dot once authorized, so there's nothing to publish here.
-final class RideLocationManager: NSObject, ObservableObject {
+/// GPS tracker for the ride dial: requests when-in-use permission and publishes the phone's speed in
+/// km/h. CLLocation.speed is metres/second and is negative when the fix can't measure it.
+final class RideLocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
+    @Published var speedKmh: Double? = nil
 
     override init() {
         super.init()
-        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyBestForNavigation
     }
 
     func start() {
         manager.requestWhenInUseAuthorization()
+        manager.startUpdatingLocation()
+    }
+
+    func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
+        guard let s = locs.last?.speed else { return }
+        speedKmh = s >= 0 ? s * 3.6 : 0
     }
 }
