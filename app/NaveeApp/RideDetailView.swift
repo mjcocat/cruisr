@@ -323,7 +323,8 @@ enum RideFormat {
 
 struct Card<Content: View>: View {
     let title: String
-    @ViewBuilder let content: Content
+    let content: Content
+    init(title: String, @ViewBuilder content: () -> Content) { self.title = title; self.content = content() }
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title).font(.headline).foregroundStyle(Theme.text)
@@ -477,10 +478,10 @@ struct FullRideMap: View {
         ZStack(alignment: .top) {
             RideMapView(analysis: analysis, satellite: satellite, interactive: true, fitTick: fit).ignoresSafeArea()
             HStack {
-                round("xmark") { dismiss() }
+                circle("xmark") { dismiss() }
                 Spacer()
-                round(satellite ? "map" : "globe.americas.fill") { satellite.toggle() }
-                round("scope") { fit += 1 }
+                circle(satellite ? "map" : "globe.americas.fill") { satellite.toggle() }
+                circle("scope") { fit += 1 }
             }
             .padding(.horizontal, 14).padding(.top, 6)
             VStack {
@@ -492,7 +493,7 @@ struct FullRideMap: View {
         }
     }
 
-    private func round(_ symbol: String, action: @escaping () -> Void) -> some View {
+    private func circle(_ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol).font(.headline.weight(.bold)).foregroundStyle(Theme.text)
                 .frame(width: 44, height: 44).background(.ultraThinMaterial, in: Circle())
