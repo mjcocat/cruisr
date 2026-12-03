@@ -7,15 +7,15 @@ struct HomeView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var rideStore: RideStore
+    @EnvironmentObject var charges: ChargeRecorder
 
     private var locked: Bool { vm.readings.locked ?? false }
     private var charging: Bool { (vm.readings.chargingStateRaw ?? 0) != 0 || (vm.readings.current ?? 0) < -0.05 }
     private var rangeSubtitle: String? {
         if charging {
-            if let m = Estimates.minutesToChargeLimit(percent: vm.readings.batteryPercent,
-                                                       limit: vm.readings.chargeLimitPercent,
-                                                       amps: vm.readings.current) {
-                return "charging · \(Estimates.humanDuration(minutes: m)) to \(vm.readings.chargeLimitPercent ?? 100)%"
+            if let m = charges.minutesToFull(vm.readings) {
+                let limit = vm.readings.chargeLimitPercent ?? 0
+                return "charging · \(ChargeAnalysis.formatMinutes(m)) to \(limit > 0 ? limit : 100)%"
             }
             return "charging"
         }
@@ -84,6 +84,13 @@ struct HomeView: View {
                             .font(.footnote).foregroundStyle(Theme.muted)
                         }
                         else if !rideStore.summaries.isEmpty { Text("\(rideStore.summaries.count)").foregroundStyle(Theme.muted) }
+                    }
+                }
+                NavigationLink { BatteryView() } label: {
+                    HStack {
+                        Label("Battery & charging", systemImage: charging ? "battery.100percent.bolt" : "battery.75percent")
+                        Spacer()
+                        if charges.current != nil { Text("Logging charge").font(.footnote).foregroundStyle(Theme.ok) }
                     }
                 }
                 NavigationLink { SettingsControlView() } label: { Label("Settings & controls", systemImage: "slider.horizontal.3") }

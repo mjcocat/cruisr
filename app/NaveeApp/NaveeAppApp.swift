@@ -6,6 +6,7 @@ struct NaveeAppApp: App {
     @StateObject private var nav = NavigationSession()
     @StateObject private var recorder = RideRecorder()
     @StateObject private var lock = AppLock()
+    @StateObject private var charges = ChargeRecorder()
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
@@ -17,7 +18,8 @@ struct NaveeAppApp: App {
                 .environmentObject(nav)
                 .environmentObject(recorder)
                 .environmentObject(recorder.store)
-                .onAppear { nav.attach(vm); recorder.attach(vm) }
+                .environmentObject(charges)
+                .onAppear { nav.attach(vm); recorder.attach(vm); charges.attach(vm) }
                 .tint(Theme.accent)
                 .preferredColorScheme(.dark)
         }

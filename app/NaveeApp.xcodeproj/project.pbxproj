@@ -21,6 +21,8 @@
 		AA0000000000000000002008 /* SettingsControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001008 /* SettingsControlView.swift */; };
 		AA0000000000000000002009 /* SpeedGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* SpeedGauge.swift */; };
 		AA0000000000000000002010 /* RideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001010 /* RideView.swift */; };
+		AA00000000000000000020A7 /* BatteryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A7 /* BatteryView.swift */; };
+		AA00000000000000000020A6 /* ChargeRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A6 /* ChargeRecorder.swift */; };
 		AA00000000000000000020A5 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A5 /* AppLock.swift */; };
 		AA00000000000000000020A4 /* RidesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A4 /* RidesListView.swift */; };
 		AA00000000000000000020A3 /* RideDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A3 /* RideDetailView.swift */; };
@@ -53,6 +55,8 @@
 		AA0000000000000000001008 /* SettingsControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControlView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001009 /* SpeedGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedGauge.swift; sourceTree = "<group>"; };
 		AA0000000000000000001010 /* RideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A7 /* BatteryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A6 /* ChargeRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargeRecorder.swift; sourceTree = "<group>"; };
 		AA00000000000000000010A5 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
 		AA00000000000000000010A4 /* RidesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidesListView.swift; sourceTree = "<group>"; };
 		AA00000000000000000010A3 /* RideDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideDetailView.swift; sourceTree = "<group>"; };
@@ -115,6 +119,8 @@
 				AA0000000000000000001008 /* SettingsControlView.swift */,
 				AA0000000000000000001009 /* SpeedGauge.swift */,
 				AA0000000000000000001010 /* RideView.swift */,
+				AA00000000000000000010A7 /* BatteryView.swift */,
+				AA00000000000000000010A6 /* ChargeRecorder.swift */,
 				AA00000000000000000010A5 /* AppLock.swift */,
 				AA00000000000000000010A4 /* RidesListView.swift */,
 				AA00000000000000000010A3 /* RideDetailView.swift */,
@@ -224,6 +230,8 @@
 				AA0000000000000000002008 /* SettingsControlView.swift in Sources */,
 				AA0000000000000000002009 /* SpeedGauge.swift in Sources */,
 				AA0000000000000000002010 /* RideView.swift in Sources */,
+				AA00000000000000000020A7 /* BatteryView.swift in Sources */,
+				AA00000000000000000020A6 /* ChargeRecorder.swift in Sources */,
 				AA00000000000000000020A5 /* AppLock.swift in Sources */,
 				AA00000000000000000020A4 /* RidesListView.swift in Sources */,
 				AA00000000000000000020A3 /* RideDetailView.swift in Sources */,
