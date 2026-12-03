@@ -10,6 +10,7 @@ struct RideSummary: Codable, Identifiable, Equatable {
     var title: String
     var startedAt: Date
     var scooterName: String
+    var scooterSerial: String?
     var distanceKm: Double
     var movingS: Double
     var elapsedS: Double
@@ -29,6 +30,7 @@ struct RideSummary: Codable, Identifiable, Equatable {
         title = t.title(hourOfDay: Calendar.current.component(.hour, from: start))
         startedAt = start
         scooterName = t.scooterName
+        scooterSerial = t.scooterSerial
         distanceKm = a.distanceKm
         movingS = a.movingS
         elapsedS = a.elapsedS
@@ -219,10 +221,15 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
     private func begin(auto byItself: Bool) {
         guard state == .idle else { return }
         autoStarted = byItself
+        if let vm, connected {
+            scooterName = vm.displayName
+            modelID = vm.advertisedID
+        }
         let now = Date()
         var t = RideTrack(id: RideRecorder.newID(now), scooterName: scooterName, modelID: modelID,
                           startedAt: now.timeIntervalSince1970)
         t.odometerStartKm = readings.odometerKm
+        t.scooterSerial = connected ? readings.serial : nil
         track = t
         segment = 0
         distanceKm = 0; movingS = 0; maxKmh = 0

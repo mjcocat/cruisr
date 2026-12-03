@@ -58,6 +58,14 @@ final class ScooterViewModel: ObservableObject {
     var ownerKey: OwnerKey? { OwnerKey(hex: ownerKeyHex.trimmingCharacters(in: .whitespaces)) }
     var isReady: Bool { if case .ready = connectionState { return true } else { return false } }
     var isDemo: Bool { mode == .demo }
+    /// The saved scooter we're connected to, once its serial has been read.
+    var currentSaved: SavedScooter? {
+        guard let serial = readings.serial else { return nil }
+        return savedScooters.first { $0.serial == Session.normalizedSerial(serial) }
+    }
+    /// The scooter's nickname if it has one, else its model.
+    var displayName: String { currentSaved?.name ?? modelName }
+
     var modelName: String {
         advertisedID == 0 ? (connectedName.isEmpty ? "Scooter" : connectedName) : ModelCatalog.name(for: advertisedID)
     }
@@ -163,6 +171,20 @@ final class ScooterViewModel: ObservableObject {
         ble.connect(savedPeripheralID: id, modelID: s.modelID, expectedSerial: s.serial)
     }
 
+    func rename(_ s: SavedScooter, to name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let i = savedScooters.firstIndex(where: { $0.serial == s.serial }) else { return }
+        savedScooters[i].name = trimmed.isEmpty ? ModelCatalog.name(for: s.modelID) : trimmed
+        SavedScooterStore.save(savedScooters)
+        if currentSaved?.serial == s.serial { connectedName = savedScooters[i].name }
+    }
+
+    /// Drop the current scooter and connect to another saved one.
+    func switchTo(_ s: SavedScooter) {
+        disconnect()
+        reconnect(s)
+    }
+
     func forget(_ s: SavedScooter) {
         savedScooters.removeAll { $0.serial == s.serial }
         SavedScooterStore.save(savedScooters)
@@ -172,8 +194,10 @@ final class ScooterViewModel: ObservableObject {
         guard mode == .real, !savedThisConnection, isReady, let serial = readings.serial, !serial.isEmpty,
               let id = ble?.peripheralID else { return }
         savedThisConnection = true
+        // Keep a nickname the person gave it.
+        let name = savedScooters.first { $0.serial == Session.normalizedSerial(serial) }?.name ?? connectedName
         let s = SavedScooter(peripheralID: id.uuidString, address: connectingAddress, serial: serial,
-                             modelID: advertisedID, name: connectedName)
+                             modelID: advertisedID, name: name)
         savedScooters = KeyOfferPolicy.remember(s, in: savedScooters)
         SavedScooterStore.save(savedScooters)
     }

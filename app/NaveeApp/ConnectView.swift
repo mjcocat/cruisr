@@ -7,6 +7,8 @@ struct ConnectView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var rideStore: RideStore
     @State private var confirmEditKey = false
+    @State private var renaming: SavedScooter?
+    @State private var newName = ""
 
     var body: some View {
         Form {
@@ -76,14 +78,24 @@ struct ConnectView: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(s.name)
-                                    Text("Serial ending \(String(s.serial.suffix(4)))").font(.caption).foregroundStyle(.secondary)
+                                    Text(s.name == ModelCatalog.name(for: s.modelID)
+                                         ? "Serial ending \(String(s.serial.suffix(4)))"
+                                         : "\(ModelCatalog.name(for: s.modelID)) · serial ending \(String(s.serial.suffix(4)))")
+                                        .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "arrow.clockwise.circle").foregroundStyle(.tint)
                             }
                         }
                         .disabled(vm.ownerKey == nil)
-                        .swipeActions { Button("Forget", role: .destructive) { vm.forget(s) } }
+                        .swipeActions {
+                            Button("Forget", role: .destructive) { vm.forget(s) }
+                            Button("Rename") { newName = s.name; renaming = s }.tint(Theme.blue)
+                        }
+                        .contextMenu {
+                            Button { newName = s.name; renaming = s } label: { Label("Rename", systemImage: "pencil") }
+                            Button(role: .destructive) { vm.forget(s) } label: { Label("Forget", systemImage: "trash") }
+                        }
                     }
                 } header: {
                     Text("Your scooters")
@@ -164,6 +176,11 @@ struct ConnectView: View {
             }
         }
         .navigationTitle("Connect")
+        .alert("Rename scooter", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
+            TextField("Name", text: $newName)
+            Button("Save") { if let s = renaming { vm.rename(s, to: newName) }; renaming = nil }
+            Button("Cancel", role: .cancel) { renaming = nil }
+        } message: { Text("Give it a name you'll recognize, like \"Mike's ST3\".") }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 NavigationLink { AppSettingsView() } label: { Image(systemName: "gearshape") }

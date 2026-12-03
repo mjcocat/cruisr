@@ -106,10 +106,24 @@ struct HomeView: View {
                 }
             }
         }
-        .navigationTitle(vm.modelName)
+        .navigationTitle(vm.displayName)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(vm.isDemo ? "Exit demo" : "Disconnect") { vm.disconnect() }
+            }
+            if !vm.isDemo, vm.savedScooters.count > 1 {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        ForEach(vm.savedScooters.filter { $0.serial != vm.currentSaved?.serial }) { s in
+                            Button { vm.switchTo(s) } label: {
+                                Label("Switch to \(s.name)", systemImage: "arrow.left.arrow.right")
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "arrow.left.arrow.right.circle")
+                    }
+                    .accessibilityLabel("Switch scooter")
+                }
             }
         }
     }

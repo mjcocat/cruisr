@@ -7,13 +7,39 @@ struct RidesListView: View {
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var store: RideStore
     @State private var pendingDelete: RideSummary?
+    /// The scooter to show rides for (nil = all).
+    @State private var scooterFilter: String?
 
     private var metric: Bool { vm.useMetric }
+
+    /// A ride's scooter: its serial, or its name for rides recorded before serials were stored.
+    private func scooterKey(_ r: RideSummary) -> String { r.scooterSerial ?? r.scooterName }
+
+    /// The scooters that have rides, newest name first.
+    private struct ScooterOption: Hashable { let key: String; let name: String }
+
+    private var scooters: [ScooterOption] {
+        var out: [ScooterOption] = []
+        for r in store.summaries where !out.contains(where: { $0.key == scooterKey(r) }) {
+            out.append(ScooterOption(key: scooterKey(r), name: displayName(for: r)))
+        }
+        return out
+    }
+
+    private func displayName(for r: RideSummary) -> String {
+        if let serial = r.scooterSerial, let saved = vm.savedScooters.first(where: { $0.serial == serial }) { return saved.name }
+        return r.scooterName
+    }
+
+    private var rides: [RideSummary] {
+        guard let f = scooterFilter else { return store.summaries }
+        return store.summaries.filter { scooterKey($0) == f }
+    }
 
     private var byMonth: [(String, [RideSummary])] {
         let f = DateFormatter(); f.dateFormat = "LLLL yyyy"
         var groups: [(String, [RideSummary])] = []
-        for r in store.summaries {
+        for r in rides {
             let key = f.string(from: r.startedAt)
             if groups.last?.0 == key { groups[groups.count - 1].1.append(r) } else { groups.append((key, [r])) }
         }
@@ -28,14 +54,27 @@ struct RidesListView: View {
                 }
             }
 
-            if !store.summaries.isEmpty {
+            if scooters.count > 1 {
+                Section {
+                    Picker("Scooter", selection: $scooterFilter) {
+                        Text("All").tag(String?.none)
+                        ForEach(scooters, id: \.key) { Text($0.name).tag(Optional($0.key)) }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                }
+            }
+
+            if !rides.isEmpty {
                 Section { totals.listRowInsets(EdgeInsets()).listRowBackground(Color.clear) }
             }
 
             ForEach(byMonth, id: \.0) { month, rides in
                 Section(month) {
                     ForEach(rides) { r in
-                        NavigationLink { RideDetailView(rideID: r.id) } label: { RideRow(ride: r, metric: metric) }
+                        NavigationLink { RideDetailView(rideID: r.id) } label: {
+                            RideRow(ride: r, metric: metric, scooter: scooters.count > 1 && scooterFilter == nil ? displayName(for: r) : nil)
+                        }
                             .swipeActions { Button(role: .destructive) { pendingDelete = r } label: { Label("Delete", systemImage: "trash") } }
                     }
                 }
@@ -83,8 +122,8 @@ struct RidesListView: View {
 
     private var totals: some View {
         let cal = Calendar.current
-        let thisMonth = store.summaries.filter { cal.isDate($0.startedAt, equalTo: Date(), toGranularity: .month) }
-        let allKm = store.summaries.map(\.distanceKm).reduce(0, +)
+        let thisMonth = rides.filter { cal.isDate($0.startedAt, equalTo: Date(), toGranularity: .month) }
+        let allKm = rides.map(\.distanceKm).reduce(0, +)
         let monthKm = thisMonth.map(\.distanceKm).reduce(0, +)
         let monthTime = thisMonth.map(\.movingS).reduce(0, +)
         let unit = Units.distanceUnit(metric)
@@ -99,6 +138,8 @@ struct RidesListView: View {
 private struct RideRow: View {
     let ride: RideSummary
     let metric: Bool
+    /// Shown when rides from several scooters are listed together.
+    var scooter: String? = nil
 
     var body: some View {
         HStack(spacing: 12) {
@@ -116,8 +157,9 @@ private struct RideRow: View {
                 }
                 .labelStyle(CompactLabel())
                 .font(.caption.monospacedDigit()).foregroundStyle(Theme.text)
-                if let place = ride.place {
-                    Text(place).font(.caption2).foregroundStyle(Theme.dim).lineLimit(1)
+                let footnote = [scooter, ride.place].compactMap { $0 }.joined(separator: " · ")
+                if !footnote.isEmpty {
+                    Text(footnote).font(.caption2).foregroundStyle(Theme.dim).lineLimit(1)
                 }
             }
         }

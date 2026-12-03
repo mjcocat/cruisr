@@ -53,6 +53,8 @@ public struct RideTrack: Codable, Equatable, Identifiable {
     /// The rider's own title; nil = generated ("Evening ride").
     public var name: String?
     public var scooterName: String
+    /// The scooter's serial, so rides can be listed per scooter (nil in rides from before it was stored).
+    public var scooterSerial: String?
     public var modelID: Int
     public var startedAt: Double
     public var endedAt: Double?
