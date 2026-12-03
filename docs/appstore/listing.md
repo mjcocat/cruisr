@@ -107,5 +107,5 @@ First release.
 
 ## Screenshots
 
-`docs/appstore/screenshots/` holds six 1320 × 2868 (6.9-inch iPhone) images. Map screens are left out until
+`docs/appstore/screenshots/` holds six 1206 × 2622 images (iPhone with Dynamic Island, medium display: the required size). Map screens are left out until
 there are clean ride-detail screenshots without personal locations.
