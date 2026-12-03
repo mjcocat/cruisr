@@ -1,9 +1,11 @@
-# NaveeKit + Cruisr
+# Cruisr
 
-An iOS app — **Cruisr** (the Xcode target and `app/NaveeApp/` folder keep the name NaveeApp) — and a Swift
-package (NaveeKit) for NAVEE scooters (UT5 Max, ST3 Pro) over Bluetooth,
-ported from the Android app **Volt** (JJRicks/volt, MIT): the portable core, a built-in simulator, a macOS
-command-line tool for hardware checks, and the SwiftUI app.
+**An iPhone app for NAVEE electric scooters.** Lock and unlock, see battery and range at a glance, change your
+scooter's settings, navigate with a range check that tells you whether you'll make it, and record every ride
+on a map coloured by speed. No account, no cloud: Cruisr talks to your scooter directly over Bluetooth.
+
+Supported scooters: **NAVEE ST3 Pro** and **NAVEE UT5 Max**. Other NAVEE models connect with read-only
+readings and lock/unlock.
 
 ## Screenshots
 
@@ -27,144 +29,52 @@ Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred.
   </tr>
 </table>
 
-## Status (Dec 2 2026)
+## What it does
 
-- **UT5 Max:** connects, logs in, reads live readings, and **Lock is confirmed on hardware**. The other
-  controls send Volt's commands; Volt has confirmed most of them on a UT5 Max, we haven't yet.
-- **ST3 Pro:** connects, logs in and reads live on our own scooter. Its settings read back correctly against the
-  official app, and its ambient light (`0x5E`) comes from our own capture of the official app. Volt owners have
-  confirmed display units, range estimate, turn signal sound and traction control on one.
-- **App:** builds in Xcode and runs on iPhone (iOS 18). Demo mode runs the whole app with no scooter.
-- **Safety, from Volt's iOS port** (`JJRicks/volt` `ios/`): the owner key lives in the Keychain and only goes to a
-  saved scooter or one you confirm; every change waits for a fresh status and a "stopped" report and is
-  confirmed by readback; each model gets only the controls Volt's per-model rules allow.
-- **Parity:** `swift test` replays Volt's own parity data (frames, challenge replies, parsing, the stream
-  decoder, model IDs, and the UT5 Max / ST3 Pro control rules and value domains): 110 tests.
-- **Checked against the official app:** opcodes and per-model speed presets confirmed against NAVEE 2.2.0, and
-  the ST3 Pro's firmware speed cap documented, in [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).
-- **Not yet:** ride/charge recording. See *Next steps*. (Find My is an Apple FMNA
-  feature, not a NAVEE command — the iOS path is Apple's accessory setup, not a sniffable opcode; see
-  [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).)
+- **At a glance:** battery ring, range, speed, drive mode and one-tap lock. Saved scooters reconnect with
+  one tap.
+- **Ride recording:** rides record automatically once you're moving (or start one yourself). Each ride gets a
+  map of your route coloured by speed, distance, moving time, average and top speed, energy used and
+  efficiency, battery used, climbing, stops, charts along the ride, time in speed zones, mile or kilometre
+  splits, and GPX export.
+- **Navigation with a range check:** turn-by-turn directions with a "miles to empty" bar. The estimate counts
+  your speed, hills, wind and temperature, warns you (by voice too) if you won't make it, and tells you what
+  speed will get you there.
+- **Settings:** top speed, start speed, cruise control, traction control, energy recovery, acceleration,
+  display units, range estimate, tail light, auto-sensing headlight, turn signal sound, and the ST3 Pro's
+  ambient light (animation and colour).
+- **Security:** lock and unlock, proximity unlock, and the handlebar PIN (set it, change it, see it, turn it
+  off).
+- **All readings:** voltage, current, power, battery temperature and health, charge cycles, odometer,
+  firmware versions and more.
+- **Demo mode:** try the whole app with a simulated scooter, no hardware needed.
 
-## What's in it
+Cruisr and the official NAVEE app can both be used with the same scooter (just not connected at the same
+time: the scooter accepts one Bluetooth connection at a time).
 
-| Module | What it is | Platforms |
-| --- | --- | --- |
-| `NaveeCore` | Protocol framing, AES-128 login, readings parser, owner-key tools, `Session` state machine, `FakeScooter` simulator | any (pure Swift, no Foundation needed) |
-| `NaveeBLE` | CoreBluetooth transport — the only platform-specific code | macOS/iOS (compiles to empty elsewhere) |
-| `navee` | Command-line test tool | key tools + simulator anywhere; live Bluetooth on macOS |
+## Install
 
-92 tests pass on Linux and macOS. The protocol tests use the exact OEM frames and AES vectors from Volt's
-own test suite, plus Volt's exported parity cases, so a green run means byte-for-byte compatibility with the
-app the scooter already trusts.
+Cruisr isn't on the App Store yet. To put it on your iPhone today you build it with Xcode on a Mac (free; a
+free Apple ID is enough):
 
-## Repo layout
+1. Install **Xcode** from the Mac App Store.
+2. Download this repository (green **Code** button → **Download ZIP**, or `git clone`).
+3. Open `app/NaveeApp.xcodeproj` in Xcode.
+4. Select the **NaveeApp** target → **Signing & Capabilities**, choose your Apple ID as the **Team**, and
+   change the **Bundle Identifier** to something unique (for example `com.yourname.cruisr`).
+5. Plug in your iPhone, pick it as the run destination at the top of Xcode, and press **Run** (⌘R).
+6. The first time, iOS asks you to trust the developer: on the iPhone open **Settings → General → VPN & Device
+   Management** and trust your Apple ID. Turn on **Developer Mode** too if iOS asks for it.
 
-```
-NaveeKit/        the Swift package (NaveeCore, NaveeBLE, navee CLI) — the engine
-app/             the SwiftUI iOS app (NaveeApp.xcodeproj) that uses NaveeKit
-```
+Requires an iPhone on iOS 18 or later. With a free Apple ID, apps you build yourself stop opening after 7
+days; press Run in Xcode again to renew it (a paid developer account lasts a year).
 
-## Build and test the package
+## Get your owner key
 
-Needs Swift 5.9+ (Xcode 15+, or the Swift toolchain). From the repo root:
+Your scooter only obeys its owner. The "owner key" is your NAVEE account's user ID in a form the scooter
+understands. You need it once; after that Cruisr connects with no account or internet.
 
-```sh
-cd NaveeKit
-swift build
-swift test
-```
-
-On a Mac with only the Command Line Tools selected, `swift test` can't find XCTest. Point it at Xcode:
-`DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test` (or `sudo xcode-select -s
-/Applications/Xcode.app` once).
-
-## The iOS app
-
-Open `app/NaveeApp.xcodeproj` in Xcode, pick a simulator or your iPhone, and run (⌘R). It builds and runs on
-an iPhone and the simulator (iOS 18; verified on device Dec 2026). The app references the local `NaveeKit` package, so open the
-`.xcodeproj` directly — don't open the repo folder or `Package.swift` as a separate window at the same time,
-or Xcode reports the package as "already opened from another project or workspace".
-
-**Try it with no hardware:** on the connect screen tap **Try demo mode**. It runs the whole app against the
-in-memory simulated scooter (`FakeScooter`), with live-changing battery, speed and charging you can drive
-from toggles. What's in the app today:
-
-- **Connect** — paste or generate the owner key (kept in the Keychain, on this iPhone only), or open the
-  built-in guide to the four Android-free ways to get it; then scan and pick a scooter by signal strength.
-  Scooters you've connected to are saved and reconnect without a scan. The key only goes to a saved scooter
-  (matched by the address in its advertisement or its Bluetooth identifier, then by serial after login) or to
-  one you confirm, because an unowned scooter adopts the first key it's offered.
-- **Home** — a battery ring gauge, lock/unlock, live speed, a charge-time estimate while charging, and links
-  onward.
-- **Ride** — a speedometer and trip stats (distance, time, average, top speed, odometer).
-- **Settings & controls** — the controls each model gets follow Volt's per-model rules (charge limit, top
-  speed, traction control, energy recovery, units, range estimate, turn sound, …). A flask marks a control the
-  official app sends for this model that nobody has confirmed on one yet; controls the official app hides
-  (Volt's experiments) appear only with "Show experimental controls". Every change, Lock included, is sent
-  only when the scooter has just reported a fresh status and that it's stopped (and, per control, unlocked or
-  its firmware read), one at a time, and is confirmed by reading it back — Volt's MutationGate.
-- **All readings** — every value the scooter reports, grouped.
-- **Handlebar PIN** — set or clear the scooter's 4-digit unlock PIN (`0x63`, the format the official app uses).
-  Guard-railed: typed twice to confirm, a nudge on obvious PINs, sent only while connected and stopped,
-  confirmed by the scooter, and never stored or read back. Needed before proximity unlock.
-- **Release / unbind** — hand the scooter back so the official app or a new key can own it (`0x50`, the command
-  the official app sends on unbind). Guard-railed: type RELEASE to arm, a confirmation dialog, connected and
-  stopped only, and on success Cruisr forgets the scooter and disconnects. This is the escape hatch if you
-  bound a scooter with Cruisr first and later want the NAVEE app.
-- **Find My & PIN guide** — a walkthrough for Apple Find My (the handlebar gesture puts the scooter in pairing
-  mode, then Apple's Find My app pairs with it — Cruisr sends nothing) and proximity unlock.
-- **Navigate** — turn-by-turn directions with a "miles to empty" range bar and range warnings. The estimate is
-  physics-based: weight, speed, hills, wind and a cold battery all count, and it learns from your own rides.
-  It warns you, by voice too, if you won't make it and tells you what speed will get you there. See
-  [docs/navigation-range.md](docs/navigation-range.md).
-
-Controls and demo behaviour are covered by the package's unit tests, so the logic is verified even though the
-scooter hasn't arrived. `ParityTests` also replays Volt's own parity cases (frames, the owner check's
-challenge replies, parsing, the stream decoder, advertised model IDs, and the per-model control rules and
-value domains for the UT5 MAX and ST3 Pro), so NaveeKit talks to the scooter exactly as Volt's Java does. See
-`NaveeKit/Tests/NaveeCoreTests/Parity/NOTICE.txt`.
-
-## The CLI
-
-```sh
-swift run navee <command>
-```
-
-Works anywhere (no scooter, no Bluetooth):
-
-| Command | What it does |
-| --- | --- |
-| `newkey` | Make a fresh owner key for an unowned scooter |
-| `key-from-id <userID>` | Derive the owner identity from a NAVEE account's numeric user ID |
-| `key-from-file <path>` | Read the owner identity out of a setup/backup file |
-| `key-from-frame <hex>` | Read it out of a captured `0x30` owner-check frame |
-| `simulate <identityHex>` | Full login + readings + lock/unlock against the built-in fake scooter |
-
-Needs macOS and a real scooter:
-
-| Command | What it does |
-| --- | --- |
-| `scan` | List nearby NAVEE scooters (model ID, advertised address, signal, identifier) |
-| `connect <identityHex> [options]` | Connect, authenticate, print live readings |
-| `lock <identityHex> [options]` / `unlock …` | Connect and lock/unlock, once the scooter reports it's stopped |
-
-Options: `--address <12 hex>` or `--id <uuid>` (from `scan`) names the scooter that gets the key; without
-them the tool goes ahead only if exactly one scooter is in range, after you confirm it. `--serial <serial>`
-stops the session unless the scooter's serial matches. With two scooters nearby, always name one: a new or
-reset scooter takes the first key it's offered.
-
-The first time you run a Bluetooth command, macOS asks permission under **System Settings → Privacy &
-Security → Bluetooth**; allow the terminal (or Xcode) that launched it.
-
-## Getting the owner key WITHOUT Android
-
-Every connection — in Volt, in the official app, here — proves ownership with one `0x30` frame carrying six
-identity bytes. Daily use needs no account and no server; the trick is getting those six bytes once. Those
-bytes are just your NAVEE account's numeric **user ID** (big-endian, with a `0x88` marker byte), so the
-easiest route is to read that number off the NAVEE app's own login with Proxyman.
-
-### Recommended: read your user ID with Proxyman (iPhone only, keeps the NAVEE app working)
+### The easy way: read your user ID with Proxyman
 
 This is how we got the owner key for our ST3 Pro. The key you get is the same one the official app uses, so
 Cruisr and the NAVEE app both keep working on the same scooter, with nothing to release.
@@ -188,51 +98,40 @@ Your password never leaves the NAVEE app, and the user ID is your own account's 
 number, the scooter simply refuses the key; nothing changes on it. Full details, including the other
 routes, are in [docs/owner-key-ios.md](docs/owner-key-ios.md).
 
-### Other routes
+Other ways to get the key (making a new one for a scooter that has no owner yet, capturing it over the air,
+or borrowing an Android phone once) are in [docs/owner-key-ios.md](docs/owner-key-ios.md).
 
-1. **Make a new owner key (`newkey`).** If a scooter has never been added to the NAVEE app (or you remove it
-   there first), it has no owner and adopts the first key it's offered. `newkey` mints one with the same
-   shape as a real account identity. It needs nothing but the app, but the NAVEE app can't use the scooter
-   until you release it from Cruisr (Release / unbind). Tested on a UT5 MAX.
+## First connection
 
-2. **Sniff the owner check off the air (`key-from-frame`).** The `0x30` frame normally goes out unencrypted.
-   With a cheap BLE sniffer (e.g. an nRF52840 dongle running Wireshark, ~$10–30) you capture the official
-   **iOS** NAVEE app connecting to your scooter once, find the frame that starts `55 aa 00 30 09`, and paste
-   it in.
+1. Make sure the NAVEE app isn't connected to the scooter (close it, or turn the scooter off and on).
+2. Open Cruisr and enter your owner key.
+3. Tap **Scan for scooters**, pick yours, and confirm. Cruisr saves it, and next time it reconnects without a
+   scan.
+4. When iOS asks, allow Bluetooth, and location access for navigation and ride recording. Choose **Always**
+   if you want rides recorded automatically with Cruisr closed.
 
-3. **Borrow an Android phone once.** Install NAVEE, sign in, run the pairscooter.jjricks.com helper, save the
-   setup file, and feed it to `key-from-file`.
+## Privacy
 
-The key belongs to your NAVEE account, not to one scooter, so every scooter on that account accepts the same
-key.
+Everything stays on your iPhone. Your owner key is kept in the iOS Keychain, rides are stored in the app's own
+files, and Cruisr has no servers, accounts, analytics or tracking. Location is used only for navigation and
+for recording your rides. Map searches and directions go through Apple Maps, and route elevation comes from
+Open-Meteo.
 
-## What's deliberately NOT here
+## Safety
 
-- **No firmware or reset commands.** `Protocol.write` refuses anything outside a tiny allowlist (reads, lock,
-  challenge reply), same guardrail as Volt. Two sensitive owner actions — the handlebar PIN (`0x63`) and
-  release/unbind (`0x50`) — are reachable only through their own dedicated, gated, confirmed methods, never
-  the generic path.
-- **No Find My command.** The *Android* app 2.2.0 sends no "enable Find My" BLE command; the FMNA stack lives
-  in the dashboard firmware. On iOS, Find My is enabled through Apple's own accessory-setup flow, not a NAVEE
-  opcode — a different, iOS-only path still to be worked out. See [docs/navee-app-2.2.0.md](docs/navee-app-2.2.0.md).
-- **Proximity unlock and the PIN** are understood (setting `0x61`; PIN `0x63`/`0x7A`) but are kept out of the
-  controls: proximity needs the handlebar PIN and a phone bonded with the scooter, and the iOS side of that
-  is step 3. Volt's own iOS port leaves them out for the same reason.
+Cruisr only sends a change when the scooter has just reported that it's stopped, sends one change at a time,
+and checks the scooter confirms it. Settings that nobody has confirmed on your model yet are marked with a
+flask. There are no firmware or reset commands, and releasing the scooter needs a deliberate confirmation.
+Ride carefully and follow your local rules; you're responsible for how you use your scooter.
 
-## Next steps
+## Questions and feedback
 
-- **Step 2 (now):** confirm each control on both scooters with the arrival checklist, one at a time; mark
-  each confirmed in `Settings.swift`. Handlebar PIN is in (guarded); confirm it on hardware.
-- **Step 3:** proximity-unlock pairing on iOS (the enable command is just `0x61`; the open question is the
-  pairing/unlock behavior on a real scooter). Find My on iOS means driving Apple's FMNA accessory setup against
-  the scooter's firmware service, not a NAVEE command (see the doc above) — a separate investigation.
-- **Step 4:** ride recording (GPS), charge tracking, estimates, encrypted backups.
-- **Step 5:** Live Activity for charging, widgets, riding screen.
-- **Done early:** turn-by-turn navigation with an energy-aware range check (`EnergyModel`, `RangePlanner`,
-  `RoutePath`, `Guidance` in NaveeCore; `Navigate` in the app).
+Found a bug or have an idea? [Open an issue](https://github.com/mjcocat/cruisr/issues). Building or extending
+Cruisr? See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Attribution
 
 Protocol, readings decoding, owner-key logic and the test vectors are ported from **Volt** by JJRicks
-(<https://github.com/JJRicks/volt>), MIT-licensed. This port carries the same license. Volt and this project
-are independent community work, not affiliated with or endorsed by NAVEE.
+(<https://github.com/JJRicks/volt>), MIT-licensed. Cruisr carries the same license (see [LICENSE](LICENSE)). Volt and this project
+are independent community work, not affiliated with or endorsed by NAVEE. NAVEE is a trademark of its
+owner, used here only to say which scooters Cruisr works with.
