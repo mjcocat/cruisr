@@ -82,6 +82,11 @@ Cruisr is independent and not affiliated with or endorsed by NAVEE. NAVEE is a t
 
 scooter,e-scooter,electric scooter,ST3,UT5,ride tracker,battery,lock,range,speedometer,GPX,charging
 
+## What's New (1.1)
+
+Cruisr is now on Apple Watch: check battery and range, lock or unlock, start and finish ride recordings, and
+see your next turn while navigating. Your iPhone stays connected to the scooter and relays to your Watch.
+
 ## What's New (1.0)
 
 First release.

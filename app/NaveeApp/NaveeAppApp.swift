@@ -8,6 +8,7 @@ struct NaveeAppApp: App {
     @StateObject private var lock = AppLock()
     @StateObject private var charges = ChargeRecorder()
     @StateObject private var live = LiveActivityController()
+    @StateObject private var watch = WatchBridge()
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
@@ -24,6 +25,7 @@ struct NaveeAppApp: App {
                 .onAppear {
                     nav.attach(vm); recorder.attach(vm); charges.attach(vm)
                     live.attach(vm: vm, recorder: recorder, nav: nav, charges: charges)
+                    watch.attach(vm: vm, recorder: recorder, nav: nav, charges: charges)
                 }
                 .tint(Theme.accent)
                 .preferredColorScheme(.dark)

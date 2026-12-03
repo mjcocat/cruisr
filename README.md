@@ -47,6 +47,8 @@ Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred.
   off).
 - **All readings:** voltage, current, power, battery temperature and health, charge cycles, odometer,
   firmware versions and more.
+- **Apple Watch:** battery, range and lock/unlock on your wrist, start or finish a ride recording, and the
+  next turn while navigating. Your iPhone stays connected to the scooter and relays to the Watch.
 - **Demo mode:** try the whole app with a simulated scooter, no hardware needed.
 
 Cruisr and the official NAVEE app can both be used with the same scooter (just not connected at the same
