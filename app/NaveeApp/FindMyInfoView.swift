@@ -96,6 +96,10 @@ struct AboutView: View {
                 Link("github.com/JJRicks/volt", destination: URL(string: "https://github.com/JJRicks/volt")!)
                     .font(.callout)
             }
+            Section {
+                Link("Privacy policy", destination: URL(string: "https://github.com/mjcocat/cruisr/blob/main/docs/PRIVACY.md")!)
+                Link("Source code and support", destination: URL(string: "https://github.com/mjcocat/cruisr")!)
+            }
         }
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)

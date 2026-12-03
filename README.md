@@ -115,7 +115,7 @@ or borrowing an Android phone once) are in [docs/owner-key-ios.md](docs/owner-ke
 Everything stays on your iPhone. Your owner key is kept in the iOS Keychain, rides are stored in the app's own
 files, and Cruisr has no servers, accounts, analytics or tracking. Location is used only for navigation and
 for recording your rides. Map searches and directions go through Apple Maps, and route elevation comes from
-Open-Meteo.
+Open-Meteo. Full policy: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Safety
 
