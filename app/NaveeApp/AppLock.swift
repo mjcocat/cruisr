@@ -135,6 +135,7 @@ struct PrivacyCover: View {
 struct AppSettingsView: View {
     @EnvironmentObject var lock: AppLock
     @EnvironmentObject var recorder: RideRecorder
+    @EnvironmentObject var live: LiveActivityController
 
     var body: some View {
         List {
@@ -162,6 +163,14 @@ struct AppSettingsView: View {
                 Text("Rides")
             } footer: {
                 Text("Starts recording once the scooter has been moving for a few seconds and saves the ride after five minutes stopped.")
+            }
+
+            Section {
+                Toggle("Live Activity", isOn: $live.enabled)
+            } header: {
+                Text("Lock Screen")
+            } footer: {
+                Text("Shows speed, battery and range on the Lock Screen and in the Dynamic Island while you ride or navigate, and time to full while charging.")
             }
 
             Section {
