@@ -5,15 +5,17 @@ import NaveeCore
 /// shows Ride/Charge toggles so the simulation can be exercised.
 struct HomeView: View {
     @EnvironmentObject var vm: ScooterViewModel
+    @EnvironmentObject var recorder: RideRecorder
+    @EnvironmentObject var rideStore: RideStore
+    @EnvironmentObject var charges: ChargeRecorder
 
     private var locked: Bool { vm.readings.locked ?? false }
     private var charging: Bool { (vm.readings.chargingStateRaw ?? 0) != 0 || (vm.readings.current ?? 0) < -0.05 }
     private var rangeSubtitle: String? {
         if charging {
-            if let m = Estimates.minutesToChargeLimit(percent: vm.readings.batteryPercent,
-                                                       limit: vm.readings.chargeLimitPercent,
-                                                       amps: vm.readings.current) {
-                return "charging · \(Estimates.humanDuration(minutes: m)) to \(vm.readings.chargeLimitPercent ?? 100)%"
+            if let m = charges.minutesToFull(vm.readings) {
+                let limit = vm.readings.chargeLimitPercent ?? 0
+                return "charging · \(ChargeAnalysis.formatMinutes(m)) to \(limit > 0 ? limit : 100)%"
             }
             return "charging"
         }
@@ -70,13 +72,34 @@ struct HomeView: View {
             Section {
                 NavigationLink { NavigateView() } label: { Label("Navigate", systemImage: "location.north.line.fill") }
                 NavigationLink { RideView() } label: { Label("Ride", systemImage: "speedometer") }
+                NavigationLink { RidesListView() } label: {
+                    HStack {
+                        Label("Rides", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
+                        Spacer()
+                        if recorder.isRecording {
+                            HStack(spacing: 5) {
+                                Circle().fill(recorder.state == .paused ? Theme.orange : Theme.danger).frame(width: 8, height: 8)
+                                Text(recorder.state == .paused ? "Paused" : "Recording")
+                            }
+                            .font(.footnote).foregroundStyle(Theme.muted)
+                        }
+                        else if !rideStore.summaries.isEmpty { Text("\(rideStore.summaries.count)").foregroundStyle(Theme.muted) }
+                    }
+                }
+                NavigationLink { BatteryView() } label: {
+                    HStack {
+                        Label("Battery & charging", systemImage: charging ? "battery.100percent.bolt" : "battery.75percent")
+                        Spacer()
+                        if charges.current != nil { Text("Logging charge").font(.footnote).foregroundStyle(Theme.ok) }
+                    }
+                }
                 NavigationLink { SettingsControlView() } label: { Label("Settings & controls", systemImage: "slider.horizontal.3") }
                 NavigationLink { DetailView() } label: { Label("All readings", systemImage: "list.bullet") }
             }
 
             Section {
                 NavigationLink { FindMyInfoView() } label: { Label("Find My, PIN & proximity", systemImage: "location.circle") }
-                NavigationLink { AboutView() } label: { Label("About", systemImage: "info.circle") }
+                NavigationLink { AppSettingsView() } label: { Label("App settings", systemImage: "gearshape") }
             }
 
             if !vm.isDemo {
@@ -90,10 +113,24 @@ struct HomeView: View {
                 }
             }
         }
-        .navigationTitle(vm.modelName)
+        .navigationTitle(vm.displayName)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(vm.isDemo ? "Exit demo" : "Disconnect") { vm.disconnect() }
+            }
+            if !vm.isDemo, vm.savedScooters.count > 1 {
+                ToolbarItem(placement: .topBarLeading) {
+                    Menu {
+                        ForEach(vm.savedScooters.filter { $0.serial != vm.currentSaved?.serial }) { s in
+                            Button { vm.switchTo(s) } label: {
+                                Label("Switch to \(s.name)", systemImage: "arrow.left.arrow.right")
+                            }
+                        }
+                    } label: {
+                        Image(systemName: "arrow.left.arrow.right.circle")
+                    }
+                    .accessibilityLabel("Switch scooter")
+                }
             }
         }
     }

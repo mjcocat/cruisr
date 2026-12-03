@@ -53,7 +53,9 @@ struct PinSetupView: View {
                             Button("Hide") { vm.hidePin() }
                         }
                     } else {
-                        Button { vm.revealPin() } label: { Label("Show current PIN", systemImage: "eye") }
+                        Button {
+                            Task { if await AppLock.authenticate(reason: "Show the handlebar PIN") { vm.revealPin() } }
+                        } label: { Label("Show current PIN", systemImage: "eye") }
                             .disabled(vm.pinRefusal != nil)
                     }
                 }

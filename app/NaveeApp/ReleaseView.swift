@@ -59,8 +59,11 @@ struct ReleaseView: View {
         .navigationBarTitleDisplayMode(.inline)
         .confirmationDialog("Release this scooter?", isPresented: $confirm, titleVisibility: .visible) {
             Button("Release", role: .destructive) {
-                vm.release()
-                dismiss()
+                Task {
+                    guard await AppLock.authenticate(reason: "Release this scooter") else { return }
+                    vm.release()
+                    dismiss()
+                }
             }
             Button("Cancel", role: .cancel) {}
         } message: {

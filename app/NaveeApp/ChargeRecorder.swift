@@ -1,0 +1,166 @@
+import Foundation
+import Combine
+import NaveeCore
+
+/// Logs charging sessions from the scooter's readings (while Cruisr is connected, including in the background),
+/// keeps them in `Documents/Charges`, and gives the time-to-full estimate, learning from past charges.
+final class ChargeRecorder: ObservableObject {
+    /// The charge happening now, if Cruisr has been watching it.
+    @Published private(set) var current: ChargeSession?
+    /// Saved charges, newest first.
+    @Published private(set) var sessions: [ChargeSession] = []
+
+    private(set) var model = ChargeRateModel(history: [])
+    private var tracker = ChargeTracker()
+    private var connected = false
+    private var lastAutosave = Date.distantPast
+    private var cancellables: Set<AnyCancellable> = []
+    private weak var vm: ScooterViewModel?
+    private let dir: URL
+    private let encoder = JSONEncoder()
+    private let decoder = JSONDecoder()
+
+    init() {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        dir = docs.appendingPathComponent("Charges", isDirectory: true)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        loadAll()
+        recoverInterrupted()
+    }
+
+    func attach(_ vm: ScooterViewModel) {
+        guard self.vm == nil else { return }
+        self.vm = vm
+        vm.$readings.receive(on: RunLoop.main).sink { [weak self] r in self?.update(r) }.store(in: &cancellables)
+        vm.$connectionState.receive(on: RunLoop.main).sink { [weak self, weak vm] s in
+            guard let self, let vm else { return }
+            let now = (s == .ready) && !vm.isDemo
+            if self.connected, !now, self.tracker.reset() == .ended { self.finish() }
+            self.connected = now
+        }.store(in: &cancellables)
+    }
+
+    // MARK: Estimate
+
+    /// Minutes until the scooter reaches its charge limit (or 100 %), or nil when not charging.
+    func minutesToFull(_ r: Readings) -> Double? {
+        guard ChargeDetector.isCharging(current: r.current, chargingState: r.chargingStateRaw),
+              let pct = r.batteryPercent else { return nil }
+        let limit = r.chargeLimitPercent ?? 0
+        return model.minutesToTarget(pct: pct, target: limit > 0 ? limit : 100, amps: r.current,
+                                     ratedAh: r.ratedCapacityAh ?? 13.5)
+    }
+
+    // MARK: Recording
+
+    private func update(_ r: Readings) {
+        guard connected, let vm else { return }
+        let s = ChargeSample(t: Date().timeIntervalSince1970, pct: r.batteryPercent, voltage: r.voltage,
+                             current: r.current, tempC: r.temperature)
+        switch tracker.update(s, charging: ChargeDetector.isCharging(current: r.current, chargingState: r.chargingStateRaw)) {
+        case .started:
+            var c = ChargeSession(id: ChargeRecorder.newID(), scooterName: vm.displayName, scooterSerial: r.serial,
+                                  modelID: vm.advertisedID, startedAt: s.t, samples: [s])
+            note(r, into: &c)
+            current = c
+            autosave(force: true)
+        case .sampled:
+            current?.samples.append(s)
+            if var c = current { note(r, into: &c); current = c }
+            autosave()
+        case .ended:
+            finish()
+        case .none:
+            break
+        }
+    }
+
+    private func note(_ r: Readings, into c: inout ChargeSession) {
+        c.limitPct = r.chargeLimitPercent ?? c.limitPct
+        c.reportedHealthPct = r.batteryHealthPercent ?? c.reportedHealthPct
+        c.cycles = r.chargeCycles ?? c.cycles
+        c.ratedAh = r.ratedCapacityAh ?? c.ratedAh
+    }
+
+    private func finish() {
+        guard var c = current else { return }
+        current = nil
+        try? FileManager.default.removeItem(at: currentURL)
+        c.endedAt = c.samples.last?.t
+        let a = ChargeAnalysis(c)
+        // Keep real charges, not a few seconds of trickle.
+        guard a.pctAdded >= 1 || a.durationS >= 300 else { return }
+        save(c)
+    }
+
+    // MARK: Storage
+
+    private var currentURL: URL { dir.appendingPathComponent("current.json") }
+    private func url(_ id: String) -> URL { dir.appendingPathComponent("\(id).json") }
+
+    private func loadAll() {
+        let files = (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+        sessions = files
+            .filter { $0.pathExtension == "json" && $0.lastPathComponent != "current.json" }
+            .compactMap { (try? Data(contentsOf: $0)).flatMap { try? decoder.decode(ChargeSession.self, from: $0) } }
+            .sorted { $0.startedAt > $1.startedAt }
+        relearn()
+    }
+
+    private func relearn() {
+        model = ChargeRateModel(history: sessions.prefix(12).map(ChargeAnalysis.init))
+    }
+
+    private func save(_ c: ChargeSession) {
+        if let data = try? encoder.encode(c) { try? data.write(to: url(c.id), options: .atomic) }
+        sessions.removeAll { $0.id == c.id }
+        sessions.insert(c, at: 0)
+        sessions.sort { $0.startedAt > $1.startedAt }
+        relearn()
+    }
+
+    func delete(_ id: String) {
+        try? FileManager.default.removeItem(at: url(id))
+        sessions.removeAll { $0.id == id }
+        relearn()
+    }
+
+    private func autosave(force: Bool = false) {
+        guard let c = current, force || Date().timeIntervalSince(lastAutosave) > 120 else { return }
+        lastAutosave = Date()
+        if let data = try? encoder.encode(c) { try? data.write(to: currentURL, options: .atomic) }
+    }
+
+    /// A charge that was being logged when the app was killed is saved as it stood.
+    private func recoverInterrupted() {
+        guard let data = try? Data(contentsOf: currentURL),
+              var c = try? decoder.decode(ChargeSession.self, from: data) else { return }
+        try? FileManager.default.removeItem(at: currentURL)
+        c.endedAt = c.samples.last?.t
+        if ChargeAnalysis(c).pctAdded >= 1 { save(c) }
+    }
+
+    private static func newID() -> String {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyyMMdd-HHmmss"
+        return "charge-\(f.string(from: Date()))"
+    }
+
+    /// Demo mode: add simulated charges so the screens have something to show.
+    func addSampleCharges() {
+        let day = 86_400.0
+        let now = Date().timeIntervalSince1970
+        for (i, from) in [28, 41, 17].enumerated() {
+            var s = SampleCharge.make(startedAt: now - Double(i + 1) * 2.3 * day, fromPct: from)
+            s.reportedHealthPct = 97 + i
+            s.cycles = 41 - i * 2
+            save(s)
+        }
+    }
+}
+
+extension ChargeAnalysis {
+    /// Round to whole minutes and format, e.g. "1h 20m".
+    static func formatMinutes(_ m: Double) -> String { Estimates.humanDuration(minutes: max(1, Int(m.rounded()))) }
+}

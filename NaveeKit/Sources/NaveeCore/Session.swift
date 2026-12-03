@@ -379,7 +379,7 @@ public final class Session {
     }
 
     /// Serials compare without case or surrounding whitespace/NULs.
-    static func normalizedSerial(_ s: String) -> String {
+    public static func normalizedSerial(_ s: String) -> String {
         let junk: Set<Character> = [" ", "\u{0}", "\n", "\r", "\t"]
         var chars = Substring(s)
         while let c = chars.first, junk.contains(c) { chars = chars.dropFirst() }

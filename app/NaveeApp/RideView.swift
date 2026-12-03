@@ -11,8 +11,13 @@ import NaveeCore
 /// driven by the simulated scooter so it still animates without moving; the map always shows real GPS.
 struct RideView: View {
     @EnvironmentObject var vm: ScooterViewModel
+    @EnvironmentObject var recorder: RideRecorder
     @Environment(\.dismiss) private var dismiss
     @StateObject private var trip = RideTripTracker()
+    @State private var savedRide: SavedRide?
+    @State private var confirmStop = false
+
+    struct SavedRide: Identifiable { let id: String }
 
     @AppStorage("nav.mapMode") private var mapModeRaw = NavMapMode.perspective.rawValue
     @AppStorage("nav.satellite") private var satellite = false
@@ -76,6 +81,22 @@ struct RideView: View {
         }
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(item: $savedRide) { ride in
+            NavigationStack {
+                RideDetailView(rideID: ride.id)
+                    .toolbar { ToolbarItem(placement: .topBarLeading) { Button("Done") { savedRide = nil } } }
+            }
+        }
+        .confirmationDialog("Finish this ride?", isPresented: $confirmStop, titleVisibility: .visible) {
+            Button("Save ride") { if let id = recorder.finish() { savedRide = SavedRide(id: id) } }
+            Button("Discard ride", role: .destructive) { recorder.discard() }
+            Button("Keep recording", role: .cancel) {}
+        }
+        .onChange(of: recorder.finishedRideID) { _, id in
+            // An automatic finish while this screen is open shows the ride too.
+            if let id, savedRide == nil { savedRide = SavedRide(id: id) }
+            recorder.finishedRideID = nil
+        }
         .onAppear {
             trip.start()
             if mapMode == .overview { mapModeRaw = NavMapMode.perspective.rawValue }  // not offered on Ride
@@ -95,6 +116,7 @@ struct RideView: View {
 
     private var panel: some View {
         VStack(spacing: 12) {
+            recordBar
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 14) {
                     tile("DISTANCE", distanceTile, align: .leading)
@@ -142,6 +164,50 @@ struct RideView: View {
                 .strokeBorder(Theme.outline.opacity(0.5), lineWidth: 0.5)
         )
         .shadow(color: .black.opacity(0.35), radius: 14, y: -4)
+    }
+
+    /// Start / pause / finish recording, with the live recording time and distance.
+    @ViewBuilder private var recordBar: some View {
+        switch recorder.state {
+        case .idle:
+            Button { recorder.start() } label: {
+                HStack(spacing: 8) {
+                    Circle().fill(Theme.danger).frame(width: 12, height: 12)
+                    Text("Record ride").font(.subheadline.weight(.semibold))
+                }
+                .foregroundStyle(Theme.text)
+                .frame(maxWidth: .infinity).padding(.vertical, 10)
+                .background(Theme.raised.opacity(0.9), in: Capsule())
+            }
+            .buttonStyle(.plain)
+        case .recording, .paused:
+            HStack(spacing: 10) {
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    HStack(spacing: 8) {
+                        Circle().fill(recorder.state == .paused ? Theme.orange : Theme.danger).frame(width: 10, height: 10)
+                            .opacity(recorder.state == .recording ? 1 : 0.8)
+                        Text(recorder.state == .paused ? "PAUSED" : "REC").font(.caption.weight(.bold)).tracking(0.8)
+                        Text(RideFormat.duration(recorder.elapsedS)).font(.subheadline.monospacedDigit().weight(.semibold))
+                        Text(Units.distance(recorder.distanceKm, metric: metric, decimals: 2) ?? "")
+                            .font(.subheadline.monospacedDigit()).foregroundStyle(Theme.muted)
+                    }
+                    .foregroundStyle(Theme.text)
+                }
+                Spacer()
+                Button { recorder.state == .paused ? recorder.resume() : recorder.pause() } label: {
+                    Image(systemName: recorder.state == .paused ? "play.fill" : "pause.fill")
+                        .frame(width: 40, height: 34).background(Theme.raised, in: Capsule())
+                }
+                .accessibilityLabel(recorder.state == .paused ? "Resume recording" : "Pause recording")
+                Button { confirmStop = true } label: {
+                    Image(systemName: "stop.fill").foregroundStyle(Theme.danger)
+                        .frame(width: 40, height: 34).background(Theme.raised, in: Capsule())
+                }
+                .accessibilityLabel("Finish ride")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.text)
+        }
     }
 
     private func tile(_ label: String, _ value: (String, String), accent: Bool = false,

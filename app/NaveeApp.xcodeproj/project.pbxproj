@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		AA0000000000000000003031 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003030 /* PrivacyInfo.xcprivacy */; };
+		AA0000000000000000003001 /* CruisrActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003000 /* CruisrActivityAttributes.swift */; };
+		AA0000000000000000003002 /* CruisrActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003000 /* CruisrActivityAttributes.swift */; };
+		AA0000000000000000003004 /* CruisrWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003003 /* CruisrWidgetsBundle.swift */; };
+		AA0000000000000000003006 /* CruisrLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003005 /* CruisrLiveActivity.swift */; };
+		AA0000000000000000003021 /* CruisrWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003008 /* CruisrWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AA00000000000000000020A8 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A8 /* LiveActivityController.swift */; };
 		AA00000000000000000000B9 /* NaveeCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B7 /* NaveeCore */; };
 		AA00000000000000000000C0 /* NaveeBLE in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B8 /* NaveeBLE */; };
 		AA00000000000000000000C2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* Assets.xcassets */; };
@@ -21,6 +28,13 @@
 		AA0000000000000000002008 /* SettingsControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001008 /* SettingsControlView.swift */; };
 		AA0000000000000000002009 /* SpeedGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* SpeedGauge.swift */; };
 		AA0000000000000000002010 /* RideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001010 /* RideView.swift */; };
+		AA00000000000000000020A7 /* BatteryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A7 /* BatteryView.swift */; };
+		AA00000000000000000020A6 /* ChargeRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A6 /* ChargeRecorder.swift */; };
+		AA00000000000000000020A5 /* AppLock.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A5 /* AppLock.swift */; };
+		AA00000000000000000020A4 /* RidesListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A4 /* RidesListView.swift */; };
+		AA00000000000000000020A3 /* RideDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A3 /* RideDetailView.swift */; };
+		AA00000000000000000020A2 /* RideMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A2 /* RideMapView.swift */; };
+		AA00000000000000000020A1 /* RideRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A1 /* RideRecorder.swift */; };
 		AA0000000000000000002011 /* FindMyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001011 /* FindMyInfoView.swift */; };
 		AA0000000000000000002012 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001012 /* DetailView.swift */; };
 		AA0000000000000000002013 /* NavServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001013 /* NavServices.swift */; };
@@ -34,7 +48,38 @@
 		AA0000000000000000002022 /* ReleaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001022 /* ReleaseView.swift */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		AA0000000000000000003023 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AA00000000000000000000A1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AA0000000000000000003010;
+			remoteInfo = CruisrWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AA0000000000000000003020 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AA0000000000000000003021 /* CruisrWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
+		AA0000000000000000003030 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		AA0000000000000000003000 /* CruisrActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CruisrActivityAttributes.swift; sourceTree = "<group>"; };
+		AA0000000000000000003003 /* CruisrWidgetsBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CruisrWidgetsBundle.swift; sourceTree = "<group>"; };
+		AA0000000000000000003005 /* CruisrLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CruisrLiveActivity.swift; sourceTree = "<group>"; };
+		AA0000000000000000003007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AA0000000000000000003008 /* CruisrWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CruisrWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA00000000000000000010A8 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A6 /* NaveeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NaveeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA00000000000000000000C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000000000000000001000 /* NaveeAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaveeAppApp.swift; sourceTree = "<group>"; };
@@ -48,6 +93,13 @@
 		AA0000000000000000001008 /* SettingsControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControlView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001009 /* SpeedGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedGauge.swift; sourceTree = "<group>"; };
 		AA0000000000000000001010 /* RideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A7 /* BatteryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A6 /* ChargeRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChargeRecorder.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A5 /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A4 /* RidesListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RidesListView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A3 /* RideDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideDetailView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A2 /* RideMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideMapView.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A1 /* RideRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecorder.swift; sourceTree = "<group>"; };
 		AA0000000000000000001011 /* FindMyInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMyInfoView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001012 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001013 /* NavServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavServices.swift; sourceTree = "<group>"; };
@@ -63,6 +115,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		AA0000000000000000003012 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA00000000000000000000B4 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -75,10 +134,30 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		AA0000000000000000003100 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000003000 /* CruisrActivityAttributes.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		AA0000000000000000003101 /* CruisrWidgets */ = {
+			isa = PBXGroup;
+			children = (
+				AA0000000000000000003003 /* CruisrWidgetsBundle.swift */,
+				AA0000000000000000003005 /* CruisrLiveActivity.swift */,
+				AA0000000000000000003007 /* Info.plist */,
+			);
+			path = CruisrWidgets;
+			sourceTree = "<group>";
+		};
 		AA00000000000000000000A2 = {
 			isa = PBXGroup;
 			children = (
 				AA00000000000000000000A4 /* NaveeApp */,
+				AA0000000000000000003100 /* Shared */,
+				AA0000000000000000003101 /* CruisrWidgets */,
 				AA00000000000000000000A3 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -87,6 +166,7 @@
 			isa = PBXGroup;
 			children = (
 				AA00000000000000000000A6 /* NaveeApp.app */,
+				AA0000000000000000003008 /* CruisrWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -105,6 +185,14 @@
 				AA0000000000000000001008 /* SettingsControlView.swift */,
 				AA0000000000000000001009 /* SpeedGauge.swift */,
 				AA0000000000000000001010 /* RideView.swift */,
+				AA00000000000000000010A8 /* LiveActivityController.swift */,
+				AA00000000000000000010A7 /* BatteryView.swift */,
+				AA00000000000000000010A6 /* ChargeRecorder.swift */,
+				AA00000000000000000010A5 /* AppLock.swift */,
+				AA00000000000000000010A4 /* RidesListView.swift */,
+				AA00000000000000000010A3 /* RideDetailView.swift */,
+				AA00000000000000000010A2 /* RideMapView.swift */,
+				AA00000000000000000010A1 /* RideRecorder.swift */,
 				AA0000000000000000001011 /* FindMyInfoView.swift */,
 				AA0000000000000000001012 /* DetailView.swift */,
 				AA0000000000000000001013 /* NavServices.swift */,
@@ -118,6 +206,7 @@
 				AA0000000000000000001022 /* ReleaseView.swift */,
 				AA0000000000000000001019 /* Info.plist */,
 				AA00000000000000000000C1 /* Assets.xcassets */,
+				AA0000000000000000003030 /* PrivacyInfo.xcprivacy */,
 			);
 			path = NaveeApp;
 			sourceTree = "<group>";
@@ -125,6 +214,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		AA0000000000000000003010 /* CruisrWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AA0000000000000000003014 /* Build configuration list for PBXNativeTarget "CruisrWidgets" */;
+			buildPhases = (
+				AA0000000000000000003011 /* Sources */,
+				AA0000000000000000003012 /* Frameworks */,
+				AA0000000000000000003013 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CruisrWidgets;
+			productName = CruisrWidgets;
+			productReference = AA0000000000000000003008 /* CruisrWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		AA00000000000000000000A5 /* NaveeApp */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = AA00000000000000000000A8 /* Build configuration list for PBXNativeTarget "NaveeApp" */;
@@ -132,10 +238,12 @@
 				AA00000000000000000000B3 /* Sources */,
 				AA00000000000000000000B4 /* Frameworks */,
 				AA00000000000000000000B5 /* Resources */,
+				AA0000000000000000003020 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				AA0000000000000000003022 /* PBXTargetDependency */,
 			);
 			name = NaveeApp;
 			packageProductDependencies = (
@@ -159,6 +267,9 @@
 					AA00000000000000000000A5 = {
 						CreatedOnToolsVersion = 15.0;
 					};
+					AA0000000000000000003010 = {
+						CreatedOnToolsVersion = 27.2;
+					};
 				};
 			};
 			buildConfigurationList = AA00000000000000000000A7 /* Build configuration list for PBXProject "NaveeApp" */;
@@ -178,22 +289,41 @@
 			projectRoot = "";
 			targets = (
 				AA00000000000000000000A5 /* NaveeApp */,
+				AA0000000000000000003010 /* CruisrWidgets */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		AA0000000000000000003013 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA00000000000000000000B5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				AA00000000000000000000C2 /* Assets.xcassets in Resources */,
+				AA0000000000000000003031 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		AA0000000000000000003011 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AA0000000000000000003002 /* CruisrActivityAttributes.swift in Sources */,
+				AA0000000000000000003004 /* CruisrWidgetsBundle.swift in Sources */,
+				AA0000000000000000003006 /* CruisrLiveActivity.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		AA00000000000000000000B3 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -209,6 +339,15 @@
 				AA0000000000000000002008 /* SettingsControlView.swift in Sources */,
 				AA0000000000000000002009 /* SpeedGauge.swift in Sources */,
 				AA0000000000000000002010 /* RideView.swift in Sources */,
+				AA00000000000000000020A8 /* LiveActivityController.swift in Sources */,
+				AA0000000000000000003001 /* CruisrActivityAttributes.swift in Sources */,
+				AA00000000000000000020A7 /* BatteryView.swift in Sources */,
+				AA00000000000000000020A6 /* ChargeRecorder.swift in Sources */,
+				AA00000000000000000020A5 /* AppLock.swift in Sources */,
+				AA00000000000000000020A4 /* RidesListView.swift in Sources */,
+				AA00000000000000000020A3 /* RideDetailView.swift in Sources */,
+				AA00000000000000000020A2 /* RideMapView.swift in Sources */,
+				AA00000000000000000020A1 /* RideRecorder.swift in Sources */,
 				AA0000000000000000002011 /* FindMyInfoView.swift in Sources */,
 				AA0000000000000000002012 /* DetailView.swift in Sources */,
 				AA0000000000000000002013 /* NavServices.swift in Sources */,
@@ -225,7 +364,63 @@
 		};
 /* End PBXSourcesBuildPhase section */
 
+/* Begin PBXTargetDependency section */
+		AA0000000000000000003022 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AA0000000000000000003010 /* CruisrWidgets */;
+			targetProxy = AA0000000000000000003023 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
 /* Begin XCBuildConfiguration section */
+		AA0000000000000000003015 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CruisrWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Cruisr;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mjcocat.naveeios.CruisrWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AA0000000000000000003016 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = CruisrWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Cruisr;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mjcocat.naveeios.CruisrWidgets;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 		AA00000000000000000000A9 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -327,9 +522,14 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NaveeApp/Info.plist;
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Cruisr connects to your NAVEE scooter over Bluetooth.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Cruisr keeps guiding you, watching your range and recording your ride while the screen is locked or Cruisr is in the background.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Cruisr can ask for Face ID before opening, and before showing your PIN or releasing your scooter.";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivitiesFrequentUpdates = YES;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Cruisr uses your location for turn-by-turn directions, to check your scooter has enough charge to reach your destination, and to map your rides.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -340,11 +540,11 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mjcocat.naveeios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Debug;
 		};
@@ -358,9 +558,14 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NaveeApp/Info.plist;
-				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "NaveeApp connects to your NAVEE scooter over Bluetooth.";
-				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "NaveeApp keeps guiding you and watching your range while the screen is locked during navigation.";
-				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "NaveeApp uses your location for turn-by-turn directions and to check your scooter has enough charge to reach your destination.";
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Cruisr connects to your NAVEE scooter over Bluetooth.";
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Cruisr keeps guiding you, watching your range and recording your ride while the screen is locked or Cruisr is in the background.";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Cruisr can ask for Face ID before opening, and before showing your PIN or releasing your scooter.";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivitiesFrequentUpdates = YES;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Cruisr uses your location for turn-by-turn directions, to check your scooter has enough charge to reach your destination, and to map your rides.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -371,17 +576,26 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 0.1;
+				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.mjcocat.naveeios;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				TARGETED_DEVICE_FAMILY = "1,2";
+				TARGETED_DEVICE_FAMILY = 1;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		AA0000000000000000003014 /* Build configuration list for PBXNativeTarget "CruisrWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AA0000000000000000003015 /* Debug */,
+				AA0000000000000000003016 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		AA00000000000000000000A7 /* Build configuration list for PBXProject "NaveeApp" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
