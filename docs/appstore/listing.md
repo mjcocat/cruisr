@@ -16,7 +16,7 @@
 | Privacy policy URL | https://github.com/mjcocat/cruisr/blob/main/docs/PRIVACY.md |
 | Support URL | https://github.com/mjcocat/cruisr/issues |
 | Marketing URL | https://github.com/mjcocat/cruisr |
-| Copyright | 2026 (your name as it appears on your developer account) |
+| Copyright | 2026 Michael Cocat |
 
 ## App privacy (the "nutrition label")
 
