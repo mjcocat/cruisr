@@ -5,6 +5,7 @@ import NaveeCore
 
 /// Runs the Lock Screen / Dynamic Island Live Activity: while a ride is recording, while navigating, and while a
 /// charge is being logged. Updates are throttled (every few seconds on the move, every half minute charging).
+@MainActor
 final class LiveActivityController: ObservableObject {
     @Published var enabled: Bool = UserDefaults.standard.object(forKey: "liveActivity.enabled") as? Bool ?? true {
         didSet { UserDefaults.standard.set(enabled, forKey: "liveActivity.enabled"); refresh(force: true) }
