@@ -164,8 +164,16 @@ struct ConnectView: View {
             }
         }
         .navigationTitle("Connect")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                NavigationLink { AppSettingsView() } label: { Image(systemName: "gearshape") }
+                    .accessibilityLabel("App settings")
+            }
+        }
         .confirmationDialog("Change the owner key?", isPresented: $confirmEditKey, titleVisibility: .visible) {
-            Button("Change owner key", role: .destructive) { vm.editingOwnerKey = true }
+            Button("Change owner key", role: .destructive) {
+                Task { if await AppLock.authenticate(reason: "Change the owner key") { vm.editingOwnerKey = true } }
+            }
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Your saved scooters only accept the current key. A different key won't connect to them unless "

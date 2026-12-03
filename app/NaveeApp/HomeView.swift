@@ -92,7 +92,7 @@ struct HomeView: View {
 
             Section {
                 NavigationLink { FindMyInfoView() } label: { Label("Find My, PIN & proximity", systemImage: "location.circle") }
-                NavigationLink { AboutView() } label: { Label("About", systemImage: "info.circle") }
+                NavigationLink { AppSettingsView() } label: { Label("App settings", systemImage: "gearshape") }
             }
 
             if !vm.isDemo {
