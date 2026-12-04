@@ -200,12 +200,14 @@ extension ScooterBLE: CBCentralManagerDelegate {
     }
 
     public func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
+        guard peripheral == self.peripheral else { return }   // one we already gave up on
         linkLost()
         if stayConnected { central.connect(peripheral, options: nil); onEvent?(.reconnecting) }
         else { onEvent?(.disconnected(error)) }
     }
 
     public func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
+        guard peripheral == self.peripheral else { return }   // one we already gave up on
         linkLost()
         // A dropped link is reopened with a pending connect, which never times out (Volt's iOS port does the
         // same), so the scooter reconnects by itself when it's back in range.

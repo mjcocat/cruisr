@@ -76,7 +76,9 @@ struct ConnectView: View {
             if !vm.savedScooters.isEmpty {
                 Section {
                     ForEach(vm.savedScooters) { s in
-                        Button { vm.reconnect(s) } label: {
+                        Button {
+                            if vm.reconnectingSerial == s.serial { vm.cancelReconnect() } else { vm.reconnect(s) }
+                        } label: {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(s.name)
@@ -85,9 +87,18 @@ struct ConnectView: View {
                                           : "\(ModelCatalog.name(for: s.modelID)) · serial ending \(String(s.serial.suffix(4)))")
                                          + (s.shared ? " · shared with you" : ""))
                                         .font(.caption).foregroundStyle(.secondary)
+                                    if vm.reconnectingSerial == s.serial {
+                                        Text(vm.reconnectHint ?? String(localized: "Connecting… tap again to stop"))
+                                            .font(.caption).foregroundStyle(Theme.accentText)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                                 Spacer()
-                                Image(systemName: "arrow.clockwise.circle").foregroundStyle(.tint)
+                                if vm.reconnectingSerial == s.serial {
+                                    ProgressView()
+                                } else {
+                                    Image(systemName: "arrow.clockwise.circle").foregroundStyle(.tint)
+                                }
                             }
                         }
                         .disabled(vm.key(for: s) == nil)

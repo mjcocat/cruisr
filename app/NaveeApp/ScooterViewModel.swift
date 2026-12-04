@@ -47,6 +47,11 @@ final class ScooterViewModel: ObservableObject {
     @Published private(set) var revealedPin: String?
     /// The owner key is locked once a scooter has connected with it; changing it takes a deliberate tap.
     @Published var editingOwnerKey = false
+    /// The saved scooter a tap is reconnecting to, so its row can show progress (nil once connected or cancelled).
+    @Published private(set) var reconnectingSerial: String?
+    /// Shown under that row once the direct reconnect has taken a while.
+    @Published private(set) var reconnectHint: String?
+    private var reconnectFallback: DispatchWorkItem?
     var ownerKeyLocked: Bool { ownerKey != nil && savedScooters.contains { !$0.shared } && !editingOwnerKey }
     /// An invite that was opened (link or QR code), waiting for the person to accept it.
     @Published var pendingShare: ScooterShare?
@@ -229,7 +234,20 @@ final class ScooterViewModel: ObservableObject {
         savedThisConnection = false
         changeMessage = nil
         status = "Waiting for \(s.name)…"
+        reconnectingSerial = s.serial
+        reconnectHint = nil
         ble.connect(savedPeripheralID: id, modelID: s.modelID, expectedSerial: s.serial, key: key)
+        // The direct reconnect waits silently for as long as it takes, and never completes if iOS has given the
+        // scooter a new Bluetooth identifier. After a few seconds, also scan, and connect to it if it turns up
+        // under a different identifier.
+        reconnectFallback?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.reconnectingSerial == s.serial, !self.isReady else { return }
+            self.reconnectHint = String(localized: "Still looking for \(s.name). Make sure it's switched on and nearby, and that the NAVEE app isn't connected to it.")
+            self.ble?.startScan()
+        }
+        reconnectFallback = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: work)
     }
 
     func rename(_ s: SavedScooter, to name: String) {
@@ -238,6 +256,16 @@ final class ScooterViewModel: ObservableObject {
         savedScooters[i].name = trimmed.isEmpty ? ModelCatalog.name(for: s.modelID) : trimmed
         SavedScooterStore.save(savedScooters)
         if currentSaved?.serial == s.serial { connectedName = savedScooters[i].name }
+    }
+
+    /// Stop waiting for a saved scooter the person tapped.
+    func cancelReconnect() {
+        reconnectFallback?.cancel()
+        reconnectingSerial = nil
+        reconnectHint = nil
+        ble?.stopScan()
+        ble?.disconnect()
+        status = "Not connected"
     }
 
     /// Drop the current scooter and connect to another saved one.
@@ -294,6 +322,7 @@ final class ScooterViewModel: ObservableObject {
     // MARK: Shared controls
 
     func disconnect() {
+        reconnectFallback?.cancel(); reconnectingSerial = nil; reconnectHint = nil
         stopScan()
         hidePin()
         lastChangeKey = nil; droppedChangeKey = nil
@@ -475,7 +504,9 @@ final class ScooterViewModel: ObservableObject {
         switch s {
         case .idle: status = "Not connected"; sentValues = [:]
         case .authenticating: status = "Checking owner…"
-        case .ready: status = "Connected to \(modelName)"
+        case .ready:
+            status = "Connected to \(modelName)"
+            reconnectFallback?.cancel(); reconnectingSerial = nil; reconnectHint = nil
         case .failed(let m): status = m
         }
     }
@@ -488,6 +519,13 @@ final class ScooterViewModel: ObservableObject {
             if let i = discoveries.firstIndex(where: { $0.id == d.id }) { discoveries[i] = d }
             else { discoveries.append(d) }
             discoveries.sort { $0.rssi > $1.rssi }
+            // The scooter being reconnected showed up under a new identifier: connect to it there instead.
+            if let serial = reconnectingSerial, !isReady, let s = saved(d), s.serial == serial,
+               d.id.uuidString != s.peripheralID, let key = key(for: s) {
+                reconnectFallback?.cancel()
+                ble?.disconnect()
+                open(d, expectedSerial: s.serial, name: s.name, key: key)
+            }
         case .stateChanged(let s): setState(s)
         case .readings(let r):
             readings = r; rememberConnectedScooter()
