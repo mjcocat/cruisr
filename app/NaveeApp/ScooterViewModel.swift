@@ -44,7 +44,11 @@ final class ScooterViewModel: ObservableObject {
     @Published private(set) var revealedPin: String?
     /// The owner key is locked once a scooter has connected with it; changing it takes a deliberate tap.
     @Published var editingOwnerKey = false
-    var ownerKeyLocked: Bool { ownerKey != nil && !savedScooters.isEmpty && !editingOwnerKey }
+    var ownerKeyLocked: Bool { ownerKey != nil && savedScooters.contains { !$0.shared } && !editingOwnerKey }
+    /// An invite that was opened (link or QR code), waiting for the person to accept it.
+    @Published var pendingShare: ScooterShare?
+    /// Why an opened invite couldn't be used.
+    @Published var shareError: String?
 
     private var scanTimeout: DispatchWorkItem?
     private var pinHide: DispatchWorkItem?
@@ -78,14 +82,60 @@ final class ScooterViewModel: ObservableObject {
 
     func saveKey() { OwnerKeyStore.save(ownerKeyHex.trimmingCharacters(in: .whitespaces).uppercased()) }
 
+    /// Some key to connect with: this phone's owner key, or a scooter someone shared.
+    var hasAnyKey: Bool { ownerKey != nil || savedScooters.contains { $0.shared } }
+
+    /// The key a saved scooter accepts: its shared key if it came from a share, else this phone's owner key.
+    func key(for s: SavedScooter) -> OwnerKey? {
+        s.shared ? SharedKeyStore.load(serial: s.serial) : ownerKey
+    }
+
+    // MARK: Sharing
+
+    /// Only the owner's own scooters can be shared; a shared one can't be passed on.
+    func canShare(_ s: SavedScooter) -> Bool { !s.shared && ownerKey != nil && !isDemo }
+
+    func invite(for s: SavedScooter) -> ScooterShare? {
+        guard canShare(s), let key = ownerKey else { return nil }
+        return ScooterShare(scooter: s, key: key)
+    }
+
+    /// An invite link was opened or pasted.
+    func open(inviteText text: String) {
+        do {
+            let share = try ScooterShare.parse(text)
+            if let mine = savedScooters.first(where: { $0.serial == Session.normalizedSerial(share.serial) }), !mine.shared {
+                shareError = "\(mine.name) is already one of your own scooters."
+                return
+            }
+            pendingShare = share
+        } catch let e as ScooterShare.ParseError {
+            shareError = e.message
+        } catch {
+            shareError = ScooterShare.ParseError.unreadable.message
+        }
+    }
+
+    /// The person accepted the invite: keep its key for that scooter alone.
+    func acceptPendingShare() {
+        guard let share = pendingShare, let key = share.ownerKey else { return }
+        pendingShare = nil
+        let s = share.savedScooter
+        guard SharedKeyStore.save(key, serial: s.serial) else { shareError = "Couldn't store the key on this phone."; return }
+        savedScooters.removeAll { $0.serial == s.serial }
+        savedScooters.append(s)
+        SavedScooterStore.save(savedScooters)
+        status = "Added \(s.name). Scan near it to connect."
+    }
+
     // MARK: Real Bluetooth
 
     @discardableResult
     private func makeBLE() -> ScooterBLE? {
-        guard let key = ownerKey else { status = "Enter a 12-hex owner key first"; return nil }
-        saveKey()
+        guard hasAnyKey else { status = "Enter a 12-hex owner key first"; return nil }
+        if ownerKey != nil { saveKey() }
         if let ble { return ble }
-        let ble = ScooterBLE(key: key)
+        let ble = ScooterBLE(key: ownerKey)
         self.ble = ble
         ble.onEvent = { [weak self] event in DispatchQueue.main.async { self?.handle(event) } }
         return ble
@@ -133,7 +183,9 @@ final class ScooterViewModel: ObservableObject {
     /// for `confirmTarget` to be confirmed, because an unowned scooter adopts the first key it's offered.
     func connect(_ discovery: ScooterBLE.Discovery) {
         switch KeyOfferPolicy.decide(peripheralID: discovery.id.uuidString, address: discovery.address, saved: savedScooters) {
-        case .saved(let s): open(discovery, expectedSerial: s.serial, name: s.name)
+        case .saved(let s):
+            guard let key = key(for: s) else { status = "No key for \(s.name) on this phone."; return }
+            open(discovery, expectedSerial: s.serial, name: s.name, key: key)
         case .needsConfirmation: confirmTarget = discovery
         case .refused(let why): status = why
         }
@@ -142,10 +194,12 @@ final class ScooterViewModel: ObservableObject {
     /// The person confirmed an unsaved scooter.
     func confirmConnect(_ discovery: ScooterBLE.Discovery) {
         confirmTarget = nil
-        open(discovery, expectedSerial: nil, name: discovery.modelName)
+        // A shared key never goes to an unsaved scooter: only this phone's own owner key can.
+        guard let key = ownerKey else { status = "Only your own owner key can be offered to a new scooter."; return }
+        open(discovery, expectedSerial: nil, name: discovery.modelName, key: key)
     }
 
-    private func open(_ d: ScooterBLE.Discovery, expectedSerial: String?, name: String) {
+    private func open(_ d: ScooterBLE.Discovery, expectedSerial: String?, name: String, key: OwnerKey) {
         stopScan()
         connectedName = name
         // A scooter picked up already connected has no advertisement; a saved one still knows its model.
@@ -154,7 +208,7 @@ final class ScooterViewModel: ObservableObject {
         savedThisConnection = false
         changeMessage = nil
         status = "Connecting to \(name)…"
-        ble?.connect(d, modelID: advertisedID, expectedSerial: expectedSerial)
+        ble?.connect(d, modelID: advertisedID, expectedSerial: expectedSerial, key: key)
         editingOwnerKey = false
     }
 
@@ -163,6 +217,7 @@ final class ScooterViewModel: ObservableObject {
         guard let id = UUID(uuidString: s.peripheralID) else {
             status = "Scan to find \(s.name) again"; startScan(); return
         }
+        guard let key = key(for: s) else { status = "No key for \(s.name) on this phone."; return }
         guard let ble = makeBLE() else { return }
         mode = .real
         connectedName = s.name
@@ -171,7 +226,7 @@ final class ScooterViewModel: ObservableObject {
         savedThisConnection = false
         changeMessage = nil
         status = "Waiting for \(s.name)…"
-        ble.connect(savedPeripheralID: id, modelID: s.modelID, expectedSerial: s.serial)
+        ble.connect(savedPeripheralID: id, modelID: s.modelID, expectedSerial: s.serial, key: key)
     }
 
     func rename(_ s: SavedScooter, to name: String) {
@@ -189,6 +244,7 @@ final class ScooterViewModel: ObservableObject {
     }
 
     func forget(_ s: SavedScooter) {
+        if s.shared { SharedKeyStore.delete(serial: s.serial) }
         savedScooters.removeAll { $0.serial == s.serial }
         SavedScooterStore.save(savedScooters)
     }

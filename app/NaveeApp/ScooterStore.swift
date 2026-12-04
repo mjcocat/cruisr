@@ -43,6 +43,41 @@ enum OwnerKeyStore {
     }
 }
 
+/// Keys for scooters someone shared with this phone, one Keychain item per scooter (by serial), apart from this
+/// phone's own owner key. Same protection: this device only, never backed up.
+enum SharedKeyStore {
+    private static let service = "com.mjcocat.naveeios.sharedKey"
+
+    static func load(serial: String) -> OwnerKey? {
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                    kSecAttrService as String: service,
+                                    kSecAttrAccount as String: serial,
+                                    kSecReturnData as String: true,
+                                    kSecMatchLimit as String: kSecMatchLimitOne]
+        var out: CFTypeRef?
+        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess, let data = out as? Data,
+              let hex = String(data: data, encoding: .utf8) else { return nil }
+        return OwnerKey(hex: hex)
+    }
+
+    @discardableResult
+    static func save(_ key: OwnerKey, serial: String) -> Bool {
+        delete(serial: serial)
+        let add: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                  kSecAttrService as String: service,
+                                  kSecAttrAccount as String: serial,
+                                  kSecValueData as String: Data(key.hex.utf8),
+                                  kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
+        return SecItemAdd(add as CFDictionary, nil) == errSecSuccess
+    }
+
+    static func delete(serial: String) {
+        SecItemDelete([kSecClass as String: kSecClassGenericPassword,
+                       kSecAttrService as String: service,
+                       kSecAttrAccount as String: serial] as CFDictionary)
+    }
+}
+
 /// Scooters this phone has connected to, so the key only ever goes to them (or to one the person confirms).
 /// Holds identifiers, addresses and serials: no key.
 enum SavedScooterStore {

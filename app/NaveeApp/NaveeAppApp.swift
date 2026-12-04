@@ -48,6 +48,7 @@ struct RootView: View {
             }
         }
         .rideLockPrompt()
+        .sharedScooterPrompt()
         // Turn-by-turn lives here, above the connect/home switch, so losing Bluetooth mid-ride doesn't end it.
         .fullScreenCover(isPresented: Binding(get: { nav.isNavigating }, set: { if !$0 { nav.end() } })) {
             ActiveNavView()

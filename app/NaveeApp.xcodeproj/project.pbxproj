@@ -30,6 +30,8 @@
 		AA0000000000000000002002 /* ScooterViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001002 /* ScooterViewModel.swift */; };
 		AA0000000000000000002003 /* DemoDriver.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001003 /* DemoDriver.swift */; };
 		AA0000000000000000002004 /* ConnectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001004 /* ConnectView.swift */; };
+		AA0000000000000000005002 /* ShareScooterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000005001 /* ShareScooterView.swift */; };
+		AA0000000000000000005004 /* SettingHelp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000005003 /* SettingHelp.swift */; };
 		AA0000000000000000002005 /* OwnerKeyHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001005 /* OwnerKeyHelpView.swift */; };
 		AA0000000000000000002006 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* HomeView.swift */; };
 		AA0000000000000000002007 /* BatteryGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001007 /* BatteryGauge.swift */; };
@@ -120,6 +122,8 @@
 		AA0000000000000000001002 /* ScooterViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScooterViewModel.swift; sourceTree = "<group>"; };
 		AA0000000000000000001003 /* DemoDriver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoDriver.swift; sourceTree = "<group>"; };
 		AA0000000000000000001004 /* ConnectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectView.swift; sourceTree = "<group>"; };
+		AA0000000000000000005001 /* ShareScooterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareScooterView.swift; sourceTree = "<group>"; };
+		AA0000000000000000005003 /* SettingHelp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingHelp.swift; sourceTree = "<group>"; };
 		AA0000000000000000001005 /* OwnerKeyHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerKeyHelpView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001006 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001007 /* BatteryGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryGauge.swift; sourceTree = "<group>"; };
@@ -233,6 +237,8 @@
 				AA0000000000000000001002 /* ScooterViewModel.swift */,
 				AA0000000000000000001003 /* DemoDriver.swift */,
 				AA0000000000000000001004 /* ConnectView.swift */,
+				AA0000000000000000005001 /* ShareScooterView.swift */,
+				AA0000000000000000005003 /* SettingHelp.swift */,
 				AA0000000000000000001005 /* OwnerKeyHelpView.swift */,
 				AA0000000000000000001006 /* HomeView.swift */,
 				AA0000000000000000001007 /* BatteryGauge.swift */,
@@ -430,6 +436,8 @@
 				AA0000000000000000002002 /* ScooterViewModel.swift in Sources */,
 				AA0000000000000000002003 /* DemoDriver.swift in Sources */,
 				AA0000000000000000002004 /* ConnectView.swift in Sources */,
+				AA0000000000000000005002 /* ShareScooterView.swift in Sources */,
+				AA0000000000000000005004 /* SettingHelp.swift in Sources */,
 				AA0000000000000000002005 /* OwnerKeyHelpView.swift in Sources */,
 				AA0000000000000000002006 /* HomeView.swift in Sources */,
 				AA0000000000000000002007 /* BatteryGauge.swift in Sources */,
