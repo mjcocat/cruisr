@@ -62,7 +62,7 @@ struct ConnectView: View {
                 NavigationLink {
                     OwnerKeyHelpView()
                 } label: {
-                    Label("How do I get my owner key?", systemImage: "questionmark.circle")
+                    Label("Get my owner key", systemImage: "key")
                         .font(.footnote)
                 }
             } header: {

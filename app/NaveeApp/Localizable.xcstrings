@@ -613,6 +613,40 @@
         }
       }
     },
+    "1. Turn on Proxyman's capture.\n2. In the NAVEE app, sign out and back in.\n3. In Proxyman, open the lj.naveetech.com login and copy the userId number.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Schalte die Aufzeichnung in Proxyman ein.\n2. Melde dich in der NAVEE-App ab und wieder an.\n3. Öffne in Proxyman den Login von lj.naveetech.com und kopiere die Zahl bei userId."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Activez la capture dans Proxyman.\n2. Dans l’app NAVEE, déconnectez-vous puis reconnectez-vous.\n3. Dans Proxyman, ouvrez la connexion lj.naveetech.com et copiez le nombre userId."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Activa la captura en Proxyman.\n2. En la app NAVEE, cierra sesión y vuelve a entrar.\n3. En Proxyman, abre el inicio de sesión de lj.naveetech.com y copia el número userId."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Attiva la cattura in Proxyman.\n2. Nell'app NAVEE esci e accedi di nuovo.\n3. In Proxyman apri il login di lj.naveetech.com e copia il numero userId."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Zet de opname in Proxyman aan.\n2. Log in de NAVEE-app uit en weer in.\n3. Open in Proxyman de login van lj.naveetech.com en kopieer het userId-nummer."
+          }
+        }
+      }
+    },
     "12 hours": {
       "localizations": {
         "de": {
@@ -1663,6 +1697,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Al verbonden met deze iPhone (misschien via de NAVEE-app)"
+          }
+        }
+      }
+    },
+    "Already in the NAVEE app · Recommended": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schon in der NAVEE-App · Empfohlen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà dans l’app NAVEE · Recommandé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya en la app NAVEE · Recomendado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Già nell'app NAVEE · Consigliato"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Al in de NAVEE-app · Aanbevolen"
           }
         }
       }
@@ -3435,40 +3503,6 @@
         }
       }
     },
-    "Cruisr asks NAVEE's server for your user ID once and turns it into your key. Your password and the sign-in are used for that one request and never saved.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cruisr fragt NAVEEs Server einmal nach deiner Benutzer-ID und macht daraus deinen Schlüssel. Passwort und Anmeldung werden nur für diese eine Anfrage genutzt und nie gespeichert."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cruisr demande une fois votre identifiant utilisateur au serveur de NAVEE et en fait votre clé. Votre mot de passe et la connexion ne servent qu’à cette requête et ne sont jamais enregistrés."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cruisr pide una vez tu ID de usuario al servidor de NAVEE y lo convierte en tu clave. Tu contraseña y el inicio de sesión solo se usan para esa petición y nunca se guardan."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cruisr chiede una volta il tuo ID utente al server di NAVEE e lo trasforma nella tua chiave. Password e accesso servono solo per quella richiesta e non vengono mai salvati."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cruisr vraagt de server van NAVEE één keer om je gebruikers-ID en maakt daar je sleutel van. Je wachtwoord en de aanmelding worden alleen voor dat ene verzoek gebruikt en nooit bewaard."
-          }
-        }
-      }
-    },
     "Cruisr can't reach it. NAVEE scooters switch themselves off after a while; press the power button, and Cruisr connects as soon as it's on. Also check it's nearby and that the NAVEE app isn't connected to it.": {
       "localizations": {
         "de": {
@@ -4387,74 +4421,6 @@
         }
       }
     },
-    "Easiest — new or unbound scooter": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Am einfachsten – neuer oder nicht verknüpfter Roller"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le plus simple – trottinette neuve ou non associée"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo más fácil: patinete nuevo o sin vincular"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il più semplice: monopattino nuovo o non associato"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Het makkelijkst: nieuwe of niet-gekoppelde step"
-          }
-        }
-      }
-    },
-    "Easiest — scooter already in the NAVEE app": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Am einfachsten – Roller ist schon in der NAVEE-App"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Le plus simple – trottinette déjà dans l’app NAVEE"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lo más fácil: patinete ya en la app NAVEE"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Il più semplice: monopattino già nell'app NAVEE"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Het makkelijkst: step staat al in de NAVEE-app"
-          }
-        }
-      }
-    },
     "Eco": {
       "localizations": {
         "de": {
@@ -5033,6 +4999,40 @@
         }
       }
     },
+    "For a scooter that has never been added to the NAVEE app, or that you've removed from it. It accepts the first key it's offered.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für einen Scooter, der nie zur NAVEE-App hinzugefügt wurde oder den du dort entfernt hast. Er übernimmt den ersten Schlüssel, der ihm angeboten wird."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour une trottinette jamais ajoutée à l’app NAVEE, ou que vous en avez retirée. Elle accepte la première clé proposée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para un patinete que nunca se añadió a la app NAVEE, o que has quitado de ella. Acepta la primera clave que se le ofrece."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Per un monopattino mai aggiunto all'app NAVEE, o che hai rimosso da essa. Accetta la prima chiave che riceve."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voor een step die nooit aan de NAVEE-app is toegevoegd, of die je daaruit hebt verwijderd. Hij accepteert de eerste sleutel die hij krijgt."
+          }
+        }
+      }
+    },
     "Forget": {
       "localizations": {
         "de": {
@@ -5112,7 +5112,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Obtenir ma clé propriétaire"
+            "value": "Obtenir ma clé de propriétaire"
           }
         },
         "es": {
@@ -5509,40 +5509,6 @@
         }
       }
     },
-    "How do I get my owner key?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wie bekomme ich meinen Besitzerschlüssel?"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Comment obtenir ma clé propriétaire ?"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "¿Cómo consigo mi clave de propietario?"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come ottengo la chiave proprietario?"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hoe kom ik aan mijn eigenaarssleutel?"
-          }
-        }
-      }
-    },
     "How fast you have to kick off before the motor engages. 0 lets the throttle work from a standstill; higher needs a push first, which some regions require.": {
       "localizations": {
         "de": {
@@ -5679,40 +5645,6 @@
         }
       }
     },
-    "How to find your user ID on iPhone": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So findest du deine Benutzer-ID auf dem iPhone"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Trouver votre identifiant utilisateur sur iPhone"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cómo encontrar tu ID de usuario en el iPhone"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Come trovare il tuo ID utente su iPhone"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zo vind je je gebruikers-ID op de iPhone"
-          }
-        }
-      }
-    },
     "If the scooter has never been added to the NAVEE app (or you remove it there first), it adopts the first key it's offered. One tap and you're set — nothing to look up. The official app can take it back later if you release it here first.": {
       "localizations": {
         "de": {
@@ -5747,36 +5679,36 @@
         }
       }
     },
-    "If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: use the Proxyman route instead.": {
+    "If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: go back and open “Other ways”.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meldest du dich bei NAVEE mit Apple, Google oder Facebook an, gibt es hier kein Passwort: Nutze stattdessen den Weg über Proxyman."
+            "value": "Wenn du dich bei NAVEE mit Apple, Google oder Facebook anmeldest, gibt es hier kein Passwort: geh zurück und öffne „Andere Wege“."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si vous vous connectez à NAVEE avec Apple, Google ou Facebook, il n’y a pas de mot de passe à utiliser ici : passez plutôt par Proxyman."
+            "value": "Si vous vous connectez à NAVEE avec Apple, Google ou Facebook, il n’y a pas de mot de passe ici : revenez en arrière et ouvrez « Autres méthodes »."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si entras en NAVEE con Apple, Google o Facebook, aquí no hay contraseña que usar: usa el método de Proxyman."
+            "value": "Si entras en NAVEE con Apple, Google o Facebook, aquí no hay contraseña que usar: vuelve atrás y abre «Otras formas»."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se accedi a NAVEE con Apple, Google o Facebook, qui non c'è una password da usare: usa invece il metodo Proxyman."
+            "value": "Se accedi a NAVEE con Apple, Google o Facebook, qui non c'è una password da usare: torna indietro e apri «Altri modi»."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log je bij NAVEE in met Apple, Google of Facebook, dan is er hier geen wachtwoord: gebruik in plaats daarvan de Proxyman-route."
+            "value": "Log je bij NAVEE in met Apple, Google of Facebook, dan is hier geen wachtwoord te gebruiken: ga terug en open ‘Andere manieren’."
           }
         }
       }
@@ -6563,40 +6495,6 @@
         }
       }
     },
-    "Make a new key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuen Schlüssel erstellen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Créer une nouvelle clé"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crear una clave nueva"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Crea una nuova chiave"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nieuwe sleutel maken"
-          }
-        }
-      }
-    },
     "Map view": {
       "localizations": {
         "de": {
@@ -6869,40 +6767,6 @@
         }
       }
     },
-    "NAVEE account user ID (digits)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NAVEE-Benutzer-ID (Ziffern)"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Identifiant utilisateur NAVEE (chiffres)"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ID de usuario de NAVEE (dígitos)"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ID utente NAVEE (cifre)"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "NAVEE-gebruikers-ID (cijfers)"
-          }
-        }
-      }
-    },
     "NAVEE asks for this picture code at every sign-in, in its own app too.": {
       "localizations": {
         "de": {
@@ -7103,6 +6967,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nieuwe code"
+          }
+        }
+      }
+    },
+    "New scooter": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuer Scooter"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nouvelle trottinette"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patinete nuevo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monopattino nuovo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nieuwe step"
           }
         }
       }
@@ -7749,6 +7647,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Open dit in Cruisr om %@ toe te voegen. Het verloopt over 24 uur."
+          }
+        }
+      }
+    },
+    "Other ways": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Wege"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres méthodes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otras formas"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altri modi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere manieren"
           }
         }
       }
@@ -9759,6 +9691,40 @@
         }
       }
     },
+    "Set up as new": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu einrichten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurer comme neuve"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configurar como nuevo"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura come nuovo"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Instellen als nieuw"
+          }
+        }
+      }
+    },
     "Settings": {
       "localizations": {
         "de": {
@@ -10104,31 +10070,31 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bei NAVEE anmelden"
+            "value": "Mit NAVEE anmelden"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Connexion NAVEE"
+            "value": "Se connecter avec NAVEE"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iniciar sesión en NAVEE"
+            "value": "Iniciar sesión con NAVEE"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Accedi a NAVEE"
+            "value": "Accedi con NAVEE"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Inloggen bij NAVEE"
+            "value": "Inloggen met NAVEE"
           }
         }
       }
@@ -10163,6 +10129,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inloggen met je NAVEE-account"
+          }
+        }
+      }
+    },
+    "Signed up with Apple, Google or Facebook? Find your user ID with Proxyman (free on the App Store):": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Apple, Google oder Facebook registriert? Finde deine Benutzer-ID mit Proxyman (kostenlos im App Store):"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inscrit avec Apple, Google ou Facebook ? Trouvez votre identifiant avec Proxyman (gratuit sur l’App Store) :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Te registraste con Apple, Google o Facebook? Encuentra tu ID de usuario con Proxyman (gratis en la App Store):"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrato con Apple, Google o Facebook? Trova il tuo ID utente con Proxyman (gratis sull'App Store):"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aangemeld met Apple, Google of Facebook? Vind je gebruikers-ID met Proxyman (gratis in de App Store):"
           }
         }
       }
@@ -11013,40 +11013,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "De stuurpincode is de vier cijfers die je op het display van de step invoert om hem zonder iPhone te ontgrendelen. Naderingsontgrendeling heeft er een nodig."
-          }
-        }
-      }
-    },
-    "The owner key is six bytes (12 hex digits) your scooter accepts as its owner. It's your NAVEE account's user ID with an 88 marker. You need it once; after that, connecting needs no account or internet.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Besitzerschlüssel sind sechs Bytes (12 Hex-Ziffern), die dein Roller als Besitzer akzeptiert. Es ist die Benutzer-ID deines NAVEE-Kontos mit der Markierung 88. Du brauchst ihn einmal; danach verbindet sich Cruisr ohne Konto und ohne Internet."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La clé propriétaire est une suite de six octets (12 chiffres hexadécimaux) que votre trottinette accepte comme propriétaire. C’est l’identifiant utilisateur de votre compte NAVEE avec le marqueur 88. Il suffit de l’avoir une fois ; ensuite, la connexion ne demande ni compte ni internet."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La clave de propietario son seis bytes (12 dígitos hex) que tu patinete acepta como propietario. Es el ID de usuario de tu cuenta NAVEE con la marca 88. Solo la necesitas una vez; después, conectar no requiere cuenta ni internet."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La chiave proprietario sono sei byte (12 cifre esadecimali) che il tuo monopattino accetta come proprietario. È l'ID utente del tuo account NAVEE con il marcatore 88. Ti serve una volta sola; dopo, la connessione non richiede account né internet."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "De eigenaarssleutel is zes bytes (12 hextekens) die je step als eigenaar accepteert. Het is de gebruikers-ID van je NAVEE-account met een 88-markering. Je hebt hem één keer nodig; daarna verbindt Cruisr zonder account of internet."
           }
         }
       }
@@ -12309,6 +12275,74 @@
         }
       }
     },
+    "User ID": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Benutzer-ID"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Identifiant"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID de usuario"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ID utente"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruikers-ID"
+          }
+        }
+      }
+    },
+    "Uses the same key as the NAVEE app, so both keep working. Your password is used once and never saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzt denselben Schlüssel wie die NAVEE-App, beide funktionieren weiter. Dein Passwort wird einmal verwendet und nie gespeichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Utilise la même clé que l’app NAVEE : les deux continuent de fonctionner. Votre mot de passe sert une fois et n’est jamais enregistré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa la misma clave que la app NAVEE, así que ambas siguen funcionando. Tu contraseña se usa una vez y nunca se guarda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa la stessa chiave dell'app NAVEE, così funzionano entrambe. La password si usa una volta e non viene mai salvata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gebruikt dezelfde sleutel als de NAVEE-app, dus beide blijven werken. Je wachtwoord wordt één keer gebruikt en nooit bewaard."
+          }
+        }
+      }
+    },
     "Usual cruising speed": {
       "localizations": {
         "de": {
@@ -12989,40 +13023,6 @@
         }
       }
     },
-    "Your key is just your account's user ID (a number up to 10 digits). Reconstruct it here and both apps share the same key, so the official app keeps working. See below for how to read that number off your iPhone — no Android needed.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Schlüssel ist einfach die Benutzer-ID deines Kontos (eine bis zu 10-stellige Zahl). Setz ihn hier zusammen, dann nutzen beide Apps denselben Schlüssel und die offizielle App funktioniert weiter. Unten steht, wie du die Zahl auf deinem iPhone ausliest – ganz ohne Android."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Votre clé est simplement l’identifiant utilisateur de votre compte (un nombre de 10 chiffres au plus). Reconstituez-la ici et les deux apps partagent la même clé : l’app officielle continue de fonctionner. Voyez plus bas comment lire ce nombre sur votre iPhone, sans Android."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tu clave es simplemente el ID de usuario de tu cuenta (un número de hasta 10 dígitos). Reconstrúyela aquí y las dos apps compartirán la misma clave, así que la app oficial sigue funcionando. Más abajo verás cómo leer ese número en tu iPhone, sin Android."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "La tua chiave è semplicemente l'ID utente del tuo account (un numero fino a 10 cifre). Ricostruiscila qui e le due app condivideranno la stessa chiave, così l'app ufficiale continua a funzionare. Più sotto trovi come leggere quel numero dal tuo iPhone, senza Android."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Je sleutel is gewoon de gebruikers-ID van je account (een getal van maximaal 10 cijfers). Stel hem hier samen en beide apps delen dezelfde sleutel, dus de officiële app blijft werken. Hieronder lees je hoe je dat getal op je iPhone vindt, zonder Android."
-          }
-        }
-      }
-    },
     "Your password and NAVEE's sign-in have already been discarded. The key stays on this iPhone only.": {
       "localizations": {
         "de": {
@@ -13155,6 +13155,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Je bewaarde steps accepteren alleen de huidige sleutel. Een andere sleutel maakt geen verbinding, tenzij ze ermee zijn gereset of opnieuw toegevoegd."
+          }
+        }
+      }
+    },
+    "Your scooter only answers to its owner. Get your key once and Cruisr remembers it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Scooter hört nur auf seinen Besitzer. Hol dir deinen Schlüssel einmal, Cruisr merkt ihn sich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre trottinette n’obéit qu’à son propriétaire. Obtenez votre clé une fois et Cruisr la retient."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu patinete solo responde a su propietario. Obtén tu clave una vez y Cruisr la recuerda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il tuo monopattino risponde solo al proprietario. Ottieni la chiave una volta e Cruisr la ricorda."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je step luistert alleen naar zijn eigenaar. Haal je sleutel één keer op en Cruisr onthoudt hem."
           }
         }
       }
