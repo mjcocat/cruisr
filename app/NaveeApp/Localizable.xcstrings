@@ -1,6 +1,40 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ battery low": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Akku schwach"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ : batterie faible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: batería baja"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: batteria scarica"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: batterij bijna leeg"
+          }
+        }
+      }
+    },
     "%@ in Cruisr": {
       "localizations": {
         "de": {
@@ -31,6 +65,278 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ in Cruisr"
+          }
+        }
+      }
+    },
+    "%@ is already locked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist schon gesperrt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est déjà verrouillée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ya está bloqueado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è già bloccato."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is al vergrendeld."
+          }
+        }
+      }
+    },
+    "%@ is already unlocked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist schon entsperrt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est déjà déverrouillée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ya está desbloqueado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è già sbloccato."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is al ontgrendeld."
+          }
+        }
+      }
+    },
+    "%@ is at %lld%%": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist bei %2$lld %%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est à %2$lld %%"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está al %2$lld %%"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ è al %2$lld%%"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ staat op %2$lld%%"
+          }
+        }
+      }
+    },
+    "%@ is at %lld%%, about %@ left.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist bei %2$lld %%, noch etwa %3$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est à %2$lld %%, encore environ %3$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está al %2$lld %%, quedan unos %3$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ è al %2$lld%%, mancano circa %3$@."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ staat op %2$lld%%, nog ongeveer %3$@."
+          }
+        }
+      }
+    },
+    "%@ is at %lld%%.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ist bei %2$lld %%."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ est à %2$lld %%."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está al %2$lld %%."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ è al %2$lld%%."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ staat op %2$lld%%."
+          }
+        }
+      }
+    },
+    "%@ is charged": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist geladen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est chargée"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está cargado"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è carico"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is opgeladen"
+          }
+        }
+      }
+    },
+    "%@ is locked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist gesperrt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est verrouillée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está bloqueado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è bloccato."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is vergrendeld."
+          }
+        }
+      }
+    },
+    "%@ is unlocked.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist entsperrt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est déverrouillée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ está desbloqueado."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è sbloccato."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ is ontgrendeld."
           }
         }
       }
@@ -99,6 +405,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "nog %@"
+          }
+        }
+      }
+    },
+    "%@ was at %lld%% when Cruisr last saw it, %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ war bei %2$lld %%, als Cruisr ihn zuletzt gesehen hat, %3$@."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ était à %2$lld %% la dernière fois que Cruisr l’a vue, %3$@."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ estaba al %2$lld %% la última vez que Cruisr lo vio, %3$@."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ era al %2$lld%% l'ultima volta che Cruisr l'ha visto, %3$@."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ stond op %2$lld%% toen Cruisr hem voor het laatst zag, %3$@."
           }
         }
       }
@@ -201,6 +541,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld nodig"
+          }
+        }
+      }
+    },
+    "%lld%%": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld %%"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
           }
         }
       }
@@ -439,6 +813,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Een vergrendelde step schakelt zichzelf uit na zijn 'Aan blijven als vergrendeld'-tijd. Daarmee stopt de verbinding van Cruisr en ook de laadregistratie. Met deze optie zet Cruisr die tijd tijdens het laden op 24 uur en zet daarna je eigen instelling terug."
+          }
+        }
+      }
+    },
+    "A notification when a charge reaches your level, so you can unplug it (handy on scooters without a charge limit), and when the battery runs low. They work while Cruisr is connected, including in the background.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Mitteilung, wenn ein Ladevorgang deinen Stand erreicht, damit du ausstecken kannst (praktisch bei Rollern ohne Ladegrenze), und wenn der Akku schwach wird. Funktioniert, solange Cruisr verbunden ist, auch im Hintergrund."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une notification quand la charge atteint votre niveau, pour débrancher (pratique sur les trottinettes sans limite de charge), et quand la batterie est faible. Fonctionne tant que Cruisr est connecté, même en arrière-plan."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una notificación cuando la carga llega a tu nivel, para que lo desenchufes (útil en patinetes sin límite de carga), y cuando la batería está baja. Funciona mientras Cruisr está conectado, también en segundo plano."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una notifica quando la ricarica raggiunge il tuo livello, così puoi staccare il caricatore (utile sui monopattini senza limite di ricarica), e quando la batteria è scarica. Funziona finché Cruisr è collegato, anche in background."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Een melding als een laadbeurt je niveau bereikt, zodat je de stekker eruit kunt halen (handig bij steps zonder laadlimiet), en als de batterij bijna leeg is. Werkt zolang Cruisr verbonden is, ook op de achtergrond."
           }
         }
       }
@@ -1119,6 +1527,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Koppel hem daarna meteen opnieuw, zodat niemand anders dat kan doen"
+          }
+        }
+      }
+    },
+    "Alerts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweise"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alertes"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avisos"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avvisi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldingen"
           }
         }
       }
@@ -1939,6 +2381,40 @@
         }
       }
     },
+    "Charge alert": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ladehinweis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerte de charge"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de carga"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso di ricarica"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laadmelding"
+          }
+        }
+      }
+    },
     "Charge count": {
       "localizations": {
         "de": {
@@ -2721,6 +3197,40 @@
         }
       }
     },
+    "Couldn't reach %@. Is it switched on and nearby?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nicht erreichbar. Ist er eingeschaltet und in der Nähe?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de joindre %@. Est-elle allumée et à proximité ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo conectar con %@. ¿Está encendido y cerca?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile raggiungere %@. È acceso e vicino?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan %@ niet bereiken. Staat hij aan en in de buurt?"
+          }
+        }
+      }
+    },
     "Credits": {
       "localizations": {
         "de": {
@@ -2819,6 +3329,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cruisr"
+          }
+        }
+      }
+    },
+    "Cruisr hasn't read your scooter's battery yet. Open Cruisr and connect first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr hat den Akku deines Rollers noch nicht gelesen. Öffne Cruisr und verbinde dich zuerst."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr n’a pas encore lu la batterie de votre trottinette. Ouvrez Cruisr et connectez-vous d’abord."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr aún no ha leído la batería de tu patinete. Abre Cruisr y conéctate primero."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr non ha ancora letto la batteria del monopattino. Apri Cruisr e collegati prima."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr heeft de batterij van je step nog niet gelezen. Open Cruisr en maak eerst verbinding."
           }
         }
       }
@@ -3397,6 +3941,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gereed"
+          }
+        }
+      }
+    },
+    "Down to %lld%%. Time to head home or find a charger.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur noch %lld %%. Zeit, nach Hause zu fahren oder ein Ladegerät zu suchen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus que %lld %%. Il est temps de rentrer ou de trouver un chargeur."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda un %lld %%. Hora de volver a casa o buscar un cargador."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo %lld%%. È ora di tornare a casa o trovare un caricatore."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog %lld%%. Tijd om naar huis te gaan of een lader te zoeken."
           }
         }
       }
@@ -4247,6 +4825,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vergeet"
+          }
+        }
+      }
+    },
+    "Full": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Voll"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pleine"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llena"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piena"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vol"
           }
         }
       }
@@ -5407,6 +6019,40 @@
         }
       }
     },
+    "Low battery alert": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinweis bei schwachem Akku"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alerte batterie faible"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aviso de batería baja"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avviso batteria scarica"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melding bij lage batterij"
+          }
+        }
+      }
+    },
     "Maintenance": {
       "localizations": {
         "de": {
@@ -6559,6 +7205,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Alleen als de step verbonden is en stilstaat."
+          }
+        }
+      }
+    },
+    "Open Cruisr and connect to your scooter first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne Cruisr und verbinde dich zuerst mit deinem Roller."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez Cruisr et connectez d’abord votre trottinette."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abre Cruisr y conecta antes tu patinete."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apri Cruisr e collegati prima al monopattino."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Cruisr en maak eerst verbinding met je step."
           }
         }
       }
@@ -9759,6 +10439,40 @@
         }
       }
     },
+    "The scooter didn't confirm. Try again in Cruisr.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Roller hat nicht bestätigt. Versuch es in Cruisr erneut."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La trottinette n’a pas confirmé. Réessayez dans Cruisr."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El patinete no lo confirmó. Inténtalo de nuevo en Cruisr."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il monopattino non ha confermato. Riprova in Cruisr."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De step bevestigde het niet. Probeer het opnieuw in Cruisr."
+          }
+        }
+      }
+    },
     "The scooter will become unowned and Cruisr will forget it. Bind it again in the NAVEE app or in Cruisr before leaving it unattended.": {
       "localizations": {
         "de": {
@@ -10779,6 +11493,40 @@
         }
       }
     },
+    "Unplug it now to stop at %lld%%.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt ausstecken, um bei %lld %% aufzuhören."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Débranchez maintenant pour vous arrêter à %lld %%."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desenchúfalo ahora para quedarte en el %lld %%."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stacca ora il caricatore per fermarti al %lld%%."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haal nu de stekker eruit om op %lld%% te stoppen."
+          }
+        }
+      }
+    },
     "Use this ID": {
       "localizations": {
         "de": {
@@ -11319,6 +12067,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schrijf hem op een veilige plek op. Je hebt hem nodig aan het stuur als je iPhone niet bij je is."
+          }
+        }
+      }
+    },
+    "You can unplug it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst ihn ausstecken."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pouvez la débrancher."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ya puedes desenchufarlo."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Puoi staccare il caricatore."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je kunt de stekker eruit halen."
           }
         }
       }

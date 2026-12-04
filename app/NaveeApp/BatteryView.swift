@@ -32,6 +32,23 @@ struct BatteryView: View {
                 }
             }
 
+            Section {
+                Picker("Charge alert", selection: $charges.chargeAlertLevel) {
+                    Text("Off").tag(Int?.none)
+                    ForEach(BatteryAlertTracker.chargeChoices, id: \.self) { l in
+                        Text(l >= 100 ? String(localized: "Full") : "\(l)%").tag(Int?.some(l))
+                    }
+                }
+                Picker("Low battery alert", selection: $charges.lowAlertLevel) {
+                    Text("Off").tag(Int?.none)
+                    ForEach(BatteryAlertTracker.lowChoices, id: \.self) { l in Text("\(l)%").tag(Int?.some(l)) }
+                }
+            } header: {
+                Text("Alerts")
+            } footer: {
+                Text("A notification when a charge reaches your level, so you can unplug it (handy on scooters without a charge limit), and when the battery runs low. They work while Cruisr is connected, including in the background.")
+            }
+
             if vm.canScheduleCharging { ScheduledChargingSection() }
 
             let points = capacityPoints

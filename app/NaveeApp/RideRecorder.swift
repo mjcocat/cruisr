@@ -66,6 +66,9 @@ final class RideStore: ObservableObject {
     private let encoder: JSONEncoder = { let e = JSONEncoder(); return e }()
     private let decoder = JSONDecoder()
 
+    /// The one instance, for the screens and for Siri / Shortcuts.
+    static let shared = RideRecorder()
+
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         dir = docs.appendingPathComponent("Rides", isDirectory: true)
