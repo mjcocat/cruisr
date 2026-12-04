@@ -114,7 +114,9 @@ from toggles. What's in the app today:
 
 Controls and demo behaviour are covered by the package's unit tests. `ParityTests` also replays Volt's own parity cases (frames, the owner check's
 challenge replies, parsing, the stream decoder, advertised model IDs, and the per-model control rules and
-value domains for the UT5 MAX and ST3 Pro), so NaveeKit talks to the scooter exactly as Volt's Java does. See
+value domains for every model in ModelCatalog), so NaveeKit talks to the scooter exactly as Volt's Java does.
+The UT5 MAX and ST3 Pro have hand-checked rules in `Settings.swift`; every other model's rules are generated
+from Volt's export into `VoltModelRules.swift` by `tools/parity/gen-volt-rules.py`. See
 `NaveeKit/Tests/NaveeCoreTests/Parity/NOTICE.txt`.
 
 ## iCloud sync (CloudKit)

@@ -31,8 +31,11 @@ right from your Lock Screen.
 
 ## Description (4000)
 
-Cruisr is a fast, private companion app for NAVEE electric scooters (ST3 Pro and UT5 Max). It talks to your
-scooter directly over Bluetooth: no account, no cloud, no tracking.
+Cruisr is a fast, private companion app for NAVEE electric scooters. It talks to your scooter directly over
+Bluetooth: no account, no cloud, no tracking.
+
+Works with NAVEE models from the V25 and EasyRide series to the GT, XT, NT, ST and UT lines. Tested on the ST3
+Pro and UT5 Max; on other models, settings not yet confirmed are clearly marked.
 
 AT A GLANCE
 • Battery, range, speed and drive mode

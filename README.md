@@ -7,8 +7,11 @@ on a map coloured by speed. No account, no cloud: Cruisr talks to your scooter d
 > **Public beta:** Cruisr 1.1 is in TestFlight. The public invite link will be posted here as soon as Apple
 > finishes its beta review. Until then you can build it yourself (see [Install](#install)).
 
-Supported scooters: **NAVEE ST3 Pro** and **NAVEE UT5 Max**. Other NAVEE models connect with read-only
-readings and lock/unlock.
+Supported scooters: **every NAVEE model Cruisr recognises**, from the V25 and EasyRide series to the GT, XT, NT,
+ST and UT lines. **Tested on the NAVEE ST3 Pro and UT5 Max.** Other models get the settings NAVEE's own app
+offers for them, following the open-source [Volt](https://github.com/JJRicks/volt) app; a setting nobody has
+confirmed on your model yet is marked with a flask in the app. Have a model we haven't tested? The TestFlight
+build's **Help test this model** check sends us what we need to confirm it.
 
 ## Screenshots
 
