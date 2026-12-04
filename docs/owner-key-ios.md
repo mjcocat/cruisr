@@ -9,25 +9,19 @@ just "read it off" over Bluetooth. Here's how to get it on an iPhone, easiest fi
 
 ## Which route is for you?
 
-```
-Is the scooter already set up in the official NAVEE app?
-│
-├─ No (brand new, or you'll remove it from NAVEE first)
-│     └─► MAKE A NEW KEY. One tap, no account, nothing to look up.
-│         (Owner key > "Make a new key". The official app can reclaim it
-│          later if you release the scooter in our app first.)
-│
-└─ Yes, and you want BOTH apps to keep working
-      └─► USE YOUR ACCOUNT USER ID. Capture the number once (below),
-          type it in, and both apps share the same key.
-```
+In the app, **Get my owner key** offers two options:
 
-For two brand-new scooters you're committing to this app, **Make a new key** is the whole story —
-skip the rest. Everything below is only if you want to keep using the official NAVEE app too.
+- **Option 1 · Recommended — scooter already in the NAVEE app:** **Sign in with NAVEE**. Cruisr sends your
+  email, password and the picture code to NAVEE's login (`lj.naveetech.com/tundra-api/login`) once, reads the
+  `userId` from the reply and turns it into the key. Nothing but the key is kept. If you signed up with
+  Apple, Google or Facebook, use **Can't sign in?** (the Proxyman capture in Route 2 below).
+- **Option 2 — new or removed scooter:** **Set up as new** (Route 1 below).
+
+The rest of this page documents each route in detail, including ones the app no longer shows.
 
 ## Route 1 — Make a new key (recommended for new scooters)
 
-In the app: **Owner key → "Make a new key"**. We generate a random `88`-marked key, and the next
+In the app: **Get my owner key → "Set up as new"**. We generate a random `88`-marked key, and the next
 unowned scooter you connect to adopts it as its owner, exactly like the NAVEE app binding it to an
 account. No account, no capture, no computer.
 
