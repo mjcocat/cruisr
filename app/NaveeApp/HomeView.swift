@@ -8,6 +8,7 @@ struct HomeView: View {
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var rideStore: RideStore
     @EnvironmentObject var charges: ChargeRecorder
+    @EnvironmentObject var maintenance: MaintenanceStore
     @State private var sharing: SavedScooter?
 
     private var locked: Bool { vm.readings.locked ?? false }
@@ -66,7 +67,7 @@ struct HomeView: View {
 
             Section("Now") {
                 ForEach(ReadingsDisplay.headline(vm.readings, advertisedID: vm.advertisedID, metric: vm.useMetric), id: \.label) { row in
-                    LabeledContent(row.label, value: row.value)
+                    LabeledContent(row.label.localized, value: row.value)
                 }
             }
 
@@ -95,6 +96,18 @@ struct HomeView: View {
                     }
                 }
                 NavigationLink { SettingsControlView() } label: { Label("Settings & controls", systemImage: "slider.horizontal.3") }
+                if !vm.isDemo {
+                    NavigationLink { MaintenanceView() } label: {
+                        HStack {
+                            Label("Maintenance", systemImage: "wrench.and.screwdriver")
+                            Spacer()
+                            let due = vm.readings.serial.map { maintenance.dueCount(for: Session.normalizedSerial($0), odometerKm: vm.readings.odometerKm) } ?? 0
+                            if due > 0 {
+                                Text("\(due) due").font(.footnote).foregroundStyle(Theme.orange)
+                            }
+                        }
+                    }
+                }
                 NavigationLink { DetailView() } label: { Label("All readings", systemImage: "list.bullet") }
             }
 

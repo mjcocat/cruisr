@@ -320,6 +320,31 @@ public final class Session {
         return nil
     }
 
+    // MARK: Scheduled charging start
+    //
+    // Sets the scooter's clock to the phone's, then the start time, in local seconds. Only where the model offers
+    // scheduled charging (the `timed_charging` control), through that control's gate, confirmed by reading the
+    // start back. Turning the schedule on or off is the ordinary `timed_charging` change.
+
+    /// Set when a scheduled charge starts. Result via `didFinish` as `.confirmed(key: "charge_start", …)`.
+    @discardableResult
+    public func setChargeStart(unixSeconds: Int64, tzOffsetSeconds: Int, nowUnixSeconds: Int64) -> ChangeRefusal? {
+        guard let schedule = SettingsCatalog.setting("timed_charging"), let rule = schedule.rules[modelID] else { return .notOffered }
+        guard pending == nil else { return .busy }
+        if let why = gateRefusal(rule.gate) { return why }
+        guard unixSeconds > nowUnixSeconds, unixSeconds - nowUnixSeconds <= 48 * 3600 else { return .outOfRange }
+        guard let clockFrame = try? NaveeProtocol.localTime(selector: NaveeProtocol.clockSelector, unixSeconds: nowUnixSeconds,
+                                                            tzOffsetSeconds: tzOffsetSeconds),
+              let startFrame = try? NaveeProtocol.localTime(selector: NaveeProtocol.chargeStartSelector, unixSeconds: unixSeconds,
+                                                            tzOffsetSeconds: tzOffsetSeconds) else { return .outOfRange }
+        pending = Pending(key: "charge_start", value: Int(unixSeconds) + tzOffsetSeconds, readback: "chargeStartLocal",
+                          cmd: startFrame[3], deadline: clock() + Session.confirmTimeoutMs, acked: false)
+        transport.send(clockFrame)
+        transport.send(startFrame)
+        if let f = try? NaveeProtocol.read(Command.readVehicle) { transport.send(f) }
+        return nil
+    }
+
     // MARK: Release / unbind
     //
     // Clears the scooter's stored owner so another app (or a new key) can claim it — the only way to hand a

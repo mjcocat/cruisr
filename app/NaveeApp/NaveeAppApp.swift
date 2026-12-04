@@ -9,6 +9,7 @@ struct NaveeAppApp: App {
     @StateObject private var charges = ChargeRecorder()
     @StateObject private var live = LiveActivityController()
     @StateObject private var watch = WatchBridge()
+    @StateObject private var maintenance = MaintenanceStore()
     @Environment(\.scenePhase) private var scenePhase
     var body: some Scene {
         WindowGroup {
@@ -22,8 +23,9 @@ struct NaveeAppApp: App {
                 .environmentObject(recorder.store)
                 .environmentObject(charges)
                 .environmentObject(live)
+                .environmentObject(maintenance)
                 .onAppear {
-                    nav.attach(vm); recorder.attach(vm); charges.attach(vm)
+                    nav.attach(vm); recorder.attach(vm); charges.attach(vm); maintenance.attach(vm)
                     live.attach(vm: vm, recorder: recorder, nav: nav, charges: charges)
                     watch.attach(vm: vm, recorder: recorder, nav: nav, charges: charges)
                 }

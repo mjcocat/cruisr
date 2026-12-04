@@ -45,6 +45,11 @@ final class DemoDriver: SessionDelegate {
     func apply(_ setting: ScooterSetting, value: Int) -> ChangeRefusal? { defer { loop.pump() }; return session.change(setting, to: value) }
     func setPin(_ digits: [Int]) -> ChangeRefusal? { defer { loop.pump() }; return session.setPin(digits) }
     func clearPin() -> ChangeRefusal? { defer { loop.pump() }; return session.clearPin() }
+    func setChargeStart(unixSeconds: Int64, tzOffsetSeconds: Int) -> ChangeRefusal? {
+        defer { loop.pump() }
+        return session.setChargeStart(unixSeconds: unixSeconds, tzOffsetSeconds: tzOffsetSeconds,
+                                      nowUnixSeconds: Int64(Date().timeIntervalSince1970))
+    }
     func revealPin() { session.revealPin(); loop.pump() }
     func release() -> ChangeRefusal? { defer { loop.pump() }; return session.release() }
 

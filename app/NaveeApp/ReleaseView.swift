@@ -18,9 +18,7 @@ struct ReleaseView: View {
     var body: some View {
         List {
             Section {
-                Text("Releasing tells the scooter to forget its owner. After that, the next app or key offered "
-                     + "to it — including the official NAVEE app, or anyone nearby — can claim it, until you "
-                     + "bind it again.")
+                Text("Releasing tells the scooter to forget its owner. After that, the next app or key offered to it — including the official NAVEE app, or anyone nearby — can claim it, until you bind it again.")
                     .font(.callout)
             }
 
@@ -67,8 +65,7 @@ struct ReleaseView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("The scooter will become unowned and Cruisr will forget it. Bind it again in the NAVEE app or "
-                 + "in Cruisr before leaving it unattended.")
+            Text("The scooter will become unowned and Cruisr will forget it. Bind it again in the NAVEE app or in Cruisr before leaving it unattended.")
         }
     }
 }

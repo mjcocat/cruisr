@@ -158,6 +158,23 @@ public enum NaveeProtocol {
         encode(cmd: pinOpcode, data: [0, 0, 0, 0, 0, 0], lengthPresent: true, flag: 0)
     }
 
+    // MARK: Scooter clock and charge start (0x6F sub 6 / sub 3)
+    //
+    // Both carry local time as four big-endian bytes of seconds (Volt's WireCommands.localTime). Built only here:
+    // the generic writer's 1–4 byte payload rule keeps them off that path. The official app sets the clock after
+    // the owner check; the scooter's clock can't be read back, so a charge start is always sent right after it.
+    static let clockSelector: UInt8 = 6
+    static let chargeStartSelector: UInt8 = 3
+
+    public static func localTime(selector: UInt8, unixSeconds: Int64, tzOffsetSeconds: Int) throws -> [UInt8] {
+        try require(selector == clockSelector || selector == chargeStartSelector, "Not a local-time selector")
+        try require(abs(tzOffsetSeconds) <= 18 * 3600, "Timezone offset is invalid")
+        let local = unixSeconds + Int64(tzOffsetSeconds)
+        try require(unixSeconds > 0 && local > 0 && local <= 0xffff_ffff, "Timestamp must fit the scooter's four-byte clock")
+        return encode(cmd: 0x6f, data: [selector, UInt8(local >> 24 & 0xff), UInt8(local >> 16 & 0xff),
+                                       UInt8(local >> 8 & 0xff), UInt8(local & 0xff)], lengthPresent: true, flag: 0)
+    }
+
     // MARK: Release / unbind (0x50)
     //
     // Also deliberately OFF settingCommands and refused by the generic writer. The official app sends this

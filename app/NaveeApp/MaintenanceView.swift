@@ -1,0 +1,255 @@
+import SwiftUI
+import Combine
+import UserNotifications
+import NaveeCore
+
+/// Maintenance reminders per scooter: after a distance on its odometer, after a time, or whichever comes first.
+/// Time reminders are scheduled as local notifications; distance reminders notify when Cruisr sees the odometer
+/// pass the mark (it can only see that while connected).
+final class MaintenanceStore: ObservableObject {
+    @Published private(set) var reminders: [MaintenanceReminder] = []
+    private static let defaultsKey = "maintenance.v1"
+    private weak var vm: ScooterViewModel?
+    private var cancellables = Set<AnyCancellable>()
+
+    init() {
+        if let data = UserDefaults.standard.data(forKey: Self.defaultsKey),
+           let list = try? JSONDecoder().decode([MaintenanceReminder].self, from: data) { reminders = list }
+    }
+
+    func attach(_ vm: ScooterViewModel) {
+        guard self.vm == nil else { return }
+        self.vm = vm
+        vm.$readings.receive(on: RunLoop.main).sink { [weak self] r in self?.update(r) }.store(in: &cancellables)
+    }
+
+    func reminders(for serial: String) -> [MaintenanceReminder] { reminders.filter { $0.serial == serial } }
+
+    func dueCount(for serial: String, odometerKm: Double?) -> Int {
+        reminders(for: serial).filter { $0.status(odometerKm: odometerKm, now: Date()).isDue }.count
+    }
+
+    func add(_ r: MaintenanceReminder) {
+        guard r.isValid else { return }
+        reminders.append(r)
+        save()
+        schedule(r)
+        requestPermission()
+    }
+
+    func markDone(_ id: UUID, odometerKm: Double?) {
+        guard let i = reminders.firstIndex(where: { $0.id == id }) else { return }
+        reminders[i].markDone(odometerKm: odometerKm, now: Date())
+        save()
+        schedule(reminders[i])
+    }
+
+    func delete(_ id: UUID) {
+        reminders.removeAll { $0.id == id }
+        save()
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [noticeID(id)])
+    }
+
+    /// New odometer readings: start counting distance for new reminders, and announce one that just came due.
+    private func update(_ r: Readings) {
+        guard let vm, !vm.isDemo, let serial = r.serial.map(Session.normalizedSerial), let odo = r.odometerKm else { return }
+        var changed = false
+        for i in reminders.indices where reminders[i].serial == serial {
+            if reminders[i].adopt(odometerKm: odo) { changed = true }
+            let s = reminders[i].status(odometerKm: odo, now: Date())
+            if let left = s.kmLeft, left <= 0, !reminders[i].notifiedDistance {
+                reminders[i].notifiedDistance = true
+                changed = true
+                notifyNow(reminders[i], scooter: vm.displayName)
+            }
+        }
+        if changed { save() }
+    }
+
+    private func save() {
+        if let data = try? JSONEncoder().encode(reminders) { UserDefaults.standard.set(data, forKey: Self.defaultsKey) }
+    }
+
+    private func noticeID(_ id: UUID) -> String { "maintenance.\(id.uuidString)" }
+
+    /// The time-based notice for this round, if it counts time.
+    private func schedule(_ r: MaintenanceReminder) {
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: [noticeID(r.id)])
+        guard let due = r.status(odometerKm: nil, now: Date()).dueDate, due > Date() else { return }
+        let c = UNMutableNotificationContent()
+        c.title = String(localized: "Maintenance due")
+        c.body = r.title
+        c.sound = .default
+        var comps = Calendar.current.dateComponents([.year, .month, .day], from: due)
+        comps.hour = 9
+        center.add(UNNotificationRequest(identifier: noticeID(r.id), content: c,
+                                         trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+    }
+
+    private func notifyNow(_ r: MaintenanceReminder, scooter: String) {
+        let c = UNMutableNotificationContent()
+        c.title = String(localized: "Maintenance due: \(scooter)")
+        c.body = r.title
+        c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: noticeID(r.id) + ".km", content: c, trigger: nil))
+    }
+
+    private func requestPermission() {
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            guard s.authorizationStatus == .notDetermined else { return }
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
+    }
+}
+
+struct MaintenanceView: View {
+    @EnvironmentObject var vm: ScooterViewModel
+    @EnvironmentObject var store: MaintenanceStore
+    @State private var adding = false
+
+    private var serial: String? { vm.readings.serial.map(Session.normalizedSerial) }
+    private var odo: Double? { vm.readings.odometerKm }
+
+    var body: some View {
+        List {
+            if let serial {
+                let list = store.reminders(for: serial)
+                    .sorted { a, b in
+                        let sa = a.status(odometerKm: odo, now: Date()), sb = b.status(odometerKm: odo, now: Date())
+                        return sa.isDue && !sb.isDue
+                    }
+                Section {
+                    if list.isEmpty {
+                        Text("No reminders yet. Add checks like tire pressure or brakes, by distance, by time, or whichever comes first.")
+                            .font(.footnote).foregroundStyle(Theme.muted)
+                    }
+                    ForEach(list) { r in
+                        ReminderRow(reminder: r, odometerKm: odo, metric: vm.useMetric)
+                            .swipeActions(edge: .leading) {
+                                Button { store.markDone(r.id, odometerKm: odo) } label: { Label("Done", systemImage: "checkmark") }
+                                    .tint(Theme.ok)
+                            }
+                            .swipeActions {
+                                Button(role: .destructive) { store.delete(r.id) } label: { Label("Delete", systemImage: "trash") }
+                            }
+                    }
+                } footer: {
+                    if !list.isEmpty {
+                        Text("Swipe right when you've done a check to start the next round. Distance counts on the scooter's odometer while Cruisr is connected; time reminders arrive even when it isn't.")
+                    }
+                }
+                Section {
+                    Button { adding = true } label: { Label("Add reminder", systemImage: "plus.circle") }
+                }
+                if let o = odo {
+                    Section { LabeledContent("Odometer", value: Units.distance(o, metric: vm.useMetric, decimals: 0) ?? "—") }
+                }
+            } else {
+                Text("Waiting for the scooter's serial…").foregroundStyle(Theme.muted)
+            }
+        }
+        .navigationTitle("Maintenance")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $adding) {
+            if let serial { AddReminderView(serial: serial, odometerKm: odo, metric: vm.useMetric) }
+        }
+    }
+}
+
+private struct ReminderRow: View {
+    let reminder: MaintenanceReminder
+    let odometerKm: Double?
+    let metric: Bool
+
+    var body: some View {
+        let s = reminder.status(odometerKm: odometerKm, now: Date())
+        HStack(spacing: 12) {
+            Circle().fill(s.isDue ? Theme.orange : Theme.outline).frame(width: 10, height: 10)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(reminder.title).font(.body)
+                Text(detail(s)).font(.caption).foregroundStyle(s.isDue ? Theme.orange : Theme.muted)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func detail(_ s: MaintenanceReminder.Status) -> String {
+        var parts: [String] = []
+        if let left = s.kmLeft {
+            let d = Units.distance(abs(left), metric: metric, decimals: 0) ?? ""
+            parts.append(left <= 0 ? String(localized: "Due · \(d) over") : String(localized: "\(d) left"))
+        } else if reminder.everyKm != nil {
+            parts.append(String(localized: "Distance starts at the next connection"))
+        }
+        if let due = s.dueDate {
+            parts.append(Date() >= due ? String(localized: "Due since \(due.formatted(date: .abbreviated, time: .omitted))")
+                                       : String(localized: "By \(due.formatted(date: .abbreviated, time: .omitted))"))
+        }
+        return parts.joined(separator: " · ")
+    }
+}
+
+private struct AddReminderView: View {
+    @EnvironmentObject var store: MaintenanceStore
+    @Environment(\.dismiss) private var dismiss
+    let serial: String
+    let odometerKm: Double?
+    let metric: Bool
+
+    @State private var title = ""
+    @State private var byDistance = true
+    @State private var distance = 300.0
+    @State private var byTime = false
+    @State private var days = 30
+
+    private var everyKm: Double? { byDistance ? (metric ? distance : distance / Units.milesPerKm) : nil }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section("Suggestions") {
+                    ForEach(MaintenanceReminder.suggestions, id: \.title) { s in
+                        Button(LocalizedStringKey(s.title)) {
+                            title = String(localized: String.LocalizationValue(s.title))
+                            byDistance = s.everyKm != nil
+                            if let km = s.everyKm { distance = (metric ? km : km * Units.milesPerKm).rounded() }
+                            byTime = s.everyDays != nil
+                            if let d = s.everyDays { days = d }
+                        }
+                    }
+                }
+                Section {
+                    TextField("What to check", text: $title)
+                    Toggle("After a distance", isOn: $byDistance)
+                    if byDistance {
+                        Stepper(value: $distance, in: 10...10000, step: 10) {
+                            LabeledContent("Every", value: "\(Int(distance)) \(Units.distanceUnit(metric))")
+                        }
+                    }
+                    Toggle("After a time", isOn: $byTime)
+                    if byTime {
+                        Stepper(value: $days, in: 1...365) {
+                            LabeledContent("Every", value: String(localized: "\(days) days"))
+                        }
+                    }
+                } footer: {
+                    Text("With both on, it's due at whichever comes first. The suggestions are starting points, not manufacturer intervals: check your scooter's manual.")
+                }
+            }
+            .navigationTitle("Add reminder")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Add") {
+                        store.add(MaintenanceReminder(serial: serial, title: title, everyKm: everyKm,
+                                                      everyDays: byTime ? days : nil, sinceKm: odometerKm, sinceDate: Date()))
+                        dismiss()
+                    }
+                    .disabled(title.trimmingCharacters(in: .whitespaces).isEmpty || (!byDistance && !byTime))
+                }
+            }
+        }
+    }
+}

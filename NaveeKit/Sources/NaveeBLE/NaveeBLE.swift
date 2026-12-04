@@ -285,6 +285,17 @@ extension ScooterBLE {
         }
     }
 
+    /// Set the scheduled charge start (clock first, then the start) through the gate.
+    public func setChargeStart(unixSeconds: Int64, tzOffsetSeconds: Int) {
+        queue.async {
+            guard let s = self.session else { self.onEvent?(.changeRefused(.notReady)); return }
+            let now = Int64(Date().timeIntervalSince1970)
+            if let why = s.setChargeStart(unixSeconds: unixSeconds, tzOffsetSeconds: tzOffsetSeconds, nowUnixSeconds: now) {
+                self.onEvent?(.changeRefused(why))
+            }
+        }
+    }
+
     /// Turn the handlebar PIN off through the gate.
     public func clearPin() {
         queue.async {

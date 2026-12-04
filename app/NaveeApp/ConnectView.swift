@@ -107,8 +107,7 @@ struct ConnectView: View {
                 } header: {
                     Text("Your scooters")
                 } footer: {
-                    Text("Reconnects without scanning, and keeps trying until the scooter is in range. "
-                         + "A saved scooter must show the same serial after connecting, or nothing is sent.")
+                    Text("Reconnects without scanning, and keeps trying until the scooter is in range. A saved scooter must show the same serial after connecting, or nothing is sent.")
                 }
             }
 
@@ -210,8 +209,7 @@ struct ConnectView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Your saved scooters only accept the current key. A different key won't connect to them unless "
-                 + "they were reset or re-added with it.")
+            Text("Your saved scooters only accept the current key. A different key won't connect to them unless they were reset or re-added with it.")
         }
         .confirmationDialog(
             "Offer your owner key to this scooter?",
@@ -222,8 +220,7 @@ struct ConnectView: View {
             Button("Connect to \(d.modelName)") { vm.confirmConnect(d) }
             Button("Cancel", role: .cancel) { vm.confirmTarget = nil }
         } message: { d in
-            Text("\(d.modelName) isn't one of your saved scooters. If it has no owner yet (new, or released), it "
-                 + "will take this key as its owner. Only continue if it's yours and it's the one in front of you.")
+            Text("\(d.modelName) isn't one of your saved scooters. If it has no owner yet (new, or released), it will take this key as its owner. Only continue if it's yours and it's the one in front of you.")
         }
     }
 }

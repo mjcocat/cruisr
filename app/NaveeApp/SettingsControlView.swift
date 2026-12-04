@@ -13,24 +13,24 @@ struct SettingsControlView: View {
         List {
             if openNotes.contains("flask") {
                 Section {
-                    Label(SettingHelp.flask, systemImage: "flask")
+                    Label(SettingHelp.flask.localized, systemImage: "flask")
                         .font(.footnote).foregroundStyle(.secondary)
                 }
             }
             ForEach(vm.settingsGroups, id: \.0) { group, settings in
                 Section {
                     if openNotes.contains(group.rawValue), let note = SettingHelp.note(for: group) {
-                        Text(note).font(.footnote).foregroundStyle(.secondary)
+                        Text(note.localized).font(.footnote).foregroundStyle(.secondary)
                     }
                     ForEach(settings, id: \.key) { setting in
                         SettingRow(setting: setting)
                     }
                 } header: {
                     HStack {
-                        Text(group.rawValue)
+                        Text(group.rawValue.localized)
                         Spacer()
                         if SettingHelp.note(for: group) != nil {
-                            InfoToggle(isOn: noteBinding(group.rawValue), label: "About \(group.rawValue) settings")
+                            InfoToggle(isOn: noteBinding(group.rawValue), label: "About \(group.rawValue.localized) settings")
                         }
                     }
                 }
@@ -67,7 +67,7 @@ struct SettingsControlView: View {
 /// An "i" button that opens and closes a note. Borderless, so inside a row it doesn't trigger the row's control.
 struct InfoToggle: View {
     @Binding var isOn: Bool
-    let label: String
+    let label: LocalizedStringKey
     var body: some View {
         Button { isOn.toggle() } label: {
             Image(systemName: isOn ? "info.circle.fill" : "info.circle")
@@ -90,7 +90,7 @@ private struct SettingRow: View {
         VStack(alignment: .leading, spacing: 4) {
             control
             if showHelp, let help = SettingHelp.text(for: setting.key) {
-                Text(help).font(.caption).foregroundStyle(.secondary)
+                Text(help.localized).font(.caption).foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if vm.lastChangeKey == setting.key, let m = vm.changeMessage {
@@ -112,7 +112,7 @@ private struct SettingRow: View {
                 get: { current ?? options.first?.value ?? 0 },
                 set: { vm.apply(setting, value: $0) }
             )) {
-                ForEach(options, id: \.value) { Text($0.label).tag($0.value) }
+                ForEach(options, id: \.value) { Text($0.label.localized).tag($0.value) }
             } label: { label }
 
         case .speedCap(let lo, let hi):
@@ -154,9 +154,9 @@ private struct SettingRow: View {
 
     private var label: some View {
         HStack(spacing: 6) {
-            Text(setting.label)
+            Text(setting.label.localized)
             if SettingHelp.text(for: setting.key) != nil {
-                InfoToggle(isOn: $showHelp, label: "What \(setting.label) does")
+                InfoToggle(isOn: $showHelp, label: "What \(setting.label.localized) does")
             }
             switch setting.evidence(for: vm.advertisedID) {
             case .official?:

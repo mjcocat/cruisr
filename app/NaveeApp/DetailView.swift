@@ -9,9 +9,9 @@ struct DetailView: View {
     var body: some View {
         List {
             ForEach(ReadingsDisplay.sections(vm.readings, advertisedID: vm.advertisedID, metric: vm.useMetric), id: \.title) { section in
-                Section(section.title) {
+                Section(section.title.localized) {
                     ForEach(section.rows, id: \.label) { row in
-                        LabeledContent(row.label, value: row.value)
+                        LabeledContent(row.label.localized, value: row.value)
                     }
                 }
             }

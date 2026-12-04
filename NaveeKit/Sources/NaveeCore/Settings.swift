@@ -240,6 +240,14 @@ public enum SettingsCatalog {
                        rules: [UT5: .init(.confirmed, parked)],
                        readback: "chargeLimitPercent"),
 
+        // Scheduled charging on/off: 0x6F sub 1, read back at 0x70 byte 33. The start time is set with
+        // Session.setChargeStart (clock, then start). Volt verified the stored settings on the UT5 MAX; whether
+        // a charge actually waits and starts on time depends on the scooter keeping the clock it's given.
+        ScooterSetting(key: "timed_charging", label: "Scheduled charging", group: .battery, kind: .toggle,
+                       wire: .selector(0x6f, 1),
+                       rules: [UT5: .init(.confirmed, parked)],
+                       readback: "timedChargingRaw"),
+
         // Volt keeps the key "headlight" for 0x54, but the official app's DeviceLightType for it is the tail light
         // (read back at 0x70 byte 4), so that's what we call it.
         ScooterSetting(key: "headlight", label: "Tail light", group: .lightsSound, kind: .toggle, wire: .scalar(0x54),
