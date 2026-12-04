@@ -1701,36 +1701,36 @@
         }
       }
     },
-    "Already in the NAVEE app · Recommended": {
+    "Also works if you've removed the scooter from the NAVEE app.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schon in der NAVEE-App · Empfohlen"
+            "value": "Funktioniert auch, wenn du den Scooter aus der NAVEE-App entfernt hast."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déjà dans l’app NAVEE · Recommandé"
+            "value": "Fonctionne aussi si vous avez retiré la trottinette de l’app NAVEE."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ya en la app NAVEE · Recomendado"
+            "value": "También funciona si has quitado el patinete de la app NAVEE."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Già nell'app NAVEE · Consigliato"
+            "value": "Funziona anche se hai rimosso il monopattino dall'app NAVEE."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Al in de NAVEE-app · Aanbevolen"
+            "value": "Werkt ook als je de step uit de NAVEE-app hebt verwijderd."
           }
         }
       }
@@ -2177,6 +2177,40 @@
         }
       }
     },
+    "Both apps keep working. Your password is used once and never saved.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beide Apps funktionieren weiter. Dein Passwort wird einmal verwendet und nie gespeichert."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les deux apps continuent de fonctionner. Votre mot de passe sert une fois et n’est jamais enregistré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambas apps siguen funcionando. Tu contraseña se usa una vez y nunca se guarda."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrambe le app continuano a funzionare. La password si usa una volta e non viene mai salvata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beide apps blijven werken. Je wachtwoord wordt één keer gebruikt en nooit bewaard."
+          }
+        }
+      }
+    },
     "By %@": {
       "localizations": {
         "de": {
@@ -2241,6 +2275,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kan die step niet toevoegen"
+          }
+        }
+      }
+    },
+    "Can't sign in?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmelden klappt nicht?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de vous connecter ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿No puedes iniciar sesión?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non riesci ad accedere?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lukt inloggen niet?"
           }
         }
       }
@@ -4999,40 +5067,6 @@
         }
       }
     },
-    "For a scooter that has never been added to the NAVEE app, or that you've removed from it. It accepts the first key it's offered.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für einen Scooter, der nie zur NAVEE-App hinzugefügt wurde oder den du dort entfernt hast. Er übernimmt den ersten Schlüssel, der ihm angeboten wird."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pour une trottinette jamais ajoutée à l’app NAVEE, ou que vous en avez retirée. Elle accepte la première clé proposée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Para un patinete que nunca se añadió a la app NAVEE, o que has quitado de ella. Acepta la primera clave que se le ofrece."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Per un monopattino mai aggiunto all'app NAVEE, o che hai rimosso da essa. Accetta la prima chiave che riceve."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Voor een step die nooit aan de NAVEE-app is toegevoegd, of die je daaruit hebt verwijderd. Hij accepteert de eerste sleutel die hij krijgt."
-          }
-        }
-      }
-    },
     "Forget": {
       "localizations": {
         "de": {
@@ -5679,36 +5713,36 @@
         }
       }
     },
-    "If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: go back and open “Other ways”.": {
+    "If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: go back and open “Can't sign in?”.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wenn du dich bei NAVEE mit Apple, Google oder Facebook anmeldest, gibt es hier kein Passwort: geh zurück und öffne „Andere Wege“."
+            "value": "Wenn du dich bei NAVEE mit Apple, Google oder Facebook anmeldest, gibt es hier kein Passwort: geh zurück und öffne „Anmelden klappt nicht?“."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si vous vous connectez à NAVEE avec Apple, Google ou Facebook, il n’y a pas de mot de passe ici : revenez en arrière et ouvrez « Autres méthodes »."
+            "value": "Si vous vous connectez à NAVEE avec Apple, Google ou Facebook, il n’y a pas de mot de passe ici : revenez en arrière et ouvrez « Impossible de vous connecter ? »."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Si entras en NAVEE con Apple, Google o Facebook, aquí no hay contraseña que usar: vuelve atrás y abre «Otras formas»."
+            "value": "Si entras en NAVEE con Apple, Google o Facebook, aquí no hay contraseña que usar: vuelve atrás y abre «¿No puedes iniciar sesión?»."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se accedi a NAVEE con Apple, Google o Facebook, qui non c'è una password da usare: torna indietro e apri «Altri modi»."
+            "value": "Se accedi a NAVEE con Apple, Google o Facebook, qui non c'è una password da usare: torna indietro e apri «Non riesci ad accedere?»."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Log je bij NAVEE in met Apple, Google of Facebook, dan is hier geen wachtwoord te gebruiken: ga terug en open ‘Andere manieren’."
+            "value": "Log je bij NAVEE in met Apple, Google of Facebook, dan is hier geen wachtwoord te gebruiken: ga terug en open ‘Lukt inloggen niet?’."
           }
         }
       }
@@ -6767,6 +6801,74 @@
         }
       }
     },
+    "My scooter has never been in the NAVEE app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Scooter war nie in der NAVEE-App"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma trottinette n’a jamais été dans l’app NAVEE"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi patinete nunca ha estado en la app NAVEE"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il mio monopattino non è mai stato nell'app NAVEE"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mijn step heeft nooit in de NAVEE-app gestaan"
+          }
+        }
+      }
+    },
+    "My scooter is already in the NAVEE app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Scooter ist schon in der NAVEE-App"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma trottinette est déjà dans l’app NAVEE"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mi patinete ya está en la app NAVEE"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il mio monopattino è già nell'app NAVEE"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mijn step staat al in de NAVEE-app"
+          }
+        }
+      }
+    },
     "NAVEE asks for this picture code at every sign-in, in its own app too.": {
       "localizations": {
         "de": {
@@ -6967,40 +7069,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nieuwe code"
-          }
-        }
-      }
-    },
-    "New scooter": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuer Scooter"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouvelle trottinette"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Patinete nuevo"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Monopattino nuovo"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nieuwe step"
           }
         }
       }
@@ -7651,36 +7719,70 @@
         }
       }
     },
-    "Other ways": {
+    "Option 1 · Recommended": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Andere Wege"
+            "value": "Option 1 · Empfohlen"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Autres méthodes"
+            "value": "Option 1 · Recommandée"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Otras formas"
+            "value": "Opción 1 · Recomendada"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Altri modi"
+            "value": "Opzione 1 · Consigliata"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Andere manieren"
+            "value": "Optie 1 · Aanbevolen"
+          }
+        }
+      }
+    },
+    "Option 2": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option 2"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Option 2"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opción 2"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opzione 2"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optie 2"
           }
         }
       }
@@ -12309,40 +12411,6 @@
         }
       }
     },
-    "Uses the same key as the NAVEE app, so both keep working. Your password is used once and never saved.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutzt denselben Schlüssel wie die NAVEE-App, beide funktionieren weiter. Dein Passwort wird einmal verwendet und nie gespeichert."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Utilise la même clé que l’app NAVEE : les deux continuent de fonctionner. Votre mot de passe sert une fois et n’est jamais enregistré."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa la misma clave que la app NAVEE, así que ambas siguen funcionando. Tu contraseña se usa una vez y nunca se guarda."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Usa la stessa chiave dell'app NAVEE, così funzionano entrambe. La password si usa una volta e non viene mai salvata."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gebruikt dezelfde sleutel als de NAVEE-app, dus beide blijven werken. Je wachtwoord wordt één keer gebruikt en nooit bewaard."
-          }
-        }
-      }
-    },
     "Usual cruising speed": {
       "localizations": {
         "de": {
@@ -13159,36 +13227,36 @@
         }
       }
     },
-    "Your scooter only answers to its owner. Get your key once and Cruisr remembers it.": {
+    "Your scooter only answers to its owner. Pick one option below; you only do this once.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Scooter hört nur auf seinen Besitzer. Hol dir deinen Schlüssel einmal, Cruisr merkt ihn sich."
+            "value": "Dein Scooter hört nur auf seinen Besitzer. Wähle unten eine Option; das machst du nur einmal."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Votre trottinette n’obéit qu’à son propriétaire. Obtenez votre clé une fois et Cruisr la retient."
+            "value": "Votre trottinette n’obéit qu’à son propriétaire. Choisissez une option ci-dessous ; vous ne le faites qu’une fois."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu patinete solo responde a su propietario. Obtén tu clave una vez y Cruisr la recuerda."
+            "value": "Tu patinete solo responde a su propietario. Elige una opción abajo; solo lo haces una vez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il tuo monopattino risponde solo al proprietario. Ottieni la chiave una volta e Cruisr la ricorda."
+            "value": "Il tuo monopattino risponde solo al proprietario. Scegli un'opzione qui sotto; lo fai una volta sola."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Je step luistert alleen naar zijn eigenaar. Haal je sleutel één keer op en Cruisr onthoudt hem."
+            "value": "Je step luistert alleen naar zijn eigenaar. Kies hieronder één optie; dit doe je maar één keer."
           }
         }
       }

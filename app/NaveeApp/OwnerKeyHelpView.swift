@@ -21,7 +21,7 @@ struct OwnerKeyHelpView: View {
     var body: some View {
         List {
             Section {
-                Text("Your scooter only answers to its owner. Get your key once and Cruisr remembers it.")
+                Text("Your scooter only answers to its owner. Pick one option below; you only do this once.")
                     .font(.callout)
             }
 
@@ -29,9 +29,10 @@ struct OwnerKeyHelpView: View {
                 NavigationLink {
                     NaveeSignInView()
                 } label: {
-                    Label("Sign in with NAVEE", systemImage: "person.crop.circle.badge.checkmark")
+                    optionRow("Sign in with NAVEE", "My scooter is already in the NAVEE app",
+                              "person.crop.circle.badge.checkmark")
                 }
-                DisclosureGroup("Other ways", isExpanded: $showOtherWays) {
+                DisclosureGroup("Can't sign in?", isExpanded: $showOtherWays) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Signed up with Apple, Google or Facebook? Find your user ID with Proxyman (free on the App Store):")
                         Text("1. Turn on Proxyman's capture.\n2. In the NAVEE app, sign out and back in.\n3. In Proxyman, open the lj.naveetech.com login and copy the userId number.")
@@ -54,9 +55,9 @@ struct OwnerKeyHelpView: View {
                     }
                 }
             } header: {
-                Text("Already in the NAVEE app · Recommended")
+                Text("Option 1 · Recommended")
             } footer: {
-                Text("Uses the same key as the NAVEE app, so both keep working. Your password is used once and never saved.")
+                Text("Both apps keep working. Your password is used once and never saved.")
             }
 
             Section {
@@ -65,17 +66,27 @@ struct OwnerKeyHelpView: View {
                     vm.saveKey()
                     dismiss()
                 } label: {
-                    Label("Set up as new", systemImage: "sparkles")
+                    optionRow("Set up as new", "My scooter has never been in the NAVEE app", "sparkles")
                 }
                 .tint(Theme.accent)
             } header: {
-                Text("New scooter")
+                Text("Option 2")
             } footer: {
-                Text("For a scooter that has never been added to the NAVEE app, or that you've removed from it. It accepts the first key it's offered.")
+                Text("Also works if you've removed the scooter from the NAVEE app.")
             }
         }
         .navigationTitle("Owner key")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func optionRow(_ title: LocalizedStringKey, _ subtitle: LocalizedStringKey, _ icon: String) -> some View {
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.body.weight(.semibold))
+                Text(subtitle).font(.caption).foregroundStyle(Theme.muted)
+            }
+        } icon: { Image(systemName: icon) }
+        .padding(.vertical, 2)
     }
 }
 
@@ -119,7 +130,7 @@ struct NaveeSignInView: View {
                 } header: {
                     Text("Your NAVEE account")
                 } footer: {
-                    Text("If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: go back and open “Other ways”.")
+                    Text("If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: go back and open “Can't sign in?”.")
                 }
 
                 Section {
