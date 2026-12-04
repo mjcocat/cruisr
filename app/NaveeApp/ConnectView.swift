@@ -203,6 +203,13 @@ struct ConnectView: View {
         .navigationTitle("Connect")
         .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
         .sheet(isPresented: $addingShared) { AddSharedScooterView() }
+        .alert("Is \(vm.powerCheckName ?? "the scooter") switched on?",
+               isPresented: Binding(get: { vm.powerCheckName != nil }, set: { if !$0 { vm.powerCheckName = nil } })) {
+            Button("Keep trying") { vm.powerCheckName = nil }
+            Button("Stop", role: .cancel) { vm.cancelReconnect() }
+        } message: {
+            Text("Cruisr can't reach it. NAVEE scooters switch themselves off after a while; press the power button, and Cruisr connects as soon as it's on. Also check it's nearby and that the NAVEE app isn't connected to it.")
+        }
         .alert("Rename scooter", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)
             Button("Save") { if let s = renaming { vm.rename(s, to: newName) }; renaming = nil }
