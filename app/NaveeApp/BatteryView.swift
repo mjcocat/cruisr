@@ -28,9 +28,7 @@ struct BatteryView: View {
                 Section {
                     Toggle("Keep the scooter on while charging", isOn: $charges.keepOnWhileCharging)
                 } footer: {
-                    Text("A locked scooter switches itself off after its \"stay on while locked\" time, which ends "
-                         + "Cruisr's connection and the charge log with it. With this on, Cruisr raises that time to "
-                         + "24 hours for the charge, then puts your setting back.")
+                    Text("A locked scooter switches itself off after its \"stay on while locked\" time, which ends Cruisr's connection and the charge log with it. With this on, Cruisr raises that time to 24 hours for the charge, then puts your setting back.")
                 }
             }
 

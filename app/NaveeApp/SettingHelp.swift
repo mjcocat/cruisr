@@ -1,6 +1,12 @@
 import Foundation
 import NaveeCore
 
+extension String {
+    /// This text's translation from Localizable.xcstrings, for strings that come from NaveeKit or are built at
+    /// runtime (SwiftUI only looks up string literals by itself). Falls back to the English text.
+    var localized: String { Bundle.main.localizedString(forKey: self, value: self, table: nil) }
+}
+
 /// Plain-language help for each scooter setting (the info button on its row) and for each group of settings
 /// (the info button on the group's header). Kept in the app, not NaveeCore: it's wording, not protocol.
 enum SettingHelp {

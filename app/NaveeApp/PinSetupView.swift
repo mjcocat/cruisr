@@ -30,8 +30,7 @@ struct PinSetupView: View {
     var body: some View {
         List {
             Section {
-                Text("The handlebar PIN is the four digits you enter on the scooter's dash to unlock it when "
-                     + "your phone isn't there. Proximity unlock needs one set.")
+                Text("The handlebar PIN is the four digits you enter on the scooter's dash to unlock it when your phone isn't there. Proximity unlock needs one set.")
                     .font(.callout).foregroundStyle(.secondary)
             }
 

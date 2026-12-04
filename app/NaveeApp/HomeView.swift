@@ -67,7 +67,7 @@ struct HomeView: View {
 
             Section("Now") {
                 ForEach(ReadingsDisplay.headline(vm.readings, advertisedID: vm.advertisedID, metric: vm.useMetric), id: \.label) { row in
-                    LabeledContent(row.label, value: row.value)
+                    LabeledContent(row.label.localized, value: row.value)
                 }
             }
 

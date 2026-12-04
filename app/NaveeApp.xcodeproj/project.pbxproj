@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		AA0000000000000000003031 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003030 /* PrivacyInfo.xcprivacy */; };
+		AA0000000000000000005008 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000005007 /* Localizable.xcstrings */; };
 		AA0000000000000000003001 /* CruisrActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003000 /* CruisrActivityAttributes.swift */; };
 		AA0000000000000000003002 /* CruisrActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003000 /* CruisrActivityAttributes.swift */; };
 		AA0000000000000000003004 /* CruisrWidgetsBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003003 /* CruisrWidgetsBundle.swift */; };
@@ -93,6 +94,7 @@
 		AA0000000000000000005001 /* ShareScooterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareScooterView.swift; sourceTree = "<group>"; };
 		AA0000000000000000005003 /* SettingHelp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingHelp.swift; sourceTree = "<group>"; };
 		AA0000000000000000005005 /* MaintenanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaintenanceView.swift; sourceTree = "<group>"; };
+		AA0000000000000000005007 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		AA0000000000000000001005 /* OwnerKeyHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerKeyHelpView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001006 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001007 /* BatteryGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryGauge.swift; sourceTree = "<group>"; };
@@ -188,6 +190,7 @@
 				AA0000000000000000005001 /* ShareScooterView.swift */,
 				AA0000000000000000005003 /* SettingHelp.swift */,
 				AA0000000000000000005005 /* MaintenanceView.swift */,
+				AA0000000000000000005007 /* Localizable.xcstrings */,
 				AA0000000000000000001005 /* OwnerKeyHelpView.swift */,
 				AA0000000000000000001006 /* HomeView.swift */,
 				AA0000000000000000001007 /* BatteryGauge.swift */,
@@ -288,6 +291,11 @@
 			knownRegions = (
 				en,
 				Base,
+				de,
+				fr,
+				es,
+				it,
+				nl,
 			);
 			mainGroup = AA00000000000000000000A2;
 			packageReferences = (
@@ -317,6 +325,7 @@
 			files = (
 				AA00000000000000000000C2 /* Assets.xcassets in Resources */,
 				AA0000000000000000003031 /* PrivacyInfo.xcprivacy in Resources */,
+				AA0000000000000000005008 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

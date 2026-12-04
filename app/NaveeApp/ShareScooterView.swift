@@ -36,8 +36,7 @@ struct ShareScooterView: View {
                             Label("Send invite link instead", systemImage: "square.and.arrow.up")
                         }
                     } footer: {
-                        Text("They tap Add a shared scooter in Cruisr and paste it. Works until "
-                             + "\(Date(timeIntervalSince1970: invite.expires).formatted(date: .abbreviated, time: .shortened)).")
+                        Text("They tap Add a shared scooter in Cruisr and paste it. Works until \(Date(timeIntervalSince1970: invite.expires).formatted(date: .abbreviated, time: .shortened)).")
                     }
                     Section("What they get") {
                         Label("Everything you can do with \(scooter.name): lock, settings, rides, navigation", systemImage: "checkmark.circle")
@@ -122,7 +121,7 @@ struct SharedScooterPrompt: ViewModifier {
             .onOpenURL { url in
                 if url.scheme == ScooterShare.scheme { vm.open(inviteText: url.absoluteString) }
             }
-            .alert(vm.pendingShare.map { "Add \($0.name)?" } ?? "",
+            .alert(vm.pendingShare.map { String(localized: "Add \($0.name)?") } ?? "",
                    isPresented: Binding(get: { vm.pendingShare != nil }, set: { if !$0 { vm.pendingShare = nil } })) {
                 Button("Add scooter") { vm.acceptPendingShare() }
                 Button("Cancel", role: .cancel) { vm.pendingShare = nil }
