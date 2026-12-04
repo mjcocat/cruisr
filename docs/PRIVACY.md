@@ -1,6 +1,6 @@
 # Cruisr privacy policy
 
-_Last updated: December 2, 2026_
+_Last updated: December 3, 2026_
 
 Cruisr is an app for NAVEE electric scooters. It talks to your scooter directly over Bluetooth. Cruisr has no
 servers and no accounts, and it does not collect, sell or share your data.
@@ -25,6 +25,12 @@ Deleting Cruisr deletes all of this.
   change your owner key. Face ID is handled by iOS; Cruisr never sees your face data.
 
 ## Services Cruisr uses
+
+- **NAVEE's sign-in (optional, once).** If you choose "Sign in with your NAVEE account" to get your owner key,
+  Cruisr sends the email, password and picture code you type straight to NAVEE's server
+  (`lj.naveetech.com`) over HTTPS, the same way the NAVEE app signs in, and reads your user ID from the reply.
+  Cruisr does not save your email, password or NAVEE's sign-in token, and sends nothing to us (we have no
+  servers). NAVEE's privacy policy applies to that request. You can skip this and enter your key another way.
 
 - **Apple Maps** for map display, place search, directions and place names. Apple's privacy policy applies:
   <https://www.apple.com/legal/privacy/>.
