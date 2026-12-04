@@ -91,6 +91,13 @@ final class ScooterViewModel: ObservableObject {
         SettingsCatalog.grouped(advertisedID, includeExperimental: showExperimental)
     }
 
+    /// A key that arrived through iCloud Keychain after launch (a new phone setting up).
+    func reloadKeyIfMissing() {
+        guard ownerKeyHex.isEmpty else { return }
+        let k = OwnerKeyStore.load()
+        if !k.isEmpty { ownerKeyHex = k }
+    }
+
     func saveKey() { OwnerKeyStore.save(ownerKeyHex.trimmingCharacters(in: .whitespaces).uppercased()) }
 
     /// Some key to connect with: this phone's owner key, or a scooter someone shared.
@@ -295,6 +302,21 @@ final class ScooterViewModel: ObservableObject {
         if s.shared { SharedKeyStore.delete(serial: s.serial) }
         savedScooters.removeAll { $0.serial == s.serial }
         SavedScooterStore.save(savedScooters)
+    }
+
+    /// A scooter added or renamed on another device, from iCloud. Its key doesn't come with it.
+    func applyScooterFromCloud(_ incoming: SavedScooter) {
+        savedScooters = SavedScooter.merging(incoming, into: savedScooters)
+        SavedScooterStore.save(savedScooters, fromCloud: true)
+        if currentSaved?.serial == incoming.serial { connectedName = incoming.name }
+    }
+
+    /// A scooter forgotten on another device. The one connected now stays until it disconnects.
+    func removeScooterFromCloud(serial: String) {
+        guard let s = savedScooters.first(where: { $0.serial == serial }), currentSaved?.serial != serial else { return }
+        if s.shared { SharedKeyStore.delete(serial: s.serial) }
+        savedScooters.removeAll { $0.serial == serial }
+        SavedScooterStore.save(savedScooters, fromCloud: true)
     }
 
     private func rememberConnectedScooter() {

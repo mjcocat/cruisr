@@ -12,9 +12,13 @@ final class MaintenanceStore: ObservableObject {
     private weak var vm: ScooterViewModel?
     private var cancellables = Set<AnyCancellable>()
 
-    init() {
-        if let data = UserDefaults.standard.data(forKey: Self.defaultsKey),
-           let list = try? JSONDecoder().decode([MaintenanceReminder].self, from: data) { reminders = list }
+    init() { reminders = Self.storedReminders() }
+
+    /// The saved reminders, read straight from storage (iCloud sync reads them off the main thread).
+    static func storedReminders() -> [MaintenanceReminder] {
+        guard let data = UserDefaults.standard.data(forKey: defaultsKey),
+              let list = try? JSONDecoder().decode([MaintenanceReminder].self, from: data) else { return [] }
+        return list
     }
 
     func attach(_ vm: ScooterViewModel) {
@@ -35,6 +39,14 @@ final class MaintenanceStore: ObservableObject {
         save()
         schedule(r)
         requestPermission()
+        CloudSync.shared.saved(.reminder(r.id))
+    }
+
+    /// A reminder added or changed on another device, from iCloud.
+    func applyFromCloud(_ r: MaintenanceReminder) {
+        if let i = reminders.firstIndex(where: { $0.id == r.id }) { reminders[i] = r } else { reminders.append(r) }
+        save()
+        schedule(r)
     }
 
     func markDone(_ id: UUID, odometerKm: Double?) {
@@ -42,28 +54,33 @@ final class MaintenanceStore: ObservableObject {
         reminders[i].markDone(odometerKm: odometerKm, now: Date())
         save()
         schedule(reminders[i])
+        CloudSync.shared.saved(.reminder(id))
     }
 
-    func delete(_ id: UUID) {
+    func delete(_ id: UUID, fromCloud: Bool = false) {
         reminders.removeAll { $0.id == id }
         save()
         UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [noticeID(id)])
+        if !fromCloud { CloudSync.shared.deleted(.reminder(id)) }
     }
 
     /// New odometer readings: start counting distance for new reminders, and announce one that just came due.
     private func update(_ r: Readings) {
         guard let vm, !vm.isDemo, let serial = r.serial.map(Session.normalizedSerial), let odo = r.odometerKm else { return }
-        var changed = false
+        var changed: [UUID] = []
         for i in reminders.indices where reminders[i].serial == serial {
-            if reminders[i].adopt(odometerKm: odo) { changed = true }
+            if reminders[i].adopt(odometerKm: odo) { changed.append(reminders[i].id) }
             let s = reminders[i].status(odometerKm: odo, now: Date())
             if let left = s.kmLeft, left <= 0, !reminders[i].notifiedDistance {
                 reminders[i].notifiedDistance = true
-                changed = true
+                changed.append(reminders[i].id)
                 notifyNow(reminders[i], scooter: vm.displayName)
             }
         }
-        if changed { save() }
+        if !changed.isEmpty {
+            save()
+            for id in Set(changed) { CloudSync.shared.saved(.reminder(id)) }
+        }
     }
 
     private func save() {

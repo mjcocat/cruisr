@@ -117,6 +117,32 @@ challenge replies, parsing, the stream decoder, advertised model IDs, and the pe
 value domains for the UT5 MAX and ST3 Pro), so NaveeKit talks to the scooter exactly as Volt's Java does. See
 `NaveeKit/Tests/NaveeCoreTests/Parity/NOTICE.txt`.
 
+## iCloud sync (CloudKit)
+
+`app/NaveeApp/CloudSync.swift` syncs rides, charges, maintenance reminders and the saved-scooter list through
+the private CloudKit database with `CKSyncEngine`, one record per item (`NaveeCore/CloudItem.swift` names
+them), all in the zone `Cruisr` of container `iCloud.com.mjcocat.naveeios`. Rides and charges are a JSON file
+asset (`file`); reminders and scooters are JSON bytes (`json`). A conflict takes the server's copy. Keys never
+go to CloudKit: with sync on, `KeyKeychain` (ScooterStore.swift) stores the owner key and shared keys as
+synchronizable iCloud Keychain items, end-to-end encrypted. Turning sync off writes a device-only copy and never
+deletes the synced one (deleting a synced item deletes it on every device); reads prefer the device-only copy. Sync is off until the person turns it on in App settings, and nothing touches CloudKit
+before that, so a missing container can't crash the app.
+
+**One-time setup** (needs the Apple developer account, so it's done in Xcode, not here):
+
+1. Open the project, select the **NaveeApp** target → **Signing & Capabilities**. The entitlements file already
+   lists iCloud (CloudKit) and Push Notifications; if Xcode shows a signing error for either, click
+   **+ Capability** and add **iCloud** (tick **CloudKit**) and **Push Notifications**.
+2. Under iCloud → Containers, add or tick **iCloud.com.mjcocat.naveeios** (the + button creates it).
+3. Run on a phone, turn on **Sync with iCloud**, and record or rename a ride. That creates the record types
+   (`Ride`, `Charge`, `Reminder`, `Scooter`) in the **Development** environment.
+4. Before a TestFlight or App Store build: in the CloudKit Console (icloud.developer.apple.com) open the
+   container → **Deploy Schema Changes…** to Production. TestFlight builds use Production and can't create
+   record types there.
+
+To test: two devices on the same Apple ID, sync on for both. A ride saved on one shows up on the other after
+the push arrives, or when Cruisr comes to the foreground, or after **Sync now**.
+
 ## Hardware status (Dec 2026)
 
 - **UT5 Max:** connects, logs in, reads live readings, and **Lock is confirmed on hardware**. The other

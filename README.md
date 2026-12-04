@@ -4,6 +4,9 @@
 scooter's settings, navigate with a range check that tells you whether you'll make it, and record every ride
 on a map coloured by speed. No account, no cloud: Cruisr talks to your scooter directly over Bluetooth.
 
+> **Public beta:** Cruisr 1.1 is in TestFlight. The public invite link will be posted here as soon as Apple
+> finishes its beta review. Until then you can build it yourself (see [Install](#install)).
+
 Supported scooters: **NAVEE ST3 Pro** and **NAVEE UT5 Max**. Other NAVEE models connect with read-only
 readings and lock/unlock.
 
@@ -32,23 +35,40 @@ Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred.
 ## What it does
 
 - **At a glance:** battery ring, range, speed, drive mode and one-tap lock. Saved scooters reconnect with
-  one tap.
-- **Ride recording:** rides record automatically once you're moving (or start one yourself). Each ride gets a
+  one tap, and if the scooter has switched itself off, Cruisr asks you to turn it on.
+- **Siri, Shortcuts, Control Center and widgets:** say "Lock my scooter with Cruisr", ask "Scooter battery
+  in Cruisr", or start and finish a ride, with Siri or the Shortcuts app. There's a lock button for Control
+  Center and a battery widget for the Home and Lock Screen.
+- **Family sharing:** share a scooter with someone in your family from a QR code or link. They get full
+  control of that one scooter on their own iPhone, but can't pass it on to anyone else. Invites expire after
+  24 hours.
+- **Charging:** like Volt, every charge is logged (how long it took, energy added, how fast each part went),
+  with a time-to-full estimate that learns from your charges and a measured battery health. Cruisr can keep
+  the scooter on while it charges, and alert you when a charge reaches your chosen level or the battery runs
+  low. Scheduled charging on the UT5 Max (start at a set time; still being confirmed).
+- **Maintenance reminders:** tire pressure, brakes, the folding mechanism and anything else you add, by
+  distance or time.
+- **Ride recording:** rides record automatically once you're moving (or start one yourself), and end when
+  you lock the scooter (or Cruisr asks). Each ride gets a
   map of your route coloured by speed, distance, moving time, average and top speed, energy used and
   efficiency, battery used, climbing, stops, charts along the ride, time in speed zones, mile or kilometre
   splits, and GPX export.
 - **Navigation with a range check:** turn-by-turn directions with a "miles to empty" bar. The estimate counts
   your speed, hills, wind and temperature, warns you (by voice too) if you won't make it, and tells you what
   speed will get you there.
-- **Settings:** top speed, start speed, cruise control, traction control, energy recovery, acceleration,
+- **Settings:** every setting has an (i) button that explains what it does. Top speed, start speed, cruise control, traction control, energy recovery, acceleration,
   display units, range estimate, tail light, auto-sensing headlight, turn signal sound, and the ST3 Pro's
   ambient light (animation and colour).
 - **Security:** lock and unlock, proximity unlock, and the handlebar PIN (set it, change it, see it, turn it
   off).
 - **All readings:** voltage, current, power, battery temperature and health, charge cycles, odometer,
   firmware versions and more.
-- **Apple Watch:** battery, range and lock/unlock on your wrist, start or finish a ride recording, and the
-  next turn while navigating. Your iPhone stays connected to the scooter and relays to the Watch.
+- **iCloud sync (optional):** rides, charge history, maintenance reminders and saved scooters stay the same
+  on all your iPhones and iPads, in your private iCloud. Your owner key goes in iCloud Keychain (end-to-end
+  encrypted), so a new iPhone is ready to ride with no setup.
+- **Apple Watch:** battery, range, lock and unlock, ride recording and the next turn on your wrist (new, not
+  yet tested on a real Watch).
+- **Languages:** English, German, French, Spanish, Italian and Dutch, following your iPhone's language.
 - **Demo mode:** try the whole app with a simulated scooter, no hardware needed.
 
 Cruisr and the official NAVEE app can both be used with the same scooter (just not connected at the same
@@ -56,8 +76,10 @@ time: the scooter accepts one Bluetooth connection at a time).
 
 ## Install
 
-Cruisr isn't on the App Store yet. To put it on your iPhone today you build it with Xcode on a Mac (free; a
-free Apple ID is enough):
+**TestFlight (easiest):** install Apple's free **TestFlight** app, then open the Cruisr beta link (posted at
+the top of this page once the public beta opens). Updates arrive automatically.
+
+**Build it yourself:** with Xcode on a Mac (free; a free Apple ID is enough):
 
 1. Install **Xcode** from the Mac App Store.
 2. Download this repository (green **Code** button → **Download ZIP**, or `git clone`).
@@ -73,49 +95,49 @@ days; press Run in Xcode again to renew it (a paid developer account lasts a yea
 
 ## Get your owner key
 
-Your scooter only obeys its owner. The "owner key" is your NAVEE account's user ID in a form the scooter
-understands. You need it once; after that Cruisr connects with no account or internet.
+Your scooter only answers to its owner. Cruisr needs your **owner key** once; after that it connects with no
+account or internet. On the Connect screen tap **Get my owner key** and pick one option:
 
-### The easy way: read your user ID with Proxyman
+**Option 1 · Recommended — your scooter is already in the NAVEE app.** Tap **Sign in with NAVEE**, enter
+your NAVEE email, password and the picture code. Cruisr asks NAVEE's server for your account's user ID once
+and turns it into the same key the NAVEE app uses, so both apps keep working on the scooter. Your password is
+sent only to NAVEE (over HTTPS), used for that one request, and never saved.
 
-This is how we got the owner key for our ST3 Pro. The key you get is the same one the official app uses, so
-Cruisr and the NAVEE app both keep working on the same scooter, with nothing to release.
+> Signed up for NAVEE with Apple, Google or Facebook? There's no password to enter, so open **Can't sign
+> in?** under Option 1. It shows how to read your user ID with the free Proxyman app: turn on its capture,
+> sign out of the NAVEE app and back in, and copy the `userId` number from the `lj.naveetech.com` login.
+> Type it in and tap **Use this ID**.
 
-1. Set up the scooter in the official **NAVEE** app first, if you haven't.
-2. Install **Proxyman – Capture HTTPS** from the App Store (the free tier is enough). It captures your
-   phone's own traffic through an on-device VPN: no Mac and no jailbreak.
-3. Follow Proxyman's one-time setup: install its certificate (Settings → General → VPN & Device Management →
-   trust the Proxyman profile), then turn on full trust for it in Settings → General → About → Certificate
-   Trust Settings.
-4. Start capturing in Proxyman. Open the NAVEE app, **sign out, then sign back in**: the fresh login is the
-   response that carries your user ID.
-5. In Proxyman, filter for the NAVEE login host (`lj.naveetech.com`, or the sign-in request to any
-   `*.naveetech.com` host) and open the **login** request. In the **Response** body, find **`userId`**, a
-   number up to 10 digits long.
-6. In Cruisr, open **How do I get my owner key?**, type the number into **NAVEE account user ID** and tap
-   **Use this ID**. With the CLI: `swift run navee key-from-id <userId>`.
-7. Delete Proxyman and remove its certificate afterward if you like.
+**Option 2 — your scooter has never been in the NAVEE app** (or you've removed it there). Tap **Set up as
+new**. Cruisr makes a fresh key and the scooter accepts it the first time you connect.
 
-Your password never leaves the NAVEE app, and the user ID is your own account's data. If you enter a wrong
-number, the scooter simply refuses the key; nothing changes on it. Full details, including the other
-routes, are in [docs/owner-key-ios.md](docs/owner-key-ios.md).
+Technical details and other routes are in [docs/owner-key-ios.md](docs/owner-key-ios.md).
 
-Other ways to get the key (making a new one for a scooter that has no owner yet, capturing it over the air,
-or borrowing an Android phone once) are in [docs/owner-key-ios.md](docs/owner-key-ios.md).
+## Share with family
+
+On the scooter's Home screen tap **Share with family**. Cruisr shows a QR code and a link (valid for 24
+hours). The other person scans the code with their iPhone camera, or opens the link, and their Cruisr adds
+the scooter with full control. A shared scooter can't be shared again, and you can remove it from their
+phone by having them tap **Forget**. If you ever change your owner key, shared copies stop working.
 
 ## First connection
 
 1. Make sure the NAVEE app isn't connected to the scooter (close it, or turn the scooter off and on).
-2. Open Cruisr and enter your owner key.
-3. Tap **Scan for scooters**, pick yours, and confirm. Cruisr saves it, and next time it reconnects without a
-   scan.
+2. Open Cruisr and get your owner key (above).
+3. Tap **Scan for scooters**, pick yours, and confirm. Cruisr saves it, and next time you just tap it under
+   **Your scooters**. If it doesn't connect, check the scooter is switched on: NAVEE scooters turn
+   themselves off after a while.
 4. When iOS asks, allow Bluetooth, and location access for navigation and ride recording. Choose **Always**
-   if you want rides recorded automatically with Cruisr closed.
+   if you want rides recorded automatically with Cruisr closed. Allow notifications for battery alerts,
+   maintenance reminders and the "End ride?" prompt.
 
 ## Privacy
 
-Everything stays on your iPhone. Your owner key is kept in the iOS Keychain, rides are stored in the app's own
-files, and Cruisr has no servers, accounts, analytics or tracking. Location is used only for navigation and
+Everything stays on your iPhone unless you turn on iCloud sync, which keeps your rides, charges, reminders and
+saved scooters in your own private iCloud, and your owner key in end-to-end encrypted iCloud Keychain. Your owner key is kept in the iOS Keychain, rides are stored in the app's own
+files, and Cruisr has no servers, accounts, analytics or tracking. The only exception is the optional
+**Sign in with NAVEE**, which sends your NAVEE email and password straight to NAVEE's own server once to look
+up your user ID; nothing from it is stored except the key. Location is used only for navigation and
 for recording your rides. Map searches and directions go through Apple Maps, and route elevation comes from
 Open-Meteo. Full policy: [docs/PRIVACY.md](docs/PRIVACY.md).
 

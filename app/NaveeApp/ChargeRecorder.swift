@@ -200,18 +200,23 @@ final class ChargeRecorder: ObservableObject {
         model = ChargeRateModel(history: sessions.prefix(12).map(ChargeAnalysis.init))
     }
 
-    private func save(_ c: ChargeSession) {
+    private func save(_ c: ChargeSession, fromCloud: Bool = false) {
         if let data = try? encoder.encode(c) { try? data.write(to: url(c.id), options: .atomic) }
         sessions.removeAll { $0.id == c.id }
         sessions.insert(c, at: 0)
         sessions.sort { $0.startedAt > $1.startedAt }
         relearn()
+        if !fromCloud { CloudSync.shared.saved(.charge(c.id)) }
     }
 
-    func delete(_ id: String) {
+    /// A charge logged on another device, from iCloud.
+    func applyFromCloud(_ c: ChargeSession) { save(c, fromCloud: true) }
+
+    func delete(_ id: String, fromCloud: Bool = false) {
         try? FileManager.default.removeItem(at: url(id))
         sessions.removeAll { $0.id == id }
         relearn()
+        if !fromCloud { CloudSync.shared.deleted(.charge(id)) }
     }
 
     private func autosave(force: Bool = false) {
