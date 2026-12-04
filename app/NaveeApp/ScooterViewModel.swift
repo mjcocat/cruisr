@@ -7,6 +7,9 @@ import NaveeBLE
 /// events on the main thread. Supports a real Bluetooth connection and an on-device demo (FakeScooter).
 final class ScooterViewModel: ObservableObject {
     enum Mode { case idle, real, demo }
+    /// The one instance, so Siri and Shortcuts (which can launch the app in the background) reach the same
+    /// connection as the screens.
+    static let shared = ScooterViewModel()
 
     /// The owner key (Keychain; moved out of UserDefaults on first launch of this version).
     @Published var ownerKeyHex: String = OwnerKeyStore.load()
@@ -243,6 +246,12 @@ final class ScooterViewModel: ObservableObject {
         reconnect(s)
     }
 
+    /// The scooter Siri and Shortcuts reconnect to: the one used last, or the only one saved.
+    var lastUsedScooter: SavedScooter? {
+        let last = UserDefaults.standard.string(forKey: "lastScooterSerial")
+        return savedScooters.first { $0.serial == last } ?? (savedScooters.count == 1 ? savedScooters.first : nil)
+    }
+
     func forget(_ s: SavedScooter) {
         if s.shared { SharedKeyStore.delete(serial: s.serial) }
         savedScooters.removeAll { $0.serial == s.serial }
@@ -259,6 +268,7 @@ final class ScooterViewModel: ObservableObject {
                              modelID: advertisedID, name: name)
         savedScooters = KeyOfferPolicy.remember(s, in: savedScooters)
         SavedScooterStore.save(savedScooters)
+        UserDefaults.standard.set(s.serial, forKey: "lastScooterSerial")
     }
 
     // MARK: Demo

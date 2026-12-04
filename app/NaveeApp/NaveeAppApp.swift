@@ -2,14 +2,20 @@ import SwiftUI
 
 @main
 struct NaveeAppApp: App {
-    @StateObject private var vm = ScooterViewModel()
+    @StateObject private var vm = ScooterViewModel.shared
     @StateObject private var nav = NavigationSession()
-    @StateObject private var recorder = RideRecorder()
+    @StateObject private var recorder = RideRecorder.shared
     @StateObject private var lock = AppLock()
     @StateObject private var charges = ChargeRecorder()
     @StateObject private var live = LiveActivityController()
     @StateObject private var maintenance = MaintenanceStore()
     @Environment(\.scenePhase) private var scenePhase
+    init() {
+        // Before any scene: Siri, Shortcuts and Control Center can launch Cruisr in the background.
+        ScooterIntentRunner.register()
+        RideRecorder.shared.attach(ScooterViewModel.shared)
+    }
+
     var body: some Scene {
         WindowGroup {
             RootView()
@@ -25,6 +31,7 @@ struct NaveeAppApp: App {
                 .environmentObject(maintenance)
                 .onAppear {
                     nav.attach(vm); recorder.attach(vm); charges.attach(vm); maintenance.attach(vm)
+                    WidgetSnapshotWriter.shared.attach(vm)
                     live.attach(vm: vm, recorder: recorder, nav: nav, charges: charges)
                 }
                 .tint(Theme.accent)

@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import UserNotifications
 import NaveeCore
 
 /// Logs charging sessions from the scooter's readings (while Cruisr is connected, including in the background),
@@ -19,6 +20,15 @@ final class ChargeRecorder: ObservableObject {
     private var tracker = ChargeTracker()
     private var connected = false
     private var lastAutosave = Date.distantPast
+    /// Battery alerts: a notice when a charge reaches this level, and when the battery drops to this level.
+    /// nil = off. They fire while Cruisr is connected, including in the background.
+    @Published var chargeAlertLevel: Int? = UserDefaults.standard.object(forKey: "alerts.charge") as? Int {
+        didSet { saveAlerts() }
+    }
+    @Published var lowAlertLevel: Int? = UserDefaults.standard.object(forKey: "alerts.low") as? Int {
+        didSet { saveAlerts() }
+    }
+    private lazy var alerts = BatteryAlertTracker(chargeLevel: chargeAlertLevel, lowLevel: lowAlertLevel)
     private var keepOnNextTry = Date.distantPast
     private var keepOnTries = 0
     private var cancellables: Set<AnyCancellable> = []
@@ -66,6 +76,9 @@ final class ChargeRecorder: ObservableObject {
                              current: r.current, tempC: r.temperature)
         let charging = ChargeDetector.isCharging(current: r.current, chargingState: r.chargingStateRaw)
         defer { keepOn(r, charging: charging) }
+        if let pct = r.batteryPercent, let alert = alerts.update(percent: pct, charging: charging, at: s.t) {
+            postAlert(alert, scooter: vm.displayName)
+        }
         switch tracker.update(s, charging: charging) {
         case .started:
             keepOnTries = 0
@@ -101,6 +114,36 @@ final class ChargeRecorder: ObservableObject {
         // Keep real charges, not a few seconds of trickle.
         guard a.pctAdded >= 1 || a.durationS >= 300 else { return }
         save(c)
+    }
+
+    // MARK: Battery alerts
+
+    private func saveAlerts() {
+        let d = UserDefaults.standard
+        if let c = chargeAlertLevel { d.set(c, forKey: "alerts.charge") } else { d.removeObject(forKey: "alerts.charge") }
+        if let l = lowAlertLevel { d.set(l, forKey: "alerts.low") } else { d.removeObject(forKey: "alerts.low") }
+        alerts.chargeLevel = chargeAlertLevel
+        alerts.lowLevel = lowAlertLevel
+        if chargeAlertLevel != nil || lowAlertLevel != nil {
+            UNUserNotificationCenter.current().getNotificationSettings { s in
+                guard s.authorizationStatus == .notDetermined else { return }
+                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+            }
+        }
+    }
+
+    private func postAlert(_ alert: BatteryAlertTracker.Alert, scooter: String) {
+        let c = UNMutableNotificationContent()
+        switch alert {
+        case .charged(let level):
+            c.title = level >= 100 ? String(localized: "\(scooter) is charged") : String(localized: "\(scooter) is at \(level)%")
+            c.body = level >= 100 ? String(localized: "You can unplug it.") : String(localized: "Unplug it now to stop at \(level)%.")
+        case .low(let level):
+            c.title = String(localized: "\(scooter) battery low")
+            c.body = String(localized: "Down to \(level)%. Time to head home or find a charger.")
+        }
+        c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "battery.\(UUID().uuidString)", content: c, trigger: nil))
     }
 
     // MARK: Keep on while charging

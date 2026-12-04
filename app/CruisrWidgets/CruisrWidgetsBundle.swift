@@ -5,5 +5,7 @@ import SwiftUI
 struct CruisrWidgetsBundle: WidgetBundle {
     var body: some Widget {
         CruisrLiveActivity()
+        ScooterBatteryWidget()
+        ScooterLockControl()
     }
 }
