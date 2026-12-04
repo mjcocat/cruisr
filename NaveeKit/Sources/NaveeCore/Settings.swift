@@ -161,9 +161,9 @@ public enum SettingsCatalog {
 
     /// Order is display order within groups. Rules follow Volt's export for a US unit of each model.
     public static let all: [ScooterSetting] = [
-        // Lock: confirmed on our UT5 MAX; the ST3 Pro shares the same command (Volt's shared contract).
+        // Lock: confirmed on our UT5 MAX and our ST3 Pro (Dec 2026).
         ScooterSetting(key: "lock", label: "Lock", group: .security, kind: .toggle, wire: .scalar(Command.lock),
-                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, parked)],
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, parked)],
                        readback: "locked"),
         // Proximity unlock: 0x61 [0/1], read back at 0x70 byte 13 bit 0. The scooter needs a handlebar PIN set and
         // turned on first, and some NAVEE scooters restart Bluetooth right after this change (Volt's
@@ -171,7 +171,7 @@ public enum SettingsCatalog {
         ScooterSetting(key: "proximity_key", label: "Proximity unlock", group: .security, kind: .toggle,
                        wire: .scalar(Command.proximityKey),
                        rules: [UT5: .init(.official, [.freshStatus, .stationary, .pinEnabled]),
-                               ST3: .init(.official, [.freshStatus, .stationary, .firmwareRead, .pinEnabled])],
+                               ST3: .init(.confirmed, [.freshStatus, .stationary, .firmwareRead, .pinEnabled])],
                        readback: "proximityKeyRaw"),
         // Lock duration: how long a locked scooter stays on before switching itself off, which also ends Cruisr's
         // link (and any charge it was logging). 0x6F sub 2 [1 = 6 h, 2 = 12 h, 3 = 24 h], read back at 0x70 byte 34.
@@ -184,7 +184,7 @@ public enum SettingsCatalog {
                        readback: "lockExpiryRaw"),
 
         ScooterSetting(key: "cruise_control", label: "Cruise control", group: .ride, kind: .toggle, wire: .scalar(0x52),
-                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, [.freshStatus, .stationary, .unlocked])],
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, [.freshStatus, .stationary, .unlocked])],
                        readback: "cruiseControlRaw"),
         ScooterSetting(key: "traction_control", label: "Traction control", group: .ride, kind: .toggle, wire: .scalar(0x5f),
                        rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, parked)],
@@ -192,7 +192,7 @@ public enum SettingsCatalog {
         ScooterSetting(key: "energy_recovery", label: "Energy recovery", group: .ride,
                        kind: .choice([.init("Off", 0), .init("Low", 30), .init("Medium", 60), .init("High", 90)]),
                        wire: .scalar(0x53),
-                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, [.freshStatus, .stationary, .unlocked])],
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, [.freshStatus, .stationary, .unlocked])],
                        readback: "energyRecoveryRaw"),
         ScooterSetting(key: "acceleration", label: "Acceleration", group: .ride,
                        kind: .choice([.init("Eco", 3), .init("Turbo", 5)]), wire: .scalar(0x58),
@@ -215,7 +215,7 @@ public enum SettingsCatalog {
         // 0 = zero-start. 0x6a [0...5 km/h], read back at 0x70 byte 19. The official app shows it as 0-3 mph.
         ScooterSetting(key: "start_speed", label: "Start speed", group: .ride, kind: .level(min: 0, max: 5),
                        wire: .scalar(0x6a),
-                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, [.freshStatus, .stationary, .firmwareRead])],
+                       rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, [.freshStatus, .stationary, .firmwareRead])],
                        readback: "startSpeedRaw"),
         // The official app hides the overall limit on both models; Volt offers it as an experiment.
         ScooterSetting(key: "speed_limit", label: "Overall speed limit", group: .ride,
@@ -280,6 +280,12 @@ public enum SettingsCatalog {
     /// Experiments we run that Volt has no mapping for on that model (ParityTests allows exactly these).
     /// The ST3 Pro drive-mode cap uses the UT5 MAX's command; untested on an ST3 Pro.
     public static let unmappedExperiments: [String: Set<Int>] = ["drive_speed_limit": [ST3]]
+
+    /// Controls the owner confirmed on his own scooter where Volt's export has no hardware confirmation yet
+    /// (ST3 Pro, Dec 2026). ParityTests accepts `.confirmed` for exactly these.
+    public static let confirmedOnOwnHardware: [String: Set<Int>] = [
+        "lock": [ST3], "proximity_key": [ST3], "cruise_control": [ST3], "energy_recovery": [ST3], "start_speed": [ST3],
+    ]
 
     /// Controls we took from our own captures of the official app, which Volt's export doesn't know at all.
     public static let fromOwnCaptures: Set<String> = ["ambient_light"]

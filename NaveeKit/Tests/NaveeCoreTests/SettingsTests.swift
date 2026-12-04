@@ -39,9 +39,10 @@ final class SettingsCatalogTests: XCTestCase {
 
     func testEvidenceFollowsVolt() {
         XCTAssertTrue(setting("lock").isConfirmed(for: 25382))           // confirmed on our UT5 MAX
-        XCTAssertEqual(setting("lock").evidence(for: 23452), .official)   // same command, not yet tried on an ST3 Pro
+        XCTAssertTrue(setting("lock").isConfirmed(for: 23452))            // confirmed on our ST3 Pro
         XCTAssertTrue(setting("traction_control").isConfirmed(for: 23452)) // a Volt owner confirmed it on an ST3 Pro
-        XCTAssertEqual(setting("cruise_control").evidence(for: 23452), .official)
+        XCTAssertTrue(setting("cruise_control").isConfirmed(for: 23452))
+        XCTAssertEqual(setting("acceleration").evidence(for: 23452), .official)
         XCTAssertEqual(setting("speed_limit").evidence(for: 25382), .experimental)
     }
 

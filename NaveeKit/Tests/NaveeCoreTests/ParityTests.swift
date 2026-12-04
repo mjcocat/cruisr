@@ -153,7 +153,8 @@ final class ParityTests: XCTestCase {
                 case ("KNOWN_ENCODING", "VOLT_LAB"):
                     XCTAssertEqual(ours.evidence, .experimental, at); volt = def
                 case ("KNOWN_ENCODING", _):
-                    XCTAssertEqual(ours.evidence, .official, at); volt = def
+                    let ownConfirmed = SettingsCatalog.confirmedOnOwnHardware[key]?.contains(pid) == true
+                    XCTAssertEqual(ours.evidence, ownConfirmed ? .confirmed : .official, at); volt = def
                 default:
                     // Volt hides it by default: we may only offer it as an experiment Volt also offers.
                     XCTAssertEqual(lab["support"] as? String, "KNOWN_ENCODING", "\(at): Volt never offers this")
