@@ -146,6 +146,13 @@ final class SettingsRoundTripTests: XCTestCase {
         XCTAssertFalse(SettingsCatalog.forModel(23452, includeExperimental: true).map(\.key).contains("speed_limit"))
     }
 
+    func testExperimentalSwitchOnlyWhenSomethingIsBehindIt() {
+        XCTAssertTrue(SettingsCatalog.hasExperimental(25382))    // UT5 MAX: Acceleration
+        XCTAssertFalse(SettingsCatalog.hasExperimental(23452))   // ST3 Pro: nothing experimental
+        XCTAssertFalse(SettingsCatalog.hasExperimental(24182))   // GT3 Max: only had the overall limit
+        XCTAssertFalse(SettingsCatalog.hasExperimental(0))       // unknown model: Lock only
+    }
+
     func testUnitConversion() {
         // 20 km/h ≈ 12.4 mph; metric passes through unchanged.
         XCTAssertEqual(Units.speedValue(20, metric: true), 20, accuracy: 0.001)

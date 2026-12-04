@@ -92,6 +92,8 @@ final class ScooterViewModel: ObservableObject {
     var modelName: String {
         advertisedID == 0 ? (connectedName.isEmpty ? "Scooter" : connectedName) : ModelCatalog.name(for: advertisedID)
     }
+    /// The Experimental switch is shown only when this model has a control behind it.
+    var hasExperimentalControls: Bool { SettingsCatalog.hasExperimental(advertisedID) }
     var settingsGroups: [(ScooterSetting.Group, [ScooterSetting])] {
         SettingsCatalog.grouped(advertisedID, includeExperimental: showExperimental)
     }

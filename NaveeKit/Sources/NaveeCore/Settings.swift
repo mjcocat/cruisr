@@ -306,6 +306,11 @@ public enum SettingsCatalog {
         }
     }
 
+    /// Whether the model has any experimental controls, i.e. whether the Experimental switch would change anything.
+    public static func hasExperimental(_ modelID: Int) -> Bool {
+        all.contains { $0.rule(for: modelID)?.evidence == .experimental }
+    }
+
     public static func grouped(_ modelID: Int, includeExperimental: Bool = false) -> [(ScooterSetting.Group, [ScooterSetting])] {
         let order: [ScooterSetting.Group] = [.security, .ride, .battery, .lightsSound, .preferences]
         let settings = forModel(modelID, includeExperimental: includeExperimental)

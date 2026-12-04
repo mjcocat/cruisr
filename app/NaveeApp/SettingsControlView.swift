@@ -42,10 +42,12 @@ struct SettingsControlView: View {
                 LabeledContent("Controller firmware", value: vm.readings.controllerVersion ?? "—")
                 LabeledContent("Battery firmware", value: vm.readings.batteryVersion ?? "—")
             }
-            Section {
-                Toggle("Show experimental controls", isOn: $vm.showExperimental)
-            } footer: {
-                Text("Controls the official NAVEE app hides on this model, which Volt offers only as experiments.")
+            if vm.hasExperimentalControls {
+                Section {
+                    Toggle("Show experimental controls", isOn: $vm.showExperimental)
+                } footer: {
+                    Text("Controls the official NAVEE app hides on this model, which Volt offers only as experiments.")
+                }
             }
         }
         .navigationTitle("Settings")
