@@ -40,8 +40,6 @@ public struct Readings: Equatable {
     public var turnSoundRaw: Int?
     public var rangeAlgorithmRaw: Int?
     public var maxSpeedRaw: Int?
-    public var speedLimitRaw: Int?
-    public var driveSpeedLimitRaw: Int?
     /// Acceleration (Eco 3, Turbo 5), on models whose 0x70 byte 1 is that setting rather than the drive mode.
     public var accelerationRaw: Int?
     /// How long a locked scooter stays on before switching itself off: 1 = 6 h, 2 = 12 h, 3 = 24 h (0x70 byte 34).
@@ -73,8 +71,6 @@ public struct Readings: Equatable {
         case "turnSoundRaw": return turnSoundRaw
         case "rangeAlgorithmRaw": return rangeAlgorithmRaw
         case "maxSpeedRaw": return maxSpeedRaw
-        case "speedLimitRaw": return speedLimitRaw
-        case "driveSpeedLimitRaw": return driveSpeedLimitRaw
         case "accelerationRaw": return accelerationRaw
         case "lockExpiryRaw": return lockExpiryRaw
         case "tailLightRaw": return tailLightRaw
@@ -198,9 +194,7 @@ public final class ReadingStore {
         if has(d, 11, 1), fresh("tcs", t) { readings.tractionControlRaw = Int(d[11]) }
         if has(d, 12, 1), fresh("turnSound", t) { readings.turnSoundRaw = Int(d[12]) }
         if has(d, 25, 1), fresh("maxSpeed", t) { readings.maxSpeedRaw = Int(d[25]) }
-        if has(d, 20, 1), fresh("speedLimit", t) { readings.speedLimitRaw = (d[20] & 0x80) == 0 ? 0 : Int(d[20] & 0x7F) }
         if has(d, 34, 1), (1...3).contains(d[34]), fresh("lockExpiry", t) { readings.lockExpiryRaw = Int(d[34]) }
-        if has(d, 42, 1), fresh("driveSpeedLimit", t) { readings.driveSpeedLimitRaw = (d[42] & 0x80) == 0 ? 0 : Int(d[42] & 0x7F) }
     }
 
     private func battery(_ d: [UInt8], _ t: Int64) {

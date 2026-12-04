@@ -30,10 +30,6 @@ enum SettingHelp {
             return "The scooter's top speed. The controller's regional limit still applies, so a higher choice can be ignored where the law caps speed."
         case "start_speed":
             return "How fast you have to kick off before the motor engages. 0 lets the throttle work from a standstill; higher needs a push first, which some regions require."
-        case "speed_limit":
-            return "An overall cap on speed in every mode, below the top speed. Off removes the cap. Experimental: the official app doesn't offer it on this model."
-        case "drive_speed_limit":
-            return "A separate cap for D (Drive) mode only, so Sport stays faster. Off removes it. Experimental: not every scooter honors it, so check the dash after changing it."
         case "charge_limit":
             return "Stops charging at this level. Charging to 80–90% instead of 100% is easier on the battery if you don't need the full range every day."
         case "timed_charging":

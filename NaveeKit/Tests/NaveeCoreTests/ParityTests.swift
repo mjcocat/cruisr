@@ -104,10 +104,7 @@ final class ParityTests: XCTestCase {
     // MARK: controls-trim.json
 
     /// Where we knowingly differ from Volt's value domains (documented in docs/navee-app-2.2.0.md).
-    private let allowedDomainDifferences: [String: ClosedRange<Int>] = [
-        // We let the drive-mode cap go up to the overall-limit ceiling (Settings.swift); Volt stops at 20.
-        "drive_speed_limit": 21...32,
-    ]
+    private let allowedDomainDifferences: [String: ClosedRange<Int>] = [:]
     /// Controls whose value list we take from the official 2.2.0 app instead of Volt's export, per model.
     private let appOverridesVolt: [String: Set<Int>] = [
         // The 2.2.0 app offers the ST3 Pro 25/30/35/40; Volt's export had 25/32/40/45.
@@ -205,6 +202,6 @@ final class ParityTests: XCTestCase {
     func testST3ProLineUp() {
         let st3 = Set(SettingsCatalog.forModel(23452).map(\.key))
         XCTAssertTrue(st3.isSuperset(of: ["traction_control", "turn_sound", "display_units", "range_algorithm"]))
-        XCTAssertTrue(st3.isDisjoint(with: ["charge_limit", "drive_speed_limit", "speed_limit"]))   // not by default
+        XCTAssertFalse(st3.contains("charge_limit"))   // not by default
     }
 }

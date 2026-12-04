@@ -9,7 +9,8 @@ Follows Volt's own choices: a control Volt offers by default is offered (confirm
 model, else "official": the NAVEE app sends it there but no one has checked it), and a control Volt offers only
 under its Experimental switch is offered only under Cruisr's. Gates and value lists are Volt's.
 Not generated: scheduled charging (Cruisr only builds the UT5 MAX's start-time command; other models use another
-encoding) and the drive-mode cap (UT5 MAX only in Volt).
+encoding), and the overall and drive-mode speed caps (dropped Dec 2026: on the owner's ST3 Pro the overall cap
+cleared as soon as the throttle was released and the drive-mode cap was ignored; Top speed covers capping speed).
 """
 import json, sys
 from pathlib import Path
@@ -31,7 +32,6 @@ DEFAULTS = {
     "display_units": ("choice", {0: "Miles / mph", 1: "Kilometers / km/h"}),
     "range_algorithm": ("choice", {0: "Theoretical", 1: "Actual riding", 2: "D-mode", 3: "Sport", 4: "Eco"}),
     "start_speed": ("level", (0, 5)),
-    "speed_limit": ("speedCap", (8, 32)),
 }
 GATES = {"FRESH_STATUS": ".freshStatus", "STATIONARY": ".stationary", "MOTION_REPORT": ".stationary",
          "UNLOCKED": ".unlocked", "FIRMWARE_READ": ".firmwareRead", "PIN_ENABLED": ".pinEnabled"}

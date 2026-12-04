@@ -230,21 +230,9 @@ public enum SettingsCatalog {
                        wire: .scalar(0x6a),
                        rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, [.freshStatus, .stationary, .firmwareRead])],
                        readback: "startSpeedRaw"),
-        // The official app hides the overall limit on both models; Volt offers it as an experiment.
-        ScooterSetting(key: "speed_limit", label: "Overall speed limit", group: .ride,
-                       kind: .speedCap(min: 8, max: 32), wire: .speedCap(0x6b, -1),
-                       rules: [UT5: .init(.experimental, parked),
-                               ST3: .init(.experimental, [.freshStatus, .stationary, .unlocked])],
-                       readback: "speedLimitRaw"),
-        // Per-mode (D/Drive) cap. Experimental on both: the official app hides it on the UT5 MAX, and Volt has
-        // no mapping for the ST3 Pro at all, so there it's the UT5 MAX's command, tried as an experiment. The
-        // official app stops at 20 km/h; we allow up to the overall-limit ceiling (32). A per-mode cap only
-        // lowers speed within the overall limit and region lock; the firmware may still reject a value above its
-        // own range.
-        ScooterSetting(key: "drive_speed_limit", label: "Drive-mode speed limit", group: .ride,
-                       kind: .speedCap(min: 5, max: 32), wire: .speedCap(0x6e, 3),
-                       rules: [UT5: .init(.experimental, parked), ST3: .init(.experimental, parked)],
-                       readback: "driveSpeedLimitRaw"),
+        // No overall (0x6B) or drive-mode (0x6E sub 3) speed caps: on the owner's ST3 Pro the overall cap cleared as
+        // soon as the throttle was released (and was exceeded under acceleration), and the drive-mode cap was
+        // ignored (Dec 2026). Top speed is the one speed control.
 
         // The official app hides the charge limit on the ST3 Pro.
         ScooterSetting(key: "charge_limit", label: "Charge limit", group: .battery,
@@ -298,9 +286,8 @@ public enum SettingsCatalog {
 
     public static func setting(_ key: String) -> ScooterSetting? { all.first { $0.key == key } }
 
-    /// Experiments we run that Volt has no mapping for on that model (ParityTests allows exactly these).
-    /// The ST3 Pro drive-mode cap uses the UT5 MAX's command; untested on an ST3 Pro.
-    public static let unmappedExperiments: [String: Set<Int>] = ["drive_speed_limit": [ST3]]
+    /// Experiments we run that Volt has no mapping for on that model (ParityTests allows exactly these). None now.
+    public static let unmappedExperiments: [String: Set<Int>] = [:]
 
     /// Controls the owner confirmed on his own scooter where Volt's export has no hardware confirmation yet
     /// (ST3 Pro, Dec 2026). ParityTests accepts `.confirmed` for exactly these.

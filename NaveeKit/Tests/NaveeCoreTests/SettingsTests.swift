@@ -21,18 +21,12 @@ final class SettingsCatalogTests: XCTestCase {
         assertFrame(try setting("range_algorithm").frame(4), 0x56, [4])
         assertFrame(try setting("charge_limit").frame(85), 0x6f, [4, 85])
         assertFrame(try setting("maximum_speed").frame(32), 0x6e, [1, 32])
-        assertFrame(try setting("speed_limit").frame(25), 0x6b, [UInt8(25) | 0x80])
-        assertFrame(try setting("speed_limit").frame(0), 0x6b, [0])
     }
 
     func testDomainValidation() {
         XCTAssertFalse(setting("charge_limit").allows(83))   // not a 5% step option
         XCTAssertTrue(setting("charge_limit").allows(85))
         XCTAssertFalse(setting("turn_sound").allows(2))
-        XCTAssertFalse(setting("speed_limit").allows(5))     // below 8
-        XCTAssertTrue(setting("speed_limit").allows(0))      // off
-        XCTAssertTrue(setting("speed_limit").allows(32))
-        XCTAssertFalse(setting("speed_limit").allows(40))    // above 32
         XCTAssertThrowsError(try setting("charge_limit").frame(83))
         XCTAssertThrowsError(try setting("energy_recovery").frame(45))
     }
@@ -43,7 +37,6 @@ final class SettingsCatalogTests: XCTestCase {
         XCTAssertTrue(setting("traction_control").isConfirmed(for: 23452)) // a Volt owner confirmed it on an ST3 Pro
         XCTAssertTrue(setting("cruise_control").isConfirmed(for: 23452))
         XCTAssertEqual(setting("acceleration").evidence(for: 23452), .official)
-        XCTAssertEqual(setting("speed_limit").evidence(for: 25382), .experimental)
     }
 
     func testModelFiltering() {
@@ -51,14 +44,9 @@ final class SettingsCatalogTests: XCTestCase {
         let st3 = SettingsCatalog.forModel(23452).map(\.key)
         XCTAssertTrue(ut5.contains("maximum_speed"))
         XCTAssertTrue(ut5.contains("charge_limit"))
-        XCTAssertFalse(ut5.contains("speed_limit"))                       // experimental: hidden by default
-        XCTAssertFalse(ut5.contains("drive_speed_limit"))                 // experimental: behind the switch
-        XCTAssertTrue(SettingsCatalog.forModel(25382, includeExperimental: true).map(\.key).contains("speed_limit"))
         XCTAssertTrue(st3.contains("acceleration"))                       // the official app offers it on the ST3 Pro
         XCTAssertTrue(st3.contains("traction_control"))
         XCTAssertFalse(st3.contains("charge_limit"))                      // hidden by the official app on the ST3 Pro
-        XCTAssertFalse(st3.contains("drive_speed_limit"))                 // an experiment on the ST3 Pro too
-        XCTAssertEqual(setting("drive_speed_limit").evidence(for: 23452), .experimental)
         // Model-specific values: the ST3 Pro's top speeds stop at 45.
         XCTAssertTrue(setting("maximum_speed").allows(30, modelID: 23452))   // 2.2.0 app: ST3 Pro 25/30/35/40
         XCTAssertFalse(setting("maximum_speed").allows(45, modelID: 23452))
@@ -107,8 +95,6 @@ final class SettingsRoundTripTests: XCTestCase {
         set("display_units", 0)
         set("energy_recovery", 90)
         set("maximum_speed", 40)
-        set("speed_limit", 25)
-        set("drive_speed_limit", 15)
 
         let r = session.store.readings
         XCTAssertEqual(r.chargeLimitPercent, 80)
@@ -117,16 +103,10 @@ final class SettingsRoundTripTests: XCTestCase {
         XCTAssertEqual(r.metricUnits, false)       // 0 = miles
         XCTAssertEqual(r.energyRecoveryRaw, 90)
         XCTAssertEqual(r.maxSpeedRaw, 40)
-        XCTAssertEqual(r.speedLimitRaw, 25)
-        XCTAssertEqual(r.driveSpeedLimitRaw, 15)
 
         // The value()-for-readback helper the UI uses.
         XCTAssertEqual(r.value(forReadback: "chargeLimitPercent"), 80)
         XCTAssertEqual(r.value(forReadback: "metricUnits"), 0)
-
-        // Drive-mode cap now accepts beyond the old 20 ceiling, up to the overall-limit max.
-        set("drive_speed_limit", 28)
-        XCTAssertEqual(session.store.readings.driveSpeedLimitRaw, 28)
 
         // Lock duration (0x6F sub 2), read back at byte 34.
         XCTAssertEqual(session.store.readings.lockExpiryRaw, 2)
@@ -159,14 +139,11 @@ final class SettingsRoundTripTests: XCTestCase {
                         .store.settingsByteIsAcceleration)
     }
 
-    func testDriveSpeedLimitDomainRaised() {
-        let s = SettingsCatalog.all.first { $0.key == "drive_speed_limit" }!
-        XCTAssertTrue(s.allows(20))   // old ceiling still fine
-        XCTAssertTrue(s.allows(28))   // newly allowed
-        XCTAssertTrue(s.allows(32))   // top of the overall-limit range
-        XCTAssertFalse(s.allows(33))  // nothing above the overall cap
-        XCTAssertTrue(s.allows(0))    // Off
-        XCTAssertFalse(s.allows(4))   // below the 5 km/h floor
+    func testNoSpeedCapControls() {
+        // Dropped Dec 2026: Top speed is the only speed control, on every model.
+        XCTAssertNil(SettingsCatalog.setting("speed_limit"))
+        XCTAssertNil(SettingsCatalog.setting("drive_speed_limit"))
+        XCTAssertFalse(SettingsCatalog.forModel(23452, includeExperimental: true).map(\.key).contains("speed_limit"))
     }
 
     func testUnitConversion() {

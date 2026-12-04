@@ -919,41 +919,6 @@
     "A ride is already recording." : {
 
     },
-    "A separate cap for D (Drive) mode only, so Sport stays faster. Off removes it. Experimental: not every scooter honors it, so check the dash after changing it." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein eigenes Limit nur für den D-Modus (Drive), damit Sport schneller bleibt. „Aus“ entfernt es. Experimentell: Nicht jeder Roller hält sich daran, prüfe also nach der Änderung das Display."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un límite aparte solo para el modo D (Drive), para que Sport siga siendo más rápido. «No» lo quita. Experimental: no todos los patinetes lo respetan, así que revisa la pantalla tras cambiarlo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une limite à part pour le mode D (Drive) uniquement, pour que Sport reste plus rapide. « Désactivé » la supprime. Expérimental : toutes les trottinettes ne la respectent pas, vérifiez donc l’écran après le changement."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un limite separato solo per la modalità D (Drive), così Sport resta più veloce. «No» lo rimuove. Sperimentale: non tutti i monopattini lo rispettano, quindi controlla il display dopo averlo cambiato."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een aparte limiet alleen voor de D-modus (Drive), zodat Sport sneller blijft. 'Uit' verwijdert hem. Experimenteel: niet elke step houdt zich eraan, dus controleer na het wijzigen het display."
-          }
-        }
-      }
-    },
     "About" : {
       "localizations" : {
         "de" : {
@@ -1800,41 +1765,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sfeerverlichting"
-          }
-        }
-      }
-    },
-    "An overall cap on speed in every mode, below the top speed. Off removes the cap. Experimental: the official app doesn't offer it on this model." : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ein Gesamtlimit für die Geschwindigkeit in jedem Modus, unterhalb der Höchstgeschwindigkeit. „Aus“ entfernt das Limit. Experimentell: Die offizielle App bietet es für dieses Modell nicht an."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un límite de velocidad general en todos los modos, por debajo de la velocidad máxima. «No» lo quita. Experimental: la app oficial no lo ofrece en este modelo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une limite de vitesse globale dans tous les modes, sous la vitesse maximale. « Désactivé » la supprime. Expérimental : l’app officielle ne la propose pas sur ce modèle."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un limite di velocità generale in tutte le modalità, sotto la velocità massima. «No» lo rimuove. Sperimentale: l'app ufficiale non lo offre su questo modello."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Een algemene snelheidslimiet in elke modus, onder de topsnelheid. 'Uit' verwijdert de limiet. Experimenteel: de officiële app biedt hem op dit model niet aan."
           }
         }
       }
@@ -4471,41 +4401,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rijmodus"
-          }
-        }
-      }
-    },
-    "Drive-mode speed limit" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limit im Fahrmodus D"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Límite del modo D"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite du mode D"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite della modalità D"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limiet in D-modus"
           }
         }
       }
@@ -8230,41 +8125,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Optie 2"
-          }
-        }
-      }
-    },
-    "Overall speed limit" : {
-      "extractionState" : "stale",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesamtes Tempolimit"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Límite de velocidad general"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite de vitesse globale"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Limite di velocità generale"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Algemene snelheidslimiet"
           }
         }
       }

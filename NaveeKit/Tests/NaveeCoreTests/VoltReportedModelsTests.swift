@@ -24,9 +24,9 @@ final class VoltReportedModelsTests: XCTestCase {
         XCTAssertEqual(keys, ["lock", "proximity_key", "lock_expiry", "cruise_control", "traction_control", "energy_recovery",
                               "maximum_speed", "start_speed", "headlight", "auto_sensor", "turn_sound", "display_units",
                               "range_algorithm"])
-        // Volt's Experimental switch adds the overall speed limit, and only that.
+        // Volt's Experimental switch only adds the overall speed limit, which Cruisr doesn't offer.
         let lab = Set(SettingsCatalog.forModel(gt3, includeExperimental: true).map(\.key)).subtracting(keys)
-        XCTAssertEqual(lab, ["speed_limit"])
+        XCTAssertEqual(lab, [])
         let top = SettingsCatalog.setting("maximum_speed")!
         XCTAssertTrue(top.allows(32, modelID: gt3))
         XCTAssertFalse(top.allows(40, modelID: gt3))

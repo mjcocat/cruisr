@@ -18,7 +18,6 @@ energy_recovery 22131 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 22131 confirmed freshStatus,unlocked -
 lock 22131 confirmed freshStatus,stationary -
 range_algorithm 22131 official freshStatus -
-speed_limit 22131 experimental freshStatus,stationary,unlocked -
 start_speed 22131 experimental freshStatus,stationary,unlocked -
 traction_control 22131 experimental freshStatus,stationary,unlocked -
 turn_sound 22131 experimental freshStatus,stationary,unlocked -
@@ -29,7 +28,6 @@ energy_recovery 23141 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23141 official freshStatus,unlocked -
 lock 23141 official freshStatus,stationary -
 range_algorithm 23141 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23141 experimental freshStatus,stationary,unlocked -
 start_speed 23141 official firmwareRead,freshStatus,stationary -
 traction_control 23141 experimental freshStatus,stationary,unlocked -
 turn_sound 23141 experimental freshStatus,stationary,unlocked -
@@ -40,7 +38,6 @@ energy_recovery 23142 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23142 official freshStatus,unlocked -
 lock 23142 official freshStatus,stationary -
 range_algorithm 23142 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23142 experimental freshStatus,stationary,unlocked -
 start_speed 23142 official firmwareRead,freshStatus,stationary -
 traction_control 23142 experimental freshStatus,stationary,unlocked -
 turn_sound 23142 experimental freshStatus,stationary,unlocked -
@@ -51,7 +48,6 @@ energy_recovery 23221 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23221 official freshStatus,unlocked -
 lock 23221 official freshStatus,stationary -
 range_algorithm 23221 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23221 experimental freshStatus,stationary,unlocked -
 start_speed 23221 experimental freshStatus,stationary,unlocked -
 traction_control 23221 experimental freshStatus,stationary,unlocked -
 turn_sound 23221 experimental freshStatus,stationary,unlocked -
@@ -62,7 +58,6 @@ energy_recovery 23222 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23222 official freshStatus,unlocked -
 lock 23222 official freshStatus,stationary -
 range_algorithm 23222 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23222 experimental freshStatus,stationary,unlocked -
 start_speed 23222 experimental freshStatus,stationary,unlocked -
 traction_control 23222 experimental freshStatus,stationary,unlocked -
 turn_sound 23222 experimental freshStatus,stationary,unlocked -
@@ -73,7 +68,6 @@ energy_recovery 23261 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23261 official freshStatus,unlocked -
 lock 23261 official freshStatus,stationary -
 range_algorithm 23261 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23261 experimental freshStatus,stationary,unlocked -
 start_speed 23261 experimental freshStatus,stationary,unlocked -
 traction_control 23261 experimental freshStatus,stationary,unlocked -
 turn_sound 23261 experimental freshStatus,stationary,unlocked -
@@ -84,7 +78,6 @@ energy_recovery 23262 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23262 official freshStatus,unlocked -
 lock 23262 official freshStatus,stationary -
 range_algorithm 23262 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23262 experimental freshStatus,stationary,unlocked -
 start_speed 23262 experimental freshStatus,stationary,unlocked -
 traction_control 23262 experimental freshStatus,stationary,unlocked -
 turn_sound 23262 experimental freshStatus,stationary,unlocked -
@@ -95,7 +88,6 @@ energy_recovery 23263 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23263 official freshStatus,unlocked -
 lock 23263 official freshStatus,stationary -
 range_algorithm 23263 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23263 experimental freshStatus,stationary,unlocked -
 start_speed 23263 experimental freshStatus,stationary,unlocked -
 traction_control 23263 experimental freshStatus,stationary,unlocked -
 turn_sound 23263 experimental freshStatus,stationary,unlocked -
@@ -106,7 +98,6 @@ energy_recovery 23271 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23271 official freshStatus,unlocked -
 lock 23271 official freshStatus,stationary -
 range_algorithm 23271 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23271 experimental freshStatus,stationary,unlocked -
 start_speed 23271 experimental freshStatus,stationary,unlocked -
 traction_control 23271 experimental freshStatus,stationary,unlocked -
 turn_sound 23271 experimental freshStatus,stationary,unlocked -
@@ -117,7 +108,6 @@ energy_recovery 23272 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23272 official freshStatus,unlocked -
 lock 23272 official freshStatus,stationary -
 range_algorithm 23272 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23272 experimental freshStatus,stationary,unlocked -
 start_speed 23272 experimental freshStatus,stationary,unlocked -
 traction_control 23272 experimental freshStatus,stationary,unlocked -
 turn_sound 23272 experimental freshStatus,stationary,unlocked -
@@ -128,7 +118,6 @@ energy_recovery 23281 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23281 official freshStatus,unlocked -
 lock 23281 official freshStatus,stationary -
 range_algorithm 23281 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23281 experimental freshStatus,stationary,unlocked -
 start_speed 23281 experimental freshStatus,stationary,unlocked -
 traction_control 23281 experimental freshStatus,stationary,unlocked -
 turn_sound 23281 experimental freshStatus,stationary,unlocked -
@@ -139,7 +128,6 @@ energy_recovery 23282 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23282 official freshStatus,unlocked -
 lock 23282 official freshStatus,stationary -
 range_algorithm 23282 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23282 experimental freshStatus,stationary,unlocked -
 start_speed 23282 experimental freshStatus,stationary,unlocked -
 traction_control 23282 experimental freshStatus,stationary,unlocked -
 turn_sound 23282 experimental freshStatus,stationary,unlocked -
@@ -150,7 +138,6 @@ energy_recovery 23291 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23291 official freshStatus,unlocked -
 lock 23291 official freshStatus,stationary -
 range_algorithm 23291 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23291 experimental freshStatus,stationary,unlocked -
 start_speed 23291 experimental freshStatus,stationary,unlocked -
 traction_control 23291 experimental freshStatus,stationary,unlocked -
 turn_sound 23291 experimental freshStatus,stationary,unlocked -
@@ -161,7 +148,6 @@ energy_recovery 23292 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23292 official freshStatus,unlocked -
 lock 23292 official freshStatus,stationary -
 range_algorithm 23292 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23292 experimental freshStatus,stationary,unlocked -
 start_speed 23292 experimental freshStatus,stationary,unlocked -
 traction_control 23292 experimental freshStatus,stationary,unlocked -
 turn_sound 23292 experimental freshStatus,stationary,unlocked -
@@ -172,7 +158,6 @@ energy_recovery 23341 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23341 official freshStatus,unlocked -
 lock 23341 official freshStatus,stationary -
 range_algorithm 23341 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23341 experimental freshStatus,stationary,unlocked -
 start_speed 23341 experimental freshStatus,stationary,unlocked -
 traction_control 23341 experimental freshStatus,stationary,unlocked -
 turn_sound 23341 experimental freshStatus,stationary,unlocked -
@@ -183,7 +168,6 @@ energy_recovery 23342 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23342 official freshStatus,unlocked -
 lock 23342 official freshStatus,stationary -
 range_algorithm 23342 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23342 experimental freshStatus,stationary,unlocked -
 start_speed 23342 experimental freshStatus,stationary,unlocked -
 traction_control 23342 experimental freshStatus,stationary,unlocked -
 turn_sound 23342 experimental freshStatus,stationary,unlocked -
@@ -194,7 +178,6 @@ energy_recovery 23531 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 23531 official freshStatus,unlocked -
 lock 23531 official freshStatus,stationary -
 range_algorithm 23531 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 23531 experimental freshStatus,stationary,unlocked -
 start_speed 23531 experimental freshStatus,stationary,unlocked -
 traction_control 23531 experimental freshStatus,stationary,unlocked -
 turn_sound 23531 experimental freshStatus,stationary,unlocked -
@@ -208,7 +191,6 @@ lock_expiry 24012 official firmwareRead,freshStatus,stationary -
 maximum_speed 24012 official firmwareRead,freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
 proximity_key 24012 official firmwareRead,freshStatus,pinEnabled,stationary -
 range_algorithm 24012 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24012 experimental freshStatus,stationary,unlocked -
 start_speed 24012 official firmwareRead,freshStatus,stationary -
 traction_control 24012 official freshStatus,stationary -
 turn_sound 24012 official freshStatus,unlocked -
@@ -222,7 +204,6 @@ lock_expiry 24022 official firmwareRead,freshStatus,stationary -
 maximum_speed 24022 official firmwareRead,freshStatus,stationary c:25 km/h=25|32 km/h=32
 proximity_key 24022 official firmwareRead,freshStatus,pinEnabled,stationary -
 range_algorithm 24022 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24022 experimental freshStatus,stationary,unlocked -
 start_speed 24022 official firmwareRead,freshStatus,stationary -
 traction_control 24022 official freshStatus,stationary -
 turn_sound 24022 official freshStatus,unlocked -
@@ -236,7 +217,6 @@ lock_expiry 24032 official firmwareRead,freshStatus,stationary -
 maximum_speed 24032 official firmwareRead,freshStatus,stationary c:25 km/h=25|32 km/h=32
 proximity_key 24032 official firmwareRead,freshStatus,pinEnabled,stationary -
 range_algorithm 24032 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24032 experimental freshStatus,stationary,unlocked -
 start_speed 24032 official firmwareRead,freshStatus,stationary -
 traction_control 24032 official freshStatus,stationary -
 turn_sound 24032 official freshStatus,unlocked -
@@ -250,7 +230,6 @@ lock 24162 official freshStatus,stationary -
 maximum_speed 24162 official freshStatus,stationary -
 proximity_key 24162 official freshStatus,pinEnabled,stationary -
 range_algorithm 24162 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24162 experimental freshStatus,stationary,unlocked -
 start_speed 24162 official freshStatus,stationary -
 traction_control 24162 official freshStatus,stationary -
 turn_sound 24162 official freshStatus,unlocked -
@@ -261,7 +240,6 @@ energy_recovery 24172 official freshStatus,stationary,unlocked -
 headlight 24172 official freshStatus,unlocked -
 lock 24172 official freshStatus,stationary -
 range_algorithm 24172 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24172 experimental freshStatus,stationary,unlocked -
 start_speed 24172 experimental freshStatus,stationary,unlocked -
 traction_control 24172 experimental freshStatus,stationary,unlocked -
 turn_sound 24172 experimental freshStatus,stationary,unlocked -
@@ -275,7 +253,6 @@ lock_expiry 24182 official firmwareRead,freshStatus,stationary -
 maximum_speed 24182 official firmwareRead,freshStatus,stationary c:25 km/h=25|32 km/h=32
 proximity_key 24182 official firmwareRead,freshStatus,pinEnabled,stationary -
 range_algorithm 24182 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24182 experimental freshStatus,stationary,unlocked -
 start_speed 24182 official firmwareRead,freshStatus,stationary -
 traction_control 24182 official freshStatus,stationary -
 turn_sound 24182 official freshStatus,unlocked -
@@ -286,7 +263,6 @@ energy_recovery 24222 official freshStatus,stationary,unlocked c:Low=30|Medium=6
 headlight 24222 official freshStatus,unlocked -
 lock 24222 official freshStatus,stationary -
 range_algorithm 24222 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24222 experimental freshStatus,stationary,unlocked -
 start_speed 24222 experimental freshStatus,stationary,unlocked -
 traction_control 24222 experimental freshStatus,stationary,unlocked -
 turn_sound 24222 experimental freshStatus,stationary,unlocked -
@@ -298,7 +274,6 @@ headlight 24362 official freshStatus,unlocked -
 lock 24362 official freshStatus,stationary -
 proximity_key 24362 official freshStatus,pinEnabled,stationary -
 range_algorithm 24362 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24362 experimental freshStatus,stationary,unlocked -
 start_speed 24362 experimental freshStatus,stationary,unlocked -
 traction_control 24362 official freshStatus,stationary -
 turn_sound 24362 official freshStatus,unlocked -
@@ -310,7 +285,6 @@ headlight 24372 official freshStatus,unlocked -
 lock 24372 official freshStatus,stationary -
 proximity_key 24372 official freshStatus,pinEnabled,stationary -
 range_algorithm 24372 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24372 experimental freshStatus,stationary,unlocked -
 start_speed 24372 experimental freshStatus,stationary,unlocked -
 traction_control 24372 official freshStatus,stationary -
 turn_sound 24372 official freshStatus,unlocked -
@@ -322,7 +296,6 @@ headlight 24382 official freshStatus,unlocked -
 lock 24382 official freshStatus,stationary -
 proximity_key 24382 official freshStatus,pinEnabled,stationary -
 range_algorithm 24382 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24382 experimental freshStatus,stationary,unlocked -
 start_speed 24382 experimental freshStatus,stationary,unlocked -
 traction_control 24382 official freshStatus,stationary -
 turn_sound 24382 official freshStatus,unlocked -
@@ -335,7 +308,6 @@ lock 24412 official freshStatus,stationary -
 maximum_speed 24412 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
 proximity_key 24412 official freshStatus,pinEnabled,stationary -
 range_algorithm 24412 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24412 experimental freshStatus,stationary,unlocked -
 start_speed 24412 official freshStatus,stationary -
 traction_control 24412 official freshStatus,stationary -
 turn_sound 24412 official freshStatus,unlocked -
@@ -349,7 +321,6 @@ lock_expiry 24422 official firmwareRead,freshStatus,stationary -
 maximum_speed 24422 official freshStatus,stationary c:25 km/h=25|32 km/h=32
 proximity_key 24422 official freshStatus,pinEnabled,stationary -
 range_algorithm 24422 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24422 experimental freshStatus,stationary,unlocked -
 start_speed 24422 official freshStatus,stationary -
 traction_control 24422 official freshStatus,stationary -
 turn_sound 24422 official freshStatus,unlocked -
@@ -363,7 +334,6 @@ lock 24432 official freshStatus,stationary -
 maximum_speed 24432 official freshStatus,stationary c:25 km/h=25|32 km/h=32|45 km/h=45|50 km/h=50
 proximity_key 24432 official freshStatus,pinEnabled,stationary -
 range_algorithm 24432 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24432 experimental freshStatus,stationary,unlocked -
 start_speed 24432 official freshStatus,stationary -
 traction_control 24432 official freshStatus,stationary -
 turn_sound 24432 official freshStatus,unlocked -
@@ -378,7 +348,6 @@ lock_expiry 24492 official freshStatus,stationary -
 maximum_speed 24492 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40|45 km/h=45|50 km/h=50|55 km/h=55|60 km/h=60|65 km/h=65
 proximity_key 24492 official freshStatus,pinEnabled,stationary -
 range_algorithm 24492 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 24492 experimental freshStatus,stationary,unlocked -
 start_speed 24492 official freshStatus,stationary -
 traction_control 24492 official freshStatus,stationary -
 turn_sound 24492 official freshStatus,unlocked -
@@ -389,7 +358,6 @@ energy_recovery 25042 official freshStatus,stationary,unlocked c:Off=0|On=1
 headlight 25042 experimental freshStatus,stationary,unlocked -
 lock 25042 official freshStatus,stationary -
 range_algorithm 25042 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25042 official freshStatus,stationary s:8-16
 start_speed 25042 official freshStatus,stationary l:3-5
 traction_control 25042 experimental freshStatus,stationary,unlocked -
 turn_sound 25042 experimental freshStatus,stationary,unlocked -
@@ -400,7 +368,6 @@ energy_recovery 25052 official freshStatus,stationary,unlocked c:Off=0|On=1
 headlight 25052 experimental freshStatus,stationary,unlocked -
 lock 25052 official freshStatus,stationary -
 range_algorithm 25052 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25052 official freshStatus,stationary s:8-16
 start_speed 25052 official freshStatus,stationary l:3-5
 traction_control 25052 experimental freshStatus,stationary,unlocked -
 turn_sound 25052 experimental freshStatus,stationary,unlocked -
@@ -411,7 +378,6 @@ energy_recovery 25062 official freshStatus,stationary,unlocked c:Off=0|On=1
 headlight 25062 experimental freshStatus,stationary,unlocked -
 lock 25062 official freshStatus,stationary -
 range_algorithm 25062 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25062 official freshStatus,stationary s:8-20
 start_speed 25062 official freshStatus,stationary l:3-5
 traction_control 25062 experimental freshStatus,stationary,unlocked -
 turn_sound 25062 experimental freshStatus,stationary,unlocked -
@@ -425,7 +391,6 @@ lock 25092 official freshStatus,stationary -
 maximum_speed 25092 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
 proximity_key 25092 official freshStatus,pinEnabled,stationary -
 range_algorithm 25092 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25092 experimental freshStatus,stationary,unlocked -
 start_speed 25092 official freshStatus,stationary -
 traction_control 25092 official freshStatus,stationary -
 turn_sound 25092 official freshStatus,unlocked -
@@ -439,7 +404,6 @@ lock 25093 official freshStatus,stationary -
 maximum_speed 25093 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
 proximity_key 25093 official freshStatus,pinEnabled,stationary -
 range_algorithm 25093 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25093 experimental freshStatus,stationary,unlocked -
 start_speed 25093 official freshStatus,stationary -
 traction_control 25093 official freshStatus,stationary -
 turn_sound 25093 official freshStatus,unlocked -
@@ -452,7 +416,6 @@ lock 25172 official freshStatus,stationary -
 maximum_speed 25172 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
 proximity_key 25172 official freshStatus,pinEnabled,stationary -
 range_algorithm 25172 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25172 experimental freshStatus,stationary,unlocked -
 start_speed 25172 official freshStatus,stationary -
 traction_control 25172 official freshStatus,stationary -
 turn_sound 25172 official freshStatus,unlocked -
@@ -466,7 +429,6 @@ lock_expiry 25182 official firmwareRead,freshStatus,stationary -
 maximum_speed 25182 official freshStatus,stationary c:25 km/h=25|32 km/h=32
 proximity_key 25182 official freshStatus,pinEnabled,stationary -
 range_algorithm 25182 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25182 experimental freshStatus,stationary,unlocked -
 start_speed 25182 official freshStatus,stationary -
 traction_control 25182 official freshStatus,stationary -
 turn_sound 25182 official freshStatus,unlocked -
@@ -480,7 +442,6 @@ lock_expiry 25192 official firmwareRead,freshStatus,stationary -
 maximum_speed 25192 official freshStatus,stationary c:25 km/h=25|32 km/h=32
 proximity_key 25192 official freshStatus,pinEnabled,stationary -
 range_algorithm 25192 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25192 experimental freshStatus,stationary,unlocked -
 start_speed 25192 official freshStatus,stationary -
 traction_control 25192 official freshStatus,stationary -
 turn_sound 25192 official freshStatus,unlocked -
@@ -494,7 +455,6 @@ lock 25292 official freshStatus,stationary -
 maximum_speed 25292 official freshStatus,stationary c:25 km/h=25|32 km/h=32|45 km/h=45|50 km/h=50
 proximity_key 25292 official freshStatus,pinEnabled,stationary -
 range_algorithm 25292 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25292 experimental freshStatus,stationary,unlocked -
 start_speed 25292 official freshStatus,stationary -
 traction_control 25292 official freshStatus,stationary -
 turn_sound 25292 official freshStatus,unlocked -
@@ -510,7 +470,6 @@ lock_expiry 25431 official freshStatus,stationary -
 maximum_speed 25431 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40|45 km/h=45|50 km/h=50
 proximity_key 25431 official freshStatus,pinEnabled,stationary -
 range_algorithm 25431 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25431 experimental freshStatus,stationary,unlocked -
 start_speed 25431 official freshStatus,stationary -
 traction_control 25431 official freshStatus,stationary -
 turn_sound 25431 official freshStatus,unlocked -
@@ -524,7 +483,6 @@ lock_expiry 25432 official freshStatus,stationary -
 maximum_speed 25432 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
 proximity_key 25432 official freshStatus,pinEnabled,stationary -
 range_algorithm 25432 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25432 experimental freshStatus,stationary,unlocked -
 start_speed 25432 official freshStatus,stationary -
 traction_control 25432 official freshStatus,stationary -
 turn_sound 25432 official freshStatus,unlocked -
@@ -539,7 +497,6 @@ lock_expiry 25452 official freshStatus,stationary -
 maximum_speed 25452 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
 proximity_key 25452 official freshStatus,pinEnabled,stationary -
 range_algorithm 25452 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25452 experimental freshStatus,stationary,unlocked -
 start_speed 25452 official freshStatus,stationary -
 traction_control 25452 official freshStatus,stationary -
 turn_sound 25452 official freshStatus,unlocked -
@@ -554,7 +511,6 @@ lock_expiry 25462 official freshStatus,stationary -
 maximum_speed 25462 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
 proximity_key 25462 official freshStatus,pinEnabled,stationary -
 range_algorithm 25462 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25462 experimental freshStatus,stationary,unlocked -
 start_speed 25462 official freshStatus,stationary -
 traction_control 25462 official freshStatus,stationary -
 turn_sound 25462 official freshStatus,unlocked -
@@ -569,7 +525,6 @@ lock_expiry 25463 official freshStatus,stationary -
 maximum_speed 25463 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
 proximity_key 25463 official freshStatus,pinEnabled,stationary -
 range_algorithm 25463 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25463 experimental freshStatus,stationary,unlocked -
 start_speed 25463 official freshStatus,stationary -
 traction_control 25463 official freshStatus,stationary -
 turn_sound 25463 official freshStatus,unlocked -
@@ -584,7 +539,6 @@ lock_expiry 25472 official freshStatus,stationary -
 maximum_speed 25472 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|50 km/h=50|60 km/h=60
 proximity_key 25472 official freshStatus,pinEnabled,stationary -
 range_algorithm 25472 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25472 experimental freshStatus,stationary,unlocked -
 start_speed 25472 official freshStatus,stationary -
 traction_control 25472 official freshStatus,stationary -
 turn_sound 25472 official freshStatus,unlocked -
@@ -596,7 +550,6 @@ headlight 25732 official freshStatus,unlocked -
 lock 25732 official freshStatus,stationary -
 lock_expiry 25732 official freshStatus,stationary -
 range_algorithm 25732 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25732 official freshStatus,stationary -
 start_speed 25732 official freshStatus,stationary -
 traction_control 25732 experimental freshStatus,stationary,unlocked -
 turn_sound 25732 experimental freshStatus,stationary,unlocked -
@@ -611,7 +564,6 @@ lock_expiry 25852 official freshStatus,stationary -
 maximum_speed 25852 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|50 km/h=50|70 km/h=70
 proximity_key 25852 official freshStatus,pinEnabled,stationary -
 range_algorithm 25852 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 25852 experimental freshStatus,stationary,unlocked -
 start_speed 25852 official freshStatus,stationary -
 traction_control 25852 official freshStatus,stationary -
 turn_sound 25852 official freshStatus,unlocked -
@@ -624,7 +576,6 @@ lock 26112 official freshStatus,stationary -
 lock_expiry 26112 official freshStatus,stationary -
 proximity_key 26112 official freshStatus,pinEnabled,stationary -
 range_algorithm 26112 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26112 official freshStatus,stationary -
 start_speed 26112 official freshStatus,stationary -
 traction_control 26112 official freshStatus,stationary -
 turn_sound 26112 official freshStatus,unlocked -
@@ -637,7 +588,6 @@ lock 26122 official freshStatus,stationary -
 lock_expiry 26122 official freshStatus,stationary -
 proximity_key 26122 official freshStatus,pinEnabled,stationary -
 range_algorithm 26122 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26122 official freshStatus,stationary -
 start_speed 26122 official freshStatus,stationary -
 traction_control 26122 official freshStatus,stationary -
 turn_sound 26122 official freshStatus,unlocked -
@@ -653,7 +603,6 @@ lock_expiry 26192 official freshStatus,stationary -
 maximum_speed 26192 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
 proximity_key 26192 official freshStatus,pinEnabled,stationary -
 range_algorithm 26192 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26192 experimental freshStatus,stationary,unlocked -
 start_speed 26192 official freshStatus,stationary -
 traction_control 26192 official freshStatus,stationary -
 turn_sound 26192 official freshStatus,unlocked -
@@ -668,7 +617,6 @@ lock_expiry 26202 official freshStatus,stationary -
 maximum_speed 26202 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
 proximity_key 26202 official freshStatus,pinEnabled,stationary -
 range_algorithm 26202 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26202 experimental freshStatus,stationary,unlocked -
 start_speed 26202 official freshStatus,stationary -
 traction_control 26202 official freshStatus,stationary -
 turn_sound 26202 official freshStatus,unlocked -
@@ -680,7 +628,6 @@ headlight 26232 official freshStatus,unlocked -
 lock 26232 official freshStatus,stationary -
 lock_expiry 26232 official freshStatus,stationary -
 range_algorithm 26232 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26232 experimental freshStatus,stationary,unlocked -
 start_speed 26232 official freshStatus,stationary -
 traction_control 26232 official freshStatus,stationary -
 turn_sound 26232 experimental freshStatus,stationary,unlocked -
@@ -692,7 +639,6 @@ headlight 26342 official freshStatus,unlocked -
 lock 26342 official freshStatus,stationary -
 lock_expiry 26342 official freshStatus,stationary -
 range_algorithm 26342 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26342 official freshStatus,stationary -
 start_speed 26342 official freshStatus,stationary -
 traction_control 26342 experimental freshStatus,stationary,unlocked -
 turn_sound 26342 experimental freshStatus,stationary,unlocked -
@@ -705,7 +651,6 @@ lock 26432 official freshStatus,stationary -
 lock_expiry 26432 official freshStatus,stationary -
 proximity_key 26432 official freshStatus,pinEnabled,stationary -
 range_algorithm 26432 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26432 official freshStatus,stationary -
 start_speed 26432 official freshStatus,stationary -
 traction_control 26432 official freshStatus,stationary -
 turn_sound 26432 official freshStatus,unlocked -
@@ -719,7 +664,6 @@ lock_expiry 26572 official freshStatus,stationary -
 maximum_speed 26572 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
 proximity_key 26572 official freshStatus,pinEnabled,stationary -
 range_algorithm 26572 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26572 experimental freshStatus,stationary,unlocked -
 start_speed 26572 official freshStatus,stationary -
 traction_control 26572 official freshStatus,stationary -
 turn_sound 26572 official freshStatus,unlocked -
@@ -734,7 +678,6 @@ lock_expiry 26582 official freshStatus,stationary -
 maximum_speed 26582 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40|45 km/h=45|50 km/h=50
 proximity_key 26582 official freshStatus,pinEnabled,stationary -
 range_algorithm 26582 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
-speed_limit 26582 experimental freshStatus,stationary,unlocked -
 start_speed 26582 official freshStatus,stationary -
 traction_control 26582 official freshStatus,stationary -
 turn_sound 26582 official freshStatus,unlocked -
@@ -748,7 +691,6 @@ lock_expiry 27452 official freshStatus,stationary -
 maximum_speed 27452 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
 proximity_key 27452 official freshStatus,pinEnabled,stationary -
 range_algorithm 27452 official freshStatus -
-speed_limit 27452 experimental freshStatus,stationary,unlocked -
 start_speed 27452 official freshStatus,stationary -
 traction_control 27452 official freshStatus,stationary -
 turn_sound 27452 official freshStatus,unlocked -

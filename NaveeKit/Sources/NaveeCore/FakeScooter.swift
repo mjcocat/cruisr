@@ -102,9 +102,7 @@ public final class FakeScooter {
         case 0x5e:
             let v = data.first ?? 0
             put(10, v == 0 ? (settingsBuf[10] & 0x0F) : (0x10 | (v & 0x0F)))
-        case 0x6b: put(20, data.first ?? 0)
         case 0x6e where data.count == 2 && data[0] == 1: put(25, data[1])   // maximum_speed
-        case 0x6e where data.count == 2 && data[0] == 3: put(42, data[1])   // drive_speed_limit
         case 0x6f where data.count == 2 && data[0] == 4: put(31, data[1])   // charge_limit
         case 0x6f where data.count == 2 && data[0] == 2: put(34, data[1])   // lock_expiry
         case 0x6f where data.count == 2 && data[0] == 1: put(33, data[1])   // timed_charging

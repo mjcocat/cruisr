@@ -53,9 +53,9 @@ These match what NaveeKit already sends (good news — our Volt-derived wire for
   screen — the one that sets a separate Drive-mode limit (`0x6E` sub 3, `limitSpeedD`) and a Sport limit — is
   shown only for PIDs **2808 / 2809 / 2810 / 2811 / 2831**, a newer family, not the ST3 Pro or the UT5 Max.
   - Its Drive-mode range is 5–15 km/h (DE/IT/SE) or 5–20 (US).
-  - So our `drive_speed_limit` control on the ST3 Pro sends a command the official app never sends to that
-    model. We keep it **experimental**, and given the firmware-cap finding above it will most likely be
-    acknowledged and ignored. Worth one test with the scooter stopped, then leave it off.
+  - Tested on the owner's ST3 Pro (Dec 2026): the drive-mode cap was acknowledged and ignored, and the custom limit
+    (`0x6B`) cleared as soon as the throttle was released (and was exceeded under acceleration while the readback
+    still showed it set). Cruisr dropped both and keeps **Top speed** (`0x6E` sub 1) as its only speed control.
 - **Region** (`areaCode`) is derived by the app from the serial number's characters 8–10 — it is **not** read
   live from the scooter over BLE. The scooter only receives a region byte once, at bind time (`0x6F` sub 8),
   from the cloud bind response. We don't send that.
