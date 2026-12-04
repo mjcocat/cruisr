@@ -38,6 +38,11 @@ final class ScooterViewModel: ObservableObject {
     }
 
     @Published private(set) var isScanning = false
+    /// The latest change result, for the guided model check (it waits for each change it makes).
+    struct ChangeResult: Equatable { let id = UUID(); let key: String; let outcome: String }
+    @Published private(set) var lastChangeResult: ChangeResult?
+    /// Recording Bluetooth traffic for the guided model check, or nil. Fed on the main queue.
+    private(set) var frameCapture: ModelCheck.FrameCapture?
     /// The setting whose change is in flight or just finished, so its row can show the result.
     @Published private(set) var lastChangeKey: String?
     /// Values the scooter acknowledged but never reports back (e.g. acceleration on the UT5 MAX, the drive-mode
@@ -156,6 +161,10 @@ final class ScooterViewModel: ObservableObject {
         let ble = ScooterBLE(key: ownerKey)
         self.ble = ble
         ble.onEvent = { [weak self] event in DispatchQueue.main.async { self?.handle(event) } }
+        ble.onRawBytes = { [weak self] outgoing, bytes in
+            let now = Session.monotonicMillis()
+            DispatchQueue.main.async { self?.frameCapture?.record(outgoing: outgoing, bytes, nowMs: now) }
+        }
         return ble
     }
 
@@ -485,7 +494,17 @@ final class ScooterViewModel: ObservableObject {
     /// Same readiness check as the PIN, for the release screen.
     var releaseRefusal: ChangeRefusal? { pinRefusal }
 
+    /// Start recording Bluetooth traffic for the guided model check (secrets are dropped as it records).
+    func startFrameCapture() { frameCapture = ModelCheck.FrameCapture(startMs: Session.monotonicMillis()) }
+    /// Stop recording and hand back what was kept.
+    func stopFrameCapture() -> ModelCheck.FrameCapture? { defer { frameCapture = nil }; return frameCapture }
+
     private func changeFinished(_ o: ChangeOutcome) {
+        switch o {
+        case .confirmed(let key, _): lastChangeResult = ChangeResult(key: key, outcome: "confirmed")
+        case .acknowledged(let key, _): lastChangeResult = ChangeResult(key: key, outcome: "acknowledged")
+        case .failed(let key, _, let reason): lastChangeResult = ChangeResult(key: key, outcome: "failed: \(reason)")
+        }
         switch o {
         case .confirmed(let key, let value):
             droppedChangeKey = nil
@@ -565,7 +584,9 @@ final class ScooterViewModel: ObservableObject {
             // Keep the app's units in step with the scooter's dash.
             if mode == .real, let m = r.metricUnits, m != useMetric { useMetric = m }
             confirmDroppedChange()
-        case .changeRefused(let why): changeMessage = why.description
+        case .changeRefused(let why):
+            changeMessage = why.description
+            lastChangeResult = ChangeResult(key: lastChangeKey ?? "", outcome: "refused: \(why.description)")
         case .changeFinished(let o): changeFinished(o)
         case .pinRevealed(let digits): pinRevealed(digits)
         case .reconnecting:

@@ -21,6 +21,11 @@
 			</array>
 		</dict>
 	</array>
+	<!-- Guided model check (TestFlight): report receiver address and token, from Reports.xcconfig. -->
+	<key>CruisrReportURL</key>
+	<string>$(CRUISR_REPORT_URL)</string>
+	<key>CruisrReportToken</key>
+	<string>$(CRUISR_REPORT_TOKEN)</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

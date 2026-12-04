@@ -112,7 +112,7 @@ public final class Session {
     }
 
     private func configureStore() {
-        store.settingsByteIsAcceleration = modelID == ScooterSetting.ST3
+        store.settingsByteIsAcceleration = ModelCatalog.settingsByteIsNotDriveMode(modelID)
     }
 
     /// Call once the notify characteristic is subscribed and writes are possible.

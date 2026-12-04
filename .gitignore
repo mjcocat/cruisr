@@ -8,5 +8,8 @@ DerivedData/
 *.xcodeproj/xcuserdata/
 *.xcodeproj/project.xcworkspace/xcuserdata/
 
+# report receiver address and token for TestFlight builds (see app/NaveeApp/Reports.xcconfig)
+app/NaveeApp/Reports.local.xcconfig
+
 # local build scratch
 /build/

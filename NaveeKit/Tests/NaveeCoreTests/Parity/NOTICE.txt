@@ -4,7 +4,9 @@ Volt parity data
 frames-v1.json and models-v1.json are copied unchanged from JJRicks/volt, ios/Parity/, at commit
 657ccfed564a1aa5b5f2f146e5ddfe762c03a169 (Dec 2 2026). controls-trim.json is a subset of ios/Parity/controls-v1.json
 from the same commit, made by tools/parity/trim-controls.py. They are what Volt's Android Java computes; ParityTests.swift
-replays them against NaveeKit. To refresh: copy the two files again, re-run the trim script, and run swift test.
+replays them against NaveeKit. To refresh: copy the two files again, re-run the trim script, regenerate
+NaveeKit/Sources/NaveeCore/VoltModelRules.swift with tools/parity/gen-volt-rules.py (same controls-v1.json), and
+run swift test.
 
 They are used under Volt's license:
 

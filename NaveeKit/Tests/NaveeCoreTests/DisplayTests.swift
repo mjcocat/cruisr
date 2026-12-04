@@ -16,7 +16,12 @@ final class ModelCatalogTests: XCTestCase {
         XCTAssertEqual(ModelCatalog.driveModeProduct(for: 25382), 2538)
         XCTAssertEqual(ModelCatalog.driveModeProduct(for: 25852), 2538)  // UT5 Ultra X shares the map
         XCTAssertEqual(ModelCatalog.driveModeProduct(for: 23452), 23452)
-        XCTAssertEqual(ModelCatalog.driveModeProduct(for: 24182), 0)     // GT3 Max: labels stay raw
+        // GT3 Max, GT5 Max, XT5 Pro, N65i: Volt's owner reports (Walk 11, Drive 2, Sport 3, and the GT5's Sport 5).
+        for id in [24182, 25462, 24162, 22131] { XCTAssertEqual(ModelCatalog.driveModeProduct(for: id), 25462) }
+        XCTAssertEqual(ModelCatalog.driveModeProduct(for: 24022), 0)     // GT3 (not Max): no report, labels stay raw
+        XCTAssertEqual(DriveMode.label(productID: ModelCatalog.driveModeProduct(for: 24182), code: 11), "WALK")
+        XCTAssertEqual(DriveMode.label(productID: ModelCatalog.driveModeProduct(for: 24182), code: 5), "SPORT")
+        XCTAssertEqual(DriveMode.label(productID: ModelCatalog.driveModeProduct(for: 24182), code: 7), "7 (raw)")
         // End to end: a UT5 MAX reporting mode 2 reads as ECO via the normalized product.
         XCTAssertEqual(DriveMode.label(productID: ModelCatalog.driveModeProduct(for: 25382), code: 2), "ECO")
         XCTAssertEqual(DriveMode.label(productID: ModelCatalog.driveModeProduct(for: 23452), code: 2), "DRIVE")

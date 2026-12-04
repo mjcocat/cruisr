@@ -13,6 +13,9 @@ targets:
     type: application
     platform: iOS
     sources: [NaveeApp]
+    configFiles:
+      Debug: NaveeApp/Reports.xcconfig     # guided model check report receiver (TestFlight)
+      Release: NaveeApp/Reports.xcconfig
     dependencies:
       - package: NaveeKit
         product: NaveeCore

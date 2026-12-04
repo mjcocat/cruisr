@@ -42,6 +42,9 @@ public enum ModelCatalog {
         return ScooterModel(id: advertisedID, name: name, slug: slug)
     }
 
+    /// Every model name in the catalog, once each, sorted (for "which scooter is this?" pickers).
+    public static var allNames: [String] { Array(Set(known.values.map(\.0))).sorted() }
+
     /// A display name even for unknown IDs.
     public static func name(for advertisedID: Int) -> String {
         model(for: advertisedID)?.name ?? "Unknown model (\(advertisedID))"
@@ -49,13 +52,27 @@ public enum ModelCatalog {
 
     /// Normalizes an advertised ID to the product number `DriveMode.label` expects, matching Volt's
     /// ModelRegistry.driveModeLabelProduct: UT5 MAX (25382) and UT5 Ultra X (25852) → 2538; ST3 Pro → 23452;
-    /// everything else → 0 (labels stay raw).
+    /// GT5 Max, N65i, XT5 Pro and GT3 Max → 25462 (Walk 11, Drive 2, Sport 3); everything else → 0 (labels stay raw).
     public static func driveModeProduct(for advertisedID: Int) -> Int {
         switch advertisedID {
         case 25382, 25852: return 2538
         case 23452: return 23452
+        case 25462, 22131, 24162, 24182: return 25462
         default: return 0
         }
+    }
+
+    /// Whether the settings read's byte 1 (0x70) is not the drive mode on this model (Volt's
+    /// ModelRegistry.settingsByteIsAcceleration): the models the NAVEE app offers Eco/Turbo acceleration for carry
+    /// it there (product prefixes 2345, 2714, 2509, and Volt's groups D and O), and the GT3 Max's stays at 3
+    /// whatever the mode. On these the mode comes only from the motion report. Never the UT5 MAX.
+    public static func settingsByteIsNotDriveMode(_ advertisedID: Int) -> Bool {
+        let id = String(advertisedID)
+        if id.hasPrefix("2538") { return false }
+        let prefixes = ["2345", "2714", "2509",                          // acceleration
+                        "2545", "2566", "2582", "2583", "2546", "2584",  // group D
+                        "2619", "2620", "2646"]                          // group O
+        return advertisedID == 24182 || prefixes.contains { id.hasPrefix($0) }
     }
 
     /// Whether this is one of the two models the owner has (used to tailor the default UI).

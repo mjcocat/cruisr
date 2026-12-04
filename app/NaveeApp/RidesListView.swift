@@ -3,6 +3,8 @@ import NaveeCore
 
 /// Ride history: totals, then every ride by month with its route outline coloured by speed.
 struct RidesListView: View {
+    /// Section notes tucked behind info buttons; these are the open ones.
+    @State private var openNotes: Set<String> = []
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var store: RideStore
@@ -101,11 +103,14 @@ struct RidesListView: View {
 
             Section {
                 Toggle("Record rides automatically", isOn: $recorder.autoRecord)
+            } header: {
+                InfoHeader(nil, id: "auto", open: $openNotes, about: "About automatic recording")
             } footer: {
-                Text("Starts recording when the scooter has been moving for a few seconds, and saves the ride after five minutes stopped. Rides you start yourself keep going until you stop them. To record with Cruisr closed, allow location access \"Always\" when iOS asks.")
+                if openNotes.contains("auto") { Text("Starts recording when the scooter has been moving for a few seconds, and saves the ride after five minutes stopped. Rides you start yourself keep going until you stop them. To record with Cruisr closed, allow location access \"Always\" when iOS asks.") }
             }
         }
         .navigationTitle("Rides")
+        .animation(.easeInOut(duration: 0.2), value: openNotes)
         .toolbar {
             if vm.isDemo && !store.summaries.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {

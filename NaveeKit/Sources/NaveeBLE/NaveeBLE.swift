@@ -48,6 +48,9 @@ public final class ScooterBLE: NSObject, SessionTransport {
     }
 
     public var onEvent: ((Event) -> Void)?
+    /// Every chunk written to or notified by the scooter (outgoing = true for writes), on the BLE queue. Only the
+    /// guided model check listens, and it redacts secrets before keeping anything (NaveeCore.ModelCheck).
+    public var onRawBytes: ((_ outgoing: Bool, _ bytes: [UInt8]) -> Void)?
 
     /// This phone's owner key, if it has one (someone using only shared scooters may not).
     private let defaultKey: OwnerKey?
@@ -155,6 +158,7 @@ public final class ScooterBLE: NSObject, SessionTransport {
         // canSendWriteWithoutResponse back-pressure dance and silent drops. Fall back only if the
         // characteristic is write-without-response only (some models expose just that).
         let type: CBCharacteristicWriteType = w.properties.contains(.write) ? .withResponse : .withoutResponse
+        onRawBytes?(true, frame)
         p.writeValue(Data(frame), for: w, type: type)
     }
 
@@ -242,6 +246,7 @@ extension ScooterBLE: CBPeripheralDelegate {
 
     public func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
         guard characteristic.uuid == Self.notifyUUID, let data = characteristic.value else { return }
+        onRawBytes?(false, [UInt8](data))
         session?.receive([UInt8](data))
     }
 }

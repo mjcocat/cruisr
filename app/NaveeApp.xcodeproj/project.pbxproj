@@ -53,6 +53,9 @@
 		AA00000000000000000020A2 /* RideMapView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A2 /* RideMapView.swift */; };
 		AA00000000000000000020A1 /* RideRecorder.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A1 /* RideRecorder.swift */; };
 		AA0000000000000000002011 /* FindMyInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001011 /* FindMyInfoView.swift */; };
+		AA0000000000000000006011 /* ModelCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000006001 /* ModelCheckView.swift */; };
+		AA0000000000000000006012 /* ReportUploader.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000006002 /* ReportUploader.swift */; };
+		AA0000000000000000006014 /* Disclaimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000006004 /* Disclaimer.swift */; };
 		AA0000000000000000002012 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001012 /* DetailView.swift */; };
 		AA0000000000000000002013 /* NavServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001013 /* NavServices.swift */; };
 		AA0000000000000000002014 /* NavigationSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001014 /* NavigationSession.swift */; };
@@ -153,6 +156,10 @@
 		AA00000000000000000010A2 /* RideMapView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideMapView.swift; sourceTree = "<group>"; };
 		AA00000000000000000010A1 /* RideRecorder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRecorder.swift; sourceTree = "<group>"; };
 		AA0000000000000000001011 /* FindMyInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FindMyInfoView.swift; sourceTree = "<group>"; };
+		AA0000000000000000006001 /* ModelCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelCheckView.swift; sourceTree = "<group>"; };
+		AA0000000000000000006002 /* ReportUploader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportUploader.swift; sourceTree = "<group>"; };
+		AA0000000000000000006004 /* Disclaimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Disclaimer.swift; sourceTree = "<group>"; };
+		AA0000000000000000006003 /* Reports.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Reports.xcconfig; sourceTree = "<group>"; };
 		AA0000000000000000001012 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001013 /* NavServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavServices.swift; sourceTree = "<group>"; };
 		AA0000000000000000001014 /* NavigationSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationSession.swift; sourceTree = "<group>"; };
@@ -278,6 +285,10 @@
 				AA00000000000000000010A2 /* RideMapView.swift */,
 				AA00000000000000000010A1 /* RideRecorder.swift */,
 				AA0000000000000000001011 /* FindMyInfoView.swift */,
+				AA0000000000000000006001 /* ModelCheckView.swift */,
+				AA0000000000000000006002 /* ReportUploader.swift */,
+				AA0000000000000000006004 /* Disclaimer.swift */,
+				AA0000000000000000006003 /* Reports.xcconfig */,
 				AA0000000000000000001012 /* DetailView.swift */,
 				AA0000000000000000001013 /* NavServices.swift */,
 				AA0000000000000000001014 /* NavigationSession.swift */,
@@ -491,6 +502,9 @@
 				AA00000000000000000020A2 /* RideMapView.swift in Sources */,
 				AA00000000000000000020A1 /* RideRecorder.swift in Sources */,
 				AA0000000000000000002011 /* FindMyInfoView.swift in Sources */,
+				AA0000000000000000006011 /* ModelCheckView.swift in Sources */,
+				AA0000000000000000006012 /* ReportUploader.swift in Sources */,
+				AA0000000000000000006014 /* Disclaimer.swift in Sources */,
 				AA0000000000000000002012 /* DetailView.swift in Sources */,
 				AA0000000000000000002013 /* NavServices.swift in Sources */,
 				AA0000000000000000002014 /* NavigationSession.swift in Sources */,
@@ -526,7 +540,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Cruisr;
@@ -555,7 +569,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Cruisr;
@@ -583,7 +597,7 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CruisrWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Cruisr;
@@ -608,7 +622,7 @@
 			buildSettings = {
 				APPLICATION_EXTENSION_API_ONLY = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 7;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CruisrWidgets/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Cruisr;
@@ -721,11 +735,12 @@
 		};
 		AA00000000000000000000B1 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA0000000000000000006003 /* Reports.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NaveeApp/Info.plist;
@@ -758,11 +773,12 @@
 		};
 		AA00000000000000000000B2 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = AA0000000000000000006003 /* Reports.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 4;
+				CURRENT_PROJECT_VERSION = 7;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = NaveeApp/Info.plist;

@@ -137,6 +137,8 @@ struct AppSettingsView: View {
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var live: LiveActivityController
     @EnvironmentObject var cloud: CloudSync
+    /// Section notes tucked behind info buttons; these are the open ones.
+    @State private var openNotes: Set<String> = []
 
     var body: some View {
         List {
@@ -151,27 +153,29 @@ struct AppSettingsView: View {
                     }
                 }
             } header: {
-                Text("Security")
+                InfoHeader("Security", id: "security", open: $openNotes, about: "About security")
             } footer: {
-                Text(lock.available
-                     ? "Asks for \(lock.methodName) when you open Cruisr. Showing the handlebar PIN, releasing the scooter and changing the owner key always ask, even with this off."
-                     : "Set a passcode in iOS Settings to use this.")
+                if !lock.available {
+                    Text("Set a passcode in iOS Settings to use this.")   // a status, so always shown
+                } else if openNotes.contains("security") {
+                    Text("Asks for \(lock.methodName) when you open Cruisr. Showing the handlebar PIN, releasing the scooter and changing the owner key always ask, even with this off.")
+                }
             }
 
             Section {
                 Toggle("Record rides automatically", isOn: $recorder.autoRecord)
             } header: {
-                Text("Rides")
+                InfoHeader("Rides", id: "rides", open: $openNotes, about: "About ride recording")
             } footer: {
-                Text("Starts recording once the scooter has been moving for a few seconds and saves the ride after five minutes stopped.")
+                if openNotes.contains("rides") { Text("Starts recording once the scooter has been moving for a few seconds and saves the ride after five minutes stopped.") }
             }
 
             Section {
                 Toggle("Live Activity", isOn: $live.enabled)
             } header: {
-                Text("Lock Screen")
+                InfoHeader("Lock Screen", id: "live", open: $openNotes, about: "About the Live Activity")
             } footer: {
-                Text("Shows speed, battery and range on the Lock Screen and in the Dynamic Island while you ride or navigate, and time to full while charging.")
+                if openNotes.contains("live") { Text("Shows speed, battery and range on the Lock Screen and in the Dynamic Island while you ride or navigate, and time to full while charging.") }
             }
 
             Section {
@@ -187,9 +191,9 @@ struct AppSettingsView: View {
                     Button("Sync now") { cloud.refresh() }
                 }
             } header: {
-                Text("iCloud")
+                InfoHeader("iCloud", id: "icloud", open: $openNotes, about: "About iCloud sync")
             } footer: {
-                Text("Keeps your rides, charge history, maintenance reminders and saved scooters the same on every iPhone and iPad signed in to your iCloud account, in your private iCloud. Your owner key goes in iCloud Keychain, end-to-end encrypted, so a new iPhone is ready to ride.")
+                if openNotes.contains("icloud") { Text("Keeps your rides, charge history, maintenance reminders and saved scooters the same on every iPhone and iPad signed in to your iCloud account, in your private iCloud. Your owner key goes in iCloud Keychain, end-to-end encrypted, so a new iPhone is ready to ride.") }
             }
 
             Section {
@@ -198,6 +202,7 @@ struct AppSettingsView: View {
         }
         .navigationTitle("App settings")
         .navigationBarTitleDisplayMode(.inline)
+        .animation(.easeInOut(duration: 0.2), value: openNotes)
     }
 
     private var cloudStatus: String {

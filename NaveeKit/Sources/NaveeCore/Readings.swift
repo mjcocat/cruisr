@@ -330,6 +330,8 @@ public enum DriveMode {
             if code == 11 { return "WALK" }; if code == 2 { return "ECO" }; if code == 3 { return "SPORT" }
         case 23452: // ST3 Pro
             if code == 11 { return "WALK" }; if code == 2 { return "DRIVE" }; if code == 3 { return "SPORT" }
+        case 25462: // GT5 Max owner report (Volt); also the GT3 Max, XT5 Pro and N65i. Its Sport sometimes reads 5.
+            if code == 11 { return "WALK" }; if code == 2 { return "DRIVE" }; if code == 3 || code == 5 { return "SPORT" }
         default: break
         }
         return "\(code) (raw)"

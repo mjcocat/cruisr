@@ -148,6 +148,13 @@ and checks the scooter confirms it. Settings that nobody has confirmed on your m
 flask. There are no firmware or reset commands, and releasing the scooter needs a deliberate confirmation.
 Ride carefully and follow your local rules; you're responsible for how you use your scooter.
 
+## Disclaimer
+
+Cruisr is unofficial and not affiliated with NAVEE. You use it at your own risk: changing settings changes how
+your scooter rides, can void its warranty, and may not be legal where you ride, and many controls haven't been
+tested on every model. See the full [terms of use and disclaimer](docs/DISCLAIMER.md), which the app also asks
+you to accept on first launch.
+
 ## Questions and feedback
 
 Found a bug or have an idea? [Open an issue](https://github.com/mjcocat/cruisr/issues). Building or extending

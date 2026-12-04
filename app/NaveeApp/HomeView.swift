@@ -116,6 +116,15 @@ struct HomeView: View {
                 NavigationLink { AppSettingsView() } label: { Label("App settings", systemImage: "gearshape") }
             }
 
+            // Beta testers only: a guided check that tells the developer how Cruisr does on their model.
+            if TestFlightBuild.isActive, !vm.isDemo {
+                Section {
+                    NavigationLink { ModelCheckView() } label: { Label("Help test this model", systemImage: "checklist") }
+                } footer: {
+                    Text("A 5-minute guided check. It sends the developer what your \(vm.modelName) reports, never your key, serial or location.")
+                }
+            }
+
             if let s = vm.currentSaved, vm.canShare(s) {
                 Section {
                     Button { sharing = s } label: { Label("Share with family", systemImage: "person.2") }

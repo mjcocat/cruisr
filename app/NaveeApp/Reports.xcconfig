@@ -1,0 +1,15 @@
+// Where the guided model check (TestFlight) sends its reports: the collector at niiice.com/cruisr/
+// (mjcocat/niiice, cruisr-reports/README.md).
+// The real values live in Reports.local.xcconfig next to this file, which git ignores, so the token isn't
+// published with the repo. Without it the check still runs and offers "Share the report file" instead.
+//
+// Reports.local.xcconfig looks like this. In .xcconfig files "//" starts a comment, so write the URL's
+// double slash as /$()/ :
+//
+//   CRUISR_REPORT_URL = https:/$()/niiice.com/cruisr
+//   CRUISR_REPORT_TOKEN = the niiice stack's CRUISR_REPORT_TOKEN
+
+CRUISR_REPORT_URL =
+CRUISR_REPORT_TOKEN =
+
+#include? "Reports.local.xcconfig"

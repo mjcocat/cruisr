@@ -77,6 +77,8 @@ To connect, Cruisr needs your scooter's owner key, which comes from your NAVEE a
 shows how to get it once; after that Cruisr works without an account or internet.
 
 Cruisr is independent and not affiliated with or endorsed by NAVEE. NAVEE is a trademark of its owner.
+Use at your own risk: changing settings can void your scooter's warranty and may not be legal where you ride.
+Terms: https://github.com/mjcocat/cruisr/blob/main/docs/DISCLAIMER.md
 
 ## Keywords (100)
 

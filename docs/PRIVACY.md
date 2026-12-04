@@ -1,9 +1,11 @@
 # Cruisr privacy policy
 
-_Last updated: December 4, 2026_
+_Last updated: December 4, 2026 (model check reports in beta builds)_
 
 Cruisr is an app for NAVEE electric scooters. It talks to your scooter directly over Bluetooth. Cruisr has no
-servers and no accounts, and it does not collect, sell or share your data.
+accounts, and the App Store version does not collect, sell or share your data. The only thing ever sent to
+the developer is an optional model check report from beta (TestFlight) builds, and only when you tap Send
+(below).
 
 ## What stays on your iPhone
 
@@ -52,9 +54,28 @@ copy in iCloud, go to iOS Settings → your name → iCloud → Manage Account S
 - **Open-Meteo** for route elevation and weather. Cruisr sends coordinates (points along a planned route,
   and your position for the current weather) and nothing that identifies you: <https://open-meteo.com/en/terms>.
 
+## Model check reports (TestFlight beta builds only, optional)
+
+Beta builds of Cruisr have a **Help test this model** check that a tester can run on their own scooter. It
+walks you through a few steps and then shows what it will send; nothing is sent unless you tap **Send**. A
+report goes over HTTPS to the developer's server and contains:
+
+- your scooter's model, its two-letter region code (for example "US") and its firmware versions;
+- what the scooter reported during the check (battery, speed, drive mode, settings and similar readings);
+- the Bluetooth messages exchanged during the check, with the owner key, serial numbers and PIN removed;
+- the results of any settings the check switched and restored, and your answers and notes;
+- the Cruisr version, iOS version and iPhone model;
+- an email address, only if you choose to type one so we can reply.
+
+It never contains your owner key, your scooter's serial number, Bluetooth address or nickname, your PIN, or
+your location. Reports are used only to check and fix Cruisr's support for scooter models, are not shared with
+anyone, and are deleted on request (open an issue, or email if you gave an address, quoting the report ID the
+app showed you). The App Store version of Cruisr doesn't include the check.
+
 ## Data we collect
 
-None. Cruisr contains no analytics, advertising or tracking code.
+In the App Store version, none. Cruisr contains no analytics, advertising or tracking code. In beta builds,
+only the model check reports above, and only when you send one.
 
 ## Contact
 

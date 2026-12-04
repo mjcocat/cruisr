@@ -30,48 +30,8 @@ struct ConnectView: View {
                 .listRowBackground(Color.clear)
             }
 
-            Section {
-                if vm.ownerKeyLocked, let key = vm.ownerKey {
-                    // Set and used to connect: shown read-only so it can't be changed by accident.
-                    HStack {
-                        Label {
-                            Text("••••••••" + String(key.hex.suffix(4)))
-                                .font(.system(.body, design: .monospaced))
-                        } icon: {
-                            Image(systemName: "lock.fill").foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Button("Change…") { confirmEditKey = true }
-                            .font(.footnote)
-                    }
-                } else {
-                    TextField("12-hex owner identity, e.g. 886B33AF01C2", text: $vm.ownerKeyHex)
-                        .textInputAutocapitalization(.characters)
-                        .autocorrectionDisabled()
-                        .font(.system(.body, design: .monospaced))
-                }
-                if vm.ownerKeyLocked {
-                    EmptyView()
-                } else if let key = vm.ownerKey {
-                    Label("Valid key: \(key.hex)", systemImage: "checkmark.circle")
-                        .foregroundStyle(.green).font(.footnote)
-                } else if !vm.ownerKeyHex.isEmpty {
-                    Label("Needs 12 hex digits", systemImage: "exclamationmark.triangle")
-                        .foregroundStyle(.orange).font(.footnote)
-                }
-                NavigationLink {
-                    OwnerKeyHelpView()
-                } label: {
-                    Label("Get my owner key", systemImage: "key")
-                        .font(.footnote)
-                }
-            } header: {
-                Text("Owner key")
-            } footer: {
-                if vm.ownerKeyLocked {
-                    Text("Locked because your scooter accepts this key. You'd only change it after a factory reset or re-adding the scooter in the NAVEE app.")
-                }
-            }
+            // The owner key is set up once: at the top until then (or while changing it), at the bottom after.
+            if !vm.ownerKeyLocked { ownerKeySection }
 
             if !vm.savedScooters.isEmpty {
                 Section {
@@ -122,14 +82,7 @@ struct ConnectView: View {
                 }
             }
 
-            Section {
-                Button { addingShared = true } label: {
-                    Label("Add a shared scooter", systemImage: "person.2.badge.plus")
-                }
-            } footer: {
-                Text("Someone shared their scooter with you? Scan their QR code with the iPhone camera, or paste the link they sent. You don't need an owner key of your own.")
-            }
-
+            // Everyday first (your scooters, then your rides); finding, adding and demo below.
             if !rideStore.summaries.isEmpty {
                 Section {
                     NavigationLink { RidesListView() } label: {
@@ -139,6 +92,14 @@ struct ConnectView: View {
                             Text("\(rideStore.summaries.count)").foregroundStyle(Theme.muted)
                         }
                     }
+                }
+            }
+
+            if vm.bluetoothOff {
+                Section {
+                    Label("Bluetooth is off or this app isn't allowed to use it. Enable it in Settings.",
+                          systemImage: "antenna.radiowaves.left.and.right.slash")
+                        .foregroundStyle(.secondary)
                 }
             }
 
@@ -155,24 +116,6 @@ struct ConnectView: View {
                 .disabled(!vm.hasAnyKey)
             } footer: {
                 Text(vm.status)
-            }
-
-            Section {
-                Button {
-                    vm.startDemo()
-                } label: {
-                    Label("Try demo mode", systemImage: "play.circle")
-                }
-            } footer: {
-                Text("Explore the full app against a simulated UT5 MAX — no scooter or owner key needed.")
-            }
-
-            if vm.bluetoothOff {
-                Section {
-                    Label("Bluetooth is off or this app isn't allowed to use it. Enable it in Settings.",
-                          systemImage: "antenna.radiowaves.left.and.right.slash")
-                        .foregroundStyle(.secondary)
-                }
             }
 
             if !vm.discoveries.isEmpty {
@@ -199,6 +142,25 @@ struct ConnectView: View {
                     }
                 }
             }
+            Section {
+                Button { addingShared = true } label: {
+                    Label("Add a shared scooter", systemImage: "person.2.badge.plus")
+                }
+            } footer: {
+                Text("Someone shared their scooter with you? Scan their QR code with the iPhone camera, or paste the link they sent. You don't need an owner key of your own.")
+            }
+
+            Section {
+                Button {
+                    vm.startDemo()
+                } label: {
+                    Label("Try demo mode", systemImage: "play.circle")
+                }
+            } footer: {
+                Text("Explore the full app against a simulated UT5 MAX — no scooter or owner key needed.")
+            }
+
+            if vm.ownerKeyLocked { ownerKeySection }
         }
         .navigationTitle("Connect")
         .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
@@ -239,6 +201,52 @@ struct ConnectView: View {
             Button("Cancel", role: .cancel) { vm.confirmTarget = nil }
         } message: { d in
             Text("\(d.modelName) isn't one of your saved scooters. If it has no owner yet (new, or released), it will take this key as its owner. Only continue if it's yours and it's the one in front of you.")
+        }
+    }
+
+    /// Owner key entry, or the locked key once a scooter has accepted it.
+    private var ownerKeySection: some View {
+        Section {
+            if vm.ownerKeyLocked, let key = vm.ownerKey {
+                // Set and used to connect: shown read-only so it can't be changed by accident.
+                HStack {
+                    Label {
+                        Text("••••••••" + String(key.hex.suffix(4)))
+                            .font(.system(.body, design: .monospaced))
+                    } icon: {
+                        Image(systemName: "lock.fill").foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("Change…") { confirmEditKey = true }
+                        .font(.footnote)
+                }
+            } else {
+                TextField("12-hex owner identity, e.g. 886B33AF01C2", text: $vm.ownerKeyHex)
+                    .textInputAutocapitalization(.characters)
+                    .autocorrectionDisabled()
+                    .font(.system(.body, design: .monospaced))
+            }
+            if vm.ownerKeyLocked {
+                EmptyView()
+            } else if let key = vm.ownerKey {
+                Label("Valid key: \(key.hex)", systemImage: "checkmark.circle")
+                    .foregroundStyle(.green).font(.footnote)
+            } else if !vm.ownerKeyHex.isEmpty {
+                Label("Needs 12 hex digits", systemImage: "exclamationmark.triangle")
+                    .foregroundStyle(.orange).font(.footnote)
+            }
+            NavigationLink {
+                OwnerKeyHelpView()
+            } label: {
+                Label("Get my owner key", systemImage: "key")
+                    .font(.footnote)
+            }
+        } header: {
+            Text("Owner key")
+        } footer: {
+            if vm.ownerKeyLocked {
+                Text("Locked because your scooter accepts this key. You'd only change it after a factory reset or re-adding the scooter in the NAVEE app.")
+            }
         }
     }
 }

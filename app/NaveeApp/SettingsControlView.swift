@@ -79,6 +79,29 @@ struct InfoToggle: View {
     }
 }
 
+/// A section header with an info button that shows or hides the section's note, as on Settings & controls.
+/// `open` holds the ids of the notes showing; put the note in the section's footer behind `open.contains(id)`.
+struct InfoHeader: View {
+    let title: LocalizedStringKey?
+    let id: String
+    @Binding var open: Set<String>
+    let about: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey?, id: String, open: Binding<Set<String>>, about: LocalizedStringKey) {
+        self.title = title; self.id = id; self._open = open; self.about = about
+    }
+
+    var body: some View {
+        HStack {
+            if let title { Text(title) }
+            Spacer()
+            InfoToggle(isOn: Binding(get: { open.contains(id) },
+                                     set: { if $0 { open.insert(id) } else { open.remove(id) } }),
+                       label: about)
+        }
+    }
+}
+
 private struct SettingRow: View {
     @EnvironmentObject var vm: ScooterViewModel
     let setting: ScooterSetting

@@ -4,32 +4,28 @@
 Usage: python3 tools/parity/trim-controls.py <path to volt>/ios/Parity/controls-v1.json \
            > NaveeKit/Tests/NaveeCoreTests/Parity/controls-trim.json
 
-Keeps, for the owner's two models (a US unit of each), Volt's decision for every control key, and for each
-value variant those decisions name, every probed value with Volt's verdict and frame bytes.
+Keeps, for every model ID in ModelCatalog (a US unit of each where Volt has one; voltmodels.py), Volt's decision
+for every control key, and for each value variant those decisions name, every probed value with Volt's verdict
+and frame bytes.
 """
 import json, sys
+from pathlib import Path
 
-MODELS = {"25382": "N2538000US1234567", "23452": "N2345000US1234567"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import voltmodels  # noqa: E402
 
 src = json.load(open(sys.argv[1]))
-s, keys = src["strings"], src["keys"]
-
-def decision(tok):
-    f = s[tok].split(",")
-    return {"support": f[0], "reason": f[1], "evidence": f[2], "variant": f[3],
-            "gate": [g for g in f[4].split("+") if g] if len(f) > 4 else []}
+s = src["strings"]
 
 models, variant_ids = {}, set()
-for pid, serial in MODELS.items():
-    i = next(i for i, d in enumerate(src["descriptors"]) if d["pid"] == pid and d["serial"] == serial)
-    t = [int(x) for x in s[src["rules"][i]].split()]
-    rules = {}
-    for j, k in enumerate(keys):
-        # Each key has four decisions; [0] is the default view, [2] the view with Volt's experiments enabled.
-        rules[k] = {"default": decision(t[j * 4]), "experimental": decision(t[j * 4 + 2])}
-        for d in rules[k].values():
+for pid in voltmodels.catalog_ids():
+    if voltmodels.descriptor_index(src, pid) is None:
+        continue
+    rules = voltmodels.rules_for(src, pid)
+    for views in rules.values():
+        for d in views.values():
             if d["variant"] != "-": variant_ids.add(d["variant"])
-    models[pid] = {"serial": serial, "rules": rules}
+    models[pid] = {"serial": voltmodels.serial_of(src, pid), "rules": rules}
 
 variants = {}
 for v in src["variants"]:

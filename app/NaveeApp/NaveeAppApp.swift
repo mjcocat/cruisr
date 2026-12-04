@@ -21,6 +21,7 @@ struct NaveeAppApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .termsGate()          // first launch: accept the terms (Disclaimer.swift)
                 .appLockOverlay()
                 .environmentObject(lock)
                 .onChange(of: scenePhase) { _, phase in

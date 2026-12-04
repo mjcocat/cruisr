@@ -3,8 +3,9 @@
 // Which controls each model gets, how sure we are of each, and what must be true before one is sent all come
 // from Volt's per-model rules (ModelRegistry / CapabilityResolver), exported in Volt's controls parity file
 // (NaveeKit/Tests/NaveeCoreTests/Parity/controls-trim.json; ParityTests checks the frames and domains).
-// Only the owner's two models are mapped (UT5 MAX 25382, ST3 Pro 23452). A model we haven't mapped gets
-// readings and Lock only, never another model's controls.
+// The owner's two models (UT5 MAX 25382, ST3 Pro 23452) have hand-checked rules below. Every other model in
+// ModelCatalog gets Volt's rules for it, generated from the same export (VoltModelRules.swift). A model ID Volt
+// doesn't know gets readings and Lock only, never another model's controls.
 //
 // Wire forms (from WireCommands.java):
 //   scalar(cmd, v)              -> [cmd][v]
@@ -159,8 +160,20 @@ public enum SettingsCatalog {
     private static let UT5 = ScooterSetting.UT5, ST3 = ScooterSetting.ST3
     private static let parked: Gate = [.freshStatus, .stationary]
 
-    /// Order is display order within groups. Rules follow Volt's export for a US unit of each model.
-    public static let all: [ScooterSetting] = [
+    /// Every control, in display order within groups: the owner's two models' hand-checked rules, plus Volt's
+    /// rules for every other model (VoltModelRules.swift).
+    public static let all: [ScooterSetting] = handMapped.map { s in
+        var rules = VoltModelRules.rules[s.key] ?? [:]
+        for (id, rule) in s.rules { rules[id] = rule }
+        return ScooterSetting(key: s.key, label: s.label, group: s.group, kind: s.kind, wire: s.wire,
+                              rules: rules, readback: s.readback)
+    }
+
+    /// Every model with control rules of its own (beyond Lock), sorted.
+    public static var mappedModels: [Int] { Array(Set(all.flatMap { $0.rules.keys })).sorted() }
+
+    /// The owner's two models, checked on their hardware. Rules follow Volt's export for a US unit of each model.
+    private static let handMapped: [ScooterSetting] = [
         // Lock: confirmed on our UT5 MAX and our ST3 Pro (Dec 2026).
         ScooterSetting(key: "lock", label: "Lock", group: .security, kind: .toggle, wire: .scalar(Command.lock),
                        rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, parked)],

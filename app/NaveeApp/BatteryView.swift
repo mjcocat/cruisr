@@ -7,6 +7,8 @@ import NaveeCore
 struct BatteryView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var charges: ChargeRecorder
+    /// Section notes tucked behind info buttons; these are the open ones.
+    @State private var openNotes: Set<String> = []
 
     private var r: Readings { vm.readings }
     private var charging: Bool { ChargeDetector.isCharging(current: r.current, chargingState: r.chargingStateRaw) }
@@ -19,16 +21,18 @@ struct BatteryView: View {
             Section {
                 healthRows
             } header: {
-                Text("Battery health")
+                InfoHeader("Battery health", id: "health", open: $openNotes, about: "About battery health")
             } footer: {
-                Text("Measured capacity is the energy that went into the pack divided by how much it filled, from charges of 15 % or more. It's the most honest health check: it drops as the pack ages.")
+                if openNotes.contains("health") { Text("Measured capacity is the energy that went into the pack divided by how much it filled, from charges of 15 % or more. It's the most honest health check: it drops as the pack ages.") }
             }
 
             if charges.canKeepOn {
                 Section {
                     Toggle("Keep the scooter on while charging", isOn: $charges.keepOnWhileCharging)
+                } header: {
+                    InfoHeader(nil, id: "keepOn", open: $openNotes, about: "About keeping the scooter on")
                 } footer: {
-                    Text("A locked scooter switches itself off after its \"stay on while locked\" time, which ends Cruisr's connection and the charge log with it. With this on, Cruisr raises that time to 24 hours for the charge, then puts your setting back.")
+                    if openNotes.contains("keepOn") { Text("A locked scooter switches itself off after its \"stay on while locked\" time, which ends Cruisr's connection and the charge log with it. With this on, Cruisr raises that time to 24 hours for the charge, then puts your setting back.") }
                 }
             }
 
@@ -44,9 +48,9 @@ struct BatteryView: View {
                     ForEach(BatteryAlertTracker.lowChoices, id: \.self) { l in Text("\(l)%").tag(Int?.some(l)) }
                 }
             } header: {
-                Text("Alerts")
+                InfoHeader("Alerts", id: "alerts", open: $openNotes, about: "About alerts")
             } footer: {
-                Text("A notification when a charge reaches your level, so you can unplug it (handy on scooters without a charge limit), and when the battery runs low. They work while Cruisr is connected, including in the background.")
+                if openNotes.contains("alerts") { Text("A notification when a charge reaches your level, so you can unplug it (handy on scooters without a charge limit), and when the battery runs low. They work while Cruisr is connected, including in the background.") }
             }
 
             if vm.canScheduleCharging { ScheduledChargingSection() }
@@ -90,6 +94,7 @@ struct BatteryView: View {
         }
         .navigationTitle("Battery & charging")
         .navigationBarTitleDisplayMode(.inline)
+        .animation(.easeInOut(duration: 0.2), value: openNotes)
     }
 
     // MARK: Now
@@ -198,6 +203,7 @@ struct BatteryView: View {
 private struct ScheduledChargingSection: View {
     @EnvironmentObject var vm: ScooterViewModel
     @State private var start = ScheduledChargingSection.defaultStart()
+    @State private var openNotes: Set<String> = []
 
     private static func defaultStart() -> Date {
         // Next whole hour at least an hour away.
@@ -223,9 +229,9 @@ private struct ScheduledChargingSection: View {
                 Text(m).font(.caption).foregroundStyle(Theme.muted)
             }
         } header: {
-            Text("Scheduled charging")
+            InfoHeader("Scheduled charging", id: "schedule", open: $openNotes, about: "About scheduled charging")
         } footer: {
-            Text("Plug in whenever you like and the scooter waits until the start time, for example to charge on off-peak power or finish just before you leave. Set a time within the next 48 hours, then turn Scheduled charging on. Cruisr sets the scooter's clock each time. Still being confirmed on real charges: if a charge doesn't start, a smart plug is the safe fallback.")
+            if openNotes.contains("schedule") { Text("Plug in whenever you like and the scooter waits until the start time, for example to charge on off-peak power or finish just before you leave. Set a time within the next 48 hours, then turn Scheduled charging on. Cruisr sets the scooter's clock each time. Still being confirmed on real charges: if a charge doesn't start, a smart plug is the safe fallback.") }
         }
     }
 }
