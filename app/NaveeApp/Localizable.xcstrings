@@ -3095,6 +3095,40 @@
         }
       }
     },
+    "Connecting… tap again to stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde … zum Stoppen nochmals tippen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connexion… touchez de nouveau pour arrêter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conectando… toca otra vez para parar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connessione… tocca di nuovo per interrompere"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinden… tik nogmaals om te stoppen"
+          }
+        }
+      }
+    },
     "Control your NAVEE scooter": {
       "localizations": {
         "de": {
@@ -10401,6 +10435,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aan blijven als vergrendeld"
+          }
+        }
+      }
+    },
+    "Still looking for %@. Make sure it's switched on and nearby, and that the NAVEE app isn't connected to it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche noch nach %@. Ist er eingeschaltet und in der Nähe, und ist die NAVEE-App nicht mit ihm verbunden?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toujours à la recherche de %@. Vérifiez qu’elle est allumée et à proximité, et que l’app NAVEE n’y est pas connectée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sigo buscando %@. Comprueba que esté encendido y cerca, y que la app NAVEE no esté conectada a él."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sto ancora cercando %@. Controlla che sia acceso e vicino, e che l'app NAVEE non sia collegata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nog op zoek naar %@. Controleer of hij aan staat en in de buurt is, en dat de NAVEE-app er niet mee verbonden is."
           }
         }
       }
