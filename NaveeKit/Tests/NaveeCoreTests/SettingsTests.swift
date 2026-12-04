@@ -126,6 +126,36 @@ final class SettingsRoundTripTests: XCTestCase {
         // Drive-mode cap now accepts beyond the old 20 ceiling, up to the overall-limit max.
         set("drive_speed_limit", 28)
         XCTAssertEqual(session.store.readings.driveSpeedLimitRaw, 28)
+
+        // Lock duration (0x6F sub 2), read back at byte 34.
+        XCTAssertEqual(session.store.readings.lockExpiryRaw, 2)
+        set("lock_expiry", 3)
+        XCTAssertEqual(session.store.readings.lockExpiryRaw, 3)
+    }
+
+    func testLockExpiryFrames() throws {
+        let s = SettingsCatalog.setting("lock_expiry")!
+        XCTAssertEqual(Hex.encode(try s.frame(1, modelID: 25382)).lowercased(), "55aa006f02020173fefd")
+        XCTAssertEqual(Hex.encode(try s.frame(3, modelID: 23452)).lowercased(), "55aa006f02020375fefd")
+        XCTAssertThrowsError(try s.frame(0, modelID: 25382))
+        XCTAssertThrowsError(try s.frame(4, modelID: 25382))
+    }
+
+    /// On the ST3 Pro the settings read's byte 1 is Eco/Turbo, not the drive mode (Volt).
+    func testST3ProSettingsByteIsAcceleration() {
+        var d = [UInt8](repeating: 0, count: 40); d[1] = 5
+        let frame = try! NaveeProtocol.parse(NaveeProtocol.encode(cmd: Command.readVehicle, data: [0] + d, lengthPresent: true, flag: 0))
+        let st3 = ReadingStore(); st3.settingsByteIsAcceleration = true
+        st3.accept(frame, nowMs: 1)
+        XCTAssertEqual(st3.readings.accelerationRaw, 5)
+        XCTAssertNil(st3.readings.drivingModeRaw)
+        let ut5 = ReadingStore()
+        ut5.accept(frame, nowMs: 1)
+        XCTAssertNil(ut5.readings.accelerationRaw)
+        XCTAssertEqual(ut5.readings.drivingModeRaw, 5)
+        let id: [UInt8] = [0x88, 1, 2, 3, 4, 5]
+        XCTAssertTrue(Session(transport: Loop(FakeScooter(ownerIdentity: id)), key: OwnerKey(bytes: id), modelID: 23452)
+                        .store.settingsByteIsAcceleration)
     }
 
     func testDriveSpeedLimitDomainRaised() {

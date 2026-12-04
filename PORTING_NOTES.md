@@ -139,6 +139,13 @@ estimate. Two deliberate differences, both experimental and allowed by name in t
 goes to 32 km/h (Volt stops at 20), and it's offered on the ST3 Pro using the UT5 MAX's command, where Volt has
 no mapping.
 
+On the ST3 Pro the status reply's byte 1 is the Eco/Turbo acceleration setting (3/5), not the drive mode
+(Volt's `settingsByteIsAcceleration`), so it's read back as acceleration there and the drive mode comes only
+from the home report. A change whose readback field the scooter has never reported (acceleration on the UT5 MAX,
+the drive-mode cap on an ST3 Pro, whose status reply ends before byte 42) finishes as acknowledged, and the app
+shows the value it sent. "Stay on while locked" (`lock_expiry`, 0x6F sub 2, byte 34) follows Volt, and backs the
+opt-in "keep the scooter on while charging" (Volt's `KeepOnCharging`, simplified).
+
 ## Notes / questions for the Volt developer
 
 These would help the port and might be useful upstream:

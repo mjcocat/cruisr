@@ -47,9 +47,11 @@ struct SettingsControlView: View {
         switch group {
         case .security:
             Text("Proximity unlock needs a handlebar PIN turned on first. The scooter may restart its Bluetooth "
-                 + "right after you change it; Cruisr reconnects and confirms.")
+                 + "right after you change it; Cruisr reconnects and confirms. Stay on while locked is how long a "
+                 + "locked scooter keeps running before it switches itself off, which also ends Cruisr's connection.")
         case .ride:
-            Text("Start speed is how fast you have to kick off before the motor engages. 0 starts from a standstill.")
+            Text("Start speed is how fast you have to kick off before the motor engages. 0 starts from a standstill. "
+                 + "Some controls aren't reported back by every scooter; those show the value Cruisr last sent.")
         case .lightsSound:
             Text("The ambient light only shows while the headlight is on (turn it on at the scooter, or use "
                  + "Auto-sensing headlight in the dark).")
@@ -165,7 +167,7 @@ private struct SendOnReleaseSlider<Label: View>: View {
             HStack {
                 label()
                 Spacer()
-                Text(current == nil && draft == nil ? "—" : readout(shown)).foregroundStyle(.secondary)
+                Text(current == nil && draft == nil ? "Not reported" : readout(shown)).foregroundStyle(.secondary)
             }
             Slider(
                 value: Binding(get: { draft ?? Double(current ?? range.lowerBound) }, set: { draft = $0 }),
@@ -183,7 +185,8 @@ private struct SendOnReleaseSlider<Label: View>: View {
                     }
                 }
             )
-            .disabled(current == nil)
+            // No readback (the scooter doesn't report this one): still usable. The thumb starts at the bottom
+            // ("off" for a speed cap) and then shows what was sent.
         }
         .onChange(of: current) { _, _ in
             if !dragging { draft = nil; revert?.cancel() }

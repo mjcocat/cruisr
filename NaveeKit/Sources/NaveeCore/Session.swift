@@ -76,7 +76,7 @@ public final class Session {
     public let store = ReadingStore()
     public weak var delegate: SessionDelegate?
     /// The advertised model ID, which picks the control rules. 0 = unknown (Lock only).
-    public var modelID: Int
+    public var modelID: Int { didSet { configureStore() } }
     /// The serial this connection must have (a saved scooter's). nil = a new scooter; any serial is accepted.
     public let expectedSerial: String?
     /// True once the scooter's serial has been read (and matched `expectedSerial`, if one was given).
@@ -108,6 +108,11 @@ public final class Session {
         self.modelID = modelID
         self.expectedSerial = expectedSerial.map(Session.normalizedSerial)
         self.clock = clock
+        configureStore()
+    }
+
+    private func configureStore() {
+        store.settingsByteIsAcceleration = modelID == ScooterSetting.ST3
     }
 
     /// Call once the notify characteristic is subscribed and writes are possible.
@@ -351,7 +356,11 @@ public final class Session {
             return
         }
         pending?.acked = true
-        if p.readback == nil { finish(.acknowledged(key: p.key, value: p.value)) }
+        // No readback for this control, or this scooter has never reported that field (e.g. the drive-mode cap on
+        // an ST3 Pro, whose status reply is too short): the acknowledgement is all we'll get.
+        if p.readback == nil || store.readings.value(forReadback: p.readback) == nil {
+            finish(.acknowledged(key: p.key, value: p.value))
+        }
         else { checkPendingReadback() }
     }
 

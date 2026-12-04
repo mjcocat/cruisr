@@ -173,6 +173,15 @@ public enum SettingsCatalog {
                        rules: [UT5: .init(.official, [.freshStatus, .stationary, .pinEnabled]),
                                ST3: .init(.official, [.freshStatus, .stationary, .firmwareRead, .pinEnabled])],
                        readback: "proximityKeyRaw"),
+        // Lock duration: how long a locked scooter stays on before switching itself off, which also ends Cruisr's
+        // link (and any charge it was logging). 0x6F sub 2 [1 = 6 h, 2 = 12 h, 3 = 24 h], read back at 0x70 byte 34.
+        // Verified by Volt on the UT5 MAX; the official app sends it to the ST3 Pro after a firmware check.
+        ScooterSetting(key: "lock_expiry", label: "Stay on while locked", group: .security,
+                       kind: .choice([.init("6 hours", 1), .init("12 hours", 2), .init("24 hours", 3)]),
+                       wire: .selector(0x6f, 2),
+                       rules: [UT5: .init(.confirmed, parked),
+                               ST3: .init(.official, [.freshStatus, .stationary, .firmwareRead])],
+                       readback: "lockExpiryRaw"),
 
         ScooterSetting(key: "cruise_control", label: "Cruise control", group: .ride, kind: .toggle, wire: .scalar(0x52),
                        rules: [UT5: .init(.confirmed, parked), ST3: .init(.official, [.freshStatus, .stationary, .unlocked])],
@@ -188,7 +197,9 @@ public enum SettingsCatalog {
         ScooterSetting(key: "acceleration", label: "Acceleration", group: .ride,
                        kind: .choice([.init("Eco", 3), .init("Turbo", 5)]), wire: .scalar(0x58),
                        rules: [UT5: .init(.experimental, parked), ST3: .init(.official, parked)],
-                       readback: nil),
+                       // Read back at 0x70 byte 1 on the ST3 Pro (ReadingStore.settingsByteIsAcceleration). The UT5
+                       // MAX doesn't report it, so there a change is only acknowledged.
+                       readback: "accelerationRaw"),
         ScooterSetting(key: "maximum_speed", label: "Top speed", group: .ride,
                        kind: .choice([.init("25 km/h", 25), .init("32 km/h", 32), .init("40 km/h", 40), .init("50 km/h", 50)]),
                        wire: .selector(0x6e, 1),

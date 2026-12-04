@@ -9,11 +9,18 @@ final class ChargeRecorder: ObservableObject {
     @Published private(set) var current: ChargeSession?
     /// Saved charges, newest first.
     @Published private(set) var sessions: [ChargeSession] = []
+    /// Keep a locked scooter on for the whole charge (Volt's KeepOnCharging): raise its "stay on while locked"
+    /// time to 24 h for the charge, then put the rider's own value back. Off by default.
+    @Published var keepOnWhileCharging: Bool = UserDefaults.standard.bool(forKey: "charging.keepOn") {
+        didSet { UserDefaults.standard.set(keepOnWhileCharging, forKey: "charging.keepOn") }
+    }
 
     private(set) var model = ChargeRateModel(history: [])
     private var tracker = ChargeTracker()
     private var connected = false
     private var lastAutosave = Date.distantPast
+    private var keepOnNextTry = Date.distantPast
+    private var keepOnTries = 0
     private var cancellables: Set<AnyCancellable> = []
     private weak var vm: ScooterViewModel?
     private let dir: URL
@@ -57,8 +64,11 @@ final class ChargeRecorder: ObservableObject {
         guard connected, let vm else { return }
         let s = ChargeSample(t: Date().timeIntervalSince1970, pct: r.batteryPercent, voltage: r.voltage,
                              current: r.current, tempC: r.temperature)
-        switch tracker.update(s, charging: ChargeDetector.isCharging(current: r.current, chargingState: r.chargingStateRaw)) {
+        let charging = ChargeDetector.isCharging(current: r.current, chargingState: r.chargingStateRaw)
+        defer { keepOn(r, charging: charging) }
+        switch tracker.update(s, charging: charging) {
         case .started:
+            keepOnTries = 0
             var c = ChargeSession(id: ChargeRecorder.newID(), scooterName: vm.displayName, scooterSerial: r.serial,
                                   modelID: vm.advertisedID, startedAt: s.t, samples: [s])
             note(r, into: &c)
@@ -91,6 +101,42 @@ final class ChargeRecorder: ObservableObject {
         // Keep real charges, not a few seconds of trickle.
         guard a.pctAdded >= 1 || a.durationS >= 300 else { return }
         save(c)
+    }
+
+    // MARK: Keep on while charging
+
+    /// Whether this scooter has the "stay on while locked" control, so the switch is worth showing.
+    var canKeepOn: Bool {
+        guard let vm, let s = SettingsCatalog.setting("lock_expiry") else { return false }
+        return s.supports(modelID: vm.advertisedID)
+    }
+
+    private func restoreKey(_ serial: String) -> String { "charging.keepOn.restore.\(serial)" }
+
+    /// Raise a locked, charging scooter's lock duration to 24 h once per charge, and put the rider's value back
+    /// when the charge is over (now, or at the next connection if the link dropped first). A value the rider set
+    /// in the meantime is left alone.
+    private func keepOn(_ r: Readings, charging: Bool) {
+        guard let vm, let setting = SettingsCatalog.setting("lock_expiry"), setting.supports(modelID: vm.advertisedID),
+              let serial = r.serial, let held = r.lockExpiryRaw, Date() >= keepOnNextTry else { return }
+        let key = restoreKey(serial)
+        let saved = UserDefaults.standard.object(forKey: key) as? Int
+        let raised = 3   // 24 h
+
+        if charging, tracker.active {
+            guard keepOnWhileCharging, r.locked == true, held < raised, keepOnTries < 3 else { return }
+            if saved == nil { UserDefaults.standard.set(held, forKey: key) }
+            keepOnTries += 1
+            keepOnNextTry = Date().addingTimeInterval(60)
+            vm.apply(setting, value: raised)
+        } else if !charging, !tracker.active, let saved {
+            if held == raised, saved != raised {
+                keepOnNextTry = Date().addingTimeInterval(60)
+                vm.apply(setting, value: saved)
+            } else {
+                UserDefaults.standard.removeObject(forKey: key)   // put back, or changed by the rider
+            }
+        }
     }
 
     // MARK: Storage
