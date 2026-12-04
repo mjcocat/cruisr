@@ -24,7 +24,7 @@ struct NaveeAppApp: App {
                 .environmentObject(lock)
                 .onChange(of: scenePhase) { _, phase in
                     lock.scenePhaseChanged(phase)
-                    if phase == .active { cloud.refresh() }
+                    if phase == .active { cloud.refresh(); vm.reloadKeyIfMissing() }
                 }
                 .environmentObject(vm)
                 .environmentObject(nav)

@@ -189,7 +189,7 @@ struct AppSettingsView: View {
             } header: {
                 Text("iCloud")
             } footer: {
-                Text("Keeps your rides, charge history, maintenance reminders and saved scooters the same on every iPhone and iPad signed in to your iCloud account. They're stored in your private iCloud, which only you can see. Owner keys are never synced: on a new device, get your key again.")
+                Text("Keeps your rides, charge history, maintenance reminders and saved scooters the same on every iPhone and iPad signed in to your iCloud account, in your private iCloud. Your owner key goes in iCloud Keychain, end-to-end encrypted, so a new iPhone is ready to ride.")
             }
 
             Section {

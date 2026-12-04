@@ -4,8 +4,8 @@ import UIKit
 import NaveeCore
 
 /// Optional iCloud sync of rides, charge history, maintenance reminders and the saved-scooter list, through the
-/// person's private CloudKit database (CKSyncEngine). Off until turned on in App settings. Owner keys never
-/// leave the phone: a scooter that arrives from another device needs its key on this one.
+/// person's private CloudKit database (CKSyncEngine). Off until turned on in App settings. Owner keys don't go
+/// through CloudKit: with sync on they're kept in iCloud Keychain instead (end-to-end encrypted; see KeyKeychain).
 ///
 /// Each item is one record (CloudItem). Rides and charges go as a JSON file asset, the small items as JSON
 /// bytes. A conflict takes the server's copy. The records live in one zone, "Cruisr".
@@ -58,6 +58,7 @@ final class CloudSync: NSObject, ObservableObject, CKSyncEngineDelegate, @unchec
         guard on != enabled else { return }
         enabled = on
         UserDefaults.standard.set(on, forKey: Self.enabledKey)
+        KeySync.move(toICloud: on)
         if on {
             start(uploadEverything: true)
         } else {

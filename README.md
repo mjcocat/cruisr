@@ -64,7 +64,8 @@ Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred.
 - **All readings:** voltage, current, power, battery temperature and health, charge cycles, odometer,
   firmware versions and more.
 - **iCloud sync (optional):** rides, charge history, maintenance reminders and saved scooters stay the same
-  on all your iPhones and iPads, in your private iCloud. Owner keys are never synced.
+  on all your iPhones and iPads, in your private iCloud. Your owner key goes in iCloud Keychain (end-to-end
+  encrypted), so a new iPhone is ready to ride with no setup.
 - **Apple Watch:** battery, range, lock and unlock, ride recording and the next turn on your wrist (new, not
   yet tested on a real Watch).
 - **Languages:** English, German, French, Spanish, Italian and Dutch, following your iPhone's language.
@@ -133,7 +134,7 @@ phone by having them tap **Forget**. If you ever change your owner key, shared c
 ## Privacy
 
 Everything stays on your iPhone unless you turn on iCloud sync, which keeps your rides, charges, reminders and
-saved scooters in your own private iCloud (never your owner key). Your owner key is kept in the iOS Keychain, rides are stored in the app's own
+saved scooters in your own private iCloud, and your owner key in end-to-end encrypted iCloud Keychain. Your owner key is kept in the iOS Keychain, rides are stored in the app's own
 files, and Cruisr has no servers, accounts, analytics or tracking. The only exception is the optional
 **Sign in with NAVEE**, which sends your NAVEE email and password straight to NAVEE's own server once to look
 up your user ID; nothing from it is stored except the key. Location is used only for navigation and

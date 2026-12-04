@@ -122,8 +122,10 @@ value domains for the UT5 MAX and ST3 Pro), so NaveeKit talks to the scooter exa
 `app/NaveeApp/CloudSync.swift` syncs rides, charges, maintenance reminders and the saved-scooter list through
 the private CloudKit database with `CKSyncEngine`, one record per item (`NaveeCore/CloudItem.swift` names
 them), all in the zone `Cruisr` of container `iCloud.com.mjcocat.naveeios`. Rides and charges are a JSON file
-asset (`file`); reminders and scooters are JSON bytes (`json`). A conflict takes the server's copy. Owner keys
-are never synced. Sync is off until the person turns it on in App settings, and nothing touches CloudKit
+asset (`file`); reminders and scooters are JSON bytes (`json`). A conflict takes the server's copy. Keys never
+go to CloudKit: with sync on, `KeyKeychain` (ScooterStore.swift) stores the owner key and shared keys as
+synchronizable iCloud Keychain items, end-to-end encrypted. Turning sync off writes a device-only copy and never
+deletes the synced one (deleting a synced item deletes it on every device); reads prefer the device-only copy. Sync is off until the person turns it on in App settings, and nothing touches CloudKit
 before that, so a missing container can't crash the app.
 
 **One-time setup** (needs the Apple developer account, so it's done in Xcode, not here):

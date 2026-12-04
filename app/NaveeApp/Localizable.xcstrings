@@ -6019,36 +6019,36 @@
         }
       }
     },
-    "Keeps your rides, charge history, maintenance reminders and saved scooters the same on every iPhone and iPad signed in to your iCloud account. They're stored in your private iCloud, which only you can see. Owner keys are never synced: on a new device, get your key again.": {
+    "Keeps your rides, charge history, maintenance reminders and saved scooters the same on every iPhone and iPad signed in to your iCloud account, in your private iCloud. Your owner key goes in iCloud Keychain, end-to-end encrypted, so a new iPhone is ready to ride.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hält Fahrten, Ladeverlauf, Wartungserinnerungen und gespeicherte Scooter auf allen iPhones und iPads mit deinem iCloud-Account gleich. Sie liegen in deinem privaten iCloud, das nur du sehen kannst. Besitzerschlüssel werden nie synchronisiert: Hol dir auf einem neuen Gerät deinen Schlüssel erneut."
+            "value": "Hält Fahrten, Ladeverlauf, Wartungserinnerungen und gespeicherte Scooter auf allen iPhones und iPads mit deinem iCloud-Account gleich, in deinem privaten iCloud. Dein Besitzerschlüssel liegt Ende-zu-Ende-verschlüsselt im iCloud-Schlüsselbund, so ist ein neues iPhone sofort startklar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Garde vos trajets, l’historique de charge, les rappels d’entretien et les trottinettes enregistrées identiques sur chaque iPhone et iPad connecté à votre compte iCloud. Ils sont stockés dans votre iCloud privé, visible par vous seul. Les clés de propriétaire ne sont jamais synchronisées : sur un nouvel appareil, obtenez à nouveau votre clé."
+            "value": "Garde vos trajets, l’historique de charge, les rappels d’entretien et les trottinettes enregistrées identiques sur chaque iPhone et iPad connecté à votre compte iCloud, dans votre iCloud privé. Votre clé de propriétaire va dans le trousseau iCloud, chiffrée de bout en bout : un nouvel iPhone est prêt à rouler."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantiene tus viajes, historial de carga, recordatorios de mantenimiento y patinetes guardados iguales en cada iPhone y iPad con tu cuenta de iCloud. Se guardan en tu iCloud privado, que solo tú puedes ver. Las claves de propietario nunca se sincronizan: en un dispositivo nuevo, vuelve a obtener tu clave."
+            "value": "Mantiene tus viajes, historial de carga, recordatorios de mantenimiento y patinetes guardados iguales en cada iPhone y iPad con tu cuenta de iCloud, en tu iCloud privado. Tu clave de propietario va al llavero de iCloud, cifrada de extremo a extremo, así un iPhone nuevo está listo para rodar."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mantiene uguali corse, cronologia di ricarica, promemoria di manutenzione e monopattini salvati su ogni iPhone e iPad collegato al tuo account iCloud. Sono salvati nel tuo iCloud privato, visibile solo a te. Le chiavi proprietario non vengono mai sincronizzate: su un nuovo dispositivo, ottieni di nuovo la chiave."
+            "value": "Mantiene uguali corse, cronologia di ricarica, promemoria di manutenzione e monopattini salvati su ogni iPhone e iPad collegato al tuo account iCloud, nel tuo iCloud privato. La chiave proprietario va nel portachiavi iCloud, cifrata end-to-end, così un nuovo iPhone è subito pronto."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Houdt je ritten, laadgeschiedenis, onderhoudsherinneringen en opgeslagen steps gelijk op elke iPhone en iPad met je iCloud-account. Ze staan in je privé-iCloud, die alleen jij kunt zien. Eigenaarssleutels worden nooit gesynchroniseerd: haal op een nieuw apparaat je sleutel opnieuw op."
+            "value": "Houdt je ritten, laadgeschiedenis, onderhoudsherinneringen en opgeslagen steps gelijk op elke iPhone en iPad met je iCloud-account, in je privé-iCloud. Je eigenaarssleutel gaat end-to-end versleuteld in de iCloud-sleutelhanger, zodat een nieuwe iPhone meteen klaar is."
           }
         }
       }

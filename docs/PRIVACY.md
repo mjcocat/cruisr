@@ -7,7 +7,8 @@ servers and no accounts, and it does not collect, sell or share your data.
 
 ## What stays on your iPhone
 
-- **Your owner key** (the identity your scooter accepts) is stored in the iOS Keychain on your iPhone.
+- **Your owner key** (the identity your scooter accepts) is stored in the iOS Keychain on your iPhone. With
+  iCloud sync on, it's kept in iCloud Keychain instead (below).
 - **Your scooters, rides and charging history** are stored in Cruisr's own files on your iPhone. They are
   included in your iPhone's own backups (iCloud or computer) like any app's files. Cruisr only uploads them
   if you turn on iCloud sync (below).
@@ -21,7 +22,12 @@ If you turn on **Sync with iCloud** in App settings, Cruisr keeps your rides (in
 charging history, maintenance reminders and saved scooters (names, models and serial numbers) in your own
 private iCloud database, so they match on your other iPhones and iPads. This uses Apple's CloudKit: the data
 sits in your iCloud account, counts toward your iCloud storage, and is not visible to us or anyone else.
-Apple's privacy policy applies. **Owner keys are never synced.** Turning sync off stops syncing; to remove the
+Apple's privacy policy applies.
+
+With sync on, your **owner key** and the keys of scooters shared with you go in **iCloud Keychain**, not in
+the database above. iCloud Keychain is end-to-end encrypted: neither Apple nor we can read it, and it only
+reaches your own devices, which need your device passcode and Apple ID two-factor authentication. That way a
+new iPhone can connect to your scooter straight away. Turning sync off stops syncing; to remove the
 copy in iCloud, go to iOS Settings → your name → iCloud → Manage Account Storage → Cruisr.
 
 ## Permissions

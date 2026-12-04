@@ -91,6 +91,13 @@ final class ScooterViewModel: ObservableObject {
         SettingsCatalog.grouped(advertisedID, includeExperimental: showExperimental)
     }
 
+    /// A key that arrived through iCloud Keychain after launch (a new phone setting up).
+    func reloadKeyIfMissing() {
+        guard ownerKeyHex.isEmpty else { return }
+        let k = OwnerKeyStore.load()
+        if !k.isEmpty { ownerKeyHex = k }
+    }
+
     func saveKey() { OwnerKeyStore.save(ownerKeyHex.trimmingCharacters(in: .whitespaces).uppercased()) }
 
     /// Some key to connect with: this phone's owner key, or a scooter someone shared.
