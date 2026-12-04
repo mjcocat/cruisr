@@ -129,7 +129,7 @@ struct NaveeSignInView: View {
                 } header: {
                     Text("Your NAVEE account")
                 } footer: {
-                    Text("If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: go back and open “Can't sign in?”.")
+                    Text("If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: open “Already know your NAVEE user ID?”.")
                 }
 
                 Section {

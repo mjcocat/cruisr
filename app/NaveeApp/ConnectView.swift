@@ -1,8 +1,10 @@
 import SwiftUI
+import UIKit
+import UniformTypeIdentifiers
 import NaveeCore
 
 /// Owner-key entry + scan/connect. The key is the six-byte owner identity (12 hex), obtained by one of the
-/// routes in the README (newkey / from user ID / sniffed frame / one-time Android capture).
+/// authorized setup routes (Sign in with NAVEE, or Set up as new for a scooter you own).
 struct ConnectView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var rideStore: RideStore
@@ -11,6 +13,12 @@ struct ConnectView: View {
     @State private var newName = ""
     @State private var sharing: SavedScooter?
     @State private var addingShared = false
+    @EnvironmentObject private var lock: AppLock
+    @Environment(\.scenePhase) private var scenePhase
+    /// The full owner key is on screen (hidden again after 30 seconds, or when leaving the screen).
+    @State private var keyShown = false
+    @State private var keyCopied = false
+    @State private var keyHide: Task<Void, Never>?
 
     var body: some View {
         Form {
@@ -163,6 +171,8 @@ struct ConnectView: View {
             if vm.ownerKeyLocked { ownerKeySection }
         }
         .navigationTitle("Connect")
+        .onDisappear { keyShown = false; keyHide?.cancel() }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { keyShown = false } }
         .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
         .sheet(isPresented: $addingShared) { AddSharedScooterView() }
         .alert("Is \(vm.powerCheckName ?? "the scooter") switched on?",
@@ -204,21 +214,68 @@ struct ConnectView: View {
         }
     }
 
+    /// Face ID (or the passcode) first when the app lock is on; straight through when it's off.
+    @MainActor private func keyCheckPassed(_ reason: String) async -> Bool {
+        guard lock.enabled else { return true }
+        return await AppLock.authenticate(reason: reason)
+    }
+
+    @MainActor private func revealKey() async {
+        guard await keyCheckPassed("Show your owner key") else { return }
+        keyShown = true
+        keyHide?.cancel()
+        keyHide = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 30_000_000_000)
+            if !Task.isCancelled { keyShown = false }
+        }
+    }
+
+    /// Copies the key for this iPhone only (not Universal Clipboard), and clears it from the clipboard after 2 minutes.
+    @MainActor private func copyKey(_ hex: String) async {
+        guard await keyCheckPassed("Copy your owner key") else { return }
+        UIPasteboard.general.setItems([[UTType.plainText.identifier: hex]],
+                                      options: [.localOnly: true, .expirationDate: Date().addingTimeInterval(120)])
+        keyCopied = true
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            keyCopied = false
+        }
+    }
+
     /// Owner key entry, or the locked key once a scooter has accepted it.
     private var ownerKeySection: some View {
         Section {
             if vm.ownerKeyLocked, let key = vm.ownerKey {
-                // Set and used to connect: shown read-only so it can't be changed by accident.
+                // Set and used to connect: shown read-only so it can't be changed by accident. Showing or copying
+                // it asks for Face ID first when the app lock is on.
                 HStack {
                     Label {
-                        Text("••••••••" + String(key.hex.suffix(4)))
+                        Text(keyShown ? key.hex : "••••••••" + String(key.hex.suffix(4)))
                             .font(.system(.body, design: .monospaced))
+                            .textSelection(.enabled)
                     } icon: {
-                        Image(systemName: "lock.fill").foregroundStyle(.secondary)
+                        Image(systemName: keyShown ? "lock.open" : "lock.fill").foregroundStyle(.secondary)
                     }
                     Spacer()
+                    Button {
+                        if keyShown { keyShown = false } else { Task { await revealKey() } }
+                    } label: {
+                        Image(systemName: keyShown ? "eye.slash" : "eye")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(keyShown ? "Hide owner key" : "Show owner key")
+                    Button { Task { await copyKey(key.hex) } } label: {
+                        Image(systemName: keyCopied ? "checkmark" : "doc.on.doc")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Copy owner key")
                     Button("Change…") { confirmEditKey = true }
                         .font(.footnote)
+                        .buttonStyle(.borderless)
+                }
+                if keyCopied {
+                    Text("Copied. It stays on the clipboard for 2 minutes, on this iPhone only.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             } else {
                 TextField("12-hex owner identity, e.g. 886B33AF01C2", text: $vm.ownerKeyHex)

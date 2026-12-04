@@ -671,40 +671,6 @@
         }
       }
     },
-    "1. Turn on Proxyman's capture.\n2. In the NAVEE app, sign out and back in.\n3. In Proxyman, open the lj.naveetech.com login and copy the userId number." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1. Schalte die Aufzeichnung in Proxyman ein.\n2. Melde dich in der NAVEE-App ab und wieder an.\n3. Öffne in Proxyman den Login von lj.naveetech.com und kopiere die Zahl bei userId."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1. Activa la captura en Proxyman.\n2. En la app NAVEE, cierra sesión y vuelve a entrar.\n3. En Proxyman, abre el inicio de sesión de lj.naveetech.com y copia el número userId."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1. Activez la capture dans Proxyman.\n2. Dans l’app NAVEE, déconnectez-vous puis reconnectez-vous.\n3. Dans Proxyman, ouvrez la connexion lj.naveetech.com et copiez le nombre userId."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1. Attiva la cattura in Proxyman.\n2. Nell'app NAVEE esci e accedi di nuovo.\n3. In Proxyman apri il login di lj.naveetech.com e copia il numero userId."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1. Zet de opname in Proxyman aan.\n2. Log in de NAVEE-app uit en weer in.\n3. Open in Proxyman de login van lj.naveetech.com en kopieer het userId-nummer."
-          }
-        }
-      }
-    },
     "6 hours" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -1765,7 +1731,11 @@
         }
       }
     },
+    "Already know your NAVEE user ID?" : {
+
+    },
     "Also works if you've removed the scooter from the NAVEE app." : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -2465,40 +2435,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kan die step niet toevoegen"
-          }
-        }
-      }
-    },
-    "Can't sign in?" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anmelden klappt nicht?"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿No puedes iniciar sesión?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible de vous connecter ?"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Non riesci ad accedere?"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lukt inloggen niet?"
           }
         }
       }
@@ -3578,6 +3514,12 @@
           }
         }
       }
+    },
+    "Copied. It stays on the clipboard for 2 minutes, on this iPhone only." : {
+
+    },
+    "Copy owner key" : {
+
     },
     "Couldn't load terrain, so hills aren't in this estimate." : {
       "localizations" : {
@@ -5343,6 +5285,9 @@
     "Firmware versions and your region (e.g. US)" : {
 
     },
+    "For a scooter you own that isn't bound to a NAVEE account yet (new, or reset in the NAVEE app). A scooter that's already set up keeps its current owner and won't accept a new key." : {
+
+    },
     "Forget" : {
       "localizations" : {
         "de" : {
@@ -5691,6 +5636,9 @@
           }
         }
       }
+    },
+    "Hide owner key" : {
+
     },
     "Hides again in a few seconds. Cruisr doesn't save it." : {
       "localizations" : {
@@ -6048,39 +5996,11 @@
         }
       }
     },
-    "If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: go back and open “Can't sign in?”." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn du dich bei NAVEE mit Apple, Google oder Facebook anmeldest, gibt es hier kein Passwort: geh zurück und öffne „Anmelden klappt nicht?“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si entras en NAVEE con Apple, Google o Facebook, aquí no hay contraseña que usar: vuelve atrás y abre «¿No puedes iniciar sesión?»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si vous vous connectez à NAVEE avec Apple, Google ou Facebook, il n’y a pas de mot de passe ici : revenez en arrière et ouvrez « Impossible de vous connecter ? »."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se accedi a NAVEE con Apple, Google o Facebook, qui non c'è una password da usare: torna indietro e apri «Non riesci ad accedere?»."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Log je bij NAVEE in met Apple, Google of Facebook, dan is hier geen wachtwoord te gebruiken: ga terug en open ‘Lukt inloggen niet?’."
-          }
-        }
-      }
+    "If you sign in to NAVEE with Apple, Google or Facebook there's no password to use above. If you already know your NAVEE account's numeric user ID, enter it here." : {
+
+    },
+    "If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: open “Already know your NAVEE user ID?”." : {
+
     },
     "Implied capacity" : {
       "localizations" : {
@@ -7270,6 +7190,7 @@
 
     },
     "My scooter has never been in the NAVEE app" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -7340,6 +7261,9 @@
         }
       }
     },
+    "My scooter is new or reset and not linked to any account" : {
+
+    },
     "Name" : {
       "localizations" : {
         "de" : {
@@ -7407,6 +7331,9 @@
           }
         }
       }
+    },
+    "NAVEE user ID" : {
+
     },
     "Navigate" : {
       "localizations" : {
@@ -10722,6 +10649,9 @@
         }
       }
     },
+    "Show owner key" : {
+
+    },
     "Shown" : {
       "localizations" : {
         "de" : {
@@ -10923,40 +10853,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inloggen met je NAVEE-account"
-          }
-        }
-      }
-    },
-    "Signed up with Apple, Google or Facebook? Find your user ID with Proxyman (free on the App Store):" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mit Apple, Google oder Facebook registriert? Finde deine Benutzer-ID mit Proxyman (kostenlos im App Store):"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "¿Te registraste con Apple, Google o Facebook? Encuentra tu ID de usuario con Proxyman (gratis en la App Store):"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inscrit avec Apple, Google ou Facebook ? Trouvez votre identifiant avec Proxyman (gratuit sur l’App Store) :"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Registrato con Apple, Google o Facebook? Trova il tuo ID utente con Proxyman (gratis sull'App Store):"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aangemeld met Apple, Google of Facebook? Vind je gebruikers-ID met Proxyman (gratis in de App Store):"
           }
         }
       }
@@ -13417,6 +13313,7 @@
       }
     },
     "User ID" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
