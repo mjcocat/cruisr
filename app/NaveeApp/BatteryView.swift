@@ -118,7 +118,7 @@ struct BatteryView: View {
             .background(Theme.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         } else {
             HStack(spacing: 14) {
-                BatteryGauge(percent: r.batteryPercent, charging: false, subtitle: nil).frame(width: 96, height: 96)
+                BatteryGauge(percent: r.batteryPercent, charging: false, subtitle: nil, size: 84)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Not charging").font(.headline)
                     if let last = charges.sessions.first {
