@@ -17,15 +17,32 @@ public struct SavedScooter: Codable, Equatable, Identifiable {
     public var serial: String
     public var modelID: Int
     public var name: String
+    /// Added from someone else's share (ScooterShare): it has its own key, kept apart from this phone's owner key,
+    /// and it can't be shared again.
+    public var shared: Bool
 
     public var id: String { serial }
 
-    public init(peripheralID: String, address: String?, serial: String, modelID: Int, name: String) {
+    public init(peripheralID: String, address: String?, serial: String, modelID: Int, name: String, shared: Bool = false) {
         self.peripheralID = peripheralID
         self.address = address?.uppercased()
         self.serial = Session.normalizedSerial(serial)
         self.modelID = modelID
         self.name = name
+        self.shared = shared
+    }
+
+    private enum CodingKeys: String, CodingKey { case peripheralID, address, serial, modelID, name, shared }
+
+    // Lists saved before sharing existed have no "shared" field.
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        peripheralID = try c.decode(String.self, forKey: .peripheralID)
+        address = try c.decodeIfPresent(String.self, forKey: .address)
+        serial = try c.decode(String.self, forKey: .serial)
+        modelID = try c.decode(Int.self, forKey: .modelID)
+        name = try c.decode(String.self, forKey: .name)
+        shared = try c.decodeIfPresent(Bool.self, forKey: .shared) ?? false
     }
 }
 
@@ -46,7 +63,7 @@ public enum KeyOfferPolicy {
         for s in saved {
             if let a = addr, let sa = s.address {
                 if a == sa { matches.append(s) }          // the address decides when both are known
-            } else if s.peripheralID == peripheralID {
+            } else if !s.peripheralID.isEmpty, s.peripheralID == peripheralID {   // "" = not known on this phone
                 matches.append(s)
             }
         }
@@ -62,6 +79,9 @@ public enum KeyOfferPolicy {
 
     /// Add or update a scooter once its owner check passed and its serial was read. Matched by serial.
     public static func remember(_ scooter: SavedScooter, in saved: [SavedScooter]) -> [SavedScooter] {
+        var scooter = scooter
+        // Reconnecting never changes whether a scooter came from a share.
+        if let old = saved.first(where: { $0.serial == scooter.serial }) { scooter.shared = old.shared }
         var out = saved.filter { $0.serial != scooter.serial }
         // A new identifier or address now belongs to this scooter alone.
         out = out.map { s in

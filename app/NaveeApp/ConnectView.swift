@@ -9,6 +9,8 @@ struct ConnectView: View {
     @State private var confirmEditKey = false
     @State private var renaming: SavedScooter?
     @State private var newName = ""
+    @State private var sharing: SavedScooter?
+    @State private var addingShared = false
 
     var body: some View {
         Form {
@@ -78,22 +80,27 @@ struct ConnectView: View {
                             HStack {
                                 VStack(alignment: .leading) {
                                     Text(s.name)
-                                    Text(s.name == ModelCatalog.name(for: s.modelID)
-                                         ? "Serial ending \(String(s.serial.suffix(4)))"
-                                         : "\(ModelCatalog.name(for: s.modelID)) · serial ending \(String(s.serial.suffix(4)))")
+                                    Text((s.name == ModelCatalog.name(for: s.modelID)
+                                          ? "Serial ending \(String(s.serial.suffix(4)))"
+                                          : "\(ModelCatalog.name(for: s.modelID)) · serial ending \(String(s.serial.suffix(4)))")
+                                         + (s.shared ? " · shared with you" : ""))
                                         .font(.caption).foregroundStyle(.secondary)
                                 }
                                 Spacer()
                                 Image(systemName: "arrow.clockwise.circle").foregroundStyle(.tint)
                             }
                         }
-                        .disabled(vm.ownerKey == nil)
+                        .disabled(vm.key(for: s) == nil)
                         .swipeActions {
                             Button("Forget", role: .destructive) { vm.forget(s) }
                             Button("Rename") { newName = s.name; renaming = s }.tint(Theme.blue)
+                            if vm.canShare(s) { Button("Share") { sharing = s }.tint(Theme.accent) }
                         }
                         .contextMenu {
                             Button { newName = s.name; renaming = s } label: { Label("Rename", systemImage: "pencil") }
+                            if vm.canShare(s) {
+                                Button { sharing = s } label: { Label("Share with family…", systemImage: "person.2") }
+                            }
                             Button(role: .destructive) { vm.forget(s) } label: { Label("Forget", systemImage: "trash") }
                         }
                     }
@@ -103,6 +110,14 @@ struct ConnectView: View {
                     Text("Reconnects without scanning, and keeps trying until the scooter is in range. "
                          + "A saved scooter must show the same serial after connecting, or nothing is sent.")
                 }
+            }
+
+            Section {
+                Button { addingShared = true } label: {
+                    Label("Add a shared scooter", systemImage: "person.2.badge.plus")
+                }
+            } footer: {
+                Text("Someone shared their scooter with you? Scan their QR code with the iPhone camera, or paste the link they sent. You don't need an owner key of your own.")
             }
 
             if !rideStore.summaries.isEmpty {
@@ -127,7 +142,7 @@ struct ConnectView: View {
                         if vm.isScanning { Spacer(); ProgressView() }
                     }
                 }
-                .disabled(vm.ownerKey == nil)
+                .disabled(!vm.hasAnyKey)
             } footer: {
                 Text(vm.status)
             }
@@ -176,6 +191,8 @@ struct ConnectView: View {
             }
         }
         .navigationTitle("Connect")
+        .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
+        .sheet(isPresented: $addingShared) { AddSharedScooterView() }
         .alert("Rename scooter", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)
             Button("Save") { if let s = renaming { vm.rename(s, to: newName) }; renaming = nil }

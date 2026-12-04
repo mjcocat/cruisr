@@ -6,24 +6,33 @@ import NaveeCore
 /// Controls not yet confirmed on this model's hardware are flagged with a flask.
 struct SettingsControlView: View {
     @EnvironmentObject var vm: ScooterViewModel
+    /// Group notes and the flask note are tucked behind info buttons; these are the open ones.
+    @State private var openNotes: Set<String> = []
 
     var body: some View {
         List {
-            Section {
-                Label("A flask marks a control the official app sends for this model but no one has confirmed on "
-                      + "one yet. Try those one at a time with the scooter stopped. Changes are only sent when "
-                      + "the scooter has just reported it's stopped.", systemImage: "flask")
-                    .font(.footnote).foregroundStyle(.secondary)
+            if openNotes.contains("flask") {
+                Section {
+                    Label(SettingHelp.flask, systemImage: "flask")
+                        .font(.footnote).foregroundStyle(.secondary)
+                }
             }
             ForEach(vm.settingsGroups, id: \.0) { group, settings in
                 Section {
+                    if openNotes.contains(group.rawValue), let note = SettingHelp.note(for: group) {
+                        Text(note).font(.footnote).foregroundStyle(.secondary)
+                    }
                     ForEach(settings, id: \.key) { setting in
                         SettingRow(setting: setting)
                     }
                 } header: {
-                    Text(group.rawValue)
-                } footer: {
-                    footer(for: group)
+                    HStack {
+                        Text(group.rawValue)
+                        Spacer()
+                        if SettingHelp.note(for: group) != nil {
+                            InfoToggle(isOn: noteBinding(group.rawValue), label: "About \(group.rawValue) settings")
+                        }
+                    }
                 }
             }
             Section("About this scooter") {
@@ -41,37 +50,49 @@ struct SettingsControlView: View {
         }
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                InfoToggle(isOn: noteBinding("flask"), label: "How changes are sent")
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: openNotes)
     }
 
-    @ViewBuilder private func footer(for group: ScooterSetting.Group) -> some View {
-        switch group {
-        case .security:
-            Text("Proximity unlock needs a handlebar PIN turned on first. The scooter may restart its Bluetooth "
-                 + "right after you change it; Cruisr reconnects and confirms. Stay on while locked is how long a "
-                 + "locked scooter keeps running before it switches itself off, which also ends Cruisr's connection.")
-        case .ride:
-            Text("Start speed is how fast you have to kick off before the motor engages. 0 starts from a standstill. "
-                 + "Some controls aren't reported back by every scooter; those show the value Cruisr last sent.")
-        case .lightsSound:
-            Text("The ambient light only shows while the headlight is on (turn it on at the scooter, or use "
-                 + "Auto-sensing headlight in the dark).")
-        case .preferences:
-            Text("Display units also set how Cruisr shows speeds and distances, so the app always matches the dash.")
-        default:
-            EmptyView()
+    private func noteBinding(_ id: String) -> Binding<Bool> {
+        Binding(get: { openNotes.contains(id) },
+                set: { if $0 { openNotes.insert(id) } else { openNotes.remove(id) } })
+    }
+}
+
+/// An "i" button that opens and closes a note. Borderless, so inside a row it doesn't trigger the row's control.
+struct InfoToggle: View {
+    @Binding var isOn: Bool
+    let label: String
+    var body: some View {
+        Button { isOn.toggle() } label: {
+            Image(systemName: isOn ? "info.circle.fill" : "info.circle")
+                .foregroundStyle(Theme.accentText)
         }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(label)
+        .accessibilityValue(isOn ? "Shown" : "Hidden")
     }
 }
 
 private struct SettingRow: View {
     @EnvironmentObject var vm: ScooterViewModel
     let setting: ScooterSetting
+    @State private var showHelp = false
 
     private var current: Int? { vm.currentValue(setting) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             control
+            if showHelp, let help = SettingHelp.text(for: setting.key) {
+                Text(help).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             if vm.lastChangeKey == setting.key, let m = vm.changeMessage {
                 Text(m).font(.caption).foregroundStyle(.secondary)
             }
@@ -134,6 +155,9 @@ private struct SettingRow: View {
     private var label: some View {
         HStack(spacing: 6) {
             Text(setting.label)
+            if SettingHelp.text(for: setting.key) != nil {
+                InfoToggle(isOn: $showHelp, label: "What \(setting.label) does")
+            }
             switch setting.evidence(for: vm.advertisedID) {
             case .official?:
                 Image(systemName: "flask").font(.caption2).foregroundStyle(.orange)

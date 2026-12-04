@@ -49,7 +49,10 @@ public final class ScooterBLE: NSObject, SessionTransport {
 
     public var onEvent: ((Event) -> Void)?
 
-    private let key: OwnerKey
+    /// This phone's owner key, if it has one (someone using only shared scooters may not).
+    private let defaultKey: OwnerKey?
+    /// The key for the connection in progress: a shared scooter's own key, or the default.
+    private var connectKey: OwnerKey?
     private let queue = DispatchQueue(label: "navee.ble")
     private var central: CBCentralManager!
     private var peripheral: CBPeripheral?
@@ -64,8 +67,8 @@ public final class ScooterBLE: NSObject, SessionTransport {
     /// A saved scooter to connect to once Bluetooth is on.
     private var pendingTarget: UUID?
 
-    public init(key: OwnerKey) {
-        self.key = key
+    public init(key: OwnerKey?) {
+        self.defaultKey = key
         super.init()
         central = CBCentralManager(delegate: self, queue: queue)
     }
@@ -94,8 +97,11 @@ public final class ScooterBLE: NSObject, SessionTransport {
     /// Connect to a scooter from a scan and run the owner check. Pass the saved scooter's serial when it is
     /// one: after the owner check the session stops unless the serial matches. Only call this for a saved
     /// scooter (KeyOfferPolicy) or one the person picked and confirmed: an unowned scooter adopts the key.
-    public func connect(_ discovery: Discovery, modelID: Int? = nil, expectedSerial: String?, stayConnected: Bool = true) {
+    /// `key` overrides this phone's owner key for this connection (a scooter someone shared).
+    public func connect(_ discovery: Discovery, modelID: Int? = nil, expectedSerial: String?, key: OwnerKey? = nil,
+                        stayConnected: Bool = true) {
         stopScan()
+        connectKey = key ?? defaultKey
         self.modelID = modelID ?? discovery.advertisement?.productID ?? 0
         self.expectedSerial = expectedSerial
         self.stayConnected = stayConnected
@@ -104,7 +110,9 @@ public final class ScooterBLE: NSObject, SessionTransport {
 
     /// Reconnect to a saved scooter by its CoreBluetooth identifier, with no scan (the scooter doesn't advertise
     /// its service, so a background scan can't find it). The connect stays pending until it's in range.
-    public func connect(savedPeripheralID id: UUID, modelID: Int, expectedSerial: String, stayConnected: Bool = true) {
+    public func connect(savedPeripheralID id: UUID, modelID: Int, expectedSerial: String, key: OwnerKey? = nil,
+                        stayConnected: Bool = true) {
+        connectKey = key ?? defaultKey
         self.modelID = modelID
         self.expectedSerial = expectedSerial
         self.stayConnected = stayConnected
@@ -222,6 +230,7 @@ extension ScooterBLE: CBPeripheralDelegate {
     public func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         guard characteristic.uuid == Self.notifyUUID, writeChar != nil else { return }
         // Notify subscribed and a writer in hand: start the Session handshake.
+        guard let key = connectKey ?? defaultKey else { disconnect(); onEvent?(.disconnected(nil)); return }
         let session = Session(transport: self, key: key, modelID: modelID, expectedSerial: expectedSerial)
         session.delegate = self
         self.session = session

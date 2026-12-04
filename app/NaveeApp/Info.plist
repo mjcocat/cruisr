@@ -9,6 +9,18 @@
 	     location         – keep turn-by-turn and the range forecast running with the screen locked
 	     audio            – speak turn and range prompts while in the background
 	     bluetooth-central – keep receiving scooter battery/speed while backgrounded -->
+	<!-- cruisr://share#… links: scooter invites from another Cruisr user (ScooterShare). -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.mjcocat.naveeios.share</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>cruisr</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

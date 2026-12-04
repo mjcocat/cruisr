@@ -8,6 +8,7 @@ struct HomeView: View {
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var rideStore: RideStore
     @EnvironmentObject var charges: ChargeRecorder
+    @State private var sharing: SavedScooter?
 
     private var locked: Bool { vm.readings.locked ?? false }
     private var charging: Bool { (vm.readings.chargingStateRaw ?? 0) != 0 || (vm.readings.current ?? 0) < -0.05 }
@@ -102,7 +103,16 @@ struct HomeView: View {
                 NavigationLink { AppSettingsView() } label: { Label("App settings", systemImage: "gearshape") }
             }
 
-            if !vm.isDemo {
+            if let s = vm.currentSaved, vm.canShare(s) {
+                Section {
+                    Button { sharing = s } label: { Label("Share with family", systemImage: "person.2") }
+                } footer: {
+                    Text("Give someone in your family their own key to this scooter in Cruisr. They can't pass it on.")
+                }
+            }
+
+            // A shared scooter can't be released from here: that would take it away from its owner.
+            if !vm.isDemo, vm.currentSaved?.shared != true {
                 Section {
                     NavigationLink { ReleaseView() } label: {
                         Label("Release / unbind scooter", systemImage: "link.badge.minus")
@@ -114,6 +124,7 @@ struct HomeView: View {
             }
         }
         .navigationTitle(vm.displayName)
+        .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(vm.isDemo ? "Exit demo" : "Disconnect") { vm.disconnect() }
