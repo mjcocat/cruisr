@@ -25,6 +25,19 @@ struct OwnerKeyHelpView: View {
                     .font(.callout)
             }
 
+            // Existing owners: one sign-in to NAVEE, then nothing is kept.
+            Section {
+                NavigationLink {
+                    NaveeSignInView()
+                } label: {
+                    Label("Sign in with your NAVEE account", systemImage: "person.crop.circle.badge.checkmark")
+                }
+            } header: {
+                Text("Easiest — scooter already in the NAVEE app")
+            } footer: {
+                Text("Cruisr asks NAVEE's server for your user ID once and turns it into your key. Your password and the sign-in are used for that one request and never saved.")
+            }
+
             // The friendliest path: no account at all, for a scooter not yet in the NAVEE app.
             Section {
                 Button {
@@ -84,5 +97,122 @@ struct OwnerKeyHelpView: View {
             Text(body).font(.callout).foregroundStyle(Theme.muted)
         }
         .padding(.vertical, 2)
+    }
+}
+
+
+/// Sign in to NAVEE once to read the account's user ID (NaveeAccount), then forget everything but the key.
+struct NaveeSignInView: View {
+    @EnvironmentObject var vm: ScooterViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var email = ""
+    @State private var password = ""
+    @State private var code = ""
+    @State private var captcha: NaveeAccount.Captcha?
+    @State private var busy = false
+    @State private var error: String?
+    @State private var foundKey: OwnerKey?
+
+    private var lang: String { Locale.current.language.languageCode?.identifier ?? "en" }
+
+    var body: some View {
+        Form {
+            if let key = foundKey {
+                Section {
+                    Label("Got your key: ••••••••\(String(key.hex.suffix(4)))", systemImage: "checkmark.circle.fill")
+                        .foregroundStyle(Theme.ok)
+                    Button {
+                        vm.ownerKeyHex = key.hex
+                        vm.saveKey()
+                        dismiss()
+                    } label: { Label("Use this key", systemImage: "arrow.right.circle") }
+                } footer: {
+                    Text("Your password and NAVEE's sign-in have already been discarded. The key stays on this iPhone only.")
+                }
+            } else {
+                Section {
+                    TextField("Email", text: $email)
+                        .textContentType(.username).keyboardType(.emailAddress)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    SecureField("Password", text: $password)
+                        .textContentType(.password)
+                } header: {
+                    Text("Your NAVEE account")
+                } footer: {
+                    Text("If you sign in to NAVEE with Apple, Google or Facebook, there's no password to use here: use the Proxyman route instead.")
+                }
+
+                Section {
+                    HStack {
+                        if let c = captcha, let img = UIImage(data: c.jpeg) {
+                            Image(uiImage: img).resizable().scaledToFit().frame(height: 44)
+                                .background(Color.white, in: RoundedRectangle(cornerRadius: 6))
+                        } else {
+                            ProgressView().frame(height: 44)
+                        }
+                        Spacer()
+                        Button { Task { await loadCaptcha() } } label: { Image(systemName: "arrow.clockwise") }
+                            .accessibilityLabel("New code")
+                    }
+                    TextField("Code shown above", text: $code)
+                        .textInputAutocapitalization(.never).autocorrectionDisabled()
+                } header: {
+                    Text("Verification code")
+                } footer: {
+                    Text("NAVEE asks for this picture code at every sign-in, in its own app too.")
+                }
+
+                Section {
+                    Button {
+                        Task { await signIn() }
+                    } label: {
+                        HStack {
+                            Text("Get my owner key")
+                            if busy { Spacer(); ProgressView() }
+                        }
+                    }
+                    .disabled(busy || email.isEmpty || password.isEmpty || code.isEmpty || captcha == nil)
+                    if let error { Text(error).font(.footnote).foregroundStyle(Theme.orange) }
+                } footer: {
+                    Text("This sends your email and password to NAVEE's server (lj.naveetech.com) over HTTPS, once, the same way the NAVEE app signs in. Cruisr talks to no other server for this and saves nothing but the key. Signing in here may sign the NAVEE app out on this phone; just sign back in there.")
+                }
+            }
+        }
+        .navigationTitle("Sign in with NAVEE")
+        .navigationBarTitleDisplayMode(.inline)
+        .task { if captcha == nil { await loadCaptcha() } }
+        .onDisappear { password = "" }
+    }
+
+    private func loadCaptcha() async {
+        captcha = nil
+        code = ""
+        do {
+            let (data, _) = try await URLSession.shared.data(for: NaveeAccount.captchaRequest(language: lang))
+            captcha = try NaveeAccount.parseCaptcha(data)
+        } catch let f as NaveeAccount.Failure {
+            error = f.message
+        } catch {
+            self.error = String(localized: "Couldn't reach NAVEE. Check your internet connection and try again.")
+        }
+    }
+
+    private func signIn() async {
+        guard let c = captcha else { return }
+        busy = true
+        error = nil
+        defer { busy = false }
+        do {
+            let request = NaveeAccount.loginRequest(email: email, password: password, captcha: c, code: code, language: lang)
+            let (data, _) = try await URLSession.shared.data(for: request)
+            password = ""
+            foundKey = try NaveeAccount.ownerKey(fromLogin: data)
+        } catch let f as NaveeAccount.Failure {
+            error = f.message
+            await loadCaptcha()          // each code works once
+        } catch {
+            self.error = String(localized: "Couldn't reach NAVEE. Check your internet connection and try again.")
+        }
     }
 }
