@@ -82,45 +82,33 @@ supports `.write`, because on CoreBluetooth that avoids the `canSendWriteWithout
 and, usefully, lets iOS fragment writes larger than the ATT MTU. The 24-byte AES challenge reply exceeds the
 default 20-byte usable MTU; with-response makes that a non-issue regardless of MTU negotiation.
 
-### 6. The owner-ID story on iOS — no logcat, so a different capture path
+### 6. The owner-ID story on iOS — an authorized sign-in instead of logcat
 This is the part that changes most on iPhone, so it's worth spelling out.
 
-**Why Volt's capture helpers don't port.** All three (Chrome/USB, Shizuku, ADB) work by flipping on the NAVEE
-app's own debug logging and reading the `Send authData:` line out of **logcat**. iOS has no logcat and no way for
-one app to read another's logs or sandbox — so the entire capture mechanism is Android-only, not just the
-tooling around it. There's also no equivalent of reading the key back from the scooter: the `0x30` exchange only
-accepts or rejects an offered identity and **no command carries the stored identity back**, so "just read it off
-the scooter over BLE" is impossible on any platform.
+**Why Volt's logcat helpers don't port.** Volt's capture helpers (Chrome/USB, Shizuku, ADB) all flip on the
+NAVEE app's debug logging and read the `Send authData:` line out of **logcat**. iOS has no logcat and no way for
+one app to read another's logs or sandbox, so none of that ports. There's also no equivalent of reading the key
+back from the scooter: the `0x30` exchange only accepts or rejects an offered identity and **no command carries
+the stored identity back**, so there's no "read it off the scooter over BLE" on any platform. This is also what
+makes the owner model safe: a scooter holds exactly one key and rejects any other, so Cruisr can't be pointed at
+a scooter it doesn't own.
 
-**What's left, and how friendly each is.** Since the identity is only data — the account's numeric user ID — we
-lean on that. `OwnerKey.swift` implements four routes; the UI now orders them by how painless they are on an
-iPhone:
+**What the app does.** Since the identity is just the account's numeric user ID, Cruisr uses two authorized
+setup paths, surfaced in `OwnerKey.swift`:
 
-1. **Make a new key** (`OwnerKey.generate()`) — for a scooter not yet bound in the NAVEE app (or released from
-   it first). One tap, no account, no capture. This is the recommended path for a new scooter and needs nothing
-   external. Trade-off is the usual one: while the scooter holds our key the official app can't also own it
-   until released.
-2. **Derive from the account user ID** (`OwnerKey.fromUserID()`) — the route that lets **both apps coexist**,
-   because reconstructing the key from the same user ID yields the identical six bytes the official app uses. The
-   friendly iOS way to *read* that number without Android: run **Proxyman** (free, App Store — captures your own
-   traffic through an on-device VPN, no computer, no jailbreak), sign out/in of NAVEE, and read the **`userId`**
-   field from the login response to **`lj.naveetech.com`** (a number ≤10 digits). The app now has a decimal
-   account-ID field that converts this live, so the user never hand-packs hex. (Host/field are
-   community-documented and may vary by app version/region; the app validates by connecting, so a wrong number
-   simply won't take.)
-3. **Sniff the `0x30` owner-check** (`OwnerKeyExtraction.fromAuthFrame()`) — for someone who'd rather not touch
-   their login. The frame is unencrypted; capture the official iOS app connecting once with a cheap BLE sniffer
-   (e.g. nRF52840 + Wireshark) and read the six identity bytes. No Android, no account credentials.
-4. **One-time borrowed Android phone** (`OwnerKeyExtraction.parse()` of a setup file) — last resort, and the only
-   route that actually needs Android, exactly once.
+1. **Sign in with NAVEE** (`OwnerKey.fromUserID()`) — the recommended path, and the one that lets **both apps
+   coexist**. Cruisr signs in to NAVEE's own login server once with the user's own credentials (the same request
+   the official app makes), reads back that account's `userId`, and derives the identical six bytes the official
+   app uses. Credentials go only to NAVEE, over HTTPS, and nothing but the key is kept. A user who signs in to
+   NAVEE via Apple/Google/Facebook and already knows their numeric user ID can enter it directly instead.
+2. **Make a new key** (`OwnerKey.generate()`) — for a scooter the user owns that isn't bound to any account yet
+   (new, or reset in the NAVEE app). One tap; the unbound scooter adopts the key the way the NAVEE app binds a
+   new scooter. A scooter already bound to an account rejects it.
 
-The iPhone-specific contribution over Volt is therefore (a) surfacing the **decimal user-ID entry** in the UI
-and (b) documenting the **Proxyman login-capture** route as the stand-in for the missing logcat path. Full
-user-facing write-up in [`docs/owner-key-ios.md`](docs/owner-key-ios.md).
-
-**Possible upstream interest:** the `lj.naveetech.com` → `userId` login finding is platform-independent and would
-give Volt a credential-light capture option on Android too (read the login response instead of logcat), if that's
-ever of interest.
+`OwnerKeyExtraction` (parse of a Volt setup/backup file, and the `0x30`-frame reader) stays in NaveeKit for
+protocol/parity tests and for importing an existing Volt owner's own backup, but it is **not** surfaced as a
+user-facing setup route and is not documented as a how-to — the app ships only the two authorized paths above.
+Full user-facing write-up in [`docs/owner-key-ios.md`](docs/owner-key-ios.md).
 
 ### 7. Changes go through a gate, as in Volt's MutationGate
 `Session.change(_:to:)` sends a change only when there's a status reply under 7 s old and a motion report under

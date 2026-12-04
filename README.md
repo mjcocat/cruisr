@@ -96,25 +96,25 @@ the top of this page once the public beta opens). Updates arrive automatically.
 Requires an iPhone on iOS 18 or later. With a free Apple ID, apps you build yourself stop opening after 7
 days; press Run in Xcode again to renew it (a paid developer account lasts a year).
 
-## Get your owner key
+## Set up your scooter
 
-Your scooter only answers to its owner. Cruisr needs your **owner key** once; after that it connects with no
-account or internet. On the Connect screen tap **Get my owner key** and pick one option:
+A NAVEE scooter only answers to its owner: it holds one **owner key** and ignores any other. Cruisr needs that
+key once, so you have to already own the scooter and have it with you. After that Cruisr connects over
+Bluetooth with no account or internet. On the Connect screen tap **Get my owner key** and pick one option:
 
-**Option 1 · Recommended — your scooter is already in the NAVEE app.** Tap **Sign in with NAVEE**, enter
-your NAVEE email, password and the picture code. Cruisr asks NAVEE's server for your account's user ID once
-and turns it into the same key the NAVEE app uses, so both apps keep working on the scooter. Your password is
-sent only to NAVEE (over HTTPS), used for that one request, and never saved.
+**Option 1 · Recommended — your scooter is already set up in the NAVEE app.** Tap **Sign in with NAVEE** and
+enter your own NAVEE email, password and the picture code. Cruisr signs in to NAVEE's server once, the same
+way the NAVEE app does, and reads back *your own* account's key, so both apps keep working on the scooter.
+Your password goes only to NAVEE over HTTPS, is used for that one sign-in, and is never saved. Cruisr can't
+read anyone else's account, and it can't take over a scooter that's set up to someone else.
 
-> Signed up for NAVEE with Apple, Google or Facebook? There's no password to enter, so open **Can't sign
-> in?** under Option 1. It shows how to read your user ID with the free Proxyman app: turn on its capture,
-> sign out of the NAVEE app and back in, and copy the `userId` number from the `lj.naveetech.com` login.
-> Type it in and tap **Use this ID**.
+> Sign in to NAVEE with Apple, Google or Facebook and have no password? If you already know your NAVEE
+> account's numeric user ID, open **Already know your NAVEE user ID?** under Option 1 and type it in.
 
-**Option 2 — your scooter has never been in the NAVEE app** (or you've removed it there). Tap **Set up as
-new**. Cruisr makes a fresh key and the scooter accepts it the first time you connect.
-
-Technical details and other routes are in [docs/owner-key-ios.md](docs/owner-key-ios.md).
+**Option 2 — your scooter isn't linked to any account yet** (new, or reset in the NAVEE app). Tap **Set up as
+new**. Cruisr makes a fresh key and the scooter adopts it the first time you connect — exactly what the NAVEE
+app does when you add a new scooter. A scooter that already belongs to an account keeps its owner and won't
+take the new key, so this can't be used on someone else's scooter.
 
 ## Share with family
 

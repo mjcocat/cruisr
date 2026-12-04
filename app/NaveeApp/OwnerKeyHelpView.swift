@@ -32,15 +32,14 @@ struct OwnerKeyHelpView: View {
                     optionRow("Sign in with NAVEE", "My scooter is already in the NAVEE app",
                               "person.crop.circle.badge.checkmark")
                 }
-                DisclosureGroup("Can't sign in?", isExpanded: $showOtherWays) {
+                DisclosureGroup("Already know your NAVEE user ID?", isExpanded: $showOtherWays) {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("Signed up with Apple, Google or Facebook? Find your user ID with Proxyman (free on the App Store):")
-                        Text("1. Turn on Proxyman's capture.\n2. In the NAVEE app, sign out and back in.\n3. In Proxyman, open the lj.naveetech.com login and copy the userId number.")
+                        Text("If you sign in to NAVEE with Apple, Google or Facebook there's no password to use above. If you already know your NAVEE account's numeric user ID, enter it here.")
                             .foregroundStyle(Theme.muted)
                     }
                     .font(.callout)
                     .padding(.vertical, 2)
-                    TextField("User ID", text: $userIDText)
+                    TextField("NAVEE user ID", text: $userIDText)
                         .keyboardType(.numberPad)
                         .font(.system(.body, design: .monospaced))
                     if keyFromUserID != nil {
@@ -66,13 +65,13 @@ struct OwnerKeyHelpView: View {
                     vm.saveKey()
                     dismiss()
                 } label: {
-                    optionRow("Set up as new", "My scooter has never been in the NAVEE app", "sparkles")
+                    optionRow("Set up as new", "My scooter is new or reset and not linked to any account", "sparkles")
                 }
                 .tint(Theme.accent)
             } header: {
                 Text("Option 2")
             } footer: {
-                Text("Also works if you've removed the scooter from the NAVEE app.")
+                Text("For a scooter you own that isn't bound to a NAVEE account yet (new, or reset in the NAVEE app). A scooter that's already set up keeps its current owner and won't accept a new key.")
             }
         }
         .navigationTitle("Owner key")
