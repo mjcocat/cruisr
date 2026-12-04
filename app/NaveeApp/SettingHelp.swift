@@ -30,6 +30,8 @@ enum SettingHelp {
             return "A separate cap for D (Drive) mode only, so Sport stays faster. Off removes it. Experimental: not every scooter honors it, so check the dash after changing it."
         case "charge_limit":
             return "Stops charging at this level. Charging to 80–90% instead of 100% is easier on the battery if you don't need the full range every day."
+        case "timed_charging":
+            return "When on, a plugged-in scooter waits to charge until the start time set in Battery & charging. Useful for off-peak electricity. Still being confirmed on real charges."
         case "headlight":
             return "Turns the tail light on or off."
         case "auto_sensor":

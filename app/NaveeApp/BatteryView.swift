@@ -34,6 +34,8 @@ struct BatteryView: View {
                 }
             }
 
+            if vm.canScheduleCharging { ScheduledChargingSection() }
+
             let points = capacityPoints
             if points.count >= 2 {
                 Section("Measured capacity") {
@@ -173,6 +175,43 @@ struct BatteryView: View {
     private var capacityPoints: [CapacityPoint] {
         analyses.compactMap { a in a.measuredPackWh.map { CapacityPoint(date: Date(timeIntervalSince1970: a.session.startedAt), wh: $0) } }
             .sorted { $0.date < $1.date }
+    }
+}
+
+/// Scheduled charging (UT5 MAX): plug in now, and the scooter holds off charging until the start time. Cruisr sets
+/// the scooter's clock to the phone's whenever it sets a start, since the scooter's clock can't be read back.
+private struct ScheduledChargingSection: View {
+    @EnvironmentObject var vm: ScooterViewModel
+    @State private var start = ScheduledChargingSection.defaultStart()
+
+    private static func defaultStart() -> Date {
+        // Next whole hour at least an hour away.
+        let cal = Calendar.current
+        let next = cal.nextDate(after: Date().addingTimeInterval(3600), matching: DateComponents(minute: 0),
+                                matchingPolicy: .nextTime) ?? Date().addingTimeInterval(3600)
+        return next
+    }
+
+    var body: some View {
+        Section {
+            Toggle("Scheduled charging", isOn: Binding(
+                get: { vm.scheduledChargingOn },
+                set: { vm.apply(SettingsCatalog.setting("timed_charging")!, value: $0 ? 1 : 0) }))
+            if let s = vm.chargeStart {
+                LabeledContent("Starts", value: s.formatted(date: .abbreviated, time: .shortened))
+            }
+            DatePicker("New start", selection: $start,
+                       in: Date().addingTimeInterval(60)...Date().addingTimeInterval(48 * 3600),
+                       displayedComponents: [.date, .hourAndMinute])
+            Button("Set start time") { vm.setChargeStart(start) }
+            if ["charge_start", "timed_charging"].contains(vm.lastChangeKey ?? ""), let m = vm.changeMessage {
+                Text(m).font(.caption).foregroundStyle(Theme.muted)
+            }
+        } header: {
+            Text("Scheduled charging")
+        } footer: {
+            Text("Plug in whenever you like and the scooter waits until the start time, for example to charge on off-peak power or finish just before you leave. Set a time within the next 48 hours, then turn Scheduled charging on. Cruisr sets the scooter's clock each time. Still being confirmed on real charges: if a charge doesn't start, a smart plug is the safe fallback.")
+        }
     }
 }
 

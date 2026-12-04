@@ -28,6 +28,10 @@ public struct Readings: Equatable {
     public var locked: Bool?
     public var metricUnits: Bool?
     public var chargeLimitPercent: Int?
+    /// Scheduled charging on/off (0x70 byte 33).
+    public var timedChargingRaw: Int?
+    /// The scheduled charge start, as the scooter's local seconds (0x70 bytes 27–30, big-endian). 0 = not set.
+    public var chargeStartLocal: Int?
     public var proximityKeyRaw: Int?
     // Additional settings read back from the 0x70 frame (raw values; the Settings catalog maps them to labels).
     public var cruiseControlRaw: Int?
@@ -60,6 +64,8 @@ public struct Readings: Equatable {
         case "locked": return locked.map { $0 ? 1 : 0 }
         case "metricUnits": return metricUnits.map { $0 ? 1 : 0 }
         case "chargeLimitPercent": return chargeLimitPercent
+        case "timedChargingRaw": return timedChargingRaw
+        case "chargeStartLocal": return chargeStartLocal
         case "proximityKeyRaw": return proximityKeyRaw
         case "cruiseControlRaw": return cruiseControlRaw
         case "tractionControlRaw": return tractionControlRaw
@@ -172,6 +178,11 @@ public final class ReadingStore {
             if has(d, 1, 1), d[1] == 3 || d[1] == 5, fresh("acceleration", t) { readings.accelerationRaw = Int(d[1]) }
         } else if !homeMode, has(d, 1, 1), fresh("mode", t) { readings.drivingModeRaw = Int(d[1]) }
         if has(d, 31, 1), d[31] <= 100, fresh("chargeLimit", t) { readings.chargeLimitPercent = Int(d[31]) }
+        if has(d, 33, 1), d[33] <= 1, fresh("timedCharging", t) { readings.timedChargingRaw = Int(d[33]) }
+        if has(d, 27, 4), fresh("chargeStart", t) {
+            let v = Int(d[27]) << 24 | Int(d[28]) << 16 | Int(d[29]) << 8 | Int(d[30])
+            readings.chargeStartLocal = v == 0 ? nil : v
+        }
         if has(d, 13, 1), fresh("proximity", t) { readings.proximityKeyRaw = Int(d[13] & 0x01) }   // bit 0 (Volt)
         if has(d, 4, 1), fresh("tailLight", t) { readings.tailLightRaw = Int(d[4]) }
         if has(d, 8, 1), fresh("autoSensor", t) { readings.autoSensorRaw = Int(d[8]) }

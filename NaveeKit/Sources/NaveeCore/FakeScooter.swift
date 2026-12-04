@@ -107,6 +107,9 @@ public final class FakeScooter {
         case 0x6e where data.count == 2 && data[0] == 3: put(42, data[1])   // drive_speed_limit
         case 0x6f where data.count == 2 && data[0] == 4: put(31, data[1])   // charge_limit
         case 0x6f where data.count == 2 && data[0] == 2: put(34, data[1])   // lock_expiry
+        case 0x6f where data.count == 2 && data[0] == 1: put(33, data[1])   // timed_charging
+        case 0x6f where data.count == 5 && data[0] == 3:                    // charge start, local seconds
+            for i in 0..<4 { put(27 + i, data[1 + i]) }
         default: break
         }
     }

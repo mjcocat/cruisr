@@ -338,6 +338,35 @@ final class ScooterViewModel: ObservableObject {
         }
     }
 
+    // MARK: Scheduled charging
+
+    /// The scooter offers scheduled charging (the UT5 MAX; the official app doesn't on the ST3 Pro).
+    var canScheduleCharging: Bool {
+        SettingsCatalog.setting("timed_charging")?.rules[advertisedID] != nil
+    }
+
+    /// The start the scooter holds, converted from its local seconds with this phone's time zone.
+    var chargeStart: Date? {
+        guard let local = readings.chargeStartLocal else { return nil }
+        let guess = Date(timeIntervalSince1970: TimeInterval(local))
+        return guess.addingTimeInterval(-TimeInterval(TimeZone.current.secondsFromGMT(for: guess)))
+    }
+
+    var scheduledChargingOn: Bool { (currentValue(SettingsCatalog.setting("timed_charging")!) ?? 0) == 1 }
+
+    /// Set when charging starts (within 48 hours); sets the scooter's clock to this phone's first.
+    func setChargeStart(_ date: Date) {
+        let tz = TimeZone.current.secondsFromGMT(for: date)
+        let secs = Int64(date.timeIntervalSince1970)
+        lastChangeKey = "charge_start"
+        changeMessage = "Setting the start time…"
+        switch mode {
+        case .real: ble?.setChargeStart(unixSeconds: secs, tzOffsetSeconds: tz)
+        case .demo: if let why = demo?.setChargeStart(unixSeconds: secs, tzOffsetSeconds: tz) { changeMessage = why.description }
+        case .idle: changeMessage = ChangeRefusal.notReady.description
+        }
+    }
+
     /// Whether the scooter reports a handlebar PIN turned on (nil until it has said).
     var pinEnabled: Bool? { readings.pinEnabled }
 
@@ -419,6 +448,7 @@ final class ScooterViewModel: ObservableObject {
         case "pin": return "Handlebar PIN"
         case "pin_off": return "Handlebar PIN (off)"
         case "release": return "Release"
+        case "charge_start": return "Charge start time"
         default: return SettingsCatalog.setting(key)?.label ?? key
         }
     }
