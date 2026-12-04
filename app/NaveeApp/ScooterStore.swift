@@ -89,7 +89,10 @@ enum SavedScooterStore {
         return list
     }
 
-    static func save(_ list: [SavedScooter]) {
+    /// `fromCloud`: the change came from iCloud, so it isn't sent back.
+    static func save(_ list: [SavedScooter], fromCloud: Bool = false) {
+        let old = fromCloud ? [] : load()
         if let data = try? JSONEncoder().encode(list) { UserDefaults.standard.set(data, forKey: defaultsKey) }
+        if !fromCloud { CloudSync.shared.scootersChanged(from: old, to: list) }
     }
 }

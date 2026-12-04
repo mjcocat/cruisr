@@ -9,6 +9,7 @@ struct NaveeAppApp: App {
     @StateObject private var charges = ChargeRecorder()
     @StateObject private var live = LiveActivityController()
     @StateObject private var maintenance = MaintenanceStore()
+    @StateObject private var cloud = CloudSync.shared
     @Environment(\.scenePhase) private var scenePhase
     init() {
         // Before any scene: Siri, Shortcuts and Control Center can launch Cruisr in the background.
@@ -21,7 +22,10 @@ struct NaveeAppApp: App {
             RootView()
                 .appLockOverlay()
                 .environmentObject(lock)
-                .onChange(of: scenePhase) { _, phase in lock.scenePhaseChanged(phase) }
+                .onChange(of: scenePhase) { _, phase in
+                    lock.scenePhaseChanged(phase)
+                    if phase == .active { cloud.refresh() }
+                }
                 .environmentObject(vm)
                 .environmentObject(nav)
                 .environmentObject(recorder)
@@ -29,9 +33,11 @@ struct NaveeAppApp: App {
                 .environmentObject(charges)
                 .environmentObject(live)
                 .environmentObject(maintenance)
+                .environmentObject(cloud)
                 .onAppear {
                     nav.attach(vm); recorder.attach(vm); charges.attach(vm); maintenance.attach(vm)
                     WidgetSnapshotWriter.shared.attach(vm)
+                    cloud.attach(rides: recorder.store, charges: charges, maintenance: maintenance, vm: vm)
                     live.attach(vm: vm, recorder: recorder, nav: nav, charges: charges)
                 }
                 .tint(Theme.accent)

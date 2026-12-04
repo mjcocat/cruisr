@@ -136,6 +136,7 @@ struct AppSettingsView: View {
     @EnvironmentObject var lock: AppLock
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var live: LiveActivityController
+    @EnvironmentObject var cloud: CloudSync
 
     var body: some View {
         List {
@@ -174,10 +175,38 @@ struct AppSettingsView: View {
             }
 
             Section {
+                Toggle(isOn: Binding(get: { cloud.enabled }, set: { cloud.setEnabled($0) })) {
+                    Label("Sync with iCloud", systemImage: "icloud")
+                }
+                if cloud.enabled {
+                    HStack {
+                        Text("Status")
+                        Spacer()
+                        Text(cloudStatus).foregroundStyle(Theme.muted).multilineTextAlignment(.trailing)
+                    }
+                    Button("Sync now") { cloud.refresh() }
+                }
+            } header: {
+                Text("iCloud")
+            } footer: {
+                Text("Keeps your rides, charge history, maintenance reminders and saved scooters the same on every iPhone and iPad signed in to your iCloud account. They're stored in your private iCloud, which only you can see. Owner keys are never synced: on a new device, get your key again.")
+            }
+
+            Section {
                 NavigationLink { AboutView() } label: { Label("About Cruisr", systemImage: "info.circle") }
             }
         }
         .navigationTitle("App settings")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private var cloudStatus: String {
+        switch cloud.status {
+        case .off: String(localized: "Off")
+        case .starting, .syncing: String(localized: "Syncing…")
+        case .upToDate(let d): String(localized: "Up to date \(d.formatted(.relative(presentation: .named)))")
+        case .noAccount: String(localized: "Sign in to iCloud in Settings")
+        case .failed(let why): why
+        }
     }
 }

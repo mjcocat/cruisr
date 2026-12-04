@@ -297,6 +297,21 @@ final class ScooterViewModel: ObservableObject {
         SavedScooterStore.save(savedScooters)
     }
 
+    /// A scooter added or renamed on another device, from iCloud. Its key doesn't come with it.
+    func applyScooterFromCloud(_ incoming: SavedScooter) {
+        savedScooters = SavedScooter.merging(incoming, into: savedScooters)
+        SavedScooterStore.save(savedScooters, fromCloud: true)
+        if currentSaved?.serial == incoming.serial { connectedName = incoming.name }
+    }
+
+    /// A scooter forgotten on another device. The one connected now stays until it disconnects.
+    func removeScooterFromCloud(serial: String) {
+        guard let s = savedScooters.first(where: { $0.serial == serial }), currentSaved?.serial != serial else { return }
+        if s.shared { SharedKeyStore.delete(serial: s.serial) }
+        savedScooters.removeAll { $0.serial == serial }
+        SavedScooterStore.save(savedScooters, fromCloud: true)
+    }
+
     private func rememberConnectedScooter() {
         guard mode == .real, !savedThisConnection, isReady, let serial = readings.serial, !serial.isEmpty,
               let id = ble?.peripheralID else { return }

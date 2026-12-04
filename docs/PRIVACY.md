@@ -1,6 +1,6 @@
 # Cruisr privacy policy
 
-_Last updated: December 3, 2026_
+_Last updated: December 4, 2026_
 
 Cruisr is an app for NAVEE electric scooters. It talks to your scooter directly over Bluetooth. Cruisr has no
 servers and no accounts, and it does not collect, sell or share your data.
@@ -9,11 +9,20 @@ servers and no accounts, and it does not collect, sell or share your data.
 
 - **Your owner key** (the identity your scooter accepts) is stored in the iOS Keychain on your iPhone.
 - **Your scooters, rides and charging history** are stored in Cruisr's own files on your iPhone. They are
-  included in your iPhone's own backups (iCloud or computer) like any app's files, and Cruisr never uploads them
-  anywhere else.
+  included in your iPhone's own backups (iCloud or computer) like any app's files. Cruisr only uploads them
+  if you turn on iCloud sync (below).
 - **Settings** are stored on your iPhone.
 
-Deleting Cruisr deletes all of this.
+Deleting Cruisr deletes all of this from your iPhone.
+
+## iCloud sync (optional, off by default)
+
+If you turn on **Sync with iCloud** in App settings, Cruisr keeps your rides (including their GPS routes),
+charging history, maintenance reminders and saved scooters (names, models and serial numbers) in your own
+private iCloud database, so they match on your other iPhones and iPads. This uses Apple's CloudKit: the data
+sits in your iCloud account, counts toward your iCloud storage, and is not visible to us or anyone else.
+Apple's privacy policy applies. **Owner keys are never synced.** Turning sync off stops syncing; to remove the
+copy in iCloud, go to iOS Settings → your name → iCloud → Manage Account Storage → Cruisr.
 
 ## Permissions
 

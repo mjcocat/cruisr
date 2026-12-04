@@ -104,7 +104,8 @@ final class RideStore: ObservableObject {
         (try? Data(contentsOf: url(id))).flatMap { try? decoder.decode(RideTrack.self, from: $0) }
     }
 
-    func save(_ track: RideTrack) {
+    /// `fromCloud`: it arrived from iCloud, so it isn't sent back.
+    func save(_ track: RideTrack, fromCloud: Bool = false) {
         guard let data = try? encoder.encode(track) else { return }
         try? data.write(to: url(track.id), options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         let summary = RideSummary(RideAnalysis(track))
@@ -112,12 +113,14 @@ final class RideStore: ObservableObject {
         summaries.append(summary)
         summaries.sort { $0.startedAt > $1.startedAt }
         saveIndex()
+        if !fromCloud { CloudSync.shared.saved(.ride(track.id)) }
     }
 
-    func delete(_ id: String) {
+    func delete(_ id: String, fromCloud: Bool = false) {
         try? FileManager.default.removeItem(at: url(id))
         summaries.removeAll { $0.id == id }
         saveIndex()
+        if !fromCloud { CloudSync.shared.deleted(.ride(id)) }
     }
 
     func rename(_ id: String, to name: String) {

@@ -30,6 +30,7 @@
 		AA0000000000000000005002 /* ShareScooterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000005001 /* ShareScooterView.swift */; };
 		AA0000000000000000005004 /* SettingHelp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000005003 /* SettingHelp.swift */; };
 		AA0000000000000000005006 /* MaintenanceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000005005 /* MaintenanceView.swift */; };
+		AA0000000000000000005031 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000005030 /* CloudSync.swift */; };
 		AA0000000000000000002005 /* OwnerKeyHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001005 /* OwnerKeyHelpView.swift */; };
 		AA0000000000000000002006 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* HomeView.swift */; };
 		AA0000000000000000002007 /* BatteryGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001007 /* BatteryGauge.swift */; };
@@ -103,6 +104,7 @@
 		AA0000000000000000005001 /* ShareScooterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareScooterView.swift; sourceTree = "<group>"; };
 		AA0000000000000000005003 /* SettingHelp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingHelp.swift; sourceTree = "<group>"; };
 		AA0000000000000000005005 /* MaintenanceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MaintenanceView.swift; sourceTree = "<group>"; };
+		AA0000000000000000005030 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		AA0000000000000000005007 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		AA0000000000000000001005 /* OwnerKeyHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerKeyHelpView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001006 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
@@ -202,6 +204,7 @@
 				AA0000000000000000005001 /* ShareScooterView.swift */,
 				AA0000000000000000005003 /* SettingHelp.swift */,
 				AA0000000000000000005005 /* MaintenanceView.swift */,
+				AA0000000000000000005030 /* CloudSync.swift */,
 				AA0000000000000000005013 /* ScooterIntents.swift */,
 				AA0000000000000000005017 /* NaveeApp.entitlements */,
 				AA0000000000000000005007 /* Localizable.xcstrings */,
@@ -370,6 +373,7 @@
 				AA0000000000000000005002 /* ShareScooterView.swift in Sources */,
 				AA0000000000000000005004 /* SettingHelp.swift in Sources */,
 				AA0000000000000000005006 /* MaintenanceView.swift in Sources */,
+				AA0000000000000000005031 /* CloudSync.swift in Sources */,
 				AA0000000000000000002005 /* OwnerKeyHelpView.swift in Sources */,
 				AA0000000000000000002006 /* HomeView.swift in Sources */,
 				AA0000000000000000002007 /* BatteryGauge.swift in Sources */,
