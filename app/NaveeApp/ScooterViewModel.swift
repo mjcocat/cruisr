@@ -52,6 +52,9 @@ final class ScooterViewModel: ObservableObject {
     /// Shown under that row once the direct reconnect has taken a while.
     @Published private(set) var reconnectHint: String?
     private var reconnectFallback: DispatchWorkItem?
+    private var powerCheck: DispatchWorkItem?
+    /// Name of the scooter a tap still can't reach after a while, to ask whether it's switched on.
+    @Published var powerCheckName: String?
     var ownerKeyLocked: Bool { ownerKey != nil && savedScooters.contains { !$0.shared } && !editingOwnerKey }
     /// An invite that was opened (link or QR code), waiting for the person to accept it.
     @Published var pendingShare: ScooterShare?
@@ -248,6 +251,14 @@ final class ScooterViewModel: ObservableObject {
         }
         reconnectFallback = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: work)
+        // A scooter that has switched itself off is the usual reason: ask.
+        powerCheck?.cancel()
+        let check = DispatchWorkItem { [weak self] in
+            guard let self, self.reconnectingSerial == s.serial, !self.isReady else { return }
+            self.powerCheckName = s.name
+        }
+        powerCheck = check
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12, execute: check)
     }
 
     func rename(_ s: SavedScooter, to name: String) {
@@ -260,7 +271,7 @@ final class ScooterViewModel: ObservableObject {
 
     /// Stop waiting for a saved scooter the person tapped.
     func cancelReconnect() {
-        reconnectFallback?.cancel()
+        reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil
         reconnectingSerial = nil
         reconnectHint = nil
         ble?.stopScan()
@@ -322,7 +333,7 @@ final class ScooterViewModel: ObservableObject {
     // MARK: Shared controls
 
     func disconnect() {
-        reconnectFallback?.cancel(); reconnectingSerial = nil; reconnectHint = nil
+        reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil; reconnectingSerial = nil; reconnectHint = nil
         stopScan()
         hidePin()
         lastChangeKey = nil; droppedChangeKey = nil
@@ -506,7 +517,7 @@ final class ScooterViewModel: ObservableObject {
         case .authenticating: status = "Checking owner…"
         case .ready:
             status = "Connected to \(modelName)"
-            reconnectFallback?.cancel(); reconnectingSerial = nil; reconnectHint = nil
+            reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil; reconnectingSerial = nil; reconnectHint = nil
         case .failed(let m): status = m
         }
     }

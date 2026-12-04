@@ -3469,6 +3469,40 @@
         }
       }
     },
+    "Cruisr can't reach it. NAVEE scooters switch themselves off after a while; press the power button, and Cruisr connects as soon as it's on. Also check it's nearby and that the NAVEE app isn't connected to it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr erreicht ihn nicht. NAVEE-Scooter schalten sich nach einer Weile selbst aus; drück den Ein-Schalter, dann verbindet Cruisr sofort. Prüfe auch, ob er in der Nähe ist und die NAVEE-App nicht mit ihm verbunden ist."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr ne parvient pas à la joindre. Les trottinettes NAVEE s’éteignent seules au bout d’un moment ; appuyez sur le bouton marche et Cruisr se connecte dès qu’elle est allumée. Vérifiez aussi qu’elle est à proximité et que l’app NAVEE n’y est pas connectée."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr no puede alcanzarlo. Los patinetes NAVEE se apagan solos al cabo de un rato; pulsa el botón de encendido y Cruisr se conectará en cuanto esté encendido. Comprueba también que esté cerca y que la app NAVEE no esté conectada a él."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr non riesce a raggiungerlo. I monopattini NAVEE si spengono da soli dopo un po'; premi il pulsante di accensione e Cruisr si collega appena è acceso. Controlla anche che sia vicino e che l'app NAVEE non sia collegata."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruisr kan hem niet bereiken. NAVEE-steps schakelen zichzelf na een tijdje uit; druk op de aan-knop en Cruisr maakt verbinding zodra hij aan staat. Controleer ook of hij in de buurt is en dat de NAVEE-app er niet mee verbonden is."
+          }
+        }
+      }
+    },
     "Cruisr hasn't read your scooter's battery yet. Open Cruisr and connect first.": {
       "localizations": {
         "de": {
@@ -5815,6 +5849,40 @@
         }
       }
     },
+    "Is %@ switched on?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ist %@ eingeschaltet?"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ est-elle allumée ?"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Está %@ encendido?"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ è acceso?"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staat %@ aan?"
+          }
+        }
+      }
+    },
     "It carries your owner key, which every scooter on your NAVEE account accepts. Cruisr only uses it for this one, but only share with people you'd give a house key to.": {
       "localizations": {
         "de": {
@@ -5947,6 +6015,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Step aan laten tijdens het laden"
+          }
+        }
+      }
+    },
+    "Keep trying": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter versuchen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuer"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir intentando"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continua a provare"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blijven proberen"
           }
         }
       }
@@ -10469,6 +10571,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nog op zoek naar %@. Controleer of hij aan staat en in de buurt is, en dat de NAVEE-app er niet mee verbonden is."
+          }
+        }
+      }
+    },
+    "Stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrêter"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parar"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Interrompi"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen"
           }
         }
       }
