@@ -66,9 +66,6 @@ final class RideStore: ObservableObject {
     private let encoder: JSONEncoder = { let e = JSONEncoder(); return e }()
     private let decoder = JSONDecoder()
 
-    /// The one instance, for the screens and for Siri / Shortcuts.
-    static let shared = RideRecorder()
-
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         dir = docs.appendingPathComponent("Rides", isDirectory: true)
@@ -155,6 +152,9 @@ final class RideStore: ObservableObject {
 /// Records rides: GPS fixes (kept running in the background while recording) merged with the scooter's
 /// latest readings, with pause/resume, optional auto start/stop, and a crash-safe autosave.
 final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate {
+    /// The one instance, for the screens and for Siri / Shortcuts.
+    static let shared = RideRecorder()
+
     enum State: Equatable { case idle, recording, paused }
 
     @Published private(set) var state: State = .idle
