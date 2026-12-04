@@ -37,6 +37,9 @@ final class ScooterViewModel: ObservableObject {
     @Published private(set) var isScanning = false
     /// The setting whose change is in flight or just finished, so its row can show the result.
     @Published private(set) var lastChangeKey: String?
+    /// Values the scooter acknowledged but never reports back (e.g. acceleration on the UT5 MAX, the drive-mode
+    /// cap on an ST3 Pro), so their controls show what was sent instead of snapping back. Cleared on disconnect.
+    @Published private(set) var sentValues: [String: Int] = [:]
     /// The handlebar PIN, shown for a few seconds after the owner taps Show. Never stored.
     @Published private(set) var revealedPin: String?
     /// The owner key is locked once a scooter has connected with it; changing it takes a deliberate tap.
@@ -331,13 +334,14 @@ final class ScooterViewModel: ObservableObject {
             droppedChangeKey = nil
             if key == "display_units" { useMetric = value == 1 }
             changeMessage = "\(label(key)) confirmed by the scooter"
-        case .acknowledged(let key, _):
+        case .acknowledged(let key, let value):
             if key == "release" {
                 // The scooter is now unowned. Forget it locally and drop the connection.
                 if let serial = readings.serial { savedScooters.removeAll { $0.serial == serial }; SavedScooterStore.save(savedScooters) }
                 changeMessage = "Released. The scooter is now unowned — add it in the NAVEE app (or re-bind here) before leaving it."
                 disconnect()
             } else {
+                sentValues[key] = value
                 changeMessage = "\(label(key)) sent; the scooter doesn't report it back"
             }
         case .failed(let key, _, let reason):
@@ -364,14 +368,16 @@ final class ScooterViewModel: ObservableObject {
     }
 
     /// Current value of a setting for the UI, read back from live readings (nil if not reported).
-    func currentValue(_ setting: ScooterSetting) -> Int? { readings.value(forReadback: setting.readback) }
+    func currentValue(_ setting: ScooterSetting) -> Int? {
+        readings.value(forReadback: setting.readback) ?? sentValues[setting.key]
+    }
 
     // MARK: Event handling
 
     private func setState(_ s: SessionState) {
         connectionState = s
         switch s {
-        case .idle: status = "Not connected"
+        case .idle: status = "Not connected"; sentValues = [:]
         case .authenticating: status = "Checking owner…"
         case .ready: status = "Connected to \(modelName)"
         case .failed(let m): status = m

@@ -47,6 +47,7 @@ struct RootView: View {
                 ConnectView()
             }
         }
+        .rideLockPrompt()
         // Turn-by-turn lives here, above the connect/home switch, so losing Bluetooth mid-ride doesn't end it.
         .fullScreenCover(isPresented: Binding(get: { nav.isNavigating }, set: { if !$0 { nav.end() } })) {
             ActiveNavView()
@@ -56,6 +57,21 @@ struct RootView: View {
                 .environmentObject(nav)
                 .environmentObject(recorder)
                 .environmentObject(recorder.store)
+                .rideLockPrompt()
+        }
+    }
+}
+
+/// "Scooter locked — end ride?" for a ride you started by hand (one that started by itself just ends).
+private struct RideLockPrompt: ViewModifier {
+    @EnvironmentObject var recorder: RideRecorder
+    func body(content: Content) -> some View {
+        content.alert("Scooter locked", isPresented: Binding(get: { recorder.lockPrompt },
+                                                            set: { if !$0 { recorder.keepRecordingAfterLock() } })) {
+            Button("End ride") { recorder.finish() }
+            Button("Keep recording", role: .cancel) { recorder.keepRecordingAfterLock() }
+        } message: {
+            Text("Your ride is still recording. If you don't answer, it ends by itself after 10 minutes locked.")
         }
     }
 }
@@ -70,6 +86,8 @@ private struct AppLockOverlay: ViewModifier {
 }
 
 extension View {
+    func rideLockPrompt() -> some View { modifier(RideLockPrompt()) }
+
     /// Cover this view with the lock screen (or a privacy cover in the app switcher) while Cruisr is locked.
     func appLockOverlay() -> some View { modifier(AppLockOverlay()) }
 }

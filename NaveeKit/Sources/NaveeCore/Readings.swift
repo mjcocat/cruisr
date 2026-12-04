@@ -38,6 +38,10 @@ public struct Readings: Equatable {
     public var maxSpeedRaw: Int?
     public var speedLimitRaw: Int?
     public var driveSpeedLimitRaw: Int?
+    /// Acceleration (Eco 3, Turbo 5), on models whose 0x70 byte 1 is that setting rather than the drive mode.
+    public var accelerationRaw: Int?
+    /// How long a locked scooter stays on before switching itself off: 1 = 6 h, 2 = 12 h, 3 = 24 h (0x70 byte 34).
+    public var lockExpiryRaw: Int?
     public var tailLightRaw: Int?
     public var autoSensorRaw: Int?
     public var startSpeedRaw: Int?
@@ -65,6 +69,8 @@ public struct Readings: Equatable {
         case "maxSpeedRaw": return maxSpeedRaw
         case "speedLimitRaw": return speedLimitRaw
         case "driveSpeedLimitRaw": return driveSpeedLimitRaw
+        case "accelerationRaw": return accelerationRaw
+        case "lockExpiryRaw": return lockExpiryRaw
         case "tailLightRaw": return tailLightRaw
         case "autoSensorRaw": return autoSensorRaw
         case "startSpeedRaw": return startSpeedRaw
@@ -97,6 +103,10 @@ public final class ReadingStore {
     private var currentSign: Int?
     private var temperatureSign: Int?
     private var homeMode = false
+    /// Set by the session from the model: on the ST3 Pro (and the models OEM 2.1.9 offers Eco/Turbo for) the
+    /// settings read's byte 1 is the acceleration setting, never the drive mode (Volt's
+    /// ModelRegistry.settingsByteIsAcceleration). Kept across `reset()`; it describes the model, not a reading.
+    public var settingsByteIsAcceleration = false
 
     public init() {}
 
@@ -158,7 +168,9 @@ public final class ReadingStore {
     private func settings(_ d: [UInt8], _ t: Int64) {
         if has(d, 2, 1), fresh("locked", t) { readings.locked = d[2] != 0 }
         if has(d, 7, 1), fresh("units", t) { readings.metricUnits = d[7] == 1 ? true : (d[7] == 0 ? false : nil) }
-        if !homeMode, has(d, 1, 1), fresh("mode", t) { readings.drivingModeRaw = Int(d[1]) }
+        if settingsByteIsAcceleration {
+            if has(d, 1, 1), d[1] == 3 || d[1] == 5, fresh("acceleration", t) { readings.accelerationRaw = Int(d[1]) }
+        } else if !homeMode, has(d, 1, 1), fresh("mode", t) { readings.drivingModeRaw = Int(d[1]) }
         if has(d, 31, 1), d[31] <= 100, fresh("chargeLimit", t) { readings.chargeLimitPercent = Int(d[31]) }
         if has(d, 13, 1), fresh("proximity", t) { readings.proximityKeyRaw = Int(d[13] & 0x01) }   // bit 0 (Volt)
         if has(d, 4, 1), fresh("tailLight", t) { readings.tailLightRaw = Int(d[4]) }
@@ -176,6 +188,7 @@ public final class ReadingStore {
         if has(d, 12, 1), fresh("turnSound", t) { readings.turnSoundRaw = Int(d[12]) }
         if has(d, 25, 1), fresh("maxSpeed", t) { readings.maxSpeedRaw = Int(d[25]) }
         if has(d, 20, 1), fresh("speedLimit", t) { readings.speedLimitRaw = (d[20] & 0x80) == 0 ? 0 : Int(d[20] & 0x7F) }
+        if has(d, 34, 1), (1...3).contains(d[34]), fresh("lockExpiry", t) { readings.lockExpiryRaw = Int(d[34]) }
         if has(d, 42, 1), fresh("driveSpeedLimit", t) { readings.driveSpeedLimitRaw = (d[42] & 0x80) == 0 ? 0 : Int(d[42] & 0x7F) }
     }
 

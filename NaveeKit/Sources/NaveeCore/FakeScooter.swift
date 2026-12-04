@@ -83,6 +83,7 @@ public final class FakeScooter {
         d[6] = 1    // range algorithm: actual riding
         d[7] = 1    // metric
         d[31] = 90  // charge limit 90%
+        d[34] = 2   // stay on 12 h while locked
         return d
     }()
     private func applySetting(cmd: UInt8, data: [UInt8]) {
@@ -105,6 +106,7 @@ public final class FakeScooter {
         case 0x6e where data.count == 2 && data[0] == 1: put(25, data[1])   // maximum_speed
         case 0x6e where data.count == 2 && data[0] == 3: put(42, data[1])   // drive_speed_limit
         case 0x6f where data.count == 2 && data[0] == 4: put(31, data[1])   // charge_limit
+        case 0x6f where data.count == 2 && data[0] == 2: put(34, data[1])   // lock_expiry
         default: break
         }
     }

@@ -24,6 +24,16 @@ struct BatteryView: View {
                 Text("Measured capacity is the energy that went into the pack divided by how much it filled, from charges of 15 % or more. It's the most honest health check: it drops as the pack ages.")
             }
 
+            if charges.canKeepOn {
+                Section {
+                    Toggle("Keep the scooter on while charging", isOn: $charges.keepOnWhileCharging)
+                } footer: {
+                    Text("A locked scooter switches itself off after its \"stay on while locked\" time, which ends "
+                         + "Cruisr's connection and the charge log with it. With this on, Cruisr raises that time to "
+                         + "24 hours for the charge, then puts your setting back.")
+                }
+            }
+
             let points = capacityPoints
             if points.count >= 2 {
                 Section("Measured capacity") {
@@ -43,7 +53,7 @@ struct BatteryView: View {
                 if charges.sessions.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("No charges logged yet").font(.subheadline.weight(.semibold))
-                        Text("Leave Cruisr connected while the scooter charges and each charge is logged here: how long it took, the energy it added, and how fast each part of the charge went. The time-to-full estimate learns from them.")
+                        Text("Leave Cruisr connected while the scooter charges (the scooter needs to stay on, so turn on Keep the scooter on while charging if you lock it) and each charge is logged here: how long it took, the energy it added, and how fast each part of the charge went. The time-to-full estimate learns from them.")
                             .font(.footnote).foregroundStyle(Theme.muted)
                         if vm.isDemo {
                             Button { charges.addSampleCharges() } label: { Label("Add sample charges", systemImage: "sparkles") }

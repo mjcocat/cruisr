@@ -1,6 +1,8 @@
 import Foundation
 import Combine
 import CoreLocation
+import UIKit
+import UserNotifications
 import NaveeCore
 
 /// A saved ride's headline numbers and a small route outline, so the rides list never has to load every
@@ -160,6 +162,8 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
     @Published private(set) var startedAt: Date?
     /// The ride just finished, for the Ride screen to open.
     @Published var finishedRideID: String?
+    /// The scooter was locked while a ride you started by hand was recording: ask whether to end it.
+    @Published var lockPrompt = false
     /// Start a ride when the scooter starts moving, finish after five minutes stopped.
     @Published var autoRecord: Bool = UserDefaults.standard.object(forKey: "rides.autoRecord") as? Bool ?? true {
         didSet { UserDefaults.standard.set(autoRecord, forKey: "rides.autoRecord") }
@@ -180,6 +184,13 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
     private var modelID = 0
     private var connected = false
     private var lastGPSKmh: Double?
+    /// Last lock state seen while connected, to catch the moment it's locked.
+    private var wasLocked: Bool?
+    /// When the lock prompt went up; an unanswered prompt ends the ride after `lockedEndAfterS`.
+    private var lockedSince: Date?
+    private let lockedEndAfterS: TimeInterval = 10 * 60
+    /// Whether the scooter was charging when this ride started (only a charge that begins mid-ride ends it).
+    private var chargingAtStart = false
     private var cancellables: Set<AnyCancellable> = []
     private weak var vm: ScooterViewModel?
 
@@ -211,12 +222,27 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
             guard let self, let vm else { return }
             self.connected = (s == .ready) && !vm.isDemo
             if self.connected { self.scooterName = vm.modelName; self.modelID = vm.advertisedID }
+            else { self.wasLocked = nil }
         }.store(in: &cancellables)
     }
 
     // MARK: Controls
 
-    func start() { begin(auto: false) }
+    func start() {
+        begin(auto: false)
+        // For the "scooter locked, end ride?" notice when Cruisr is in the background. Asked once.
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            guard s.authorizationStatus == .notDetermined else { return }
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        }
+    }
+
+    /// Answer to the lock prompt: carry on recording (the scooter was only locked for a stop).
+    func keepRecordingAfterLock() {
+        lockPrompt = false
+        lockedSince = nil
+        clearLockNotice()
+    }
 
     private func begin(auto byItself: Bool) {
         guard state == .idle else { return }
@@ -235,6 +261,7 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
         distanceKm = 0; movingS = 0; maxKmh = 0
         startedAt = now
         pausedAt = nil
+        chargingAtStart = connected && (readings.chargingStateRaw ?? 0) != 0
         state = .recording
         auto.setRecording(true)
         startLocation()
@@ -282,6 +309,10 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
         state = .idle
         startedAt = nil
         pausedAt = nil
+        lockPrompt = false
+        lockedSince = nil
+        chargingAtStart = false
+        clearLockNotice()
         auto.setRecording(false)
         manager.stopUpdatingLocation()
         manager.allowsBackgroundLocationUpdates = false
@@ -304,7 +335,9 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
 
     private func scooterUpdated(_ r: Readings) {
         readings = r
-        guard autoRecord, connected else { return }
+        guard connected else { return }
+        if endedByScooter(r) { return }
+        guard autoRecord else { return }
         let kmh = max(r.speedKmh ?? 0, lastGPSKmh ?? 0)
         switch auto.update(speedKmh: kmh, at: Date().timeIntervalSince1970) {
         case .start where state == .idle: begin(auto: true)
@@ -313,8 +346,67 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
         }
     }
 
+    // MARK: Lock and charging
+
+    /// Ends (or offers to end) the ride when the scooter is locked or plugged in. True if the ride was ended.
+    private func endedByScooter(_ r: Readings) -> Bool {
+        defer { if let l = r.locked { wasLocked = l } }
+        guard state != .idle else { return false }
+
+        // Plugged in mid-ride: the ride is over (Volt's rule), so the charge can be logged on its own. Only the
+        // battery's own charging flag counts here, never current flowing in, which regen braking also shows.
+        let charging = (r.chargingStateRaw ?? 0) != 0
+        if !charging { chargingAtStart = false }
+        if charging, !chargingAtStart, (r.speedKmh ?? 0) < 1 {
+            finish(minimumKm: autoStarted ? 0.2 : 0.05)
+            return true
+        }
+
+        // Locked: a ride that started by itself ends at once; one you started asks first.
+        if r.locked == true, wasLocked == false {
+            if autoStarted { finish(minimumKm: 0.2); return true }
+            lockPrompt = true
+            lockedSince = Date()
+            postLockNotice()
+        } else if r.locked == false, lockPrompt {
+            keepRecordingAfterLock()   // unlocked again before answering: still riding
+        }
+        return endIfLockUnanswered()
+    }
+
+    /// An unanswered lock prompt ends the ride after ten minutes.
+    @discardableResult
+    private func endIfLockUnanswered() -> Bool {
+        guard lockPrompt, let since = lockedSince, Date().timeIntervalSince(since) >= lockedEndAfterS else { return false }
+        finish()
+        return true
+    }
+
+    private static let lockNoticeID = "ride.locked"
+
+    private func postLockNotice() {
+        guard UIApplication.shared.applicationState != .active else { return }
+        let c = UNMutableNotificationContent()
+        c.title = "Scooter locked"
+        c.body = "Your ride is still recording. Open Cruisr to end it, or it ends by itself in 10 minutes."
+        c.sound = .default
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.lockNoticeID, content: c, trigger: nil))
+    }
+
+    private func clearLockNotice() {
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.lockNoticeID])
+    }
+
     func locationManager(_ m: CLLocationManager, didUpdateLocations locs: [CLLocation]) {
         for loc in locs { add(loc) }
+        guard state != .idle else { return }
+        // Scooter readings stop when it switches off or the link drops; GPS keeps the auto-finish and the
+        // unanswered lock prompt going.
+        if endIfLockUnanswered() { return }
+        if !connected, autoStarted, autoRecord,
+           auto.update(speedKmh: lastGPSKmh ?? 0, at: Date().timeIntervalSince1970) == .stop, state == .recording {
+            finish(minimumKm: 0.2)
+        }
     }
 
     func locationManagerDidChangeAuthorization(_ m: CLLocationManager) {
