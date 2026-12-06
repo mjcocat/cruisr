@@ -21,6 +21,16 @@ final class ChargeRecordingTests: XCTestCase {
         XCTAssertEqual(tr.reset(), .none)
     }
 
+    func testSessionBelongsToScooter() {
+        var a = ChargeSession(id: "a", scooterName: "Blue", scooterSerial: " n7ab12\u{0}", modelID: 1, startedAt: 0)
+        XCTAssertTrue(a.isFrom(serial: "N7AB12", name: "Other"))      // serial wins, normalized
+        XCTAssertFalse(a.isFrom(serial: "N7AB99", name: "Blue"))      // a different serial isn't saved by the name
+        a.scooterSerial = nil                                         // logged before the serial was read
+        XCTAssertTrue(a.isFrom(serial: "N7AB99", name: "Blue"))
+        XCTAssertFalse(a.isFrom(serial: "N7AB99", name: "Red"))
+        XCTAssertFalse(a.isFrom(serial: "N7AB99", name: nil))
+    }
+
     func testDetector() {
         XCTAssertTrue(ChargeDetector.isCharging(current: -1.2, chargingState: nil))
         XCTAssertTrue(ChargeDetector.isCharging(current: nil, chargingState: 1))

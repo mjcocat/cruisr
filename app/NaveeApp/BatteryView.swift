@@ -3,7 +3,7 @@ import Charts
 import NaveeCore
 
 /// Battery & charging: the charge in progress with time to full, the battery's health and measured capacity
-/// over time, and every logged charge.
+/// over time, and every charge logged on the connected (or last connected) scooter.
 struct BatteryView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var charges: ChargeRecorder
@@ -12,7 +12,7 @@ struct BatteryView: View {
 
     private var r: Readings { vm.readings }
     private var charging: Bool { ChargeDetector.isCharging(current: r.current, chargingState: r.chargingStateRaw) }
-    private var analyses: [ChargeAnalysis] { charges.sessions.map(ChargeAnalysis.init) }
+    private var analyses: [ChargeAnalysis] { charges.scooterSessions.map(ChargeAnalysis.init) }
 
     var body: some View {
         List {
@@ -71,7 +71,7 @@ struct BatteryView: View {
             }
 
             Section {
-                if charges.sessions.isEmpty {
+                if charges.scooterSessions.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("No charges logged yet").font(.subheadline.weight(.semibold))
                         Text("Leave Cruisr connected while the scooter charges (the scooter needs to stay on, so turn on Keep the scooter on while charging if you lock it) and each charge is logged here: how long it took, the energy it added, and how fast each part of the charge went. The time-to-full estimate learns from them.")
@@ -83,7 +83,7 @@ struct BatteryView: View {
                     }
                     .padding(.vertical, 4)
                 } else {
-                    ForEach(charges.sessions) { s in
+                    ForEach(charges.scooterSessions) { s in
                         NavigationLink { ChargeDetailView(sessionID: s.id) } label: { ChargeRow(analysis: ChargeAnalysis(s)) }
                             .swipeActions { Button(role: .destructive) { charges.delete(s.id) } label: { Label("Delete", systemImage: "trash") } }
                     }
@@ -143,7 +143,7 @@ struct BatteryView: View {
                 BatteryGauge(percent: r.batteryPercent, charging: false, subtitle: nil, size: 84)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Not charging").font(.headline)
-                    if let last = charges.sessions.first {
+                    if let last = charges.scooterSessions.first {
                         Text("Last charge \(Date(timeIntervalSince1970: last.startedAt).formatted(.relative(presentation: .named))), to \(last.endPct ?? 0)%")
                             .font(.subheadline).foregroundStyle(Theme.muted)
                     }
@@ -167,13 +167,13 @@ struct BatteryView: View {
     // MARK: Health
 
     @ViewBuilder private var healthRows: some View {
-        if let h = r.batteryHealthPercent ?? charges.sessions.first?.reportedHealthPct {
+        if let h = r.batteryHealthPercent ?? charges.scooterSessions.first?.reportedHealthPct {
             LabeledContent("Reported health", value: "\(h)%")
         }
-        if let c = r.chargeCycles ?? charges.sessions.first?.cycles {
+        if let c = r.chargeCycles ?? charges.scooterSessions.first?.cycles {
             LabeledContent("Charge cycles", value: "\(c)")
         }
-        if let ah = r.ratedCapacityAh ?? charges.sessions.first?.ratedAh {
+        if let ah = r.ratedCapacityAh ?? charges.scooterSessions.first?.ratedAh {
             LabeledContent("Rated capacity", value: String(format: "%.2f Ah", ah))
         }
         if let latest = capacityPoints.last {
@@ -184,7 +184,7 @@ struct BatteryView: View {
             LabeledContent("Since \(first.date.formatted(date: .abbreviated, time: .omitted))",
                            value: String(format: "%+.1f%%", change))
         }
-        if r.batteryHealthPercent == nil && charges.sessions.isEmpty {
+        if r.batteryHealthPercent == nil && charges.scooterSessions.isEmpty {
             Text("Connect to the scooter to read its battery.").foregroundStyle(Theme.muted)
         }
     }

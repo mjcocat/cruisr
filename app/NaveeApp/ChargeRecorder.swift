@@ -8,8 +8,19 @@ import NaveeCore
 final class ChargeRecorder: ObservableObject {
     /// The charge happening now, if Cruisr has been watching it.
     @Published private(set) var current: ChargeSession?
-    /// Saved charges, newest first.
+    /// Saved charges from every scooter, newest first.
     @Published private(set) var sessions: [ChargeSession] = []
+
+    /// A scooter whose charges are shown and learned from.
+    struct ScooterKey: Equatable { let serial: String; let name: String }
+    /// The scooter connected now, or the last one connected; nil shows every scooter's charges (demo mode, or no
+    /// scooter known yet).
+    @Published private(set) var scooter: ScooterKey?
+    /// Saved charges from the current scooter, newest first.
+    var scooterSessions: [ChargeSession] {
+        guard let k = scooter else { return sessions }
+        return sessions.filter { $0.isFrom(serial: k.serial, name: k.name) }
+    }
     /// Keep a locked scooter on for the whole charge (Volt's KeepOnCharging): raise its "stay on while locked"
     /// time to 24 h for the charge, then put the rider's own value back. Off by default.
     @Published var keepOnWhileCharging: Bool = UserDefaults.standard.bool(forKey: "charging.keepOn") {
@@ -48,6 +59,7 @@ final class ChargeRecorder: ObservableObject {
     func attach(_ vm: ScooterViewModel) {
         guard self.vm == nil else { return }
         self.vm = vm
+        follow(vm.readings)
         vm.$readings.receive(on: RunLoop.main).sink { [weak self] r in self?.update(r) }.store(in: &cancellables)
         vm.$connectionState.receive(on: RunLoop.main).sink { [weak self, weak vm] s in
             guard let self, let vm else { return }
@@ -70,7 +82,25 @@ final class ChargeRecorder: ObservableObject {
 
     // MARK: Recording
 
+    /// Keep `scooter` on the connected scooter. When the serial isn't known (disconnected, or not read yet), stay on
+    /// the last one, or the last used one at launch.
+    private func follow(_ r: Readings) {
+        guard let vm else { return }
+        var key = scooter
+        if vm.isDemo {
+            key = nil
+        } else if let raw = r.serial, case let serial = Session.normalizedSerial(raw), !serial.isEmpty {
+            key = ScooterKey(serial: serial, name: vm.displayName)
+        } else if key == nil, let last = vm.lastUsedScooter {
+            key = ScooterKey(serial: last.serial, name: last.name)
+        }
+        guard key != scooter else { return }
+        scooter = key
+        relearn()
+    }
+
     private func update(_ r: Readings) {
+        follow(r)
         guard connected, let vm else { return }
         let s = ChargeSample(t: Date().timeIntervalSince1970, pct: r.batteryPercent, voltage: r.voltage,
                              current: r.current, tempC: r.temperature)
@@ -82,7 +112,7 @@ final class ChargeRecorder: ObservableObject {
         switch tracker.update(s, charging: charging) {
         case .started:
             keepOnTries = 0
-            var c = ChargeSession(id: ChargeRecorder.newID(), scooterName: vm.displayName, scooterSerial: r.serial,
+            var c = ChargeSession(id: ChargeRecorder.newID(), scooterName: vm.displayName, scooterSerial: r.serial.map(Session.normalizedSerial),
                                   modelID: vm.advertisedID, startedAt: s.t, samples: [s])
             note(r, into: &c)
             current = c
@@ -196,8 +226,9 @@ final class ChargeRecorder: ObservableObject {
         relearn()
     }
 
+    /// The time-to-full estimate learns from the current scooter's recent charges only: packs and chargers differ.
     private func relearn() {
-        model = ChargeRateModel(history: sessions.prefix(12).map(ChargeAnalysis.init))
+        model = ChargeRateModel(history: scooterSessions.prefix(12).map(ChargeAnalysis.init))
     }
 
     private func save(_ c: ChargeSession, fromCloud: Bool = false) {
