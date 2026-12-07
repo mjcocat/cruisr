@@ -52,6 +52,18 @@ public struct ChargeSession: Codable, Equatable, Identifiable {
     public var endPct: Int? { samples.last(where: { $0.pct != nil })?.pct }
 }
 
+extension ChargeSession {
+    /// Whether this charge was logged on the given scooter: by serial, or by name for a charge logged before the
+    /// scooter's serial had been read.
+    public func isFrom(serial: String, name: String?) -> Bool {
+        if let mine = scooterSerial.map(Session.normalizedSerial), !mine.isEmpty {
+            return mine == Session.normalizedSerial(serial)
+        }
+        guard let name, !name.isEmpty else { return false }
+        return scooterName == name
+    }
+}
+
 // MARK: - Detecting a charge
 
 public enum ChargeDetector {

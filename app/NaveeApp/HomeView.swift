@@ -10,6 +10,11 @@ struct HomeView: View {
     @EnvironmentObject var charges: ChargeRecorder
     @EnvironmentObject var maintenance: MaintenanceStore
     @State private var sharing: SavedScooter?
+    /// This scooter's rides (all of them in demo mode, or before the serial has been read).
+    private var rideCount: Int {
+        guard let s = vm.rideScooter else { return rideStore.summaries.count }
+        return rideStore.summaries.filter { $0.isFrom(s) }.count
+    }
 
     private var locked: Bool { vm.readings.locked ?? false }
     private var charging: Bool { (vm.readings.chargingStateRaw ?? 0) != 0 || (vm.readings.current ?? 0) < -0.05 }
@@ -74,7 +79,7 @@ struct HomeView: View {
             Section {
                 NavigationLink { NavigateView() } label: { Label("Navigate", systemImage: "location.north.line.fill") }
                 NavigationLink { RideView() } label: { Label("Ride", systemImage: "speedometer") }
-                NavigationLink { RidesListView() } label: {
+                NavigationLink { RidesListView(scooter: vm.rideScooter) } label: {
                     HStack {
                         Label("Rides", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
                         Spacer()
@@ -85,7 +90,7 @@ struct HomeView: View {
                             }
                             .font(.footnote).foregroundStyle(Theme.muted)
                         }
-                        else if !rideStore.summaries.isEmpty { Text("\(rideStore.summaries.count)").foregroundStyle(Theme.muted) }
+                        else if rideCount > 0 { Text("\(rideCount)").foregroundStyle(Theme.muted) }
                     }
                 }
                 NavigationLink { BatteryView() } label: {

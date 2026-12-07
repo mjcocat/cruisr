@@ -261,7 +261,7 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
         var t = RideTrack(id: RideRecorder.newID(now), scooterName: scooterName, modelID: modelID,
                           startedAt: now.timeIntervalSince1970)
         t.odometerStartKm = readings.odometerKm
-        t.scooterSerial = connected ? readings.serial : nil
+        t.scooterSerial = connected ? readings.serial.map(Session.normalizedSerial) : nil
         track = t
         segment = 0
         distanceKm = 0; movingS = 0; maxKmh = 0

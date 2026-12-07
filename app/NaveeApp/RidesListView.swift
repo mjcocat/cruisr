@@ -1,8 +1,32 @@
 import SwiftUI
 import NaveeCore
 
+/// A scooter whose rides to show: its normalized serial, and its name for rides recorded before serials were stored.
+struct RideScooter: Equatable {
+    let serial: String
+    let name: String
+}
+
+extension RideSummary {
+    func isFrom(_ s: RideScooter) -> Bool {
+        if let serial = scooterSerial.map(Session.normalizedSerial), !serial.isEmpty { return serial == s.serial }
+        return scooterName == s.name
+    }
+}
+
+extension ScooterViewModel {
+    /// The connected scooter, for showing only its rides; nil in demo mode or before its serial has been read.
+    var rideScooter: RideScooter? {
+        guard !isDemo, let raw = readings.serial, case let serial = Session.normalizedSerial(raw), !serial.isEmpty else { return nil }
+        return RideScooter(serial: serial, name: displayName)
+    }
+}
+
 /// Ride history: totals, then every ride by month with its route outline coloured by speed.
 struct RidesListView: View {
+    /// Opened from a scooter's own screen: only that scooter's rides, with no scooter picker. nil (the front page):
+    /// every scooter's rides, with the picker.
+    var scooter: RideScooter? = nil
     /// Section notes tucked behind info buttons; these are the open ones.
     @State private var openNotes: Set<String> = []
     @EnvironmentObject var vm: ScooterViewModel
@@ -15,7 +39,7 @@ struct RidesListView: View {
     private var metric: Bool { vm.useMetric }
 
     /// A ride's scooter: its serial, or its name for rides recorded before serials were stored.
-    private func scooterKey(_ r: RideSummary) -> String { r.scooterSerial ?? r.scooterName }
+    private func scooterKey(_ r: RideSummary) -> String { r.scooterSerial.map(Session.normalizedSerial) ?? r.scooterName }
 
     /// The scooters that have rides, newest name first.
     private struct ScooterOption: Hashable { let key: String; let name: String }
@@ -29,13 +53,19 @@ struct RidesListView: View {
     }
 
     private func displayName(for r: RideSummary) -> String {
-        if let serial = r.scooterSerial, let saved = vm.savedScooters.first(where: { $0.serial == serial }) { return saved.name }
+        if let serial = r.scooterSerial.map(Session.normalizedSerial), let saved = vm.savedScooters.first(where: { $0.serial == serial }) { return saved.name }
         return r.scooterName
     }
 
+    /// Every ride this screen covers: one scooter's when opened from its screen, else all of them.
+    private var pool: [RideSummary] {
+        guard let s = scooter else { return store.summaries }
+        return store.summaries.filter { $0.isFrom(s) }
+    }
+
     private var rides: [RideSummary] {
-        guard let f = scooterFilter else { return store.summaries }
-        return store.summaries.filter { scooterKey($0) == f }
+        guard scooter == nil, let f = scooterFilter else { return pool }
+        return pool.filter { scooterKey($0) == f }
     }
 
     private var byMonth: [(String, [RideSummary])] {
@@ -56,7 +86,7 @@ struct RidesListView: View {
                 }
             }
 
-            if scooters.count > 1 {
+            if scooter == nil && scooters.count > 1 {
                 Section {
                     Picker("Scooter", selection: $scooterFilter) {
                         Text("All").tag(String?.none)
@@ -75,14 +105,14 @@ struct RidesListView: View {
                 Section(month) {
                     ForEach(rides) { r in
                         NavigationLink { RideDetailView(rideID: r.id) } label: {
-                            RideRow(ride: r, metric: metric, scooter: scooters.count > 1 && scooterFilter == nil ? displayName(for: r) : nil)
+                            RideRow(ride: r, metric: metric, scooter: scooter == nil && scooters.count > 1 && scooterFilter == nil ? displayName(for: r) : nil)
                         }
                             .swipeActions { Button(role: .destructive) { pendingDelete = r } label: { Label("Delete", systemImage: "trash") } }
                     }
                 }
             }
 
-            if store.summaries.isEmpty && !recorder.isRecording {
+            if pool.isEmpty && !recorder.isRecording {
                 Section {
                     VStack(spacing: 12) {
                         Image(systemName: "point.topleft.down.to.point.bottomright.curvepath.fill")
@@ -112,7 +142,7 @@ struct RidesListView: View {
         .navigationTitle("Rides")
         .animation(.easeInOut(duration: 0.2), value: openNotes)
         .toolbar {
-            if vm.isDemo && !store.summaries.isEmpty {
+            if vm.isDemo && !pool.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { recorder.addSampleRide() } label: { Image(systemName: "plus") }
                         .accessibilityLabel("Add a sample ride")
