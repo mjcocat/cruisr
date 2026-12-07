@@ -22,8 +22,12 @@ struct SettingsControlView: View {
                     if openNotes.contains(group.rawValue), let note = SettingHelp.note(for: group) {
                         Text(note.localized).font(.footnote).foregroundStyle(.secondary)
                     }
-                    ForEach(settings, id: \.key) { setting in
-                        SettingRow(setting: setting)
+                    ForEach(settings.filter { !LightGroupRow.isPart($0, of: settings) }, id: \.key) { setting in
+                        if let parts = LightGroupRow.parts(of: setting, in: settings) {
+                            LightGroupRow(light: setting, mode: parts.mode, color: parts.color, boost: parts.boost)
+                        } else {
+                            SettingRow(setting: setting)
+                        }
                     }
                 } header: {
                     HStack {
@@ -295,5 +299,125 @@ private struct AmbientLightControl<Label: View>: View {
             }
         }
         .disabled(current == nil)
+    }
+}
+
+/// A strip or star light (UT5 MAX and the models Volt maps them on), like the official app's screen and the ST3 Pro's
+/// ambient light: on/off, then while on a mode and a color for normal riding and one for Boost. Each part is its own
+/// setting (key_light, key_pattern, key_color, key_boost_color) and is sent and confirmed on its own.
+private struct LightGroupRow: View {
+    @EnvironmentObject var vm: ScooterViewModel
+    let light: ScooterSetting
+    let mode: ScooterSetting?
+    let color: ScooterSetting?
+    let boost: ScooterSetting?
+    @State private var showHelp = false
+
+    private static let partSuffixes = ["_pattern", "_boost_color", "_color"]
+
+    /// A light's mode or color setting, shown inside its light's row rather than on a row of its own.
+    static func isPart(_ s: ScooterSetting, of list: [ScooterSetting]) -> Bool {
+        guard let suffix = partSuffixes.first(where: { s.key.hasSuffix($0) }) else { return false }
+        let base = String(s.key.dropLast(suffix.count))
+        return list.contains { $0.key == base + "_light" }
+    }
+
+    /// The parts of a light whose key ends in _light and has at least one part, else nil (an ordinary toggle).
+    static func parts(of s: ScooterSetting, in list: [ScooterSetting])
+        -> (mode: ScooterSetting?, color: ScooterSetting?, boost: ScooterSetting?)? {
+        guard s.key.hasSuffix("_light") else { return nil }
+        let base = String(s.key.dropLast("_light".count))
+        func find(_ suffix: String) -> ScooterSetting? { list.first { $0.key == base + suffix } }
+        let p = (mode: find("_pattern"), color: find("_color"), boost: find("_boost_color"))
+        return p.mode == nil && p.color == nil && p.boost == nil ? nil : p
+    }
+
+    private var current: Int? { vm.currentValue(light) }
+    private var on: Bool { (current ?? 0) == 1 }
+    private var keys: [String] { [light, mode, color, boost].compactMap { $0?.key } }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Toggle(isOn: Binding(get: { on }, set: { vm.apply(light, value: $0 ? 1 : 0) })) { label }
+                .disabled(current == nil)
+            if showHelp, let help = SettingHelp.text(for: light.key) {
+                Text(help.localized).font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if on {
+                if let mode, let options = choices(mode) {
+                    Picker(mode.label.localized, selection: Binding(
+                        get: { vm.currentValue(mode) ?? options.first?.value ?? 0 },
+                        set: { vm.apply(mode, value: $0) }
+                    )) {
+                        ForEach(options, id: \.value) { Text(Self.short($0.label).localized).tag($0.value) }
+                    }
+                    .pickerStyle(.segmented)
+                    .disabled(vm.currentValue(mode) == nil)
+                }
+                if let color { swatches(color, title: "Standard") }
+                if let boost { swatches(boost, title: "Boost") }
+            }
+            if let last = vm.lastChangeKey, keys.contains(last), let m = vm.changeMessage {
+                Text(m).font(.caption).foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func choices(_ s: ScooterSetting) -> [SettingOption]? {
+        if case .choice(let options) = s.kind(for: vm.advertisedID) { return options }
+        return nil
+    }
+
+    /// Segment titles short enough to fit three across.
+    private static func short(_ label: String) -> String { label == "Sync with headlight" ? "With headlight" : label }
+
+    @ViewBuilder private func swatches(_ setting: ScooterSetting, title: String) -> some View {
+        if let options = choices(setting) {
+            let selected = vm.currentValue(setting)
+            HStack(spacing: 14) {
+                Text(title.localized).font(.subheadline).foregroundStyle(.secondary).frame(width: 64, alignment: .leading)
+                ForEach(options, id: \.value) { o in
+                    Button { vm.apply(setting, value: o.value) } label: {
+                        Circle()
+                            .fill(Self.swatch(o.label))
+                            .frame(width: 30, height: 30)
+                            .padding(4)
+                            .overlay(Circle().strokeBorder(selected == o.value ? Color.primary : .clear, lineWidth: 2))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(title.localized) \(o.label.localized)")
+                    .accessibilityAddTraits(selected == o.value ? .isSelected : [])
+                }
+                Spacer(minLength: 0)
+            }
+            .disabled(selected == nil)
+        }
+    }
+
+    /// Swatch colors by the option's name; ice blue is the official app's teal.
+    private static func swatch(_ label: String) -> AnyShapeStyle {
+        switch label {
+        case "Ice blue": return AnyShapeStyle(Color(red: 0.0, green: 0.62, blue: 0.62))
+        case "Red": return AnyShapeStyle(Color.red)
+        case "Blue": return AnyShapeStyle(Color.blue)
+        case "Green": return AnyShapeStyle(Color.green)
+        case "Purple": return AnyShapeStyle(Color.purple)
+        default: return AnyShapeStyle(AngularGradient(colors: [.red, .yellow, .green, .blue, .purple, .red], center: .center))
+        }
+    }
+
+    private var label: some View {
+        HStack(spacing: 6) {
+            Text(light.label.localized)
+            if SettingHelp.text(for: light.key) != nil {
+                InfoToggle(isOn: $showHelp, label: "What \(light.label.localized) does")
+            }
+            switch light.evidence(for: vm.advertisedID) {
+            case .official?: Image(systemName: "flask").font(.caption2).foregroundStyle(.orange)
+            case .experimental?: Text("Experimental").font(.caption2).foregroundStyle(.orange)
+            default: EmptyView()
+            }
+        }
     }
 }

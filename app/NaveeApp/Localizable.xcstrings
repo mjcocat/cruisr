@@ -205,6 +205,40 @@
         }
       }
     },
+    "Standard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estándar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standard"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Standaard"
+          }
+        }
+      }
+    },
     "Star light" : {
       "localizations" : {
         "de" : {
@@ -477,40 +511,6 @@
         }
       }
     },
-    "The color the light switches to while Boost is on." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Die Farbe, zu der das Licht wechselt, solange Boost aktiv ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El color al que cambia la luz mientras Boost está activado."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La couleur que prend la lumière pendant que Boost est activé."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il colore che assume la luce mentre Boost è attivo."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "De kleur waarnaar het licht overschakelt zolang Boost aan staat."
-          }
-        }
-      }
-    },
     "The light strips on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost." : {
       "localizations" : {
         "de" : {
@@ -545,7 +545,7 @@
         }
       }
     },
-    "The ST3 Pro's ambient light only shows while the headlight is on (turn it on at the scooter, or use Auto-sensing headlight in the dark). Strip and star lights set to Sync with headlight do the same." : {
+    "The ST3 Pro's ambient light only shows while the headlight is on (turn it on at the scooter, or use Auto-sensing headlight in the dark). Strip and star lights set to With headlight do the same." : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -677,6 +677,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Als de accu onder 20% zakt, beperkt de step zijn topsnelheid zodat de lading langer meegaat. Boven 20% rijdt hij normaal."
+          }
+        }
+      }
+    },
+    "With headlight" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit Scheinwerfer"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con el faro"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec le phare"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Con il faro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Met koplamp"
           }
         }
       }

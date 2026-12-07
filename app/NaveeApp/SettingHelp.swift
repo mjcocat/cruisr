@@ -52,8 +52,6 @@ enum SettingHelp {
             return "The light strips on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost."
         case "star_light":
             return "The star lights on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost."
-        case "line_boost_color", "star_boost_color":
-            return "The color the light switches to while Boost is on."
         case "turn_sound":
             return "The ticking sound while a turn signal is on."
         case "display_units":
@@ -72,7 +70,7 @@ enum SettingHelp {
         case .ride:
             return "Changes are only sent when the scooter has just reported it's stopped. Some controls aren't reported back by every scooter; those show the value Cruisr last sent."
         case .lightsSound:
-            return "The ST3 Pro's ambient light only shows while the headlight is on (turn it on at the scooter, or use Auto-sensing headlight in the dark). Strip and star lights set to Sync with headlight do the same."
+            return "The ST3 Pro's ambient light only shows while the headlight is on (turn it on at the scooter, or use Auto-sensing headlight in the dark). Strip and star lights set to With headlight do the same."
         case .preferences:
             return "Display units also set how Cruisr shows speeds and distances, so the app always matches the dash."
         default:
