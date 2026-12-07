@@ -52,6 +52,16 @@ enum SettingHelp {
             return "The light strips on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost."
         case "star_light":
             return "The star lights on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost."
+        case "overspeed_control":
+            return "The official NAVEE app's Overspeed Control setting. Cruisr sends the same command the app does; the scooter's manual describes what it does on your model."
+        case "dual_drive":
+            return "Ride on one motor or both. One motor is gentler and easier on the battery; both give more pull and grip."
+        case "long_range_mode":
+            return "The official NAVEE app's Long Range Mode, which favors range over performance. Cruisr sends the same command the app does."
+        case "prompt_tone":
+            return "The beep the scooter plays when a setting changes."
+        case "ambient_light_mode", "logo_light", "daytime_light":
+            return "Off, on, or on whenever the headlight is on."
         case "turn_sound":
             return "The ticking sound while a turn signal is on."
         case "display_units":

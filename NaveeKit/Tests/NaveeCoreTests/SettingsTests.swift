@@ -149,6 +149,29 @@ final class SettingsRoundTripTests: XCTestCase {
         XCTAssertEqual(session.store.readings.lockExpiryRaw, 3)
     }
 
+    /// Off the UT5 MAX a scheduled start must be a whole local hour; on it any minute goes. PIN only where Volt knows it.
+    func testChargeStartWholeHoursAndPinGate() {
+        let id: [UInt8] = [0x88, 1, 2, 3, 4, 5]
+        func ready(_ model: Int) -> (Session, Loop) {
+            let loop = Loop(FakeScooter(ownerIdentity: id))
+            let session = Session(transport: loop, key: OwnerKey(bytes: id), modelID: model)
+            loop.session = session
+            session.start(); loop.pump()
+            session.receive(loop.scooter.rideFrame()); session.poll(); loop.pump()
+            return (session, loop)
+        }
+        let now: Int64 = 1_800_000_000 - 1_800_000_000 % 3600   // on the hour, UTC
+        let (xt5, l1) = ready(24162)
+        XCTAssertEqual(xt5.setChargeStart(unixSeconds: now + 2 * 3600 + 900, tzOffsetSeconds: 0, nowUnixSeconds: now), .outOfRange)
+        XCTAssertNil(xt5.setChargeStart(unixSeconds: now + 2 * 3600, tzOffsetSeconds: 0, nowUnixSeconds: now))
+        let (ut5, l2) = ready(25382)
+        XCTAssertNil(ut5.setChargeStart(unixSeconds: now + 2 * 3600 + 900, tzOffsetSeconds: 0, nowUnixSeconds: now))
+        let (n65, l3) = ready(22131)
+        XCTAssertEqual(n65.setPin([1, 2, 3, 4]), .notOffered)
+        XCTAssertEqual(n65.clearPin(), .notOffered)
+        withExtendedLifetime([l1, l2, l3]) {}   // the session holds its transport unowned
+    }
+
     /// The UT5 MAX's hill assists, low battery mode and strip/star lights go through the session and come back in
     /// the status reply under the readback keys the UI uses (the confirmation path).
     func testUT5AssistsAndLightsRoundTrip() {

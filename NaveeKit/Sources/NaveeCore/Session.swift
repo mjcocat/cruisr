@@ -287,6 +287,7 @@ public final class Session {
     /// `didFinish` as `.acknowledged(key: "pin")` on success.
     @discardableResult
     public func setPin(_ digits: [Int]) -> ChangeRefusal? {
+        guard SettingsCatalog.offersPin(modelID) else { return .notOffered }
         guard pending == nil else { return .busy }
         guard digits.count == 4, digits.allSatisfy({ (0...9).contains($0) }) else { return .outOfRange }
         if let why = gateRefusal([.freshStatus, .stationary]) { return why }
@@ -300,6 +301,7 @@ public final class Session {
     /// Turn the handlebar PIN lock off. Result via `didFinish` as `.acknowledged(key: "pin_off")`.
     @discardableResult
     public func clearPin() -> ChangeRefusal? {
+        guard SettingsCatalog.offersPin(modelID) else { return .notOffered }
         guard pending == nil else { return .busy }
         if let why = gateRefusal([.freshStatus, .stationary]) { return why }
         let frame = NaveeProtocol.clearPin()
@@ -313,6 +315,7 @@ public final class Session {
     /// `didRevealPin` and are not kept by the session or the readings.
     @discardableResult
     public func revealPin() -> ChangeRefusal? {
+        guard SettingsCatalog.offersPin(modelID) else { return .notOffered }
         guard state == .ready else { return .notReady }
         guard serialChecked else { return .serialUnchecked }
         revealRequested = true
@@ -326,6 +329,9 @@ public final class Session {
     // scheduled charging (the `timed_charging` control), through that control's gate, confirmed by reading the
     // start back. Turning the schedule on or off is the ordinary `timed_charging` change.
 
+    /// Whether a scheduled start can be any minute (the UT5 MAX, as Volt verified) or only a whole local hour.
+    public static func chargeStartAnyMinute(_ modelID: Int) -> Bool { modelID == ScooterSetting.UT5 }
+
     /// Set when a scheduled charge starts. Result via `didFinish` as `.confirmed(key: "charge_start", …)`.
     @discardableResult
     public func setChargeStart(unixSeconds: Int64, tzOffsetSeconds: Int, nowUnixSeconds: Int64) -> ChangeRefusal? {
@@ -333,6 +339,8 @@ public final class Session {
         guard pending == nil else { return .busy }
         if let why = gateRefusal(rule.gate) { return why }
         guard unixSeconds > nowUnixSeconds, unixSeconds - nowUnixSeconds <= 48 * 3600 else { return .outOfRange }
+        // Off the UT5 MAX the official app only offers whole local hours (Volt's chargeStartAllowed).
+        if !Session.chargeStartAnyMinute(modelID), (unixSeconds + Int64(tzOffsetSeconds)) % 3600 != 0 { return .outOfRange }
         guard let clockFrame = try? NaveeProtocol.localTime(selector: NaveeProtocol.clockSelector, unixSeconds: nowUnixSeconds,
                                                             tzOffsetSeconds: tzOffsetSeconds),
               let startFrame = try? NaveeProtocol.localTime(selector: NaveeProtocol.chargeStartSelector, unixSeconds: unixSeconds,

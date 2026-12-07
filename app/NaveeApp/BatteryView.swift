@@ -198,8 +198,9 @@ struct BatteryView: View {
     }
 }
 
-/// Scheduled charging (UT5 MAX): plug in now, and the scooter holds off charging until the start time. Cruisr sets
-/// the scooter's clock to the phone's whenever it sets a start, since the scooter's clock can't be read back.
+/// Scheduled charging (the UT5 MAX and the models the official app offers it on): plug in now, and the scooter holds
+/// off charging until the start time. Cruisr sets the scooter's clock to the phone's whenever it sets a start, since
+/// the scooter's clock can't be read back. Off the UT5 MAX the start is a whole hour, as in the official app.
 private struct ScheduledChargingSection: View {
     @EnvironmentObject var vm: ScooterViewModel
     @State private var start = ScheduledChargingSection.defaultStart()
@@ -213,6 +214,17 @@ private struct ScheduledChargingSection: View {
         return next
     }
 
+    private var wholeHours: Bool { !Session.chargeStartAnyMinute(vm.advertisedID) }
+
+    /// The start to send: as picked on the UT5 MAX, else rounded up to the hour (down if that passes 48 hours).
+    private var sendable: Date {
+        guard wholeHours else { return start }
+        let cal = Calendar.current
+        let floor = cal.date(from: cal.dateComponents([.year, .month, .day, .hour], from: start)) ?? start
+        let up = floor < start ? floor.addingTimeInterval(3600) : floor
+        return up.timeIntervalSinceNow > 48 * 3600 ? floor : up
+    }
+
     var body: some View {
         Section {
             Toggle("Scheduled charging", isOn: Binding(
@@ -224,7 +236,10 @@ private struct ScheduledChargingSection: View {
             DatePicker("New start", selection: $start,
                        in: Date().addingTimeInterval(60)...Date().addingTimeInterval(48 * 3600),
                        displayedComponents: [.date, .hourAndMinute])
-            Button("Set start time") { vm.setChargeStart(start) }
+            if wholeHours {
+                LabeledContent("Starts on the hour", value: sendable.formatted(date: .abbreviated, time: .shortened))
+            }
+            Button("Set start time") { vm.setChargeStart(sendable) }
             if ["charge_start", "timed_charging"].contains(vm.lastChangeKey ?? ""), let m = vm.changeMessage {
                 Text(m).font(.caption).foregroundStyle(Theme.muted)
             }

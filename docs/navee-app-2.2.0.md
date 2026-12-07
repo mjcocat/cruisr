@@ -139,6 +139,24 @@ Offsets below are payload bytes after the status byte, as in `Readings.swift`.
   the byte raw and reads it per control.
 - The capture also showed the app setting the scooter's clock (`0x6F [6, …]`) on connect.
 
+## Every model against Volt (audit, Dec 2026)
+
+Cruisr offers every control Volt's export (registry 20) has a known encoding for, on the models Volt gives it to,
+with Volt's evidence and gates (`tools/parity/gen-volt-rules.py`). Before this audit the generator only covered
+controls Cruisr already had, which is how the UT5 MAX's assists and lights were missed. Added for other models:
+overspeed control (`0x82`, byte 39; also the ST3 Pro, where the official app offers it), long range mode
+(`0x6F` sub 7, byte 38), dual motor (`0x6E` sub 2, byte 26), prompt sound (`0x6C`, byte 21), the XT5's ambient,
+logo and daytime lights (`0x6D [1|2|3, off/on/follow]`, bytes 10, 23, 24), and scheduled charging (same frames
+as the UT5 MAX, whole-hour start times off it). The handlebar PIN screen is shown only on models whose PIN
+command Volt knows (`VoltModelRules.pinModels`).
+
+Deliberately not offered:
+- The overall and drive-mode speed caps (dropped; see above).
+- On the owner's two scooters, Volt's lab-only experiments the official app hides: dual motor, long range mode,
+  overspeed control and prompt sound on the single-motor UT5 MAX; the hill assists on the ST3 Pro.
+- Prompt sound on the ST3 Pro (refused, below).
+- Dual motor on the UT5 Ultra: Volt maps it only on the UT5 Ultra X.
+
 ## ST3 Pro: no prompt-sound or volume control
 
 The scooter beeps on every settings change, and nothing in the protocol mutes it. Volt's lab-only prompt sound

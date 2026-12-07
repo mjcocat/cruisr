@@ -5,6 +5,7 @@ import NaveeCore
 /// gesture puts the scooter's Find My chip into pairing mode, and Apple's own Find My app does the pairing
 /// directly with the scooter. This screen is a guide, plus a link to set the handlebar PIN.
 struct FindMyInfoView: View {
+    @EnvironmentObject var vm: ScooterViewModel
     private let intro = "Two separate things. The handlebar PIN and proximity unlock are the scooter's own features, over Bluetooth. Apple Find My is Apple's — Cruisr only shows you how to set it up; the pairing happens in Apple's Find My app."
 
     var body: some View {
@@ -12,10 +13,12 @@ struct FindMyInfoView: View {
             Section { Text(intro).font(.callout) }
 
             Section {
-                NavigationLink {
-                    PinSetupView()
-                } label: {
-                    Label("Set the handlebar PIN", systemImage: "key.horizontal")
+                if SettingsCatalog.offersPin(vm.advertisedID) {
+                    NavigationLink {
+                        PinSetupView()
+                    } label: {
+                        Label("Set the handlebar PIN", systemImage: "key.horizontal")
+                    }
                 }
                 NavigationLink {
                     ProximityInfoView()

@@ -423,7 +423,7 @@ final class ScooterViewModel: ObservableObject {
 
     // MARK: Scheduled charging
 
-    /// The scooter offers scheduled charging (the UT5 MAX; the official app doesn't on the ST3 Pro).
+    /// The scooter offers scheduled charging (the UT5 MAX and the models the official app offers it on; not the ST3 Pro).
     var canScheduleCharging: Bool {
         SettingsCatalog.setting("timed_charging")?.rules[advertisedID] != nil
     }

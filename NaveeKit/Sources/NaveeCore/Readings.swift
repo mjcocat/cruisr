@@ -51,7 +51,7 @@ public struct Readings: Equatable {
     public var ambientLightRaw: Int?
     /// The ambient style the scooter holds, even while the light is off.
     public var ambientStyleRaw: Int?
-    /// UT5 MAX strip light (0x70 byte 10: bit 7 on, low bits the mode) and its colors (byte 16: low nibble
+    /// Byte 10 of the status reply, raw. On the UT5 MAX it's the strip light (bit 7 on, low bits the mode) and its colors (byte 16: low nibble
     /// standard, high nibble Boost). Byte 10 is the ST3 Pro's ambient light in another layout, so these are kept raw
     /// and only read through the strip light's controls.
     public var stripLightByte: Int?
@@ -63,6 +63,14 @@ public struct Readings: Equatable {
     public var hillAssistBits: Int?
     /// Low battery mode (0x70 byte 32).
     public var lowPowerRaw: Int?
+    /// Settings other models report (Volt's offsets): prompt sound (byte 21), logo light (23), daytime light (24),
+    /// dual motor (26), long range mode (38), overspeed control (39).
+    public var promptToneRaw: Int?
+    public var logoLightRaw: Int?
+    public var daytimeLightRaw: Int?
+    public var dualDriveRaw: Int?
+    public var longRangeRaw: Int?
+    public var overspeedRaw: Int?
     /// Handlebar PIN state from an explicit 0x7A read. The digits are never kept here.
     public var pinEnabled: Bool?
     /// True when the scooter holds four valid digits (a PIN has been set at some point).
@@ -90,6 +98,13 @@ public struct Readings: Equatable {
         case "startSpeedRaw": return startSpeedRaw
         case "ambientLightRaw": return ambientLightRaw
         case "lowPowerRaw": return lowPowerRaw
+        case "promptToneRaw": return promptToneRaw
+        case "logoLightRaw": return logoLightRaw
+        case "daytimeLightRaw": return daytimeLightRaw
+        case "dualDriveRaw": return dualDriveRaw
+        case "longRangeRaw": return longRangeRaw
+        case "overspeedRaw": return overspeedRaw
+        case "ambientModeRaw": return stripLightByte   // the XT5's ambient light: byte 10 raw (0 off, 1 on, 2 follow)
         case "walkAssist": return hillAssistBits.map { $0 & 0x01 }
         case "powerAssist": return hillAssistBits.map { ($0 >> 1) & 0x01 }
         case "hillDescent": return hillAssistBits.map { ($0 >> 2) & 0x01 }
@@ -226,6 +241,12 @@ public final class ReadingStore {
         if has(d, 18, 1), fresh("starColor", t) { readings.starColorByte = Int(d[18]) }
         if has(d, 32, 1), d[32] <= 1, fresh("lowPower", t) { readings.lowPowerRaw = Int(d[32]) }
         if has(d, 37, 1), fresh("hillAssist", t) { readings.hillAssistBits = Int(d[37]) }
+        if has(d, 21, 1), fresh("promptTone", t) { readings.promptToneRaw = Int(d[21]) }
+        if has(d, 23, 1), fresh("logoLight", t) { readings.logoLightRaw = Int(d[23]) }
+        if has(d, 24, 1), fresh("daytimeLight", t) { readings.daytimeLightRaw = Int(d[24]) }
+        if has(d, 26, 1), fresh("dualDrive", t) { readings.dualDriveRaw = Int(d[26]) }
+        if has(d, 38, 1), fresh("longRange", t) { readings.longRangeRaw = Int(d[38]) }
+        if has(d, 39, 1), fresh("overspeed", t) { readings.overspeedRaw = Int(d[39]) }
     }
 
     private func battery(_ d: [UInt8], _ t: Int64) {

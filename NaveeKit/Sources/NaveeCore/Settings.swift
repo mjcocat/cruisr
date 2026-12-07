@@ -247,6 +247,16 @@ public enum SettingsCatalog {
                        wire: .selector(0x81, 2), rules: [UT5: .init(.confirmed, parked)], readback: "powerAssist"),
         ScooterSetting(key: "hill_descent_control", label: "Hill descent control", group: .ride, kind: .toggle,
                        wire: .selector(0x81, 3), rules: [UT5: .init(.confirmed, parked)], readback: "hillDescent"),
+        // Overspeed control: 0x82 [0/1], read back at 0x70 byte 39. The official app offers it on the ST3 Pro and 26
+        // other models (Volt maps it; no one has confirmed it on hardware). Not on the UT5 MAX, where Volt only has
+        // it as a lab experiment and the official app doesn't show it.
+        ScooterSetting(key: "overspeed_control", label: "Overspeed control", group: .ride, kind: .toggle,
+                       wire: .scalar(0x82), rules: [ST3: .init(.official, parked)], readback: "overspeedRaw"),
+        // Dual motor: 0x6E sub 2, read back at 0x70 byte 26. The official app offers it on the XT5 Ultra and UT5
+        // Ultra X (other models through VoltModelRules). Not on the single-motor UT5 MAX.
+        ScooterSetting(key: "dual_drive", label: "Motors", group: .ride,
+                       kind: .choice([.init("Single motor", 0), .init("Dual motor", 1)]),
+                       wire: .selector(0x6e, 2), rules: [:], readback: "dualDriveRaw"),
 
         // No overall (0x6B) or drive-mode (0x6E sub 3) speed caps: on the owner's ST3 Pro the overall cap cleared as
         // soon as the throttle was released (and was exceeded under acceleration), and the drive-mode cap was
@@ -270,6 +280,10 @@ public enum SettingsCatalog {
         // at 0x70 byte 32. Volt verified it on the UT5 MAX; our capture of the official app matches.
         ScooterSetting(key: "low_power", label: "Low battery mode", group: .battery, kind: .toggle,
                        wire: .selector(0x6f, 5), rules: [UT5: .init(.confirmed, parked)], readback: "lowPowerRaw"),
+        // Long range mode: 0x6F sub 7, read back at 0x70 byte 38. The official app offers it on the NT5 and NT3 models
+        // (VoltModelRules); Volt only has it as a lab experiment on the UT5 MAX.
+        ScooterSetting(key: "long_range_mode", label: "Long range mode", group: .battery, kind: .toggle,
+                       wire: .selector(0x6f, 7), rules: [:], readback: "longRangeRaw"),
 
         // Volt keeps the key "headlight" for 0x54, but the official app's DeviceLightType for it is the tail light
         // (read back at 0x70 byte 4), so that's what we call it.
@@ -284,10 +298,25 @@ public enum SettingsCatalog {
         ScooterSetting(key: "ambient_light", label: "Ambient light", group: .lightsSound, kind: .ambient,
                        wire: .scalar(0x5e), rules: [ST3: .init(.official, [.freshStatus])],
                        readback: "ambientLightRaw"),
+        // The XT5's ambient, logo and daytime lights: 0x6D [type, value], type 1 ambient, 2 logo, 3 daytime; Off, On
+        // or Follow headlight. Read back raw at 0x70 bytes 10, 23 and 24 (byte 10 means other lights on other models).
+        // The official app offers them on the XT5 Pro, Ultra and Max (VoltModelRules).
+        ScooterSetting(key: "ambient_light_mode", label: "Ambient light", group: .lightsSound, kind: followChoices,
+                       wire: .selector(0x6d, 1), rules: [:], readback: "ambientModeRaw"),
+        ScooterSetting(key: "logo_light", label: "Logo light", group: .lightsSound, kind: followChoices,
+                       wire: .selector(0x6d, 2), rules: [:], readback: "logoLightRaw"),
+        ScooterSetting(key: "daytime_light", label: "Daytime running light", group: .lightsSound, kind: followChoices,
+                       wire: .selector(0x6d, 3), rules: [:], readback: "daytimeLightRaw"),
     ] + lightControls("line", label: "Strip light", target: 4) + lightControls("star", label: "Star light", target: 5) + [
         ScooterSetting(key: "turn_sound", label: "Turn signal sound", group: .lightsSound, kind: .toggle, wire: .scalar(0x60),
                        rules: [UT5: .init(.confirmed, [.freshStatus]), ST3: .init(.confirmed, [.freshStatus, .unlocked])],
                        readback: "turnSoundRaw"),
+        // Prompt sound: the beep for a settings change, 0x6C [0...4], read back at 0x70 byte 21. The official app
+        // offers it on the UT5 Ultra and Ultra X; Volt has it as a lab experiment on most models. Refused (status 255)
+        // on the owner's ST3 Pro, so not there.
+        ScooterSetting(key: "prompt_tone", label: "Prompt sound", group: .lightsSound,
+                       kind: .choice((0...4).map { .init("Sound \($0 + 1)", $0) }),
+                       wire: .scalar(0x6c), rules: [:], readback: "promptToneRaw"),
 
         ScooterSetting(key: "display_units", label: "Display units", group: .preferences,
                        kind: .choice([.init("Miles / mph", 0), .init("Kilometers / km/h", 1)]), wire: .scalar(0x55),
@@ -305,6 +334,9 @@ public enum SettingsCatalog {
                        readback: "rangeAlgorithmRaw"),
         // Not here on purpose: the PIN (its own guarded screen), release, firmware.
     ]
+
+    private static let followChoices: SettingKind =
+        .choice([.init("Off", 0), .init("On", 1), .init("Follow headlight", 2)])
 
     /// The UT5 MAX's strip (target 4) and star (target 5) lights, as the official app shows them: on/off, a mode,
     /// and a color for standard riding and one for Boost. 0x6D [target, slot, value]: slot 0 on/off, 1 mode
@@ -349,6 +381,10 @@ public enum SettingsCatalog {
             return includeExperimental || r.evidence != .experimental
         }
     }
+
+    /// Whether the handlebar PIN (its own screen, not a settings row) is offered: only on models whose PIN command
+    /// Volt knows (VoltModelRules.pinModels, which includes the owner's two).
+    public static func offersPin(_ modelID: Int) -> Bool { VoltModelRules.pinModels.contains(modelID) }
 
     /// Whether the model has any experimental controls, i.e. whether the Experimental switch would change anything.
     public static func hasExperimental(_ modelID: Int) -> Bool {

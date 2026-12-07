@@ -66,6 +66,7 @@ SETTINGS
 • Ambient light animation and colour (ST3 Pro); strip and star lights (UT5 MAX)
 • Hill assist: walk assist, power assist, hill descent control
 • Low battery mode
+• Overspeed control, long range mode and dual motor, on the models that have them
 • Display units and range estimate
 • Proximity unlock and the handlebar PIN
 

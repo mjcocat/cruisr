@@ -22,12 +22,12 @@ final class VoltReportedModelsTests: XCTestCase {
     func testGT3MaxLineUp() {
         let keys = Set(SettingsCatalog.forModel(gt3).map(\.key))
         XCTAssertEqual(keys, ["lock", "proximity_key", "lock_expiry", "cruise_control", "traction_control", "energy_recovery",
-                              "maximum_speed", "start_speed", "headlight", "auto_sensor", "turn_sound", "display_units",
-                              "range_algorithm"])
-        // Volt's Experimental switch adds the three hill assists (lab-only on the GT3 Max) and the overall speed
-        // limit, which Cruisr doesn't offer.
+                              "maximum_speed", "start_speed", "overspeed_control", "headlight", "auto_sensor", "turn_sound",
+                              "display_units", "range_algorithm"])
+        // Volt's Experimental switch adds the three hill assists and the prompt sound (lab-only on the GT3 Max) and
+        // the overall speed limit, which Cruisr doesn't offer.
         let lab = Set(SettingsCatalog.forModel(gt3, includeExperimental: true).map(\.key)).subtracting(keys)
-        XCTAssertEqual(lab, ["hill_start_assist", "parking_assist", "hill_descent_control"])
+        XCTAssertEqual(lab, ["hill_start_assist", "parking_assist", "hill_descent_control", "prompt_tone"])
         let top = SettingsCatalog.setting("maximum_speed")!
         XCTAssertTrue(top.allows(32, modelID: gt3))
         XCTAssertFalse(top.allows(40, modelID: gt3))
@@ -46,10 +46,36 @@ final class VoltReportedModelsTests: XCTestCase {
         XCTAssertEqual(SettingsCatalog.setting("lock")!.evidence(for: n65), .confirmed)
     }
 
-    func testScheduledChargingStaysUT5Only() {
-        // Other models encode the start time differently; NaveeKit only builds the UT5 MAX's.
-        XCTAssertEqual(Set(SettingsCatalog.setting("timed_charging")!.rules.keys), [25382])
+    func testScheduledChargingFollowsVolt() {
+        // The UT5 MAX and the eight models the official app offers it on; never the ST3 Pro.
+        let models = Set(SettingsCatalog.setting("timed_charging")!.rules.keys)
+        XCTAssertEqual(models.count, 9)
+        XCTAssertTrue(models.isSuperset(of: [25382, xt5]))
+        XCTAssertFalse(models.contains(23452))
         XCTAssertNotNil(SettingsCatalog.setting("charge_limit")!.rule(for: xt5))
+        // Off the UT5 MAX the start time is a whole local hour.
+        XCTAssertTrue(Session.chargeStartAnyMinute(25382))
+        XCTAssertFalse(Session.chargeStartAnyMinute(xt5))
+    }
+
+    func testPinOnlyWhereVoltKnowsIt() {
+        XCTAssertTrue(SettingsCatalog.offersPin(25382))
+        XCTAssertTrue(SettingsCatalog.offersPin(23452))
+        XCTAssertTrue(SettingsCatalog.offersPin(gt3))
+        XCTAssertFalse(SettingsCatalog.offersPin(n65))   // N65i: Volt has no PIN command for it
+        XCTAssertFalse(SettingsCatalog.offersPin(99999))
+    }
+
+    func testOwnerModelsGetOnlyWhatTheOfficialAppShows() {
+        let st3 = Set(SettingsCatalog.forModel(23452, includeExperimental: true).map(\.key))
+        XCTAssertTrue(st3.contains("overspeed_control"))   // the official app offers it on the ST3 Pro
+        XCTAssertEqual(SettingsCatalog.setting("overspeed_control")!.evidence(for: 23452), .official)
+        XCTAssertFalse(st3.contains("prompt_tone"))         // refused by the owner's ST3 Pro
+        XCTAssertFalse(st3.contains("hill_start_assist"))   // Volt lab only; the official app hides it
+        let ut5 = Set(SettingsCatalog.forModel(25382, includeExperimental: true).map(\.key))
+        for key in ["dual_drive", "long_range_mode", "overspeed_control", "prompt_tone"] {
+            XCTAssertFalse(ut5.contains(key), "\(key): Volt lab only on the UT5 MAX")
+        }
     }
 
     func testSettingsByteIsNotDriveMode() {
