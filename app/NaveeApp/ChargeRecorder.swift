@@ -191,7 +191,7 @@ final class ChargeRecorder: ObservableObject {
     /// in the meantime is left alone.
     private func keepOn(_ r: Readings, charging: Bool) {
         guard let vm, let setting = SettingsCatalog.setting("lock_expiry"), setting.supports(modelID: vm.advertisedID),
-              let serial = r.serial, let held = r.lockExpiryRaw, Date() >= keepOnNextTry else { return }
+              let serial = r.serial, let held = r.lockExpiryRaw, Date().timeIntervalSince(keepOnNextTry) >= 0 else { return }
         let key = restoreKey(serial)
         let saved = UserDefaults.standard.object(forKey: key) as? Int
         let raised = 3   // 24 h

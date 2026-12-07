@@ -43,7 +43,7 @@ public struct MaintenanceReminder: Codable, Equatable, Identifiable {
             kmLeft = every - max(0, odo - since)
         }
         let dueDate = everyDays.flatMap { calendar.date(byAdding: .day, value: $0, to: sinceDate) }
-        let due = (kmLeft.map { $0 <= 0 } ?? false) || (dueDate.map { now >= $0 } ?? false)
+        let due = (kmLeft.map { $0 <= 0 } ?? false) || (dueDate.map { now.timeIntervalSince($0) >= 0 } ?? false)
         return Status(kmLeft: kmLeft, dueDate: dueDate, isDue: due)
     }
 

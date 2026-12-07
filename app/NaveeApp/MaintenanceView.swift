@@ -200,7 +200,7 @@ private struct ReminderRow: View {
             parts.append(String(localized: "Distance starts at the next connection"))
         }
         if let due = s.dueDate {
-            parts.append(Date() >= due ? String(localized: "Due since \(due.formatted(date: .abbreviated, time: .omitted))")
+            parts.append(Date().timeIntervalSince(due) >= 0 ? String(localized: "Due since \(due.formatted(date: .abbreviated, time: .omitted))")
                                        : String(localized: "By \(due.formatted(date: .abbreviated, time: .omitted))"))
         }
         return parts.joined(separator: " · ")
