@@ -32,6 +32,13 @@ DEFAULTS = {
     "display_units": ("choice", {0: "Miles / mph", 1: "Kilometers / km/h"}),
     "range_algorithm": ("choice", {0: "Theoretical", 1: "Actual riding", 2: "D-mode", 3: "Sport", 4: "Eco"}),
     "start_speed": ("level", (0, 5)),
+    "hill_start_assist": ("toggle", None), "parking_assist": ("toggle", None),
+    "hill_descent_control": ("toggle", None), "low_power": ("toggle", None),
+    "line_light": ("toggle", None), "star_light": ("toggle", None),
+    "line_pattern": ("choice", {0: "Always On", 1: "Sync with headlight", 2: "Breathing"}),
+    "star_pattern": ("choice", {0: "Always On", 1: "Sync with headlight", 2: "Breathing"}),
+    "line_color": ("choice", {0: "Ice blue", 1: "Red"}), "line_boost_color": ("choice", {0: "Ice blue", 1: "Red"}),
+    "star_color": ("choice", {0: "Ice blue", 1: "Red"}), "star_boost_color": ("choice", {0: "Ice blue", 1: "Red"}),
 }
 GATES = {"FRESH_STATUS": ".freshStatus", "STATIONARY": ".stationary", "MOTION_REPORT": ".stationary",
          "UNLOCKED": ".unlocked", "FIRMWARE_READ": ".firmwareRead", "PIN_ENABLED": ".pinEnabled"}

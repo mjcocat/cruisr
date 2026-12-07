@@ -23,6 +23,41 @@ final class SettingsCatalogTests: XCTestCase {
         assertFrame(try setting("maximum_speed").frame(32), 0x6e, [1, 32])
     }
 
+    /// Frames the official NAVEE app sent to the owner's UT5 MAX (PacketLogger capture, Dec 2026). Ours must match.
+    func testUT5FramesMatchOfficialAppCapture() throws {
+        let captured: [(String, Int, String)] = [
+            ("hill_start_assist", 1, "55aa008102010184fefd"), ("hill_start_assist", 0, "55aa008102010083fefd"),
+            ("parking_assist", 0, "55aa008102020084fefd"), ("parking_assist", 1, "55aa008102020185fefd"),
+            ("hill_descent_control", 1, "55aa008102030186fefd"), ("hill_descent_control", 0, "55aa008102030085fefd"),
+            ("line_light", 1, "55aa006d0304000174fefd"), ("line_light", 0, "55aa006d0304000073fefd"),
+            ("line_pattern", 2, "55aa006d0304010276fefd"),
+            ("line_color", 0, "55aa006d0304020075fefd"), ("line_boost_color", 1, "55aa006d0304030177fefd"),
+            ("star_light", 1, "55aa006d0305000175fefd"), ("star_pattern", 1, "55aa006d0305010176fefd"),
+            ("star_color", 1, "55aa006d0305020177fefd"), ("star_boost_color", 0, "55aa006d0305030077fefd"),
+            ("low_power", 1, "55aa006f02050176fefd"), ("low_power", 0, "55aa006f02050075fefd"),
+        ]
+        for (key, v, hex) in captured {
+            XCTAssertEqual(Hex.encode(try setting(key).frame(v, modelID: 25382)).lowercased(), hex, "\(key) = \(v)")
+        }
+        XCTAssertNil(try? setting("line_pattern").frame(3, modelID: 25382))   // only three modes
+        XCTAssertNil(try? setting("star_color").frame(2, modelID: 25382))     // the UT5 MAX has two colors
+    }
+
+    /// A real status reply from the owner's UT5 MAX: strip light off in Sync with headlight, both strip colors red,
+    /// star light off in Always On (ice blue standard, red Boost), power assist on, low battery mode off.
+    func testUT5StatusFromCapture() throws {
+        let raw = Hex.decode("55aa00702700010b0100001e03000000010000050001110010010000000000280000000000640000030000027efefd")!
+        let store = ReadingStore()
+        store.accept(try NaveeProtocol.parse(raw), nowMs: 1)
+        let r = store.readings
+        let expect: [String: Int] = [
+            "lineLight": 0, "linePattern": 1, "lineColor": 1, "lineBoostColor": 1,
+            "starLight": 0, "starPattern": 0, "starColor": 0, "starBoostColor": 1,
+            "walkAssist": 0, "powerAssist": 1, "hillDescent": 0, "lowPowerRaw": 0,
+        ]
+        for (key, v) in expect { XCTAssertEqual(r.value(forReadback: key), v, key) }
+    }
+
     func testDomainValidation() {
         XCTAssertFalse(setting("charge_limit").allows(83))   // not a 5% step option
         XCTAssertTrue(setting("charge_limit").allows(85))
@@ -114,6 +149,37 @@ final class SettingsRoundTripTests: XCTestCase {
         XCTAssertEqual(session.store.readings.lockExpiryRaw, 3)
     }
 
+    /// The UT5 MAX's hill assists, low battery mode and strip/star lights go through the session and come back in
+    /// the status reply under the readback keys the UI uses (the confirmation path).
+    func testUT5AssistsAndLightsRoundTrip() {
+        let id: [UInt8] = [0x88, 1, 2, 3, 4, 5]
+        let loop = Loop(FakeScooter(ownerIdentity: id))
+        let session = Session(transport: loop, key: OwnerKey(bytes: id), modelID: 25382)
+        loop.session = session
+        session.start(); loop.pump()
+
+        func set(_ key: String, _ v: Int) {
+            session.receive(loop.scooter.rideFrame())
+            session.poll(); loop.pump()
+            let s = SettingsCatalog.setting(key)!
+            XCTAssertNil(session.change(s, to: v), key)
+            loop.pump()
+            XCTAssertEqual(session.store.readings.value(forReadback: s.readback), v, key)
+        }
+        set("hill_start_assist", 1); set("parking_assist", 1); set("hill_descent_control", 1)
+        set("parking_assist", 0)
+        XCTAssertEqual(session.store.readings.hillAssistBits, 0b101)
+        set("low_power", 1)
+        set("line_light", 1); set("line_pattern", 2); set("line_color", 1); set("line_boost_color", 0)
+        XCTAssertEqual(session.store.readings.stripLightByte, 0x82)
+        XCTAssertEqual(session.store.readings.stripColorByte, 0x01)
+        set("line_light", 0)
+        XCTAssertEqual(session.store.readings.value(forReadback: "linePattern"), 2)   // the mode survives off
+        set("star_light", 1); set("star_pattern", 1); set("star_boost_color", 1)
+        XCTAssertEqual(session.store.readings.starLightByte, 0x81)
+        XCTAssertEqual(session.store.readings.starColorByte, 0x10)
+    }
+
     func testLockExpiryFrames() throws {
         let s = SettingsCatalog.setting("lock_expiry")!
         XCTAssertEqual(Hex.encode(try s.frame(1, modelID: 25382)).lowercased(), "55aa006f02020173fefd")
@@ -149,7 +215,8 @@ final class SettingsRoundTripTests: XCTestCase {
     func testExperimentalSwitchOnlyWhenSomethingIsBehindIt() {
         XCTAssertTrue(SettingsCatalog.hasExperimental(25382))    // UT5 MAX: Acceleration
         XCTAssertFalse(SettingsCatalog.hasExperimental(23452))   // ST3 Pro: nothing experimental
-        XCTAssertFalse(SettingsCatalog.hasExperimental(24182))   // GT3 Max: only had the overall limit
+        XCTAssertTrue(SettingsCatalog.hasExperimental(24182))    // GT3 Max: Volt offers hill assist as experiments
+        XCTAssertFalse(SettingsCatalog.hasExperimental(25472))   // UT5 Ultra: everything is official
         XCTAssertFalse(SettingsCatalog.hasExperimental(0))       // unknown model: Lock only
     }
 

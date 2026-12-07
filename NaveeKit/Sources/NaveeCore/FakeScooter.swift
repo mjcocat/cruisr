@@ -106,6 +106,19 @@ public final class FakeScooter {
         case 0x6f where data.count == 2 && data[0] == 4: put(31, data[1])   // charge_limit
         case 0x6f where data.count == 2 && data[0] == 2: put(34, data[1])   // lock_expiry
         case 0x6f where data.count == 2 && data[0] == 1: put(33, data[1])   // timed_charging
+        case 0x6f where data.count == 2 && data[0] == 5: put(32, data[1])   // low battery mode
+        case 0x81 where data.count == 2 && (1...3).contains(data[0]):       // hill assist bits
+            let bit = UInt8(1) << (data[0] - 1)
+            put(37, data[1] != 0 ? (settingsBuf[37] | bit) : (settingsBuf[37] & ~bit))
+        case 0x6d where data.count == 3 && (data[0] == 4 || data[0] == 5):  // strip / star light
+            let (setting, color) = data[0] == 4 ? (10, 16) : (17, 18)
+            switch data[1] {
+            case 0: put(setting, data[2] != 0 ? (settingsBuf[setting] | 0x80) : (settingsBuf[setting] & 0x7F))
+            case 1: put(setting, (settingsBuf[setting] & 0x80) | (data[2] & 0x7F))
+            case 2: put(color, (settingsBuf[color] & 0xF0) | (data[2] & 0x0F))
+            case 3: put(color, (settingsBuf[color] & 0x0F) | ((data[2] & 0x0F) << 4))
+            default: break
+            }
         case 0x6f where data.count == 5 && data[0] == 3:                    // charge start, local seconds
             for i in 0..<4 { put(27 + i, data[1 + i]) }
         default: break

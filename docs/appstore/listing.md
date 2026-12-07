@@ -63,7 +63,9 @@ CHARGING AND BATTERY HEALTH
 SETTINGS
 • Top speed, start speed, cruise control, traction control, energy recovery, acceleration
 • Tail light, auto-sensing headlight, turn signal sound
-• Ambient light animation and colour (ST3 Pro)
+• Ambient light animation and colour (ST3 Pro); strip and star lights (UT5 MAX)
+• Hill assist: walk assist, power assist, hill descent control
+• Low battery mode
 • Display units and range estimate
 • Proximity unlock and the handlebar PIN
 

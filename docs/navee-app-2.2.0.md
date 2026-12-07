@@ -114,6 +114,31 @@ Not in Volt. From a PacketLogger capture of the official iOS app on Mike's ST3 P
 The same status reply showed byte 13 bit 0 = 1 (proximity unlock on) and byte 19 = 3 (start speed 3 km/h), matching the app (proximity on; start speed 1.8 mph, the default). The
 app labels start speed 0, 0.6, 1.2, 1.8, 2.4, 3 mph for 0–5 km/h.
 
+## UT5 MAX hill assist, strip and star lights, low battery mode (captured from the iOS app, Dec 2026)
+
+From a PacketLogger capture of the official iOS app on Mike's UT5 MAX. Every frame matches Volt's
+`ScooterCommands` byte for byte (Volt verified all of these on a UT5 MAX), and so do the readback offsets and masks.
+Offsets below are payload bytes after the status byte, as in `Readings.swift`.
+
+| Control | Write | Readback (`0x70`) |
+|---|---|---|
+| Walk assist (Volt `hill_start_assist`) | `0x81 [1, 0/1]` | byte 37 bit 0 |
+| Power assist (Volt `parking_assist`) | `0x81 [2, 0/1]` | byte 37 bit 1 |
+| Hill descent control | `0x81 [3, 0/1]` | byte 37 bit 2 |
+| Low battery mode (Volt `low_power`) | `0x6F [5, 0/1]` | byte 32 |
+| Strip light on/off (Volt `line_light`) | `0x6D [4, 0, 0/1]` | byte 10 bit 7 |
+| Strip light mode | `0x6D [4, 1, m]` | byte 10 low bits |
+| Strip light color, standard / Boost | `0x6D [4, 2, c]` / `0x6D [4, 3, c]` | byte 16 low / high nibble |
+| Star light (Volt `star_*`) | `0x6D [5, …]`, same slots | bytes 17 and 18, same layout |
+
+- Modes: 0 Always On, 1 Sync with Headlight, 2 Breathing. Colors on the UT5 MAX: 0 ice blue (the app's teal dot),
+  1 red. The light keeps its mode while off.
+- The app's Hill Assist screen holds the three assists; "Enabled" on More Features means at least one is on.
+  Low battery mode: below 20 % the scooter caps its top speed to stretch the range.
+- Byte 10 is also the ST3 Pro's ambient light, in a different layout (bit 4 on, low nibble style), so Cruisr keeps
+  the byte raw and reads it per control.
+- The capture also showed the app setting the scooter's clock (`0x6F [6, …]`) on connect.
+
 ## ST3 Pro: no prompt-sound or volume control
 
 The scooter beeps on every settings change, and nothing in the protocol mutes it. Volt's lab-only prompt sound

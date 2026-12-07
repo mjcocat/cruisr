@@ -11,6 +11,7 @@
 //   scalar(cmd, v)              -> [cmd][v]
 //   selector(cmd, sel, v)       -> [cmd][sel][v]
 //   enabledCap(cmd, sel, kmh)   -> value byte = enabled ? (kmh|0x80) : 0 ; one-byte form when sel < 0
+//   light(cmd, target, slot, v) -> [cmd][target][slot][v]   (0x6D: target 4 = strip light, 5 = star light)
 
 public enum SettingKind: Equatable {
     case toggle                 // off/on
@@ -100,7 +101,11 @@ public struct ModelRule: Equatable {
 public struct ScooterSetting: Equatable {
     public enum Group: String { case security = "Security", ride = "Ride", battery = "Battery",
                                      lightsSound = "Lights & sound", preferences = "Preferences" }
-    public enum Wire: Equatable { case scalar(UInt8); case selector(UInt8, UInt8); case speedCap(UInt8, Int) }
+    public enum Wire: Equatable {
+        case scalar(UInt8); case selector(UInt8, UInt8); case speedCap(UInt8, Int)
+        /// The UT5 MAX's strip and star lights: [target, slot, value] (Volt's WireCommands.light).
+        case light(UInt8, target: UInt8, slot: UInt8)
+    }
 
     public let key: String
     public let label: String
@@ -136,6 +141,8 @@ public struct ScooterSetting: Equatable {
             return try NaveeProtocol.settingWrite(cmd, [UInt8(value & 0xFF)])
         case .selector(let cmd, let sel):
             return try NaveeProtocol.settingWrite(cmd, [sel, UInt8(value & 0xFF)])
+        case .light(let cmd, let target, let slot):
+            return try NaveeProtocol.settingWrite(cmd, [target, slot, UInt8(value & 0xFF)])
         case .speedCap(let cmd, let selector):
             let enabled = value != 0
             let v = UInt8(enabled ? (value | 0x80) : 0)
@@ -230,6 +237,17 @@ public enum SettingsCatalog {
                        wire: .scalar(0x6a),
                        rules: [UT5: .init(.confirmed, parked), ST3: .init(.confirmed, [.freshStatus, .stationary, .firmwareRead])],
                        readback: "startSpeedRaw"),
+        // Hill assist (the official app's Hill Assist screen): 0x81 [sub, 0/1], all three read back as bits of 0x70
+        // byte 37 (bit 0 walk assist, bit 1 power assist, bit 2 hill descent). Volt verified them on the UT5 MAX,
+        // and our capture of the official app (Dec 2026) matches. Volt's keys: hill_start_assist = walk assist,
+        // parking_assist = power assist.
+        ScooterSetting(key: "hill_start_assist", label: "Walk assist", group: .ride, kind: .toggle,
+                       wire: .selector(0x81, 1), rules: [UT5: .init(.confirmed, parked)], readback: "walkAssist"),
+        ScooterSetting(key: "parking_assist", label: "Power assist", group: .ride, kind: .toggle,
+                       wire: .selector(0x81, 2), rules: [UT5: .init(.confirmed, parked)], readback: "powerAssist"),
+        ScooterSetting(key: "hill_descent_control", label: "Hill descent control", group: .ride, kind: .toggle,
+                       wire: .selector(0x81, 3), rules: [UT5: .init(.confirmed, parked)], readback: "hillDescent"),
+
         // No overall (0x6B) or drive-mode (0x6E sub 3) speed caps: on the owner's ST3 Pro the overall cap cleared as
         // soon as the throttle was released (and was exceeded under acceleration), and the drive-mode cap was
         // ignored (Dec 2026). Top speed is the one speed control.
@@ -248,6 +266,10 @@ public enum SettingsCatalog {
                        wire: .selector(0x6f, 1),
                        rules: [UT5: .init(.confirmed, parked)],
                        readback: "timedChargingRaw"),
+        // Low battery mode: below 20 % the scooter limits its top speed to stretch the range. 0x6F sub 5, read back
+        // at 0x70 byte 32. Volt verified it on the UT5 MAX; our capture of the official app matches.
+        ScooterSetting(key: "low_power", label: "Low battery mode", group: .battery, kind: .toggle,
+                       wire: .selector(0x6f, 5), rules: [UT5: .init(.confirmed, parked)], readback: "lowPowerRaw"),
 
         // Volt keeps the key "headlight" for 0x54, but the official app's DeviceLightType for it is the tail light
         // (read back at 0x70 byte 4), so that's what we call it.
@@ -262,6 +284,7 @@ public enum SettingsCatalog {
         ScooterSetting(key: "ambient_light", label: "Ambient light", group: .lightsSound, kind: .ambient,
                        wire: .scalar(0x5e), rules: [ST3: .init(.official, [.freshStatus])],
                        readback: "ambientLightRaw"),
+    ] + lightControls("line", label: "Strip light", target: 4) + lightControls("star", label: "Star light", target: 5) + [
         ScooterSetting(key: "turn_sound", label: "Turn signal sound", group: .lightsSound, kind: .toggle, wire: .scalar(0x60),
                        rules: [UT5: .init(.confirmed, [.freshStatus]), ST3: .init(.confirmed, [.freshStatus, .unlocked])],
                        readback: "turnSoundRaw"),
@@ -280,9 +303,30 @@ public enum SettingsCatalog {
                                           kind: .choice([.init("Theoretical", 0), .init("D-mode", 2),
                                                          .init("Sport", 3), .init("Eco", 4)]))],
                        readback: "rangeAlgorithmRaw"),
-        // Not here on purpose: the PIN (its own guarded screen), release, firmware. Ambient lights: Volt has no
-        // mapping for the ST3 Pro or UT5 MAX yet, so they wait for a capture from the official app.
+        // Not here on purpose: the PIN (its own guarded screen), release, firmware.
     ]
+
+    /// The UT5 MAX's strip (target 4) and star (target 5) lights, as the official app shows them: on/off, a mode,
+    /// and a color for standard riding and one for Boost. 0x6D [target, slot, value]: slot 0 on/off, 1 mode
+    /// (Always On, Sync with Headlight, Breathing), 2 standard color, 3 Boost color (0 ice blue, 1 red). Read back
+    /// from 0x70: strip at byte 10 (bit 7 on, low bits mode) and byte 16 (low nibble standard color, high nibble
+    /// Boost color); star at bytes 17 and 18 the same way. Volt verified them on the UT5 MAX (its keys line_* and
+    /// star_*); our capture of the official app (Dec 2026) matches byte for byte.
+    private static func lightControls(_ key: String, label: String, target: UInt8) -> [ScooterSetting] {
+        let rule: [Int: ModelRule] = [UT5: .init(.confirmed, [.freshStatus])]
+        let colors: SettingKind = .choice([.init("Ice blue", 0), .init("Red", 1)])
+        return [
+            ScooterSetting(key: "\(key)_light", label: label, group: .lightsSound, kind: .toggle,
+                           wire: .light(0x6d, target: target, slot: 0), rules: rule, readback: "\(key)Light"),
+            ScooterSetting(key: "\(key)_pattern", label: "\(label) mode", group: .lightsSound,
+                           kind: .choice([.init("Always On", 0), .init("Sync with headlight", 1), .init("Breathing", 2)]),
+                           wire: .light(0x6d, target: target, slot: 1), rules: rule, readback: "\(key)Pattern"),
+            ScooterSetting(key: "\(key)_color", label: "\(label) color", group: .lightsSound, kind: colors,
+                           wire: .light(0x6d, target: target, slot: 2), rules: rule, readback: "\(key)Color"),
+            ScooterSetting(key: "\(key)_boost_color", label: "\(label) Boost color", group: .lightsSound, kind: colors,
+                           wire: .light(0x6d, target: target, slot: 3), rules: rule, readback: "\(key)BoostColor"),
+        ]
+    }
 
     public static func setting(_ key: String) -> ScooterSetting? { all.first { $0.key == key } }
 

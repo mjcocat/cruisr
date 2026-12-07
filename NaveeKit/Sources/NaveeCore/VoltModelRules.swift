@@ -16,7 +16,10 @@ cruise_control 22131 official freshStatus,stationary,unlocked -
 display_units 22131 confirmed freshStatus -
 energy_recovery 22131 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 22131 confirmed freshStatus,unlocked -
+hill_descent_control 22131 experimental freshStatus,stationary,unlocked -
+hill_start_assist 22131 experimental freshStatus,stationary,unlocked -
 lock 22131 confirmed freshStatus,stationary -
+parking_assist 22131 experimental freshStatus,stationary,unlocked -
 range_algorithm 22131 official freshStatus -
 start_speed 22131 experimental freshStatus,stationary,unlocked -
 traction_control 22131 experimental freshStatus,stationary,unlocked -
@@ -26,7 +29,10 @@ cruise_control 23141 official freshStatus,stationary,unlocked -
 display_units 23141 official freshStatus -
 energy_recovery 23141 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23141 official freshStatus,unlocked -
+hill_descent_control 23141 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23141 experimental freshStatus,stationary,unlocked -
 lock 23141 official freshStatus,stationary -
+parking_assist 23141 experimental freshStatus,stationary,unlocked -
 range_algorithm 23141 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23141 official firmwareRead,freshStatus,stationary -
 traction_control 23141 experimental freshStatus,stationary,unlocked -
@@ -36,7 +42,10 @@ cruise_control 23142 official freshStatus,stationary,unlocked -
 display_units 23142 official freshStatus -
 energy_recovery 23142 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23142 official freshStatus,unlocked -
+hill_descent_control 23142 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23142 experimental freshStatus,stationary,unlocked -
 lock 23142 official freshStatus,stationary -
+parking_assist 23142 experimental freshStatus,stationary,unlocked -
 range_algorithm 23142 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23142 official firmwareRead,freshStatus,stationary -
 traction_control 23142 experimental freshStatus,stationary,unlocked -
@@ -46,7 +55,10 @@ cruise_control 23221 official freshStatus,stationary,unlocked -
 display_units 23221 official freshStatus -
 energy_recovery 23221 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23221 official freshStatus,unlocked -
+hill_descent_control 23221 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23221 experimental freshStatus,stationary,unlocked -
 lock 23221 official freshStatus,stationary -
+parking_assist 23221 experimental freshStatus,stationary,unlocked -
 range_algorithm 23221 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23221 experimental freshStatus,stationary,unlocked -
 traction_control 23221 experimental freshStatus,stationary,unlocked -
@@ -56,7 +68,10 @@ cruise_control 23222 official freshStatus,stationary,unlocked -
 display_units 23222 official freshStatus -
 energy_recovery 23222 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23222 official freshStatus,unlocked -
+hill_descent_control 23222 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23222 experimental freshStatus,stationary,unlocked -
 lock 23222 official freshStatus,stationary -
+parking_assist 23222 experimental freshStatus,stationary,unlocked -
 range_algorithm 23222 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23222 experimental freshStatus,stationary,unlocked -
 traction_control 23222 experimental freshStatus,stationary,unlocked -
@@ -66,7 +81,10 @@ cruise_control 23261 official freshStatus,stationary,unlocked -
 display_units 23261 official freshStatus -
 energy_recovery 23261 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23261 official freshStatus,unlocked -
+hill_descent_control 23261 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23261 experimental freshStatus,stationary,unlocked -
 lock 23261 official freshStatus,stationary -
+parking_assist 23261 experimental freshStatus,stationary,unlocked -
 range_algorithm 23261 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23261 experimental freshStatus,stationary,unlocked -
 traction_control 23261 experimental freshStatus,stationary,unlocked -
@@ -76,7 +94,10 @@ cruise_control 23262 official freshStatus,stationary,unlocked -
 display_units 23262 official freshStatus -
 energy_recovery 23262 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23262 official freshStatus,unlocked -
+hill_descent_control 23262 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23262 experimental freshStatus,stationary,unlocked -
 lock 23262 official freshStatus,stationary -
+parking_assist 23262 experimental freshStatus,stationary,unlocked -
 range_algorithm 23262 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23262 experimental freshStatus,stationary,unlocked -
 traction_control 23262 experimental freshStatus,stationary,unlocked -
@@ -86,7 +107,10 @@ cruise_control 23263 official freshStatus,stationary,unlocked -
 display_units 23263 official freshStatus -
 energy_recovery 23263 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23263 official freshStatus,unlocked -
+hill_descent_control 23263 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23263 experimental freshStatus,stationary,unlocked -
 lock 23263 official freshStatus,stationary -
+parking_assist 23263 experimental freshStatus,stationary,unlocked -
 range_algorithm 23263 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23263 experimental freshStatus,stationary,unlocked -
 traction_control 23263 experimental freshStatus,stationary,unlocked -
@@ -96,7 +120,10 @@ cruise_control 23271 official freshStatus,stationary,unlocked -
 display_units 23271 official freshStatus -
 energy_recovery 23271 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23271 official freshStatus,unlocked -
+hill_descent_control 23271 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23271 experimental freshStatus,stationary,unlocked -
 lock 23271 official freshStatus,stationary -
+parking_assist 23271 experimental freshStatus,stationary,unlocked -
 range_algorithm 23271 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23271 experimental freshStatus,stationary,unlocked -
 traction_control 23271 experimental freshStatus,stationary,unlocked -
@@ -106,7 +133,10 @@ cruise_control 23272 official freshStatus,stationary,unlocked -
 display_units 23272 official freshStatus -
 energy_recovery 23272 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23272 official freshStatus,unlocked -
+hill_descent_control 23272 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23272 experimental freshStatus,stationary,unlocked -
 lock 23272 official freshStatus,stationary -
+parking_assist 23272 experimental freshStatus,stationary,unlocked -
 range_algorithm 23272 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23272 experimental freshStatus,stationary,unlocked -
 traction_control 23272 experimental freshStatus,stationary,unlocked -
@@ -116,7 +146,10 @@ cruise_control 23281 official freshStatus,stationary,unlocked -
 display_units 23281 official freshStatus -
 energy_recovery 23281 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23281 official freshStatus,unlocked -
+hill_descent_control 23281 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23281 experimental freshStatus,stationary,unlocked -
 lock 23281 official freshStatus,stationary -
+parking_assist 23281 experimental freshStatus,stationary,unlocked -
 range_algorithm 23281 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23281 experimental freshStatus,stationary,unlocked -
 traction_control 23281 experimental freshStatus,stationary,unlocked -
@@ -126,7 +159,10 @@ cruise_control 23282 official freshStatus,stationary,unlocked -
 display_units 23282 official freshStatus -
 energy_recovery 23282 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23282 official freshStatus,unlocked -
+hill_descent_control 23282 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23282 experimental freshStatus,stationary,unlocked -
 lock 23282 official freshStatus,stationary -
+parking_assist 23282 experimental freshStatus,stationary,unlocked -
 range_algorithm 23282 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23282 experimental freshStatus,stationary,unlocked -
 traction_control 23282 experimental freshStatus,stationary,unlocked -
@@ -136,7 +172,10 @@ cruise_control 23291 official freshStatus,stationary,unlocked -
 display_units 23291 official freshStatus -
 energy_recovery 23291 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23291 official freshStatus,unlocked -
+hill_descent_control 23291 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23291 experimental freshStatus,stationary,unlocked -
 lock 23291 official freshStatus,stationary -
+parking_assist 23291 experimental freshStatus,stationary,unlocked -
 range_algorithm 23291 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23291 experimental freshStatus,stationary,unlocked -
 traction_control 23291 experimental freshStatus,stationary,unlocked -
@@ -146,7 +185,10 @@ cruise_control 23292 official freshStatus,stationary,unlocked -
 display_units 23292 official freshStatus -
 energy_recovery 23292 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23292 official freshStatus,unlocked -
+hill_descent_control 23292 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23292 experimental freshStatus,stationary,unlocked -
 lock 23292 official freshStatus,stationary -
+parking_assist 23292 experimental freshStatus,stationary,unlocked -
 range_algorithm 23292 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23292 experimental freshStatus,stationary,unlocked -
 traction_control 23292 experimental freshStatus,stationary,unlocked -
@@ -156,7 +198,10 @@ cruise_control 23341 official freshStatus,stationary,unlocked -
 display_units 23341 official freshStatus -
 energy_recovery 23341 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23341 official freshStatus,unlocked -
+hill_descent_control 23341 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23341 experimental freshStatus,stationary,unlocked -
 lock 23341 official freshStatus,stationary -
+parking_assist 23341 experimental freshStatus,stationary,unlocked -
 range_algorithm 23341 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23341 experimental freshStatus,stationary,unlocked -
 traction_control 23341 experimental freshStatus,stationary,unlocked -
@@ -166,7 +211,10 @@ cruise_control 23342 official freshStatus,stationary,unlocked -
 display_units 23342 official freshStatus -
 energy_recovery 23342 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23342 official freshStatus,unlocked -
+hill_descent_control 23342 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23342 experimental freshStatus,stationary,unlocked -
 lock 23342 official freshStatus,stationary -
+parking_assist 23342 experimental freshStatus,stationary,unlocked -
 range_algorithm 23342 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23342 experimental freshStatus,stationary,unlocked -
 traction_control 23342 experimental freshStatus,stationary,unlocked -
@@ -176,7 +224,10 @@ cruise_control 23531 official freshStatus,stationary,unlocked -
 display_units 23531 official freshStatus -
 energy_recovery 23531 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 23531 official freshStatus,unlocked -
+hill_descent_control 23531 experimental freshStatus,stationary,unlocked -
+hill_start_assist 23531 experimental freshStatus,stationary,unlocked -
 lock 23531 official freshStatus,stationary -
+parking_assist 23531 experimental freshStatus,stationary,unlocked -
 range_algorithm 23531 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 23531 experimental freshStatus,stationary,unlocked -
 traction_control 23531 experimental freshStatus,stationary,unlocked -
@@ -186,9 +237,12 @@ cruise_control 24012 official freshStatus,stationary,unlocked -
 display_units 24012 official freshStatus -
 energy_recovery 24012 official freshStatus,stationary,unlocked -
 headlight 24012 official freshStatus,unlocked -
+hill_descent_control 24012 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24012 experimental freshStatus,stationary,unlocked -
 lock 24012 official freshStatus,stationary -
 lock_expiry 24012 official firmwareRead,freshStatus,stationary -
 maximum_speed 24012 official firmwareRead,freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
+parking_assist 24012 experimental freshStatus,stationary,unlocked -
 proximity_key 24012 official firmwareRead,freshStatus,pinEnabled,stationary -
 range_algorithm 24012 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24012 official firmwareRead,freshStatus,stationary -
@@ -199,9 +253,12 @@ cruise_control 24022 official freshStatus,stationary,unlocked -
 display_units 24022 official freshStatus -
 energy_recovery 24022 official freshStatus,stationary,unlocked -
 headlight 24022 official freshStatus,unlocked -
+hill_descent_control 24022 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24022 experimental freshStatus,stationary,unlocked -
 lock 24022 official freshStatus,stationary -
 lock_expiry 24022 official firmwareRead,freshStatus,stationary -
 maximum_speed 24022 official firmwareRead,freshStatus,stationary c:25 km/h=25|32 km/h=32
+parking_assist 24022 experimental freshStatus,stationary,unlocked -
 proximity_key 24022 official firmwareRead,freshStatus,pinEnabled,stationary -
 range_algorithm 24022 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24022 official firmwareRead,freshStatus,stationary -
@@ -212,9 +269,12 @@ cruise_control 24032 official freshStatus,stationary,unlocked -
 display_units 24032 official freshStatus -
 energy_recovery 24032 official freshStatus,stationary,unlocked -
 headlight 24032 official freshStatus,unlocked -
+hill_descent_control 24032 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24032 experimental freshStatus,stationary,unlocked -
 lock 24032 official freshStatus,stationary -
 lock_expiry 24032 official firmwareRead,freshStatus,stationary -
 maximum_speed 24032 official firmwareRead,freshStatus,stationary c:25 km/h=25|32 km/h=32
+parking_assist 24032 experimental freshStatus,stationary,unlocked -
 proximity_key 24032 official firmwareRead,freshStatus,pinEnabled,stationary -
 range_algorithm 24032 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24032 official firmwareRead,freshStatus,stationary -
@@ -226,8 +286,12 @@ cruise_control 24162 official freshStatus,stationary,unlocked -
 display_units 24162 official freshStatus -
 energy_recovery 24162 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 24162 official freshStatus,unlocked -
+hill_descent_control 24162 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24162 experimental freshStatus,stationary,unlocked -
 lock 24162 official freshStatus,stationary -
+low_power 24162 official freshStatus,stationary -
 maximum_speed 24162 official freshStatus,stationary -
+parking_assist 24162 experimental freshStatus,stationary,unlocked -
 proximity_key 24162 official freshStatus,pinEnabled,stationary -
 range_algorithm 24162 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24162 official freshStatus,stationary -
@@ -238,7 +302,10 @@ cruise_control 24172 official freshStatus,stationary,unlocked -
 display_units 24172 official freshStatus -
 energy_recovery 24172 official freshStatus,stationary,unlocked -
 headlight 24172 official freshStatus,unlocked -
+hill_descent_control 24172 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24172 experimental freshStatus,stationary,unlocked -
 lock 24172 official freshStatus,stationary -
+parking_assist 24172 experimental freshStatus,stationary,unlocked -
 range_algorithm 24172 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24172 experimental freshStatus,stationary,unlocked -
 traction_control 24172 experimental freshStatus,stationary,unlocked -
@@ -248,9 +315,12 @@ cruise_control 24182 official freshStatus,stationary,unlocked -
 display_units 24182 official freshStatus -
 energy_recovery 24182 official freshStatus,stationary,unlocked -
 headlight 24182 official freshStatus,unlocked -
+hill_descent_control 24182 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24182 experimental freshStatus,stationary,unlocked -
 lock 24182 official freshStatus,stationary -
 lock_expiry 24182 official firmwareRead,freshStatus,stationary -
 maximum_speed 24182 official firmwareRead,freshStatus,stationary c:25 km/h=25|32 km/h=32
+parking_assist 24182 experimental freshStatus,stationary,unlocked -
 proximity_key 24182 official firmwareRead,freshStatus,pinEnabled,stationary -
 range_algorithm 24182 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24182 official firmwareRead,freshStatus,stationary -
@@ -261,7 +331,10 @@ cruise_control 24222 official freshStatus,stationary,unlocked -
 display_units 24222 official freshStatus -
 energy_recovery 24222 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 24222 official freshStatus,unlocked -
+hill_descent_control 24222 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24222 experimental freshStatus,stationary,unlocked -
 lock 24222 official freshStatus,stationary -
+parking_assist 24222 experimental freshStatus,stationary,unlocked -
 range_algorithm 24222 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24222 experimental freshStatus,stationary,unlocked -
 traction_control 24222 experimental freshStatus,stationary,unlocked -
@@ -271,7 +344,10 @@ cruise_control 24362 official freshStatus,stationary,unlocked -
 display_units 24362 official freshStatus -
 energy_recovery 24362 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 24362 official freshStatus,unlocked -
+hill_descent_control 24362 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24362 experimental freshStatus,stationary,unlocked -
 lock 24362 official freshStatus,stationary -
+parking_assist 24362 experimental freshStatus,stationary,unlocked -
 proximity_key 24362 official freshStatus,pinEnabled,stationary -
 range_algorithm 24362 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24362 experimental freshStatus,stationary,unlocked -
@@ -282,7 +358,10 @@ cruise_control 24372 official freshStatus,stationary,unlocked -
 display_units 24372 official freshStatus -
 energy_recovery 24372 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 24372 official freshStatus,unlocked -
+hill_descent_control 24372 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24372 experimental freshStatus,stationary,unlocked -
 lock 24372 official freshStatus,stationary -
+parking_assist 24372 experimental freshStatus,stationary,unlocked -
 proximity_key 24372 official freshStatus,pinEnabled,stationary -
 range_algorithm 24372 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24372 experimental freshStatus,stationary,unlocked -
@@ -293,7 +372,10 @@ cruise_control 24382 official freshStatus,stationary,unlocked -
 display_units 24382 official freshStatus -
 energy_recovery 24382 official freshStatus,stationary,unlocked -
 headlight 24382 official freshStatus,unlocked -
+hill_descent_control 24382 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24382 experimental freshStatus,stationary,unlocked -
 lock 24382 official freshStatus,stationary -
+parking_assist 24382 experimental freshStatus,stationary,unlocked -
 proximity_key 24382 official freshStatus,pinEnabled,stationary -
 range_algorithm 24382 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24382 experimental freshStatus,stationary,unlocked -
@@ -304,8 +386,11 @@ cruise_control 24412 official freshStatus,stationary,unlocked -
 display_units 24412 official freshStatus -
 energy_recovery 24412 official freshStatus,stationary,unlocked -
 headlight 24412 official freshStatus,unlocked -
+hill_descent_control 24412 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24412 experimental freshStatus,stationary,unlocked -
 lock 24412 official freshStatus,stationary -
 maximum_speed 24412 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
+parking_assist 24412 experimental freshStatus,stationary,unlocked -
 proximity_key 24412 official freshStatus,pinEnabled,stationary -
 range_algorithm 24412 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24412 official freshStatus,stationary -
@@ -316,9 +401,12 @@ cruise_control 24422 official freshStatus,stationary,unlocked -
 display_units 24422 official freshStatus -
 energy_recovery 24422 official freshStatus,stationary,unlocked -
 headlight 24422 official freshStatus,unlocked -
+hill_descent_control 24422 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24422 experimental freshStatus,stationary,unlocked -
 lock 24422 official freshStatus,stationary -
 lock_expiry 24422 official firmwareRead,freshStatus,stationary -
 maximum_speed 24422 official freshStatus,stationary c:25 km/h=25|32 km/h=32
+parking_assist 24422 experimental freshStatus,stationary,unlocked -
 proximity_key 24422 official freshStatus,pinEnabled,stationary -
 range_algorithm 24422 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24422 official freshStatus,stationary -
@@ -330,8 +418,12 @@ cruise_control 24432 official freshStatus,stationary,unlocked -
 display_units 24432 official freshStatus -
 energy_recovery 24432 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 24432 official freshStatus,unlocked -
+hill_descent_control 24432 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24432 experimental freshStatus,stationary,unlocked -
 lock 24432 official freshStatus,stationary -
+low_power 24432 official freshStatus,stationary -
 maximum_speed 24432 official freshStatus,stationary c:25 km/h=25|32 km/h=32|45 km/h=45|50 km/h=50
+parking_assist 24432 experimental freshStatus,stationary,unlocked -
 proximity_key 24432 official freshStatus,pinEnabled,stationary -
 range_algorithm 24432 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24432 official freshStatus,stationary -
@@ -343,9 +435,13 @@ cruise_control 24492 official freshStatus,stationary,unlocked -
 display_units 24492 official freshStatus -
 energy_recovery 24492 official freshStatus,stationary,unlocked -
 headlight 24492 official freshStatus,unlocked -
+hill_descent_control 24492 experimental freshStatus,stationary,unlocked -
+hill_start_assist 24492 experimental freshStatus,stationary,unlocked -
 lock 24492 official freshStatus,stationary -
 lock_expiry 24492 official freshStatus,stationary -
+low_power 24492 official freshStatus,stationary -
 maximum_speed 24492 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40|45 km/h=45|50 km/h=50|55 km/h=55|60 km/h=60|65 km/h=65
+parking_assist 24492 experimental freshStatus,stationary,unlocked -
 proximity_key 24492 official freshStatus,pinEnabled,stationary -
 range_algorithm 24492 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 24492 official freshStatus,stationary -
@@ -356,7 +452,10 @@ cruise_control 25042 experimental freshStatus,stationary,unlocked -
 display_units 25042 official freshStatus -
 energy_recovery 25042 official freshStatus,stationary,unlocked c:Off=0|On=1
 headlight 25042 experimental freshStatus,stationary,unlocked -
+hill_descent_control 25042 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25042 experimental freshStatus,stationary,unlocked -
 lock 25042 official freshStatus,stationary -
+parking_assist 25042 experimental freshStatus,stationary,unlocked -
 range_algorithm 25042 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25042 official freshStatus,stationary l:3-5
 traction_control 25042 experimental freshStatus,stationary,unlocked -
@@ -366,7 +465,10 @@ cruise_control 25052 experimental freshStatus,stationary,unlocked -
 display_units 25052 official freshStatus -
 energy_recovery 25052 official freshStatus,stationary,unlocked c:Off=0|On=1
 headlight 25052 experimental freshStatus,stationary,unlocked -
+hill_descent_control 25052 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25052 experimental freshStatus,stationary,unlocked -
 lock 25052 official freshStatus,stationary -
+parking_assist 25052 experimental freshStatus,stationary,unlocked -
 range_algorithm 25052 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25052 official freshStatus,stationary l:3-5
 traction_control 25052 experimental freshStatus,stationary,unlocked -
@@ -376,7 +478,10 @@ cruise_control 25062 experimental freshStatus,stationary,unlocked -
 display_units 25062 official freshStatus -
 energy_recovery 25062 official freshStatus,stationary,unlocked c:Off=0|On=1
 headlight 25062 experimental freshStatus,stationary,unlocked -
+hill_descent_control 25062 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25062 experimental freshStatus,stationary,unlocked -
 lock 25062 official freshStatus,stationary -
+parking_assist 25062 experimental freshStatus,stationary,unlocked -
 range_algorithm 25062 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25062 official freshStatus,stationary l:3-5
 traction_control 25062 experimental freshStatus,stationary,unlocked -
@@ -387,8 +492,11 @@ cruise_control 25092 official freshStatus,stationary,unlocked -
 display_units 25092 official freshStatus -
 energy_recovery 25092 official freshStatus,stationary,unlocked -
 headlight 25092 official freshStatus,unlocked -
+hill_descent_control 25092 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25092 experimental freshStatus,stationary,unlocked -
 lock 25092 official freshStatus,stationary -
 maximum_speed 25092 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
+parking_assist 25092 experimental freshStatus,stationary,unlocked -
 proximity_key 25092 official freshStatus,pinEnabled,stationary -
 range_algorithm 25092 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25092 official freshStatus,stationary -
@@ -400,8 +508,11 @@ cruise_control 25093 official freshStatus,stationary,unlocked -
 display_units 25093 official freshStatus -
 energy_recovery 25093 official freshStatus,stationary,unlocked -
 headlight 25093 official freshStatus,unlocked -
+hill_descent_control 25093 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25093 experimental freshStatus,stationary,unlocked -
 lock 25093 official freshStatus,stationary -
 maximum_speed 25093 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
+parking_assist 25093 experimental freshStatus,stationary,unlocked -
 proximity_key 25093 official freshStatus,pinEnabled,stationary -
 range_algorithm 25093 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25093 official freshStatus,stationary -
@@ -412,8 +523,11 @@ cruise_control 25172 official freshStatus,stationary,unlocked -
 display_units 25172 official freshStatus -
 energy_recovery 25172 official freshStatus,stationary,unlocked -
 headlight 25172 official freshStatus,unlocked -
+hill_descent_control 25172 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25172 experimental freshStatus,stationary,unlocked -
 lock 25172 official freshStatus,stationary -
 maximum_speed 25172 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
+parking_assist 25172 experimental freshStatus,stationary,unlocked -
 proximity_key 25172 official freshStatus,pinEnabled,stationary -
 range_algorithm 25172 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25172 official freshStatus,stationary -
@@ -424,9 +538,12 @@ cruise_control 25182 official freshStatus,stationary,unlocked -
 display_units 25182 official freshStatus -
 energy_recovery 25182 official freshStatus,stationary,unlocked -
 headlight 25182 official freshStatus,unlocked -
+hill_descent_control 25182 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25182 experimental freshStatus,stationary,unlocked -
 lock 25182 official freshStatus,stationary -
 lock_expiry 25182 official firmwareRead,freshStatus,stationary -
 maximum_speed 25182 official freshStatus,stationary c:25 km/h=25|32 km/h=32
+parking_assist 25182 experimental freshStatus,stationary,unlocked -
 proximity_key 25182 official freshStatus,pinEnabled,stationary -
 range_algorithm 25182 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25182 official freshStatus,stationary -
@@ -437,9 +554,12 @@ cruise_control 25192 official freshStatus,stationary,unlocked -
 display_units 25192 official freshStatus -
 energy_recovery 25192 official freshStatus,stationary,unlocked -
 headlight 25192 official freshStatus,unlocked -
+hill_descent_control 25192 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25192 experimental freshStatus,stationary,unlocked -
 lock 25192 official freshStatus,stationary -
 lock_expiry 25192 official firmwareRead,freshStatus,stationary -
 maximum_speed 25192 official freshStatus,stationary c:25 km/h=25|32 km/h=32
+parking_assist 25192 experimental freshStatus,stationary,unlocked -
 proximity_key 25192 official freshStatus,pinEnabled,stationary -
 range_algorithm 25192 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25192 official freshStatus,stationary -
@@ -451,8 +571,12 @@ cruise_control 25292 official freshStatus,stationary,unlocked -
 display_units 25292 official freshStatus -
 energy_recovery 25292 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 25292 official freshStatus,unlocked -
+hill_descent_control 25292 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25292 experimental freshStatus,stationary,unlocked -
 lock 25292 official freshStatus,stationary -
+low_power 25292 official freshStatus,stationary -
 maximum_speed 25292 official freshStatus,stationary c:25 km/h=25|32 km/h=32|45 km/h=45|50 km/h=50
+parking_assist 25292 experimental freshStatus,stationary,unlocked -
 proximity_key 25292 official freshStatus,pinEnabled,stationary -
 range_algorithm 25292 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25292 official freshStatus,stationary -
@@ -465,9 +589,13 @@ cruise_control 25431 official freshStatus,stationary,unlocked -
 display_units 25431 official freshStatus -
 energy_recovery 25431 official freshStatus,stationary,unlocked -
 headlight 25431 official freshStatus,unlocked -
+hill_descent_control 25431 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25431 experimental freshStatus,stationary,unlocked -
 lock 25431 official freshStatus,stationary -
 lock_expiry 25431 official freshStatus,stationary -
+low_power 25431 official freshStatus,stationary -
 maximum_speed 25431 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40|45 km/h=45|50 km/h=50
+parking_assist 25431 experimental freshStatus,stationary,unlocked -
 proximity_key 25431 official freshStatus,pinEnabled,stationary -
 range_algorithm 25431 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25431 official freshStatus,stationary -
@@ -478,9 +606,13 @@ cruise_control 25432 official freshStatus,stationary,unlocked -
 display_units 25432 official freshStatus -
 energy_recovery 25432 official freshStatus,stationary,unlocked -
 headlight 25432 official freshStatus,unlocked -
+hill_descent_control 25432 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25432 experimental freshStatus,stationary,unlocked -
 lock 25432 official freshStatus,stationary -
 lock_expiry 25432 official freshStatus,stationary -
+low_power 25432 official freshStatus,stationary -
 maximum_speed 25432 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
+parking_assist 25432 experimental freshStatus,stationary,unlocked -
 proximity_key 25432 official freshStatus,pinEnabled,stationary -
 range_algorithm 25432 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25432 official freshStatus,stationary -
@@ -492,9 +624,12 @@ cruise_control 25452 official freshStatus,stationary,unlocked -
 display_units 25452 official freshStatus -
 energy_recovery 25452 official freshStatus,stationary,unlocked -
 headlight 25452 official freshStatus,unlocked -
+hill_descent_control 25452 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25452 experimental freshStatus,stationary,unlocked -
 lock 25452 official freshStatus,stationary -
 lock_expiry 25452 official freshStatus,stationary -
 maximum_speed 25452 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
+parking_assist 25452 experimental freshStatus,stationary,unlocked -
 proximity_key 25452 official freshStatus,pinEnabled,stationary -
 range_algorithm 25452 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25452 official freshStatus,stationary -
@@ -506,9 +641,12 @@ cruise_control 25462 confirmed freshStatus,stationary,unlocked -
 display_units 25462 official freshStatus -
 energy_recovery 25462 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 25462 official freshStatus,unlocked -
+hill_descent_control 25462 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25462 experimental freshStatus,stationary,unlocked -
 lock 25462 official freshStatus,stationary -
 lock_expiry 25462 official freshStatus,stationary -
 maximum_speed 25462 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
+parking_assist 25462 experimental freshStatus,stationary,unlocked -
 proximity_key 25462 official freshStatus,pinEnabled,stationary -
 range_algorithm 25462 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25462 official freshStatus,stationary -
@@ -520,9 +658,12 @@ cruise_control 25463 official freshStatus,stationary,unlocked -
 display_units 25463 official freshStatus -
 energy_recovery 25463 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 25463 official freshStatus,unlocked -
+hill_descent_control 25463 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25463 experimental freshStatus,stationary,unlocked -
 lock 25463 official freshStatus,stationary -
 lock_expiry 25463 official freshStatus,stationary -
 maximum_speed 25463 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
+parking_assist 25463 experimental freshStatus,stationary,unlocked -
 proximity_key 25463 official freshStatus,pinEnabled,stationary -
 range_algorithm 25463 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25463 official freshStatus,stationary -
@@ -534,11 +675,23 @@ cruise_control 25472 official freshStatus,stationary,unlocked -
 display_units 25472 official freshStatus -
 energy_recovery 25472 official freshStatus,stationary,unlocked c:Low=30|Medium=60|High=90
 headlight 25472 official freshStatus,unlocked -
+hill_descent_control 25472 official freshStatus,stationary -
+hill_start_assist 25472 official freshStatus,stationary -
+line_boost_color 25472 official freshStatus -
+line_color 25472 official freshStatus -
+line_light 25472 official freshStatus -
+line_pattern 25472 official freshStatus -
 lock 25472 official freshStatus,stationary -
 lock_expiry 25472 official freshStatus,stationary -
+low_power 25472 official freshStatus,stationary -
 maximum_speed 25472 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|50 km/h=50|60 km/h=60
+parking_assist 25472 official freshStatus,stationary -
 proximity_key 25472 official freshStatus,pinEnabled,stationary -
 range_algorithm 25472 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
+star_boost_color 25472 official freshStatus -
+star_color 25472 official freshStatus -
+star_light 25472 official freshStatus -
+star_pattern 25472 official freshStatus -
 start_speed 25472 official freshStatus,stationary -
 traction_control 25472 official freshStatus,stationary -
 turn_sound 25472 official freshStatus,unlocked -
@@ -547,8 +700,11 @@ cruise_control 25732 experimental freshStatus,stationary,unlocked -
 display_units 25732 official freshStatus -
 energy_recovery 25732 official freshStatus,stationary,unlocked -
 headlight 25732 official freshStatus,unlocked -
+hill_descent_control 25732 experimental freshStatus,stationary,unlocked -
+hill_start_assist 25732 experimental freshStatus,stationary,unlocked -
 lock 25732 official freshStatus,stationary -
 lock_expiry 25732 official freshStatus,stationary -
+parking_assist 25732 experimental freshStatus,stationary,unlocked -
 range_algorithm 25732 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 25732 official freshStatus,stationary -
 traction_control 25732 experimental freshStatus,stationary,unlocked -
@@ -559,11 +715,23 @@ cruise_control 25852 official freshStatus,stationary,unlocked -
 display_units 25852 official freshStatus -
 energy_recovery 25852 official freshStatus,stationary,unlocked -
 headlight 25852 official freshStatus,unlocked -
+hill_descent_control 25852 official freshStatus,stationary -
+hill_start_assist 25852 official freshStatus,stationary -
+line_boost_color 25852 official freshStatus c:Ice blue=0|Red=1|Blue=2|Green=3|Purple=4|Rainbow=5
+line_color 25852 official freshStatus c:Ice blue=0|Red=1|Blue=2|Green=3|Purple=4|Rainbow=5
+line_light 25852 official freshStatus -
+line_pattern 25852 official freshStatus -
 lock 25852 official freshStatus,stationary -
 lock_expiry 25852 official freshStatus,stationary -
+low_power 25852 official freshStatus,stationary -
 maximum_speed 25852 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|50 km/h=50|70 km/h=70
+parking_assist 25852 official freshStatus,stationary -
 proximity_key 25852 official freshStatus,pinEnabled,stationary -
 range_algorithm 25852 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
+star_boost_color 25852 official freshStatus c:Ice blue=0|Red=1|Blue=2|Green=3|Purple=4|Rainbow=5
+star_color 25852 official freshStatus c:Ice blue=0|Red=1|Blue=2|Green=3|Purple=4|Rainbow=5
+star_light 25852 official freshStatus -
+star_pattern 25852 official freshStatus -
 start_speed 25852 official freshStatus,stationary -
 traction_control 25852 official freshStatus,stationary -
 turn_sound 25852 official freshStatus,unlocked -
@@ -572,8 +740,11 @@ cruise_control 26112 official freshStatus,stationary,unlocked -
 display_units 26112 official freshStatus -
 energy_recovery 26112 official freshStatus,stationary,unlocked -
 headlight 26112 official freshStatus,unlocked -
+hill_descent_control 26112 experimental freshStatus,stationary,unlocked -
+hill_start_assist 26112 experimental freshStatus,stationary,unlocked -
 lock 26112 official freshStatus,stationary -
 lock_expiry 26112 official freshStatus,stationary -
+parking_assist 26112 experimental freshStatus,stationary,unlocked -
 proximity_key 26112 official freshStatus,pinEnabled,stationary -
 range_algorithm 26112 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26112 official freshStatus,stationary -
@@ -584,8 +755,11 @@ cruise_control 26122 official freshStatus,stationary,unlocked -
 display_units 26122 official freshStatus -
 energy_recovery 26122 official freshStatus,stationary,unlocked -
 headlight 26122 official freshStatus,unlocked -
+hill_descent_control 26122 experimental freshStatus,stationary,unlocked -
+hill_start_assist 26122 experimental freshStatus,stationary,unlocked -
 lock 26122 official freshStatus,stationary -
 lock_expiry 26122 official freshStatus,stationary -
+parking_assist 26122 experimental freshStatus,stationary,unlocked -
 proximity_key 26122 official freshStatus,pinEnabled,stationary -
 range_algorithm 26122 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26122 official freshStatus,stationary -
@@ -598,9 +772,13 @@ cruise_control 26192 official freshStatus,stationary,unlocked -
 display_units 26192 official freshStatus -
 energy_recovery 26192 official freshStatus,stationary,unlocked -
 headlight 26192 official freshStatus,unlocked -
+hill_descent_control 26192 official freshStatus,stationary -
+hill_start_assist 26192 official freshStatus,stationary -
 lock 26192 official freshStatus,stationary -
 lock_expiry 26192 official freshStatus,stationary -
+low_power 26192 official freshStatus,stationary -
 maximum_speed 26192 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
+parking_assist 26192 official freshStatus,stationary -
 proximity_key 26192 official freshStatus,pinEnabled,stationary -
 range_algorithm 26192 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26192 official freshStatus,stationary -
@@ -612,9 +790,13 @@ cruise_control 26202 official freshStatus,stationary,unlocked -
 display_units 26202 official freshStatus -
 energy_recovery 26202 official freshStatus,stationary,unlocked -
 headlight 26202 official freshStatus,unlocked -
+hill_descent_control 26202 official freshStatus,stationary -
+hill_start_assist 26202 official freshStatus,stationary -
 lock 26202 official freshStatus,stationary -
 lock_expiry 26202 official freshStatus,stationary -
+low_power 26202 official freshStatus,stationary -
 maximum_speed 26202 official freshStatus,stationary c:25 km/h=25|32 km/h=32|40 km/h=40|45 km/h=45
+parking_assist 26202 official freshStatus,stationary -
 proximity_key 26202 official freshStatus,pinEnabled,stationary -
 range_algorithm 26202 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26202 official freshStatus,stationary -
@@ -625,8 +807,11 @@ cruise_control 26232 official freshStatus,stationary,unlocked -
 display_units 26232 official freshStatus -
 energy_recovery 26232 official freshStatus,stationary,unlocked -
 headlight 26232 official freshStatus,unlocked -
+hill_descent_control 26232 experimental freshStatus,stationary,unlocked -
+hill_start_assist 26232 experimental freshStatus,stationary,unlocked -
 lock 26232 official freshStatus,stationary -
 lock_expiry 26232 official freshStatus,stationary -
+parking_assist 26232 experimental freshStatus,stationary,unlocked -
 range_algorithm 26232 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26232 official freshStatus,stationary -
 traction_control 26232 official freshStatus,stationary -
@@ -636,8 +821,11 @@ cruise_control 26342 experimental freshStatus,stationary,unlocked -
 display_units 26342 official freshStatus -
 energy_recovery 26342 official freshStatus,stationary,unlocked -
 headlight 26342 official freshStatus,unlocked -
+hill_descent_control 26342 experimental freshStatus,stationary,unlocked -
+hill_start_assist 26342 experimental freshStatus,stationary,unlocked -
 lock 26342 official freshStatus,stationary -
 lock_expiry 26342 official freshStatus,stationary -
+parking_assist 26342 experimental freshStatus,stationary,unlocked -
 range_algorithm 26342 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26342 official freshStatus,stationary -
 traction_control 26342 experimental freshStatus,stationary,unlocked -
@@ -647,8 +835,11 @@ cruise_control 26432 official freshStatus,stationary,unlocked -
 display_units 26432 official freshStatus -
 energy_recovery 26432 official freshStatus,stationary,unlocked -
 headlight 26432 official freshStatus,unlocked -
+hill_descent_control 26432 experimental freshStatus,stationary,unlocked -
+hill_start_assist 26432 experimental freshStatus,stationary,unlocked -
 lock 26432 official freshStatus,stationary -
 lock_expiry 26432 official freshStatus,stationary -
+parking_assist 26432 experimental freshStatus,stationary,unlocked -
 proximity_key 26432 official freshStatus,pinEnabled,stationary -
 range_algorithm 26432 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26432 official freshStatus,stationary -
@@ -659,9 +850,13 @@ cruise_control 26572 official freshStatus,stationary,unlocked -
 display_units 26572 official freshStatus -
 energy_recovery 26572 official freshStatus,stationary,unlocked -
 headlight 26572 official freshStatus,unlocked -
+hill_descent_control 26572 experimental freshStatus,stationary,unlocked -
+hill_start_assist 26572 experimental freshStatus,stationary,unlocked -
 lock 26572 official freshStatus,stationary -
 lock_expiry 26572 official freshStatus,stationary -
+low_power 26572 official freshStatus,stationary -
 maximum_speed 26572 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
+parking_assist 26572 experimental freshStatus,stationary,unlocked -
 proximity_key 26572 official freshStatus,pinEnabled,stationary -
 range_algorithm 26572 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26572 official freshStatus,stationary -
@@ -673,9 +868,13 @@ cruise_control 26582 official freshStatus,stationary,unlocked -
 display_units 26582 official freshStatus -
 energy_recovery 26582 official freshStatus,stationary,unlocked -
 headlight 26582 official freshStatus,unlocked -
+hill_descent_control 26582 experimental freshStatus,stationary,unlocked -
+hill_start_assist 26582 experimental freshStatus,stationary,unlocked -
 lock 26582 official freshStatus,stationary -
 lock_expiry 26582 official freshStatus,stationary -
+low_power 26582 official freshStatus,stationary -
 maximum_speed 26582 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40|45 km/h=45|50 km/h=50
+parking_assist 26582 experimental freshStatus,stationary,unlocked -
 proximity_key 26582 official freshStatus,pinEnabled,stationary -
 range_algorithm 26582 official freshStatus c:Theoretical=0|D-mode=2|Sport=3|Eco=4
 start_speed 26582 official freshStatus,stationary -
@@ -686,9 +885,13 @@ cruise_control 27452 official freshStatus,stationary,unlocked -
 display_units 27452 official freshStatus -
 energy_recovery 27452 official freshStatus,stationary,unlocked -
 headlight 27452 official freshStatus,unlocked -
+hill_descent_control 27452 experimental freshStatus,stationary,unlocked -
+hill_start_assist 27452 experimental freshStatus,stationary,unlocked -
 lock 27452 official freshStatus,stationary -
 lock_expiry 27452 official freshStatus,stationary -
+low_power 27452 official freshStatus,stationary -
 maximum_speed 27452 official freshStatus,stationary c:25 km/h=25|30 km/h=30|35 km/h=35|40 km/h=40
+parking_assist 27452 experimental freshStatus,stationary,unlocked -
 proximity_key 27452 official freshStatus,pinEnabled,stationary -
 range_algorithm 27452 official freshStatus -
 start_speed 27452 official freshStatus,stationary -

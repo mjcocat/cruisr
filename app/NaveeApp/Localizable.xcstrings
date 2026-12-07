@@ -1,6 +1,686 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Extra power for steep climbs: in Sport mode, hold the Boost button at full throttle going uphill." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr Kraft für steile Anstiege: Halte im Sport-Modus bergauf bei Vollgas die Boost-Taste gedrückt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más potencia para subidas empinadas: en modo Sport, mantén pulsado el botón Boost a fondo cuesta arriba."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus de puissance dans les fortes montées : en mode Sport, maintenez le bouton Boost à pleine accélération en côte."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più potenza nelle salite ripide: in modalità Sport, tieni premuto il pulsante Boost a tutto gas in salita."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra vermogen voor steile hellingen: houd in Sport-modus bergop de Boost-knop ingedrukt bij vol gas."
+          }
+        }
+      }
+    },
+    "Hill descent control" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bergabfahrhilfe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Control de descenso"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contrôle en descente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controllo in discesa"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hellingafdaalcontrole"
+          }
+        }
+      }
+    },
+    "Holds your speed down on steep descents without you having to brake." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hält deine Geschwindigkeit auf steilen Abfahrten niedrig, ohne dass du bremsen musst."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiene baja tu velocidad en bajadas pronunciadas sin que tengas que frenar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite votre vitesse dans les fortes descentes sans que vous ayez à freiner."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mantiene bassa la velocità nelle discese ripide senza bisogno di frenare."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Houdt je snelheid laag op steile afdalingen zonder dat je hoeft te remmen."
+          }
+        }
+      }
+    },
+    "In Walk mode, the motor helps you push the scooter along at walking speed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Gehmodus hilft der Motor beim Schieben in Schrittgeschwindigkeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el modo de paseo, el motor te ayuda a empujar el patinete a paso de caminar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mode marche, le moteur vous aide à pousser la trottinette à allure de marche."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In modalità camminata, il motore ti aiuta a spingere il monopattino a passo d'uomo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In loopmodus helpt de motor je de step op wandeltempo voort te duwen."
+          }
+        }
+      }
+    },
+    "Low battery mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energiesparmodus bei niedrigem Akku"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modo de batería baja"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mode batterie faible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modalità batteria scarica"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modus voor lage accu"
+          }
+        }
+      }
+    },
+    "Power assist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraftunterstützung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistencia de potencia"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistance de puissance"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistenza di potenza"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krachtondersteuning"
+          }
+        }
+      }
+    },
+    "Star light" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternenlicht"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luz de estrellas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lumière étoilée"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luce stellata"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterrenlicht"
+          }
+        }
+      }
+    },
+    "Star light Boost color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternenlicht: Boost-Farbe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luz de estrellas: color en Boost"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lumière étoilée : couleur Boost"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luce stellata: colore Boost"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterrenlicht: Boost-kleur"
+          }
+        }
+      }
+    },
+    "Star light color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternenlicht: Farbe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luz de estrellas: color"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lumière étoilée : couleur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luce stellata: colore"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterrenlicht: kleur"
+          }
+        }
+      }
+    },
+    "Star light mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sternenlicht: Modus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luz de estrellas: modo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lumière étoilée : mode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Luce stellata: modalità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sterrenlicht: modus"
+          }
+        }
+      }
+    },
+    "Strip light" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtleiste"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tira de luz"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bande lumineuse"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Striscia luminosa"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtstrip"
+          }
+        }
+      }
+    },
+    "Strip light Boost color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtleiste: Boost-Farbe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tira de luz: color en Boost"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bande lumineuse : couleur Boost"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Striscia luminosa: colore Boost"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtstrip: Boost-kleur"
+          }
+        }
+      }
+    },
+    "Strip light color" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtleiste: Farbe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tira de luz: color"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bande lumineuse : couleur"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Striscia luminosa: colore"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtstrip: kleur"
+          }
+        }
+      }
+    },
+    "Strip light mode" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtleiste: Modus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tira de luz: modo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bande lumineuse : mode"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Striscia luminosa: modalità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lichtstrip: modus"
+          }
+        }
+      }
+    },
+    "The color the light switches to while Boost is on." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Farbe, zu der das Licht wechselt, solange Boost aktiv ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El color al que cambia la luz mientras Boost está activado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La couleur que prend la lumière pendant que Boost est activé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il colore che assume la luce mentre Boost è attivo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De kleur waarnaar het licht overschakelt zolang Boost aan staat."
+          }
+        }
+      }
+    },
+    "The light strips on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Lichtleisten am Roller: an oder aus, ein Modus (immer an, mit dem Scheinwerfer oder pulsierend) und eine Farbe für normale Fahrt und eine für Boost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las tiras de luz del patinete: encendidas o apagadas, un modo (siempre encendidas, con el faro o respiración) y un color para la conducción normal y otro para Boost."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les bandes lumineuses de la trottinette : allumées ou éteintes, un mode (toujours allumées, avec le phare ou respiration) et une couleur pour la conduite normale et une pour Boost."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le strisce luminose del monopattino: accese o spente, una modalità (sempre accese, con il faro o respirazione) e un colore per la guida normale e uno per Boost."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De lichtstrips op de step: aan of uit, een modus (altijd aan, met de koplamp of ademend) en een kleur voor normaal rijden en een voor Boost."
+          }
+        }
+      }
+    },
+    "The ST3 Pro's ambient light only shows while the headlight is on (turn it on at the scooter, or use Auto-sensing headlight in the dark). Strip and star lights set to Sync with headlight do the same." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Ambientelicht des ST3 Pro leuchtet nur bei eingeschaltetem Scheinwerfer (am Roller einschalten oder im Dunkeln den automatischen Scheinwerfer nutzen). Lichtleisten und Sternenlichter auf „Mit Scheinwerfer“ verhalten sich genauso."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La luz ambiental del ST3 Pro solo se ve con el faro encendido (enciéndelo en el patinete o usa el faro automático en la oscuridad). Las tiras de luz y las luces de estrellas en «Con el faro» funcionan igual."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'éclairage d'ambiance du ST3 Pro ne s'affiche que phare allumé (allumez-le sur la trottinette ou utilisez le phare automatique dans l'obscurité). Les bandes lumineuses et lumières étoilées réglées sur « Avec le phare » font de même."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La luce ambientale dell'ST3 Pro si vede solo con il faro acceso (accendilo sul monopattino o usa il faro automatico al buio). Strisce luminose e luci stellate impostate su «Con il faro» fanno lo stesso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het sfeerlicht van de ST3 Pro brandt alleen als de koplamp aan is (zet hem aan op de step of gebruik de automatische koplamp in het donker). Lichtstrips en sterrenlichten op ‘Met koplamp’ doen hetzelfde."
+          }
+        }
+      }
+    },
+    "The star lights on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Sternenlichter am Roller: an oder aus, ein Modus (immer an, mit dem Scheinwerfer oder pulsierend) und eine Farbe für normale Fahrt und eine für Boost."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las luces de estrellas del patinete: encendidas o apagadas, un modo (siempre encendidas, con el faro o respiración) y un color para la conducción normal y otro para Boost."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les lumières étoilées de la trottinette : allumées ou éteintes, un mode (toujours allumées, avec le phare ou respiration) et une couleur pour la conduite normale et une pour Boost."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le luci stellate del monopattino: accese o spente, una modalità (sempre accese, con il faro o respirazione) e un colore per la guida normale e uno per Boost."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De sterrenlichten op de step: aan of uit, een modus (altijd aan, met de koplamp of ademend) en een kleur voor normaal rijden en een voor Boost."
+          }
+        }
+      }
+    },
+    "Walk assist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schiebehilfe"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistente de paseo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide à la marche"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assistenza alla camminata"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loophulp"
+          }
+        }
+      }
+    },
+    "When the battery drops below 20%, the scooter limits its top speed so the charge lasts longer. Above 20% it rides normally." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällt der Akku unter 20 %, begrenzt der Roller seine Höchstgeschwindigkeit, damit die Ladung länger reicht. Über 20 % fährt er normal."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando la batería baja del 20 %, el patinete limita su velocidad máxima para que la carga dure más. Por encima del 20 % funciona con normalidad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand la batterie passe sous 20 %, la trottinette limite sa vitesse maximale pour que la charge dure plus longtemps. Au-dessus de 20 %, elle roule normalement."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando la batteria scende sotto il 20%, il monopattino limita la velocità massima per far durare di più la carica. Sopra il 20% funziona normalmente."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als de accu onder 20% zakt, beperkt de step zijn topsnelheid zodat de lading langer meegaat. Boven 20% rijdt hij normaal."
+          }
+        }
+      }
+    },
     "—" : {
 
     },

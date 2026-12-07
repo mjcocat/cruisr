@@ -40,6 +40,20 @@ enum SettingHelp {
             return "Turns the headlight on by itself when it gets dark, using the scooter's light sensor."
         case "ambient_light":
             return "The colored deck light: on or off, its animation and its color. It only shows while the headlight is on."
+        case "hill_start_assist":
+            return "In Walk mode, the motor helps you push the scooter along at walking speed."
+        case "parking_assist":
+            return "Extra power for steep climbs: in Sport mode, hold the Boost button at full throttle going uphill."
+        case "hill_descent_control":
+            return "Holds your speed down on steep descents without you having to brake."
+        case "low_power":
+            return "When the battery drops below 20%, the scooter limits its top speed so the charge lasts longer. Above 20% it rides normally."
+        case "line_light":
+            return "The light strips on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost."
+        case "star_light":
+            return "The star lights on the scooter: on or off, a mode (always on, on with the headlight, or breathing), and a color for normal riding and one for Boost."
+        case "line_boost_color", "star_boost_color":
+            return "The color the light switches to while Boost is on."
         case "turn_sound":
             return "The ticking sound while a turn signal is on."
         case "display_units":
@@ -58,7 +72,7 @@ enum SettingHelp {
         case .ride:
             return "Changes are only sent when the scooter has just reported it's stopped. Some controls aren't reported back by every scooter; those show the value Cruisr last sent."
         case .lightsSound:
-            return "The ambient light only shows while the headlight is on (turn it on at the scooter, or use Auto-sensing headlight in the dark)."
+            return "The ST3 Pro's ambient light only shows while the headlight is on (turn it on at the scooter, or use Auto-sensing headlight in the dark). Strip and star lights set to Sync with headlight do the same."
         case .preferences:
             return "Display units also set how Cruisr shows speeds and distances, so the app always matches the dash."
         default:

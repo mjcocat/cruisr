@@ -11,7 +11,7 @@ it, see the [README](../README.md).
 | `NaveeBLE` | CoreBluetooth transport — the only platform-specific code | macOS/iOS (compiles to empty elsewhere) |
 | `navee` | Command-line test tool | key tools + simulator anywhere; live Bluetooth on macOS |
 
-122 tests pass on Linux and macOS. The protocol tests use the exact OEM frames and AES vectors from Volt's
+177 tests pass on Linux and macOS. The protocol tests use the exact OEM frames and AES vectors from Volt's
 own test suite, plus Volt's exported parity cases, so a green run means byte-for-byte compatibility with the
 app the scooter already trusts.
 
@@ -148,7 +148,9 @@ the push arrives, or when Cruisr comes to the foreground, or after **Sync now**.
 ## Hardware status (Dec 2026)
 
 - **UT5 Max:** connects, logs in, reads live readings, and **Lock is confirmed on hardware**. The other
-  controls send Volt's commands; Volt has confirmed most of them on a UT5 Max, we haven't yet.
+  controls send Volt's commands; Volt has confirmed most of them on a UT5 Max, we haven't yet. Hill assist, the
+  strip and star lights and low battery mode were checked against our own capture of the official app (see
+  [navee-app-2.2.0.md](navee-app-2.2.0.md)).
 - **ST3 Pro:** connects, logs in and reads live on our own scooter. Its settings read back correctly against the
   official app, and its ambient light (`0x5E`) comes from our own capture of the official app. Volt owners have
   confirmed display units, range estimate, turn signal sound and traction control on one.
@@ -157,7 +159,7 @@ the push arrives, or when Cruisr comes to the foreground, or after **Sync now**.
   saved scooter or one you confirm; every change waits for a fresh status and a "stopped" report and is
   confirmed by readback; each model gets only the controls Volt's per-model rules allow.
 - **Parity:** `swift test` replays Volt's own parity data (frames, challenge replies, parsing, the stream
-  decoder, model IDs, and the UT5 Max / ST3 Pro control rules and value domains): part of the 122-test suite.
+  decoder, model IDs, and the UT5 Max / ST3 Pro control rules and value domains): part of the 177-test suite.
 - **Checked against the official app:** opcodes and per-model speed presets confirmed against NAVEE 2.2.0, and
   the ST3 Pro's firmware speed cap documented, in [docs/navee-app-2.2.0.md](navee-app-2.2.0.md).
 - **Not yet:** charge recording. (Find My is an Apple FMNA feature, not a NAVEE command — the iOS path is

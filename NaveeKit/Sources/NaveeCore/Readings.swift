@@ -51,6 +51,18 @@ public struct Readings: Equatable {
     public var ambientLightRaw: Int?
     /// The ambient style the scooter holds, even while the light is off.
     public var ambientStyleRaw: Int?
+    /// UT5 MAX strip light (0x70 byte 10: bit 7 on, low bits the mode) and its colors (byte 16: low nibble
+    /// standard, high nibble Boost). Byte 10 is the ST3 Pro's ambient light in another layout, so these are kept raw
+    /// and only read through the strip light's controls.
+    public var stripLightByte: Int?
+    public var stripColorByte: Int?
+    /// UT5 MAX star light, the same layout at bytes 17 and 18.
+    public var starLightByte: Int?
+    public var starColorByte: Int?
+    /// Hill assist bits (0x70 byte 37): bit 0 walk assist, bit 1 power assist, bit 2 hill descent control.
+    public var hillAssistBits: Int?
+    /// Low battery mode (0x70 byte 32).
+    public var lowPowerRaw: Int?
     /// Handlebar PIN state from an explicit 0x7A read. The digits are never kept here.
     public var pinEnabled: Bool?
     /// True when the scooter holds four valid digits (a PIN has been set at some point).
@@ -77,6 +89,18 @@ public struct Readings: Equatable {
         case "autoSensorRaw": return autoSensorRaw
         case "startSpeedRaw": return startSpeedRaw
         case "ambientLightRaw": return ambientLightRaw
+        case "lowPowerRaw": return lowPowerRaw
+        case "walkAssist": return hillAssistBits.map { $0 & 0x01 }
+        case "powerAssist": return hillAssistBits.map { ($0 >> 1) & 0x01 }
+        case "hillDescent": return hillAssistBits.map { ($0 >> 2) & 0x01 }
+        case "lineLight": return stripLightByte.map { ($0 >> 7) & 0x01 }
+        case "linePattern": return stripLightByte.map { $0 & 0x7F }
+        case "lineColor": return stripColorByte.map { $0 & 0x0F }
+        case "lineBoostColor": return stripColorByte.map { ($0 >> 4) & 0x0F }
+        case "starLight": return starLightByte.map { ($0 >> 7) & 0x01 }
+        case "starPattern": return starLightByte.map { $0 & 0x7F }
+        case "starColor": return starColorByte.map { $0 & 0x0F }
+        case "starBoostColor": return starColorByte.map { ($0 >> 4) & 0x0F }
         default: return nil
         }
     }
@@ -195,6 +219,13 @@ public final class ReadingStore {
         if has(d, 12, 1), fresh("turnSound", t) { readings.turnSoundRaw = Int(d[12]) }
         if has(d, 25, 1), fresh("maxSpeed", t) { readings.maxSpeedRaw = Int(d[25]) }
         if has(d, 34, 1), (1...3).contains(d[34]), fresh("lockExpiry", t) { readings.lockExpiryRaw = Int(d[34]) }
+        // UT5 MAX lights and assists (Volt's ScooterCommands offsets and masks; matches our capture, Dec 2026).
+        if has(d, 10, 1), fresh("stripLight", t) { readings.stripLightByte = Int(d[10]) }
+        if has(d, 16, 1), fresh("stripColor", t) { readings.stripColorByte = Int(d[16]) }
+        if has(d, 17, 1), fresh("starLight", t) { readings.starLightByte = Int(d[17]) }
+        if has(d, 18, 1), fresh("starColor", t) { readings.starColorByte = Int(d[18]) }
+        if has(d, 32, 1), d[32] <= 1, fresh("lowPower", t) { readings.lowPowerRaw = Int(d[32]) }
+        if has(d, 37, 1), fresh("hillAssist", t) { readings.hillAssistBits = Int(d[37]) }
     }
 
     private func battery(_ d: [UInt8], _ t: Int64) {
