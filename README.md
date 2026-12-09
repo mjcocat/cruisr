@@ -15,7 +15,7 @@ build's **Help test this model** check sends us what we need to confirm it.
 
 ## Screenshots
 
-Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred.
+Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred. (Version 1.1)
 
 <table>
   <tr>
