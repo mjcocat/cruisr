@@ -59,6 +59,8 @@ struct HomeView: View {
                 .listRowBackground(Color.clear)
             }
 
+            Section { HomeInsightCard() }
+
             if vm.isDemo {
                 Section {
                     Toggle("Riding", isOn: Binding(get: { vm.demoRiding }, set: { vm.setDemoRiding($0) }))

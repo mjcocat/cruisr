@@ -24,6 +24,9 @@ struct RideSummary: Codable, Identifiable, Equatable {
     /// Up to ~80 points of the route, with each point's speed colour (0…1), for the list's route outline.
     var outline: [GeoPoint]
     var outlineColors: [Double]
+    /// What Cruisr Intelligence uses (speed and drive-mode bins, climb, energy). nil in an index written before
+    /// Intelligence, which is then rebuilt from the ride files once.
+    var stats: RideStats?
 
     init(_ a: RideAnalysis) {
         let t = a.track
@@ -45,6 +48,7 @@ struct RideSummary: Codable, Identifiable, Equatable {
         outline = Swift.stride(from: 0, to: a.points.count, by: step).map { a.points[$0] }
         let colors = a.colorFractions
         outlineColors = Swift.stride(from: 0, to: colors.count, by: step).map { colors[$0] }
+        stats = RideStats(a)
     }
 
     static func placeText(_ t: RideTrack) -> String? {
@@ -78,7 +82,8 @@ final class RideStore: ObservableObject {
     private func url(_ id: String) -> URL { dir.appendingPathComponent("\(id).json") }
 
     private func loadIndex() {
-        if let data = try? Data(contentsOf: indexURL), let list = try? decoder.decode([RideSummary].self, from: data) {
+        if let data = try? Data(contentsOf: indexURL), let list = try? decoder.decode([RideSummary].self, from: data),
+           list.allSatisfy({ $0.stats?.version == RideStats.currentVersion }) {
             summaries = list.sorted { $0.startedAt > $1.startedAt }
         } else {
             rebuildIndex()
@@ -429,7 +434,8 @@ final class RideRecorder: NSObject, ObservableObject, CLLocationManagerDelegate 
                            accM: loc.horizontalAccuracy, gpsKmh: gps, scooterKmh: connected ? readings.speedKmh : nil,
                            batteryPct: connected ? readings.batteryPercent : nil,
                            voltage: connected ? readings.voltage : nil, current: connected ? readings.current : nil,
-                           tempC: connected ? readings.temperature : nil, seg: segment)
+                           tempC: connected ? readings.temperature : nil, seg: segment,
+                           mode: connected ? readings.drivingModeRaw : nil)
         guard filter.keep(s, after: t.samples.last) else { return }
         if let last = t.samples.last, last.seg == s.seg {
             let d = Geo.distanceM(last.point, s.point) / 1000

@@ -7,6 +7,9 @@ import NaveeCore
 struct NavigateView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var nav: NavigationSession
+    @EnvironmentObject var rideStore: RideStore
+    @EnvironmentObject var charges: ChargeRecorder
+    @EnvironmentObject var maintenance: MaintenanceStore
     @StateObject private var search = PlaceSearch()
     @State private var recents = RecentSearches.load()
 
@@ -120,6 +123,12 @@ struct NavigateView: View {
                 RangeBar(forecast: f, reservePercent: nav.settings.reservePercent,
                          batteryPercent: vm.readings.batteryPercent.map(Double.init), metric: metric, stale: nav.usingStalePack)
                     .padding(.vertical, 4)
+                if let trip = personalTrip(route) {
+                    Label(trip.sentence(InsightUnits(metric: metric)),
+                          systemImage: trip.enough ? "checkmark.seal" : "exclamationmark.triangle")
+                        .font(.footnote)
+                        .foregroundStyle(trip.enough ? Theme.muted : Theme.orange)
+                }
                 if let rt = nav.roundTripArrival {
                     LabeledContent("Round trip") {
                         Text(rt >= nav.settings.reservePercent ? "home with \(Int(rt.rounded()))%" : "not enough to get back")
@@ -177,6 +186,15 @@ struct NavigateView: View {
     }
 
     // MARK: Settings
+
+    /// A second opinion from your own recent rides (Cruisr Intelligence), next to the route's terrain model.
+    private func personalTrip(_ route: PlannedRoute) -> TripCheck? {
+        guard let pct = vm.readings.batteryPercent, !vm.isDemo else { return nil }
+        let report = IntelligenceReport.current(vm: vm, rides: rideStore, charges: charges, maintenance: maintenance)
+        guard let range = report.range else { return nil }
+        return TripCheck.check(distanceKm: route.path.lengthM / 1000, batteryPct: Double(pct), range: range,
+                               reservePct: nav.settings.reservePercent)
+    }
 
     private var settingsSection: some View {
         Section {

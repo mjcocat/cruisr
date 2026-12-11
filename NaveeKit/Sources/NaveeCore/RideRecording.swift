@@ -30,15 +30,17 @@ public struct RideSample: Codable, Equatable {
     public var voltage: Double?
     public var current: Double?
     public var tempC: Double?
+    /// The scooter's raw drive-mode code (2 Eco/Drive, 3 Sport, 11 Walk on most models), for Intelligence.
+    public var mode: Int?
     /// Recording segment: it goes up by one after each pause, so a pause's gap is never drawn or counted.
     public var seg: Int
 
     public init(t: Double, lat: Double, lon: Double, altM: Double? = nil, accM: Double? = nil, gpsKmh: Double? = nil,
                 scooterKmh: Double? = nil, batteryPct: Int? = nil, voltage: Double? = nil, current: Double? = nil,
-                tempC: Double? = nil, seg: Int = 0) {
+                tempC: Double? = nil, seg: Int = 0, mode: Int? = nil) {
         self.t = t; self.lat = lat; self.lon = lon; self.altM = altM; self.accM = accM; self.gpsKmh = gpsKmh
         self.scooterKmh = scooterKmh; self.batteryPct = batteryPct; self.voltage = voltage; self.current = current
-        self.tempC = tempC; self.seg = seg
+        self.tempC = tempC; self.seg = seg; self.mode = mode
     }
 
     public var point: GeoPoint { GeoPoint(lat: lat, lon: lon) }
