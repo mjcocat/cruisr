@@ -1,4 +1,4 @@
-# TestFlight: Cruisr 1.3 (14)
+# TestFlight: Cruisr 1.3 (15)
 
 Paste into App Store Connect → TestFlight → the build → **Test Details → What to Test** (4,000 characters max).
 
@@ -25,10 +25,15 @@ STAYS CONNECTED
 If iOS closes Cruisr in the background, it now reconnects when the scooter next wakes, so ride and charge
 recording continue. (Swiping Cruisr away in the app switcher still stops it until you open it again.)
 
+FIXED IN BUILD 15
+• Units: Cruisr no longer switches back to kilometres when the scooter reports km. Choose miles or kilometres
+  in App settings → Units.
+• Updated terms: you'll be asked to accept them again once (they now mention Cruisr Intelligence's estimates).
+• Cruisr Intelligence and the terms are now translated into German, French, Spanish, Italian and Dutch.
+
 PLEASE TEST
 • Do the insights and records look right for your riding? Tell us about any number that seems off.
 • Leave Cruisr in the background during a long charge or ride: does the recording continue?
 • The first launch after updating rebuilds your ride list once, so it may take a moment.
-• The new screens are in English for now, whatever your iPhone's language.
 
 Send feedback from TestFlight (take a screenshot, or shake the iPhone) or at github.com/mjcocat/cruisr/issues.
