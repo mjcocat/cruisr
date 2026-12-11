@@ -1,4 +1,5 @@
 import SwiftUI
+import NaveeCore
 
 @main
 struct NaveeAppApp: App {
