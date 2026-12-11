@@ -135,10 +135,10 @@ relaunches Cruisr in the background, with no window, when the scooter next sends
 - The same resume runs on an ordinary launch, as a quiet pending connect (no fallback scan, no "switched on?" prompt).
 - iOS doesn't relaunch after a force quit from the app switcher, after Bluetooth is turned off, or before the first
   unlock after a restart. The next normal launch resumes the link.
-- Testing: connect, background the app, then stop it from Xcode (Debug ▸ Detach doesn't count; use Stop). Note that
-  a Stop from Xcode is treated like a system kill, but swiping the app away is a force quit. Then make the scooter
-  send something (power it on or off, or lock it from the handlebar). Cruisr should relaunch in the background; the
-  device console shows it.
+- Testing: connect, background the app, and end it the way iOS would, not by swiping it away (that's a force quit,
+  which iOS doesn't relaunch from). A reliable way is a temporary debug-only `kill(getpid(), SIGKILL)` while
+  backgrounded. Then make the scooter send something (lock or unlock it at the handlebar, or ride it), and check
+  the device console for Cruisr's background launch.
 
 ## iCloud sync (CloudKit)
 
