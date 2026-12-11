@@ -161,3 +161,18 @@ Deliberately not offered:
 
 The scooter beeps on every settings change, and nothing in the protocol mutes it. Volt's lab-only prompt sound
 (`0x6C`, Sound 1–5) was tried on our ST3 Pro (Dec 2026) and refused with status 255, so it isn't offered.
+
+## UT5 MAX acceleration (Eco/Turbo): experimental only
+
+The ST3 Pro's Eco/Turbo acceleration (`0x58 [3|5]`) is an official setting (PID 2345, read back at `0x70` byte 1).
+The official app doesn't offer it on the UT5 MAX. Volt sends the same frame to the UT5 MAX as a lab-only control,
+and Cruisr follows: on the UT5 MAX it appears only with **Experimental** on. The UT5 MAX doesn't report the value
+back, so a change is acknowledged but never confirmed by readback. Untested on the owner's UT5 MAX (Dec 2026).
+
+## No power-off command
+
+There is no known BLE command to switch a NAVEE scooter off (checked Dec 2026). The official app's command set
+(this document, and pepperonas's decompile in `reverse-engineering/navee-apk-decompiled`) has none, and neither does
+Volt's (Android or iPhone). `0x59` ("restore vehicle") and `0x50` (release) are the only nearby opcodes, and Cruisr
+must never send either for this. Lock (`0x51`) is the closest thing. Adding power-off would need a capture of a
+real shutdown command, if a newer official app ever adds one.

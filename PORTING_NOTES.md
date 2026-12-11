@@ -6,9 +6,9 @@ is not affiliated with NAVEE. This document records what we carried over faithfu
 had to solve differently because iOS is not Android, and a couple of small things in the Volt source that were
 worth flagging.
 
-The target scooters are a **UT5 Max** and an **ST3 Pro**. The UT5 Max has connected through `NaveeBLE` and Lock
-is confirmed on it; the ST3 Pro is being set up now. Everything else is validated against a software scooter and
-against Volt's own parity data (below).
+Cruisr supports every NAVEE model Volt recognises, with Volt's per-model control rules. It is tested on hardware
+on a **UT5 Max** and an **ST3 Pro**; other models are validated against a software scooter and Volt's own parity
+data (below), and testers' model-check reports.
 
 ## Scope of this port (step 1)
 
