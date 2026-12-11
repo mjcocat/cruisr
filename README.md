@@ -4,7 +4,7 @@
 scooter's settings, navigate with a range check that tells you whether you'll make it, and record every ride
 on a map coloured by speed. No account, no cloud: Cruisr talks to your scooter directly over Bluetooth.
 
-> **Public beta:** Cruisr 1.1 is in TestFlight. The public invite link will be posted here as soon as Apple
+> **Public beta:** Cruisr 1.3 is in TestFlight. The public invite link will be posted here as soon as Apple
 > finishes its beta review. Until then you can build it yourself (see [Install](#install)).
 
 Supported scooters: **every NAVEE model Cruisr recognises**, from the V25 and EasyRide series to the GT, XT, NT,
@@ -49,6 +49,13 @@ Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred. (Versio
   with a time-to-full estimate that learns from your charges and a measured battery health. Cruisr can keep
   the scooter on while it charges, and alert you when a charge reaches your chosen level or the battery runs
   low. Scheduled charging on the UT5 Max (start at a set time; still being confirmed).
+- **Cruisr Intelligence:** Cruisr interprets your readings instead of just showing them, entirely on your
+  iPhone. It tracks battery capacity and ageing from your charges, and the range you've lost as the battery ages.
+  It learns your real range from your last rides and checks a trip against it. It finds your most efficient
+  speed, tells you when range or charging speed changes, and keeps personal records and riding streaks. No
+  account and no cloud AI: it works from data Cruisr already keeps.
+- **Stays connected:** if iOS closes Cruisr in the background, it reconnects when the scooter wakes, so ride
+  and charge recording carry on.
 - **Maintenance reminders:** tire pressure, brakes, the folding mechanism and anything else you add, by
   distance or time.
 - **Ride recording:** rides record automatically once you're moving (or start one yourself), and end when
