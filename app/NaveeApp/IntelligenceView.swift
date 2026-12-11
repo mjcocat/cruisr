@@ -126,10 +126,10 @@ struct IntelligenceView: View {
                 LabeledContent("Of rated \(Int(b.ratedWh.rounded())) Wh", value: "\(Int(b.percentOfRated.rounded()))%")
                 if let fade = b.fadePercent {
                     LabeledContent("Lost since \(b.firstDate.formatted(date: .abbreviated, time: .omitted))",
-                                   value: fade < 1 ? "none measurable" : "\(Int(fade.rounded()))%")
+                                   value: fade < 1 ? String(localized: "none measurable") : "\(Int(fade.rounded()))%")
                 }
                 if let y = b.fadePerYearPercent {
-                    LabeledContent("Ageing rate", value: String(format: "about %.0f%% a year", y))
+                    LabeledContent("Ageing rate", value: String(localized: "about \(Int(y.rounded()))% a year"))
                 }
                 if let lost = r.rangeLostKm {
                     LabeledContent("Range lost to ageing", value: units.distance(lost))
@@ -159,9 +159,9 @@ struct IntelligenceView: View {
         if let p = r.range {
             Section {
                 LabeledContent("You use", value: units.efficiency(p.whPerKm))
-                LabeledContent("Full charge", value: "about \(units.distance(p.fullRangeKm))")
+                LabeledContent("Full charge", value: String(localized: "about \(units.distance(p.fullRangeKm))"))
                 if let pct = vm.readings.batteryPercent {
-                    LabeledContent("At \(pct)% now", value: "about \(units.distance(p.rangeKm(atPercent: Double(pct))))")
+                    LabeledContent("At \(pct)% now", value: String(localized: "about \(units.distance(p.rangeKm(atPercent: Double(pct))))"))
                 }
             } header: { Text("Your range") } footer: {
                 Text("From your last \(p.ridesUsed) rides with power readings, so it reflects your weight, speed, routes and weather.")
@@ -208,7 +208,7 @@ struct IntelligenceView: View {
                     }
                 }
                 LabeledContent {
-                    Text(a.currentStreakDays > 0 ? "\(a.currentStreakDays) days" : "—")
+                    Text(a.currentStreakDays > 0 ? String(localized: "\(a.currentStreakDays) days") : "—")
                 } label: { Label("Riding streak", systemImage: "flame") }
                 LabeledContent {
                     Text("\(a.longestStreakDays) days")

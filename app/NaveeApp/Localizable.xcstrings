@@ -15547,6 +15547,3083 @@
           }
         }
       }
+    },
+    "Cruisr Intelligence" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr Intelligence"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr Intelligence"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr Intelligence"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr Intelligence"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr Intelligence"
+          }
+        }
+      }
+    },
+    "Ride and charge with Cruisr connected and it learns your range, battery health and records." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fahre und lade mit verbundenem Cruisr, dann lernt es deine Reichweite, deinen Akkuzustand und deine Rekorde."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Roulez et rechargez avec Cruisr connecté : il apprend votre autonomie, l'état de la batterie et vos records."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Circula y carga con Cruisr conectado y aprenderá tu autonomía, el estado de la batería y tus récords."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guida e ricarica con Cruisr connesso: imparerà la tua autonomia, lo stato della batteria e i tuoi record."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rijd en laad met Cruisr verbonden, dan leert het je bereik, batterijconditie en records."
+          }
+        }
+      }
+    },
+    "Insights" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erkenntnisse"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyses"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Análisis"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approfondimenti"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inzichten"
+          }
+        }
+      }
+    },
+    "Still learning" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernt noch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apprentissage en cours"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aún aprendiendo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sto ancora imparando"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nog aan het leren"
+          }
+        }
+      }
+    },
+    "Worked out on this iPhone from your rides, charges and reminders. Nothing is sent anywhere. These are estimates from your own data, not manufacturer figures." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem iPhone aus deinen Fahrten, Ladevorgängen und Erinnerungen berechnet. Nichts wird irgendwohin gesendet. Es sind Schätzungen aus deinen eigenen Daten, keine Herstellerangaben."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculé sur cet iPhone à partir de vos trajets, recharges et rappels. Rien n'est envoyé nulle part. Ce sont des estimations tirées de vos propres données, pas des chiffres du fabricant."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calculado en este iPhone a partir de tus trayectos, cargas y recordatorios. No se envía nada a ningún sitio. Son estimaciones con tus propios datos, no cifras del fabricante."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Calcolato su questo iPhone dai tuoi giri, ricariche e promemoria. Non viene inviato nulla. Sono stime basate sui tuoi dati, non valori del produttore."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berekend op deze iPhone uit je ritten, laadbeurten en herinneringen. Er wordt niets verstuurd. Dit zijn schattingen uit je eigen gegevens, geen fabrieksopgaven."
+          }
+        }
+      }
+    },
+    "Capacity now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapazität jetzt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacité actuelle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacidad actual"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacità attuale"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capaciteit nu"
+          }
+        }
+      }
+    },
+    "Of rated %lld Wh" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Von %lld Wh Nennkapazität"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur %lld Wh nominaux"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %lld Wh nominales"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su %lld Wh nominali"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Van %lld Wh nominaal"
+          }
+        }
+      }
+    },
+    "Lost since %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verloren seit %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdu depuis le %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perdido desde el %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perso dal %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verloren sinds %@"
+          }
+        }
+      }
+    },
+    "none measurable" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht messbar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rien de mesurable"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nada medible"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nulla di misurabile"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "niets meetbaar"
+          }
+        }
+      }
+    },
+    "Ageing rate" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alterung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vieillissement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envejecimiento"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invecchiamento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veroudering"
+          }
+        }
+      }
+    },
+    "about %lld%% a year" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %lld %% pro Jahr"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "environ %lld %% par an"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aprox. %lld %% al año"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "circa %lld%% all'anno"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ongeveer %lld%% per jaar"
+          }
+        }
+      }
+    },
+    "Range lost to ageing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reichweitenverlust durch Alterung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autonomie perdue par vieillissement"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autonomía perdida por envejecimiento"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autonomia persa per invecchiamento"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereik verloren door veroudering"
+          }
+        }
+      }
+    },
+    "Battery's own health figure" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zustandswert des Akkus"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Santé indiquée par la batterie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salud indicada por la batería"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Salute indicata dalla batteria"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditie volgens de batterij"
+          }
+        }
+      }
+    },
+    "Capacity is measured from charges that add 15% or more with Cruisr connected: energy in, divided by how much of the pack it filled. Single charges vary, so it uses the middle of the latest three." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Kapazität wird aus Ladevorgängen gemessen, die mit verbundenem Cruisr 15 % oder mehr laden: geladene Energie geteilt durch den gefüllten Anteil des Akkus. Einzelne Ladungen schwanken, daher zählt der mittlere Wert der letzten drei."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capacité est mesurée à partir des recharges qui ajoutent 15 % ou plus avec Cruisr connecté : l'énergie reçue divisée par la part de la batterie remplie. Chaque recharge varie, on retient donc la valeur médiane des trois dernières."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capacidad se mide con las cargas que añaden un 15 % o más con Cruisr conectado: la energía cargada dividida entre la parte de la batería que llenó. Cada carga varía, así que se usa la mediana de las tres últimas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La capacità è misurata dalle ricariche che aggiungono il 15% o più con Cruisr connesso: l'energia immessa divisa per la parte di batteria riempita. Le singole ricariche variano, quindi si usa il valore mediano delle ultime tre."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De capaciteit wordt gemeten uit laadbeurten die met Cruisr verbonden 15% of meer toevoegen: geladen energie gedeeld door het deel van de accu dat werd gevuld. Losse laadbeurten verschillen, dus telt de middelste van de laatste drie."
+          }
+        }
+      }
+    },
+    "You use" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Verbrauch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre consommation"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu consumo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo consumo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je verbruik"
+          }
+        }
+      }
+    },
+    "Full charge" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volle Ladung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charge complète"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga completa"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carica completa"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volle lading"
+          }
+        }
+      }
+    },
+    "about %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "etwa %@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "environ %@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aprox. %@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "circa %@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ongeveer %@"
+          }
+        }
+      }
+    },
+    "At %lld%% now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt bei %lld %%"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À %lld %% maintenant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ahora al %lld %%"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ora al %lld%%"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu op %lld%%"
+          }
+        }
+      }
+    },
+    "Your range" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Reichweite"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre autonomie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu autonomía"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua autonomia"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouw bereik"
+          }
+        }
+      }
+    },
+    "From your last %lld rides with power readings, so it reflects your weight, speed, routes and weather." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus deinen letzten %lld Fahrten mit Leistungsdaten, also passend zu deinem Gewicht, Tempo, deinen Strecken und dem Wetter."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'après vos %lld derniers trajets avec mesures de puissance : elle reflète donc votre poids, votre vitesse, vos itinéraires et la météo."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según tus últimos %lld trayectos con datos de potencia, así que refleja tu peso, velocidad, rutas y el tiempo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dagli ultimi %lld giri con dati di potenza, quindi rispecchia il tuo peso, la velocità, i percorsi e il meteo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uit je laatste %lld ritten met vermogensgegevens, dus passend bij je gewicht, snelheid, routes en het weer."
+          }
+        }
+      }
+    },
+    "Most efficient between %lld and %lld %@: about %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am effizientesten zwischen %1$lld und %2$lld %3$@: etwa %4$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus efficace entre %1$lld et %2$lld %3$@ : environ %4$@."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Más eficiente entre %1$lld y %2$lld %3$@: aprox. %4$@."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Più efficiente tra %1$lld e %2$lld %3$@: circa %4$@."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het zuinigst tussen %1$lld en %2$lld %3$@: ongeveer %4$@."
+          }
+        }
+      }
+    },
+    "Energy by speed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energie nach Tempo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Énergie selon la vitesse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energía según la velocidad"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energia per velocità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Energie per snelheid"
+          }
+        }
+      }
+    },
+    "Every stretch you've ridden with power readings, grouped by speed. Starts, stops and hills count too, so very low speeds look expensive." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Abschnitt mit Leistungsdaten, nach Tempo gruppiert. Anfahren, Anhalten und Steigungen zählen mit, daher wirken sehr niedrige Tempi teuer."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque tronçon parcouru avec mesures de puissance, regroupé par vitesse. Démarrages, arrêts et côtes comptent aussi : les très basses vitesses paraissent donc coûteuses."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada tramo recorrido con datos de potencia, agrupado por velocidad. Arranques, paradas y cuestas también cuentan, así que las velocidades muy bajas parecen caras."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni tratto percorso con dati di potenza, raggruppato per velocità. Partenze, soste e salite contano anche loro, quindi le velocità molto basse sembrano costose."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elk stuk dat je met vermogensgegevens reed, gegroepeerd op snelheid. Optrekken, stoppen en heuvels tellen mee, dus heel lage snelheden lijken duur."
+          }
+        }
+      }
+    },
+    "Riding streak" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fahrserie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série de trajets"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha de trayectos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie di giri"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rijreeks"
+          }
+        }
+      }
+    },
+    "Longest streak" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste Serie"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus longue série"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Racha más larga"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serie più lunga"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langste reeks"
+          }
+        }
+      }
+    },
+    "All time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insgesamt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Au total"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En total"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In totale"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totaal"
+          }
+        }
+      }
+    },
+    "%@ · %lld rides" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld Fahrten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld trajets"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld trayectos"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld giri"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$lld ritten"
+          }
+        }
+      }
+    },
+    "Personal records" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persönliche Rekorde"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Records personnels"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récords personales"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record personali"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persoonlijke records"
+          }
+        }
+      }
+    },
+    "Distance and speed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entfernung und Tempo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distance et vitesse"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distancia y velocidad"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Distanza e velocità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afstand en snelheid"
+          }
+        }
+      }
+    },
+    "About units" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Über Einheiten"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À propos des unités"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acerca de las unidades"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informazioni sulle unità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Over eenheden"
+          }
+        }
+      }
+    },
+    "How Cruisr shows distance and speed. The scooter's own dashboard has a separate setting, under Settings & controls; changing that one from Cruisr changes this too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wie Cruisr Entfernung und Tempo anzeigt. Das Display des Rollers hat eine eigene Einstellung unter Einstellungen & Steuerung; änderst du sie über Cruisr, ändert sich diese mit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment Cruisr affiche la distance et la vitesse. L'écran de la trottinette a son propre réglage, dans Réglages et commandes ; le modifier depuis Cruisr change aussi celui-ci."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cómo muestra Cruisr la distancia y la velocidad. La pantalla del patinete tiene su propio ajuste, en Ajustes y controles; si lo cambias desde Cruisr, este también cambia."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come Cruisr mostra distanza e velocità. Il display del monopattino ha un'impostazione a parte, in Impostazioni e comandi; cambiandola da Cruisr cambia anche questa."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoe Cruisr afstand en snelheid toont. Het display van de step heeft een eigen instelling, onder Instellingen en bediening; pas je die aan vanuit Cruisr, dan verandert deze mee."
+          }
+        }
+      }
+    },
+    "Based on your last {0} rides, you have enough battery for this trip: you'd arrive with about {1}%%." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach deinen letzten {0} Fahrten reicht der Akku für diese Strecke: Du kämst mit etwa {1} %% an."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'après vos {0} derniers trajets, la batterie suffit pour ce trajet : vous arriveriez avec environ {1} %%."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según tus últimos {0} trayectos, tienes batería suficiente para este viaje: llegarías con un {1} %% aprox."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In base agli ultimi {0} giri, la batteria basta per questo tragitto: arriveresti con circa il {1}%%."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op basis van je laatste {0} ritten heb je genoeg batterij voor deze rit: je komt aan met ongeveer {1}%%."
+          }
+        }
+      }
+    },
+    "Based on your last {0} rides, this trip would leave you with about {1}%%, below your reserve." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach deinen letzten {0} Fahrten blieben dir nach dieser Strecke etwa {1} %%, weniger als deine Reserve."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'après vos {0} derniers trajets, il vous resterait environ {1} %% après ce trajet, sous votre réserve."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según tus últimos {0} trayectos, este viaje te dejaría con un {1} %% aprox., por debajo de tu reserva."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In base agli ultimi {0} giri, dopo questo tragitto ti resterebbe circa il {1}%%, sotto la tua riserva."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op basis van je laatste {0} ritten houd je na deze rit ongeveer {1}%% over, onder je reserve."
+          }
+        }
+      }
+    },
+    "Based on your last {0} rides, this trip needs about {1}%% and you don't have enough battery for it." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach deinen letzten {0} Fahrten braucht diese Strecke etwa {1} %%, und dafür reicht dein Akku nicht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "D'après vos {0} derniers trajets, ce trajet demande environ {1} %% et votre batterie ne suffit pas."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Según tus últimos {0} trayectos, este viaje necesita un {1} %% aprox. y no tienes batería suficiente."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In base agli ultimi {0} giri, questo tragitto richiede circa il {1}%% e la batteria non basta."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op basis van je laatste {0} ritten kost deze rit ongeveer {1}%% en heb je daar niet genoeg batterij voor."
+          }
+        }
+      }
+    },
+    "Longest ride" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste Fahrt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus long trajet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trayecto más largo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giro più lungo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langste rit"
+          }
+        }
+      }
+    },
+    "Longest time riding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längste Fahrzeit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus long temps de route"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayor tiempo circulando"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo di guida più lungo"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langste rijtijd"
+          }
+        }
+      }
+    },
+    "{0} h {1} min" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} Std. {1} Min."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} h {1} min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} h {1} min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} h {1} min"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} u {1} min"
+          }
+        }
+      }
+    },
+    "{0} min" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} Min."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} min"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} min"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} min"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} min"
+          }
+        }
+      }
+    },
+    "Biggest climb" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größter Anstieg"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus forte montée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mayor desnivel"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dislivello maggiore"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grootste klim"
+          }
+        }
+      }
+    },
+    "Most efficient ride" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effizienteste Fahrt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trajet le plus efficace"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trayecto más eficiente"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giro più efficiente"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuinigste rit"
+          }
+        }
+      }
+    },
+    "Best month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bester Monat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meilleur mois"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejor mes"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mese migliore"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beste maand"
+          }
+        }
+      }
+    },
+    "{0} in {1}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} im {1}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} en {1}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} en {1}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} a {1}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} in {1}"
+          }
+        }
+      }
+    },
+    "Your battery holds {0}%% less than when Cruisr first measured it" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Akku speichert {0} %% weniger als bei der ersten Messung durch Cruisr"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre batterie stocke {0} %% de moins qu'à la première mesure de Cruisr"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu batería almacena un {0} %% menos que cuando Cruisr la midió por primera vez"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua batteria contiene il {0}%% in meno rispetto alla prima misura di Cruisr"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je batterij houdt {0}%% minder vast dan toen Cruisr hem voor het eerst mat"
+          }
+        }
+      }
+    },
+    "That's about {0} less range on a full charge at the way you ride." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das sind bei deiner Fahrweise etwa {0} weniger Reichweite pro voller Ladung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soit environ {0} d'autonomie en moins par charge complète, à votre façon de rouler."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son unos {0} menos de autonomía por carga completa con tu forma de circular."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sono circa {0} di autonomia in meno per carica completa, con il tuo stile di guida."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dat is ongeveer {0} minder bereik per volle lading met jouw rijstijl."
+          }
+        }
+      }
+    },
+    "Battery capacity: {0} of 3 charges measured. A charge counts when it adds 15%% or more with Cruisr connected." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkukapazität: {0} von 3 Ladungen gemessen. Eine Ladung zählt, wenn sie mit verbundenem Cruisr 15 %% oder mehr lädt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacité de la batterie : {0} recharge(s) mesurée(s) sur 3. Une recharge compte si elle ajoute 15 %% ou plus avec Cruisr connecté."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacidad de la batería: {0} de 3 cargas medidas. Una carga cuenta si añade un 15 %% o más con Cruisr conectado."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capacità della batteria: {0} ricariche su 3 misurate. Una ricarica conta se aggiunge il 15%% o più con Cruisr connesso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batterijcapaciteit: {0} van 3 laadbeurten gemeten. Een laadbeurt telt als die met Cruisr verbonden 15%% of meer toevoegt."
+          }
+        }
+      }
+    },
+    "Battery ageing: needs six measured charges spread over at least 30 days." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkualterung: braucht sechs gemessene Ladungen über mindestens 30 Tage verteilt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vieillissement de la batterie : il faut six recharges mesurées réparties sur au moins 30 jours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envejecimiento de la batería: hacen falta seis cargas medidas a lo largo de al menos 30 días."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invecchiamento della batteria: servono sei ricariche misurate distribuite su almeno 30 giorni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Veroudering van de batterij: er zijn zes gemeten laadbeurten nodig, verspreid over minstens 30 dagen."
+          }
+        }
+      }
+    },
+    "Personal range: {0} of 3 rides. A ride counts when it covers {1} or more with the scooter connected." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persönliche Reichweite: {0} von 3 Fahrten. Eine Fahrt zählt ab {1} mit verbundenem Roller."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autonomie personnelle : {0} trajet(s) sur 3. Un trajet compte s'il fait {1} ou plus avec la trottinette connectée."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autonomía personal: {0} de 3 trayectos. Un trayecto cuenta si recorre {1} o más con el patinete conectado."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autonomia personale: {0} giri su 3. Un giro conta se percorre {1} o più con il monopattino connesso."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Persoonlijk bereik: {0} van 3 ritten. Een rit telt als die {1} of meer is met de step verbonden."
+          }
+        }
+      }
+    },
+    "Your scooter is getting {0}%% less range than it did last month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Roller hat {0} %% weniger Reichweite als letzten Monat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre trottinette a {0} %% d'autonomie en moins que le mois dernier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu patinete tiene un {0} %% menos de autonomía que el mes pasado"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo monopattino ha il {0}%% di autonomia in meno rispetto al mese scorso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je step haalt {0}%% minder bereik dan vorige maand"
+          }
+        }
+      }
+    },
+    "Your scooter is getting {0}%% more range than it did last month" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Roller hat {0} %% mehr Reichweite als letzten Monat"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre trottinette a {0} %% d'autonomie en plus que le mois dernier"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu patinete tiene un {0} %% más de autonomía que el mes pasado"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il tuo monopattino ha il {0}%% di autonomia in più rispetto al mese scorso"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je step haalt {0}%% meer bereik dan vorige maand"
+          }
+        }
+      }
+    },
+    "Measured over the last 30 days against the 30 before. Cold weather, low tire pressure, hills and faster riding all cost range." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemessen über die letzten 30 Tage im Vergleich zu den 30 davor. Kälte, niedriger Reifendruck, Steigungen und schnelleres Fahren kosten alle Reichweite."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesuré sur les 30 derniers jours par rapport aux 30 précédents. Le froid, des pneus sous-gonflés, les côtes et une conduite plus rapide réduisent tous l'autonomie."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido en los últimos 30 días frente a los 30 anteriores. El frío, la baja presión de los neumáticos, las cuestas y circular más rápido restan autonomía."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misurato sugli ultimi 30 giorni rispetto ai 30 precedenti. Freddo, pneumatici sgonfi, salite e guida più veloce riducono tutti l'autonomia."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeten over de laatste 30 dagen ten opzichte van de 30 daarvoor. Kou, lage bandenspanning, heuvels en harder rijden kosten allemaal bereik."
+          }
+        }
+      }
+    },
+    "Measured over the last 30 days against the 30 before." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemessen über die letzten 30 Tage im Vergleich zu den 30 davor."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mesuré sur les 30 derniers jours par rapport aux 30 précédents."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medido en los últimos 30 días frente a los 30 anteriores."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misurato sugli ultimi 30 giorni rispetto ai 30 precedenti."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gemeten over de laatste 30 dagen ten opzichte van de 30 daarvoor."
+          }
+        }
+      }
+    },
+    "Your most efficient speed is between {0} and {1} {2}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am effizientesten fährst du zwischen {0} und {1} {2}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre vitesse la plus efficace se situe entre {0} et {1} {2}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu velocidad más eficiente está entre {0} y {1} {2}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua velocità più efficiente è tra {0} e {1} {2}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je rijdt het zuinigst tussen {0} en {1} {2}"
+          }
+        }
+      }
+    },
+    "At those speeds you use about {0}, from every ride with power readings." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bei diesem Tempo verbrauchst du etwa {0}, aus allen Fahrten mit Leistungsdaten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À ces vitesses, vous consommez environ {0}, d'après tous les trajets avec mesures de puissance."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A esas velocidades consumes unos {0}, según todos los trayectos con datos de potencia."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A quelle velocità consumi circa {0}, in base a tutti i giri con dati di potenza."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bij die snelheden verbruik je ongeveer {0}, uit alle ritten met vermogensgegevens."
+          }
+        }
+      }
+    },
+    "Efficient speed: needs about {0} of riding with power readings, at a few different speeds." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effizientes Tempo: braucht etwa {0} Fahrt mit Leistungsdaten bei verschiedenen Geschwindigkeiten."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vitesse efficace : il faut environ {0} de trajets avec mesures de puissance, à plusieurs vitesses."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocidad eficiente: hacen falta unos {0} de trayectos con datos de potencia, a varias velocidades."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Velocità efficiente: servono circa {0} di guida con dati di potenza, a velocità diverse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuinigste snelheid: er is ongeveer {0} rijden met vermogensgegevens nodig, op een paar verschillende snelheden."
+          }
+        }
+      }
+    },
+    "You could have saved about {0}%% battery on your last ride by using {1} mode" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Modus {1} hättest du auf deiner letzten Fahrt etwa {0} %% Akku sparen können"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En mode {1}, vous auriez pu économiser environ {0} %% de batterie lors de votre dernier trajet"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En modo {1} podrías haber ahorrado un {0} %% de batería aprox. en tu último trayecto"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In modalità {1} avresti potuto risparmiare circa il {0}%% di batteria nell'ultimo giro"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In de stand {1} had je op je laatste rit ongeveer {0}%% batterij kunnen besparen"
+          }
+        }
+      }
+    },
+    "Compared with what your own {0} riding costs at the same speeds." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verglichen mit deinem eigenen Verbrauch im Modus {0} bei gleichem Tempo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par rapport à ce que vous consommez vous-même en mode {0} aux mêmes vitesses."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparado con lo que consumes tú en modo {0} a las mismas velocidades."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rispetto a quanto consumi tu in modalità {0} alle stesse velocità."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergeleken met wat jij zelf in de stand {0} verbruikt bij dezelfde snelheden."
+          }
+        }
+      }
+    },
+    "Your battery is charging {0}%% slower than its historical average" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Akku lädt {0} %% langsamer als im bisherigen Durchschnitt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre batterie se recharge {0} %% plus lentement que d'habitude"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu batería carga un {0} %% más despacio que su media histórica"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua batteria si ricarica il {0}%% più lentamente della sua media storica"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je batterij laadt {0}%% langzamer dan gemiddeld"
+          }
+        }
+      }
+    },
+    "Compared with your past charges over the same part of the charge. A cold pack, a different charger or an ageing battery can all do this." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verglichen mit früheren Ladungen im selben Ladebereich. Ein kalter Akku, ein anderes Ladegerät oder Alterung können das bewirken."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par rapport à vos recharges précédentes sur la même plage de charge. Une batterie froide, un autre chargeur ou le vieillissement peuvent en être la cause."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comparado con tus cargas anteriores en el mismo tramo de carga. Una batería fría, otro cargador o el envejecimiento pueden causarlo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rispetto alle ricariche precedenti nella stessa fascia di carica. Una batteria fredda, un altro caricatore o l'invecchiamento possono causarlo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vergeleken met eerdere laadbeurten over hetzelfde deel van de lading. Een koude accu, een andere lader of veroudering kunnen dit veroorzaken."
+          }
+        }
+      }
+    },
+    "Your last charge, compared with the ones before it over the same part of the charge." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine letzte Ladung, verglichen mit den früheren im selben Ladebereich."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre dernière recharge, comparée aux précédentes sur la même plage de charge."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu última carga, comparada con las anteriores en el mismo tramo de carga."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua ultima ricarica, confrontata con le precedenti nella stessa fascia di carica."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je laatste laadbeurt, vergeleken met de eerdere over hetzelfde deel van de lading."
+          }
+        }
+      }
+    },
+    "Due now: {0}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt fällig: {0}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À faire maintenant : {0}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendiente ahora: {0}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da fare ora: {0}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nu nodig: {0}"
+          }
+        }
+      }
+    },
+    "Mark it done in Maintenance when you've checked it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markiere es unter Wartung als erledigt, wenn du es geprüft hast."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marquez-le comme fait dans Entretien une fois vérifié."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Márcalo como hecho en Mantenimiento cuando lo hayas revisado."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segnalo come fatto in Manutenzione dopo averlo controllato."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markeer het als gedaan in Onderhoud als je het hebt gecontroleerd."
+          }
+        }
+      }
+    },
+    "It comes due in about {0}." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig in etwa {0}."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À faire dans environ {0}."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vence en unos {0}."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scade tra circa {0}."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nodig over ongeveer {0}."
+          }
+        }
+      }
+    },
+    "It comes due within a day." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Innerhalb eines Tages fällig."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À faire d'ici un jour."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vence en menos de un día."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scade entro un giorno."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binnen een dag nodig."
+          }
+        }
+      }
+    },
+    "It comes due in {0} days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fällig in {0} Tagen."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À faire dans {0} jours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vence en {0} días."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scade tra {0} giorni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nodig over {0} dagen."
+          }
+        }
+      }
+    },
+    "Coming up: {0}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demnächst: {0}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bientôt : {0}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próximamente: {0}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In arrivo: {0}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Binnenkort: {0}"
+          }
+        }
+      }
+    },
+    "Enough battery for your usual {0} ride" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genug Akku für deine übliche Fahrt von {0}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Assez de batterie pour votre trajet habituel de {0}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batería suficiente para tu trayecto habitual de {0}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Batteria sufficiente per il tuo solito giro di {0}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genoeg batterij voor je gebruikelijke rit van {0}"
+          }
+        }
+      }
+    },
+    "Charge before your usual {0} ride" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vor deiner üblichen Fahrt von {0} laden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechargez avant votre trajet habituel de {0}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Carga antes de tu trayecto habitual de {0}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ricarica prima del tuo solito giro di {0}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laad op voor je gebruikelijke rit van {0}"
+          }
+        }
+      }
+    },
+    "New personal record: {0}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer persönlicher Rekord: {0}"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouveau record personnel : {0}"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuevo récord personal: {0}"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuovo record personale: {0}"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nieuw persoonlijk record: {0}"
+          }
+        }
+      }
+    },
+    "{0} on your latest ride." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} auf deiner letzten Fahrt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} lors de votre dernier trajet."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} en tu último trayecto."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} nel tuo ultimo giro."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} op je laatste rit."
+          }
+        }
+      }
+    },
+    "{0}-day riding streak" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} Tage in Folge gefahren"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} jours de trajets d'affilée"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} días seguidos circulando"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} giorni di fila in sella"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "{0} dagen op rij gereden"
+          }
+        }
+      }
+    },
+    "Your longest is {0} days." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine längste Serie: {0} Tage."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre plus longue série : {0} jours."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu racha más larga: {0} días."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua serie più lunga: {0} giorni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je langste reeks: {0} dagen."
+          }
+        }
+      }
+    },
+    "Cruisr is an independent app. It isn't made, endorsed or supported by NAVEE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr ist eine unabhängige App. Sie wird nicht von NAVEE entwickelt, empfohlen oder unterstützt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr est une application indépendante. Elle n'est ni conçue, ni approuvée, ni prise en charge par NAVEE."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr es una app independiente. No está creada, avalada ni respaldada por NAVEE."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr è un'app indipendente. Non è realizzata, approvata né supportata da NAVEE."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr is een onafhankelijke app. Hij is niet gemaakt, goedgekeurd of ondersteund door NAVEE."
+          }
+        }
+      }
+    },
+    "You use it at your own risk. Changing settings changes how your scooter rides, can void its warranty, and may not be legal where you ride, for example a higher top speed." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Nutzung erfolgt auf eigenes Risiko. Geänderte Einstellungen verändern das Fahrverhalten deines Rollers, können die Garantie erlöschen lassen und sind dort, wo du fährst, möglicherweise nicht erlaubt, zum Beispiel eine höhere Höchstgeschwindigkeit."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous l'utilisez à vos risques et périls. Modifier les réglages change le comportement de votre trottinette, peut annuler sa garantie et peut être illégal là où vous roulez, par exemple une vitesse maximale plus élevée."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La usas bajo tu propia responsabilidad. Cambiar los ajustes cambia cómo se comporta tu patinete, puede anular su garantía y puede no ser legal donde circulas, por ejemplo una velocidad máxima más alta."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La usi a tuo rischio. Modificare le impostazioni cambia il comportamento del monopattino, può invalidarne la garanzia e potrebbe non essere legale dove circoli, ad esempio una velocità massima più alta."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je gebruikt hem op eigen risico. Instellingen wijzigen verandert hoe je step rijdt, kan de garantie laten vervallen en is waar je rijdt misschien niet toegestaan, bijvoorbeeld een hogere topsnelheid."
+          }
+        }
+      }
+    },
+    "Controls marked with a flask haven't been tested on your model. Change settings only while parked." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit einem Kolben markierte Funktionen wurden an deinem Modell nicht getestet. Ändere Einstellungen nur im Stand."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les commandes marquées d'une fiole n'ont pas été testées sur votre modèle. Ne modifiez les réglages qu'à l'arrêt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los controles marcados con un matraz no se han probado en tu modelo. Cambia los ajustes solo con el patinete parado."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I comandi segnati con un'ampolla non sono stati provati sul tuo modello. Cambia le impostazioni solo da fermo."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedieningen met een kolf zijn niet getest op jouw model. Wijzig instellingen alleen als de step stilstaat."
+          }
+        }
+      }
+    },
+    "Never use your phone while riding." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Benutze dein Handy niemals während der Fahrt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "N'utilisez jamais votre téléphone en roulant."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No uses nunca el móvil mientras circulas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non usare mai il telefono mentre guidi."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gebruik nooit je telefoon tijdens het rijden."
+          }
+        }
+      }
+    },
+    "Not affiliated with NAVEE" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Verbindung zu NAVEE"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun lien avec NAVEE"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin relación con NAVEE"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessun legame con NAVEE"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet verbonden aan NAVEE"
+          }
+        }
+      }
+    },
+    "Cruisr is independent community software. It is not made, endorsed, sponsored or supported by NAVEE or its affiliates. NAVEE and its model names are trademarks of their owner, used here only to say which scooters Cruisr works with. For warranty, repairs and official support, contact NAVEE." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr ist unabhängige Community-Software. Sie wird nicht von NAVEE oder verbundenen Unternehmen entwickelt, empfohlen, gesponsert oder unterstützt. NAVEE und die Modellnamen sind Marken ihres Inhabers und werden hier nur genannt, um anzugeben, mit welchen Rollern Cruisr funktioniert. Für Garantie, Reparaturen und offiziellen Support wende dich an NAVEE."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr est un logiciel communautaire indépendant. Il n'est ni conçu, ni approuvé, ni sponsorisé, ni pris en charge par NAVEE ou ses sociétés affiliées. NAVEE et ses noms de modèles sont des marques de leur propriétaire, citées ici uniquement pour indiquer avec quelles trottinettes Cruisr fonctionne. Pour la garantie, les réparations et l'assistance officielle, contactez NAVEE."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr es software comunitario independiente. No está creado, avalado, patrocinado ni respaldado por NAVEE ni por sus filiales. NAVEE y los nombres de sus modelos son marcas de su titular y aquí solo se usan para indicar con qué patinetes funciona Cruisr. Para la garantía, reparaciones y asistencia oficial, contacta con NAVEE."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr è un software indipendente della community. Non è realizzato, approvato, sponsorizzato né supportato da NAVEE o dalle sue affiliate. NAVEE e i nomi dei modelli sono marchi del rispettivo titolare, usati qui solo per indicare con quali monopattini funziona Cruisr. Per garanzia, riparazioni e assistenza ufficiale, contatta NAVEE."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr is onafhankelijke communitysoftware. Het is niet gemaakt, goedgekeurd, gesponsord of ondersteund door NAVEE of daaraan verbonden bedrijven. NAVEE en de modelnamen zijn handelsmerken van hun eigenaar en worden hier alleen gebruikt om aan te geven met welke steps Cruisr werkt. Neem voor garantie, reparaties en officiële ondersteuning contact op met NAVEE."
+          }
+        }
+      }
+    },
+    "No warranty" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keine Gewährleistung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune garantie"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin garantía"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna garanzia"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen garantie"
+          }
+        }
+      }
+    },
+    "Cruisr is provided \"as is\" and \"as available\", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement. Readings and estimates such as battery level, range, speed, time to full, battery health and Cruisr Intelligence's insights and predictions can be wrong or out of date. Don't rely on them where a mistake could put you at risk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr wird „wie besehen“ und „wie verfügbar“ bereitgestellt, ohne ausdrückliche oder stillschweigende Gewährleistung jeglicher Art, einschließlich der Marktgängigkeit, der Eignung für einen bestimmten Zweck und der Nichtverletzung von Rechten. Messwerte und Schätzungen wie Akkustand, Reichweite, Geschwindigkeit, Zeit bis voll, Akkuzustand sowie Erkenntnisse und Vorhersagen von Cruisr Intelligence können falsch oder veraltet sein. Verlass dich nicht darauf, wenn ein Fehler dich gefährden könnte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr est fourni « en l'état » et « selon disponibilité », sans garantie d'aucune sorte, expresse ou implicite, notamment de qualité marchande, d'adéquation à un usage particulier et d'absence de contrefaçon. Les mesures et estimations telles que le niveau de batterie, l'autonomie, la vitesse, le temps de charge restant, l'état de la batterie ainsi que les analyses et prévisions de Cruisr Intelligence peuvent être erronées ou obsolètes. Ne vous y fiez pas lorsqu'une erreur pourrait vous mettre en danger."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr se ofrece «tal cual» y «según disponibilidad», sin garantías de ningún tipo, expresas o implícitas, incluidas las de comerciabilidad, idoneidad para un fin concreto y no infracción. Las lecturas y estimaciones como el nivel de batería, la autonomía, la velocidad, el tiempo hasta la carga completa, el estado de la batería y los análisis y predicciones de Cruisr Intelligence pueden ser erróneos o estar desactualizados. No confíes en ellos cuando un error pueda ponerte en riesgo."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr è fornito «così com'è» e «come disponibile», senza garanzie di alcun tipo, espresse o implicite, comprese quelle di commerciabilità, idoneità a uno scopo particolare e non violazione. Letture e stime come livello della batteria, autonomia, velocità, tempo alla carica completa, stato della batteria e gli approfondimenti e le previsioni di Cruisr Intelligence possono essere errati o non aggiornati. Non farci affidamento quando un errore potrebbe metterti a rischio."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisr wordt geleverd ‘zoals het is’ en ‘zoals beschikbaar’, zonder enige uitdrukkelijke of stilzwijgende garantie, waaronder verkoopbaarheid, geschiktheid voor een bepaald doel en het niet inbreuk maken op rechten. Metingen en schattingen zoals batterijniveau, bereik, snelheid, tijd tot vol, batterijconditie en de inzichten en voorspellingen van Cruisr Intelligence kunnen onjuist of verouderd zijn. Vertrouw er niet op als een fout je in gevaar kan brengen."
+          }
+        }
+      }
+    },
+    "Your responsibility" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine Verantwortung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre responsabilité"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu responsabilidad"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La tua responsabilità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jouw verantwoordelijkheid"
+          }
+        }
+      }
+    },
+    "You decide how your scooter is set up and how you ride it. Settings such as top speed, start speed, energy recovery, cruise control, traction control, lights and locks change how the scooter behaves. Changing them may void the manufacturer's warranty and may be against the law where you ride: many places limit e-scooter speed, power and where you may ride. Follow local laws, the manufacturer's instructions and safety advice, and wear protective gear." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du entscheidest, wie dein Roller eingestellt ist und wie du fährst. Einstellungen wie Höchstgeschwindigkeit, Anfahrgeschwindigkeit, Energierückgewinnung, Tempomat, Traktionskontrolle, Licht und Sperren verändern das Verhalten des Rollers. Wenn du sie änderst, kann die Herstellergarantie erlöschen, und es kann gegen das Recht dort verstoßen, wo du fährst: Viele Orte begrenzen Geschwindigkeit und Leistung von E-Scootern und wo man damit fahren darf. Halte dich an die örtlichen Gesetze, die Anleitung und Sicherheitshinweise des Herstellers und trage Schutzausrüstung."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est vous qui décidez comment votre trottinette est réglée et comment vous roulez. Des réglages comme la vitesse maximale, la vitesse de démarrage, la récupération d'énergie, le régulateur de vitesse, le contrôle de traction, l'éclairage et les verrous modifient le comportement de la trottinette. Les changer peut annuler la garantie du fabricant et peut être contraire à la loi là où vous roulez : de nombreux endroits limitent la vitesse, la puissance des trottinettes électriques et les lieux où l'on peut rouler. Respectez la loi locale, les instructions et conseils de sécurité du fabricant, et portez un équipement de protection."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tú decides cómo está configurado tu patinete y cómo circulas. Ajustes como la velocidad máxima, la velocidad de arranque, la recuperación de energía, el control de crucero, el control de tracción, las luces y los bloqueos cambian el comportamiento del patinete. Cambiarlos puede anular la garantía del fabricante y puede ir contra la ley donde circulas: muchos lugares limitan la velocidad y la potencia de los patinetes eléctricos y por dónde se puede circular. Cumple la normativa local, las instrucciones y consejos de seguridad del fabricante, y lleva equipo de protección."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sei tu a decidere come è impostato il monopattino e come lo guidi. Impostazioni come velocità massima, velocità di partenza, recupero di energia, cruise control, controllo di trazione, luci e blocchi cambiano il comportamento del monopattino. Modificarle può invalidare la garanzia del produttore e può essere contro la legge dove circoli: molti luoghi limitano la velocità e la potenza dei monopattini elettrici e dove si può circolare. Rispetta le leggi locali, le istruzioni e i consigli di sicurezza del produttore e indossa le protezioni."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jij bepaalt hoe je step is ingesteld en hoe je rijdt. Instellingen zoals topsnelheid, startsnelheid, energieterugwinning, cruisecontrol, tractiecontrole, verlichting en sloten veranderen hoe de step zich gedraagt. Ze wijzigen kan de fabrieksgarantie laten vervallen en kan in strijd zijn met de wet waar je rijdt: op veel plaatsen zijn de snelheid en het vermogen van e-steps en de plekken waar je mag rijden beperkt. Volg de lokale wetgeving, de instructies en veiligheidsadviezen van de fabrikant, en draag beschermende uitrusting."
+          }
+        }
+      }
+    },
+    "Controls not tested on your model" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "An deinem Modell ungetestete Funktionen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commandes non testées sur votre modèle"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Controles no probados en tu modelo"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comandi non provati sul tuo modello"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedieningen niet getest op jouw model"
+          }
+        }
+      }
+    },
+    "Cruisr's knowledge of NAVEE scooters comes from the open-source Volt project, the behaviour of NAVEE's own app and reports from owners. Only a few models have been checked on real scooters. A control marked with a flask is one NAVEE's app sends to your model but that hasn't been confirmed on it; experimental controls, off by default, are ones NAVEE's app doesn't offer for your model at all. Any of them may not work, may be ignored by your scooter's firmware, or may behave unexpectedly. Cruisr only sends a change while the scooter reports it's stopped, and checks the result, but it can't guarantee the outcome. Change settings only while parked, and check the scooter behaves as expected before riding." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cruisrs Wissen über NAVEE-Roller stammt aus dem Open-Source-Projekt Volt, dem Verhalten der NAVEE-App und Berichten von Besitzern. Nur wenige Modelle wurden an echten Rollern geprüft. Eine mit einem Kolben markierte Funktion sendet die NAVEE-App an dein Modell, sie wurde daran aber nicht bestätigt; experimentelle Funktionen, standardmäßig aus, bietet die NAVEE-App für dein Modell gar nicht an. Jede davon funktioniert vielleicht nicht, wird von der Firmware ignoriert oder verhält sich unerwartet. Cruisr sendet eine Änderung nur, wenn der Roller meldet, dass er steht, und prüft das Ergebnis, kann es aber nicht garantieren. Ändere Einstellungen nur im Stand und prüfe vor der Fahrt, ob sich der Roller wie erwartet verhält."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que Cruisr sait des trottinettes NAVEE vient du projet open source Volt, du comportement de l'application NAVEE et des retours de propriétaires. Seuls quelques modèles ont été vérifiés sur de vraies trottinettes. Une commande marquée d'une fiole est envoyée par l'application NAVEE à votre modèle mais n'y a pas été confirmée ; les commandes expérimentales, désactivées par défaut, sont celles que l'application NAVEE ne propose pas du tout pour votre modèle. Chacune peut ne pas fonctionner, être ignorée par le micrologiciel ou se comporter de façon inattendue. Cruisr n'envoie un changement que lorsque la trottinette indique qu'elle est à l'arrêt et vérifie le résultat, mais ne peut pas le garantir. Ne modifiez les réglages qu'à l'arrêt et vérifiez que la trottinette se comporte comme prévu avant de rouler."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lo que Cruisr sabe de los patinetes NAVEE procede del proyecto de código abierto Volt, del comportamiento de la app de NAVEE y de informes de propietarios. Solo unos pocos modelos se han comprobado en patinetes reales. Un control marcado con un matraz es uno que la app de NAVEE envía a tu modelo pero que no se ha confirmado en él; los controles experimentales, desactivados por defecto, son los que la app de NAVEE no ofrece en absoluto para tu modelo. Cualquiera de ellos puede no funcionar, ser ignorado por el firmware o comportarse de forma inesperada. Cruisr solo envía un cambio cuando el patinete indica que está parado y comprueba el resultado, pero no puede garantizarlo. Cambia los ajustes solo con el patinete parado y comprueba que se comporta como esperas antes de circular."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciò che Cruisr sa dei monopattini NAVEE deriva dal progetto open source Volt, dal comportamento dell'app NAVEE e dalle segnalazioni dei proprietari. Solo pochi modelli sono stati verificati su monopattini reali. Un comando segnato con un'ampolla è uno che l'app NAVEE invia al tuo modello ma che non è stato confermato su di esso; i comandi sperimentali, disattivati di default, sono quelli che l'app NAVEE non offre affatto per il tuo modello. Ognuno potrebbe non funzionare, essere ignorato dal firmware o comportarsi in modo inatteso. Cruisr invia una modifica solo quando il monopattino segnala di essere fermo e ne verifica l'esito, ma non può garantirlo. Cambia le impostazioni solo da fermo e controlla che il monopattino si comporti come previsto prima di partire."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wat Cruisr weet over NAVEE-steps komt uit het opensourceproject Volt, het gedrag van de NAVEE-app en meldingen van eigenaren. Maar een paar modellen zijn op echte steps gecontroleerd. Een bediening met een kolf is er een die de NAVEE-app naar jouw model stuurt, maar die daarop niet bevestigd is; experimentele bedieningen, standaard uit, biedt de NAVEE-app voor jouw model helemaal niet aan. Elk ervan werkt misschien niet, wordt mogelijk genegeerd door de firmware of gedraagt zich onverwacht. Cruisr stuurt een wijziging alleen als de step meldt dat hij stilstaat en controleert het resultaat, maar kan het niet garanderen. Wijzig instellingen alleen als de step stilstaat en controleer voor het rijden of hij zich gedraagt zoals verwacht."
+          }
+        }
+      }
+    },
+    "Don't use your phone while riding" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Handy während der Fahrt"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de téléphone en roulant"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No uses el móvil mientras circulas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niente telefono mentre guidi"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geen telefoon tijdens het rijden"
+          }
+        }
+      }
+    },
+    "Set up navigation, settings and anything else before you set off. Cruisr's spoken prompts and Lock Screen display are there so you don't need to look at your phone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richte Navigation, Einstellungen und alles andere ein, bevor du losfährst. Cruisrs Sprachansagen und die Anzeige auf dem Sperrbildschirm sind dafür da, dass du nicht aufs Handy schauen musst."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configurez la navigation, les réglages et tout le reste avant de partir. Les annonces vocales de Cruisr et l'affichage sur l'écran verrouillé sont là pour que vous n'ayez pas à regarder votre téléphone."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Configura la navegación, los ajustes y todo lo demás antes de salir. Las indicaciones habladas de Cruisr y la pantalla de bloqueo están para que no tengas que mirar el móvil."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Imposta navigazione, impostazioni e tutto il resto prima di partire. Gli avvisi vocali di Cruisr e la schermata di blocco servono a non doverti guardare il telefono."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stel navigatie, instellingen en al het andere in voordat je vertrekt. De gesproken aanwijzingen van Cruisr en het toegangsscherm zijn er zodat je niet naar je telefoon hoeft te kijken."
+          }
+        }
+      }
+    },
+    "Limitation of liability" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haftungsbeschränkung"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limitation de responsabilité"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limitación de responsabilidad"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limitazione di responsabilità"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beperking van aansprakelijkheid"
+          }
+        }
+      }
+    },
+    "To the fullest extent permitted by law, the developer of Cruisr is not liable for any damage to your scooter or other property, personal injury, fines, loss of data, or any indirect, incidental or consequential loss arising from installing or using Cruisr or from any change it makes to your scooter, even if told such loss was possible. Where liability can't be excluded, it is limited to the amount you paid for Cruisr. Nothing here limits any liability or consumer right that the law where you live doesn't allow to be limited." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soweit gesetzlich zulässig, haftet der Entwickler von Cruisr nicht für Schäden an deinem Roller oder anderem Eigentum, Personenschäden, Bußgelder, Datenverlust oder indirekte, zufällige oder Folgeschäden, die aus der Installation oder Nutzung von Cruisr oder aus einer Änderung an deinem Roller entstehen, selbst wenn auf die Möglichkeit solcher Schäden hingewiesen wurde. Wo die Haftung nicht ausgeschlossen werden kann, ist sie auf den Betrag begrenzt, den du für Cruisr bezahlt hast. Nichts hiervon beschränkt eine Haftung oder ein Verbraucherrecht, deren Beschränkung das Recht an deinem Wohnort nicht zulässt."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans toute la mesure permise par la loi, le développeur de Cruisr n'est pas responsable des dommages causés à votre trottinette ou à d'autres biens, des blessures, des amendes, des pertes de données, ni des pertes indirectes, accessoires ou consécutives découlant de l'installation ou de l'utilisation de Cruisr ou d'un changement qu'il apporte à votre trottinette, même s'il a été averti de cette possibilité. Lorsque la responsabilité ne peut être exclue, elle est limitée au montant que vous avez payé pour Cruisr. Rien ici ne limite une responsabilité ou un droit du consommateur que la loi de votre lieu de résidence ne permet pas de limiter."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En la máxima medida permitida por la ley, el desarrollador de Cruisr no es responsable de daños a tu patinete u otros bienes, lesiones personales, multas, pérdida de datos ni pérdidas indirectas, incidentales o consecuentes derivadas de instalar o usar Cruisr o de cualquier cambio que haga en tu patinete, aunque se le advirtiera de esa posibilidad. Cuando la responsabilidad no pueda excluirse, se limita al importe que pagaste por Cruisr. Nada de esto limita una responsabilidad o un derecho del consumidor que la ley de tu lugar de residencia no permita limitar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nella misura massima consentita dalla legge, lo sviluppatore di Cruisr non è responsabile per danni al monopattino o ad altri beni, lesioni personali, multe, perdita di dati o perdite indirette, incidentali o consequenziali derivanti dall'installazione o dall'uso di Cruisr o da qualsiasi modifica apportata al monopattino, anche se informato di tale possibilità. Ove la responsabilità non possa essere esclusa, è limitata all'importo pagato per Cruisr. Nulla di quanto sopra limita una responsabilità o un diritto del consumatore che la legge del luogo in cui vivi non consente di limitare."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voor zover de wet het toestaat, is de ontwikkelaar van Cruisr niet aansprakelijk voor schade aan je step of andere eigendommen, persoonlijk letsel, boetes, gegevensverlies of indirecte, incidentele of gevolgschade door het installeren of gebruiken van Cruisr of door een wijziging die het aan je step aanbrengt, ook niet als op die mogelijkheid was gewezen. Waar aansprakelijkheid niet kan worden uitgesloten, is die beperkt tot het bedrag dat je voor Cruisr hebt betaald. Niets hiervan beperkt een aansprakelijkheid of consumentenrecht die de wet waar je woont niet laat beperken."
+          }
+        }
+      }
+    },
+    "Changes" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Änderungen"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifications"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambios"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiche"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wijzigingen"
+          }
+        }
+      }
+    },
+    "These terms may be updated. When they change in substance, Cruisr asks you to read and accept them again before you continue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Bedingungen können aktualisiert werden. Ändern sie sich wesentlich, bittet Cruisr dich, sie erneut zu lesen und zu akzeptieren, bevor es weitergeht."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces conditions peuvent être mises à jour. En cas de changement important, Cruisr vous demande de les relire et de les accepter à nouveau avant de continuer."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Estas condiciones pueden actualizarse. Si cambian de forma sustancial, Cruisr te pedirá que las leas y aceptes de nuevo antes de continuar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questi termini possono essere aggiornati. Se cambiano in modo sostanziale, Cruisr ti chiede di rileggerli e accettarli di nuovo prima di continuare."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deze voorwaarden kunnen worden bijgewerkt. Als ze wezenlijk veranderen, vraagt Cruisr je ze opnieuw te lezen en te accepteren voordat je verdergaat."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

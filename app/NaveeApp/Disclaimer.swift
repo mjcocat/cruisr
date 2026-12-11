@@ -4,7 +4,7 @@ import SwiftUI
 /// always readable from About. The same text is in docs/DISCLAIMER.md for the README and the App Store listing.
 enum Disclaimer {
     /// Raise this when the terms change in substance; everyone is asked to accept them again.
-    static let version = 1
+    static let version = 2
     static let acceptedKey = "terms.acceptedVersion"
 
     struct Part: Identifiable { let title: String; let text: String; var id: String { title } }
@@ -23,7 +23,7 @@ enum Disclaimer {
         Part(title: "Not affiliated with NAVEE",
              text: "Cruisr is independent community software. It is not made, endorsed, sponsored or supported by NAVEE or its affiliates. NAVEE and its model names are trademarks of their owner, used here only to say which scooters Cruisr works with. For warranty, repairs and official support, contact NAVEE."),
         Part(title: "No warranty",
-             text: "Cruisr is provided \"as is\" and \"as available\", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement. Readings and estimates such as battery level, range, speed, time to full and battery health can be wrong or out of date. Don't rely on them where a mistake could put you at risk."),
+             text: "Cruisr is provided \"as is\" and \"as available\", without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose and non-infringement. Readings and estimates such as battery level, range, speed, time to full, battery health and Cruisr Intelligence's insights and predictions can be wrong or out of date. Don't rely on them where a mistake could put you at risk."),
         Part(title: "Your responsibility",
              text: "You decide how your scooter is set up and how you ride it. Settings such as top speed, start speed, energy recovery, cruise control, traction control, lights and locks change how the scooter behaves. Changing them may void the manufacturer's warranty and may be against the law where you ride: many places limit e-scooter speed, power and where you may ride. Follow local laws, the manufacturer's instructions and safety advice, and wear protective gear."),
         Part(title: "Controls not tested on your model",

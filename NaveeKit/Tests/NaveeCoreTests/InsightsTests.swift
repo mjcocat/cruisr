@@ -170,10 +170,10 @@ final class InsightsTests: XCTestCase {
         let rep = Intelligence.report(IntelligenceInput(rides: [], charges: [], reminders: [tire, brakes, lights],
                                                         odometerKm: 1_040, modelID: 23452, units: miles, now: now))
         let m = rep.insights.filter { $0.kind == .maintenance }.map(\.title)
-        XCTAssertTrue(m.contains("Your check tire wear reminder is approaching"))
-        XCTAssertTrue(m.contains("Your inspect brakes reminder is approaching"))
-        XCTAssertTrue(m.contains("Clean lights is due"))
-        XCTAssertEqual(rep.insights.first?.title, "Clean lights is due", "due items come first")
+        XCTAssertTrue(m.contains("Coming up: Check tire wear"))
+        XCTAssertTrue(m.contains("Coming up: Inspect brakes"))
+        XCTAssertTrue(m.contains("Due now: Clean lights"))
+        XCTAssertEqual(rep.insights.first?.title, "Due now: Clean lights", "due items come first")
     }
 
     // MARK: Achievements
@@ -219,5 +219,16 @@ final class InsightsTests: XCTestCase {
         XCTAssertEqual(Intelligence.ecoModeName(modelID: 23452), "Drive")
         XCTAssertEqual(Intelligence.ecoModeName(modelID: 25382), "Eco")
         XCTAssertEqual(Intelligence.ecoModeName(modelID: 0), "Eco")
+    }
+
+    func testTranslationHookFillsSlotsInTheTranslatedOrder() {
+        let saved = IntelligenceText.localize
+        defer { IntelligenceText.localize = saved }
+        IntelligenceText.localize = { $0 == "Your most efficient speed is between {0} and {1} {2}" ? "{2}: {0}–{1} (test)" : $0 }
+        let costs: [Int: Double] = [16: 26, 19: 22, 22: 19, 25: 16, 27: 14, 28: 14, 29: 15, 32: 20, 35: 26]
+        let bins = costs.map { SpeedBin(kmh: $0.key, mode: 2, km: 3, whKm: 3, wh: 3 * $0.value) }
+        let rep = Intelligence.report(IntelligenceInput(rides: [ride("x", daysAgo: 1, bins: bins)], charges: [],
+                                                        modelID: 23452, units: miles, now: now))
+        XCTAssertTrue(rep.insights.contains { $0.title.hasPrefix("mph: ") && $0.title.hasSuffix("(test)") })
     }
 }

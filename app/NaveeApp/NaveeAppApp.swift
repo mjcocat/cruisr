@@ -15,6 +15,8 @@ struct NaveeAppApp: App {
     init() {
         // Before any scene: Siri, Shortcuts and Control Center can launch Cruisr in the background.
         ScooterIntentRunner.register()
+        // Cruisr Intelligence's sentences are built in NaveeCore from templates; translate them from our catalog.
+        IntelligenceText.localize = { Bundle.main.localizedString(forKey: $0, value: $0, table: nil) }
         RideRecorder.shared.attach(ScooterViewModel.shared)
         // Also before any scene: a Bluetooth relaunch (state restoration) has no window, so charge recording and
         // the scooter link must be live from here, not from the view's onAppear.

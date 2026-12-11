@@ -545,6 +545,7 @@ final class ScooterViewModel: ObservableObject {
                 disconnect()
             } else {
                 sentValues[key] = value
+                if key == "display_units" { useMetric = value == 1 }
                 changeMessage = "\(label(key)) sent; the scooter doesn't report it back"
             }
         case .failed(let key, _, let reason):
@@ -610,8 +611,8 @@ final class ScooterViewModel: ObservableObject {
         case .stateChanged(let s): setState(s)
         case .readings(let r):
             readings = r; rememberConnectedScooter()
-            // Keep the app's units in step with the scooter's dash.
-            if mode == .real, let m = r.metricUnits, m != useMetric { useMetric = m }
+            // The app's units are the rider's own choice (App settings). They used to follow the scooter's units
+            // flag on every status read, which overwrote a choice of miles whenever the scooter reported km.
             confirmDroppedChange()
         case .changeRefused(let why):
             changeMessage = why.description

@@ -19,8 +19,8 @@ Cruisr works with. For warranty, repairs and official support, contact NAVEE.
 
 Cruisr is provided "as is" and "as available", without warranties of any kind, express or implied, including
 merchantability, fitness for a particular purpose and non-infringement. Readings and estimates such as battery
-level, range, speed, time to full and battery health can be wrong or out of date. Don't rely on them where a
-mistake could put you at risk.
+level, range, speed, time to full, battery health and Cruisr Intelligence's insights and predictions can be
+wrong or out of date. Don't rely on them where a mistake could put you at risk.
 
 ## Your responsibility
 

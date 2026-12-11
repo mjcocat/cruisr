@@ -137,6 +137,7 @@ struct AppSettingsView: View {
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var live: LiveActivityController
     @EnvironmentObject var cloud: CloudSync
+    @EnvironmentObject var vm: ScooterViewModel
     /// Section notes tucked behind info buttons; these are the open ones.
     @State private var openNotes: Set<String> = []
 
@@ -160,6 +161,17 @@ struct AppSettingsView: View {
                 } else if openNotes.contains("security") {
                     Text("Asks for \(lock.methodName) when you open Cruisr. Showing the handlebar PIN, releasing the scooter and changing the owner key always ask, even with this off.")
                 }
+            }
+
+            Section {
+                Picker("Distance and speed", selection: $vm.useMetric) {
+                    Text("Miles / mph").tag(false)
+                    Text("Kilometers / km/h").tag(true)
+                }
+            } header: {
+                InfoHeader("Units", id: "units", open: $openNotes, about: "About units")
+            } footer: {
+                if openNotes.contains("units") { Text("How Cruisr shows distance and speed. The scooter's own dashboard has a separate setting, under Settings & controls; changing that one from Cruisr changes this too.") }
             }
 
             Section {

@@ -106,11 +106,13 @@ public struct InsightUnits {
 
     public func distance(_ km: Double) -> String {
         let v = distanceValue(km)
-        return v < 10 ? String(format: "%.1f %@", v, distanceName) : String(format: "%.0f %@", v, distanceName)
+        return (v < 10 ? number(v, 1) : number(v, 0)) + " " + distanceName
     }
-    public func speed(_ kmh: Double) -> String { String(format: "%.0f %@", speedValue(kmh), speedName) }
-    public func efficiency(_ whPerKm: Double) -> String {
-        String(format: "%.0f Wh/%@", efficiencyValue(whPerKm), distanceName)
+    public func speed(_ kmh: Double) -> String { number(speedValue(kmh), 0) + " " + speedName }
+    public func efficiency(_ whPerKm: Double) -> String { number(efficiencyValue(whPerKm), 0) + " Wh/" + distanceName }
+    /// A number in the rider's locale (a decimal comma in German, French, Spanish, Italian and Dutch).
+    public func number(_ v: Double, _ decimals: Int) -> String {
+        String(format: "%.\(decimals)f", locale: .current, v)
     }
 }
 
@@ -207,13 +209,13 @@ public struct TripCheck: Equatable {
     }
 
     public func sentence(_ u: InsightUnits) -> String {
-        let based = "Based on your last \(ridesUsed) rides"
+        let n = "\(ridesUsed)", arrive = "\(Int(arrivalPct.rounded()))", need = "\(Int(neededPct.rounded()))"
         if enough {
-            return "\(based), you have enough battery for this trip: you'd arrive with about \(Int(arrivalPct.rounded()))%."
+            return L("Based on your last {0} rides, you have enough battery for this trip: you'd arrive with about {1}%%.", n, arrive)
         } else if arrivalPct > 0 {
-            return "\(based), this trip would leave you with about \(Int(arrivalPct.rounded()))%, below your reserve."
+            return L("Based on your last {0} rides, this trip would leave you with about {1}%%, below your reserve.", n, arrive)
         } else {
-            return "\(based), this trip needs about \(Int(neededPct.rounded()))% and you don't have enough battery for it."
+            return L("Based on your last {0} rides, this trip needs about {1}%% and you don't have enough battery for it.", n, need)
         }
     }
 }
@@ -303,17 +305,17 @@ public struct Achievements: Equatable {
             guard let top = (lowest ? scored.min { $0.1 < $1.1 } : scored.max { $0.1 < $1.1 }) else { return }
             records.append(Record(kind: kind, title: title, value: format(top.1), date: top.0.startedAt, rideID: top.0.id))
         }
-        best(.longestRide, "Longest ride", from: rides, by: { $0.distanceKm }, format: units.distance)
-        best(.longestTime, "Longest time riding", from: rides, by: { $0.movingS > 60 ? $0.movingS : nil }) {
-            let m = Int(($0 / 60).rounded()); return m >= 60 ? "\(m / 60) h \(m % 60) min" : "\(m) min"
+        best(.longestRide, L("Longest ride"), from: rides, by: { $0.distanceKm }, format: units.distance)
+        best(.longestTime, L("Longest time riding"), from: rides, by: { $0.movingS > 60 ? $0.movingS : nil }) {
+            let m = Int(($0 / 60).rounded()); return m >= 60 ? L("{0} h {1} min", "\(m / 60)", "\(m % 60)") : L("{0} min", "\(m)")
         }
-        best(.biggestClimb, "Biggest climb", from: rides, by: { ($0.climbM ?? 0) >= 10 ? $0.climbM : nil }) {
-            units.metric ? String(format: "%.0f m", $0) : String(format: "%.0f ft", $0 * 3.28084)
+        best(.biggestClimb, L("Biggest climb"), from: rides, by: { ($0.climbM ?? 0) >= 10 ? $0.climbM : nil }) {
+            units.metric ? units.number($0, 0) + " m" : units.number($0 * 3.28084, 0) + " ft"
         }
-        best(.mostEfficient, "Most efficient ride", from: rides.filter { $0.distanceKm >= 3 }, by: { $0.whPerKm },
+        best(.mostEfficient, L("Most efficient ride"), from: rides.filter { $0.distanceKm >= 3 }, by: { $0.whPerKm },
              lowest: true, format: units.efficiency)
-        best(.topSpeed, "Top speed", from: rides, by: { $0.maxKmh > 1 ? $0.maxKmh : nil }) {
-            String(format: "%.1f %@", units.speedValue($0), units.speedName)
+        best(.topSpeed, L("Top speed"), from: rides, by: { $0.maxKmh > 1 ? $0.maxKmh : nil }) {
+            units.number(units.speedValue($0), 1) + " " + units.speedName
         }
         // Best calendar month by distance.
         var months: [DateComponents: (km: Double, date: Date)] = [:]
@@ -323,8 +325,8 @@ public struct Achievements: Equatable {
             months[c] = (cur.km + r.distanceKm, cur.date)
         }
         if let m = months.values.max(by: { $0.km < $1.km }), m.km > 0 {
-            let f = DateFormatter(); f.calendar = calendar; f.dateFormat = "MMMM yyyy"
-            records.append(Record(kind: .bestMonth, title: "Best month", value: "\(units.distance(m.km)) in \(f.string(from: m.date))",
+            let f = DateFormatter(); f.calendar = calendar; f.setLocalizedDateFormatFromTemplate("MMMM yyyy")
+            records.append(Record(kind: .bestMonth, title: L("Best month"), value: L("{0} in {1}", units.distance(m.km), f.string(from: m.date)),
                                   date: m.date, rideID: nil))
         }
 
@@ -433,30 +435,30 @@ public enum Intelligence {
             if lost > 0 {
                 rangeLostKm = lost
                 insights.append(Insight(kind: .rangeLost, id: "rangeLost", symbol: "battery.75percent",
-                    title: "Your battery holds \(Int(fade.rounded()))% less than when Cruisr first measured it",
-                    detail: "That's about \(u.distance(lost)) less range on a full charge at the way you ride.",
+                    title: L("Your battery holds {0}%% less than when Cruisr first measured it", "\(Int(fade.rounded()))"),
+                    detail: L("That's about {0} less range on a full charge at the way you ride.", u.distance(lost)),
                     tone: fade >= 10 ? .warning : .info, priority: 50))
             }
         }
         if battery == nil {
             let measurable = input.charges.filter { ChargeAnalysis($0).measuredPackWh != nil }.count
-            learning.append("Battery capacity: \(measurable) of 3 charges measured. A charge counts when it adds 15% or more with Cruisr connected.")
+            learning.append(L("Battery capacity: {0} of 3 charges measured. A charge counts when it adds 15%% or more with Cruisr connected.", "\(measurable)"))
         } else if battery?.fadePercent == nil {
-            learning.append("Battery ageing: needs six measured charges spread over at least 30 days.")
+            learning.append(L("Battery ageing: needs six measured charges spread over at least 30 days."))
         }
         if range == nil {
             let usable = rides.filter { $0.distanceKm >= 1 && $0.whPerKm != nil }.count
-            learning.append("Personal range: \(usable) of 3 rides. A ride counts when it covers \(u.distance(1)) or more with the scooter connected.")
+            learning.append(L("Personal range: {0} of 3 rides. A ride counts when it covers {1} or more with the scooter connected.", "\(usable)", u.distance(1)))
         }
 
         // Month over month.
         if let t = monthTrend(rides, now: now), abs(t) >= 5 {
             let pct = Int(abs(t).rounded())
             insights.append(Insight(kind: .rangeTrend, id: "rangeTrend", symbol: t < 0 ? "chart.line.downtrend.xyaxis" : "chart.line.uptrend.xyaxis",
-                title: t < 0 ? "Your scooter is getting \(pct)% less range than it did last month"
-                             : "Your scooter is getting \(pct)% more range than it did last month",
-                detail: t < 0 ? "Measured over the last 30 days against the 30 before. Cold weather, low tire pressure, hills and faster riding all cost range."
-                              : "Measured over the last 30 days against the 30 before.",
+                title: t < 0 ? L("Your scooter is getting {0}%% less range than it did last month", "\(pct)")
+                             : L("Your scooter is getting {0}%% more range than it did last month", "\(pct)"),
+                detail: t < 0 ? L("Measured over the last 30 days against the 30 before. Cold weather, low tire pressure, hills and faster riding all cost range.")
+                              : L("Measured over the last 30 days against the 30 before."),
                 tone: t < 0 ? .warning : .good, priority: t < 0 ? 70 : 30))
         }
 
@@ -464,28 +466,28 @@ public enum Intelligence {
         let eff = SpeedEfficiency.from(rides: rides, units: u)
         if let e = eff {
             insights.append(Insight(kind: .sweetSpot, id: "sweetSpot", symbol: "gauge.with.dots.needle.33percent",
-                title: "Your most efficient speed is between \(e.bestLow) and \(e.bestHigh) \(e.unit)",
-                detail: "At those speeds you use about \(u.efficiency(e.bestWhPerKm)), from every ride with power readings.",
+                title: L("Your most efficient speed is between {0} and {1} {2}", "\(e.bestLow)", "\(e.bestHigh)", e.unit),
+                detail: L("At those speeds you use about {0}, from every ride with power readings.", u.efficiency(e.bestWhPerKm)),
                 tone: .info, priority: 20))
         } else {
-            learning.append("Efficient speed: needs about \(u.metric ? "15 km" : "10 mi") of riding with power readings, at a few different speeds.")
+            learning.append(L("Efficient speed: needs about {0} of riding with power readings, at a few different speeds.", u.metric ? "15 km" : "10 mi"))
         }
 
         // Eco versus Sport on the last ride.
         if let eco = ecoSavings(rides) {
             let mode = ecoModeName(modelID: input.modelID)
             insights.append(Insight(kind: .ecoSavings, id: "ecoSavings", symbol: "leaf",
-                title: "You could have saved about \(eco)% battery on your last ride by using \(mode) mode",
-                detail: "Compared with what your own \(mode) riding costs at the same speeds.",
+                title: L("You could have saved about {0}%% battery on your last ride by using {1} mode", "\(eco)", mode),
+                detail: L("Compared with what your own {0} riding costs at the same speeds.", mode),
                 tone: .info, priority: 40))
         }
 
         // Charging speed.
         if let slower = chargeSlower(history: input.charges, latest: input.liveCharge) {
             insights.append(Insight(kind: .chargeSlower, id: "chargeSlower", symbol: "bolt.badge.clock",
-                title: "Your battery is charging \(slower)% slower than its historical average",
-                detail: input.liveCharge != nil ? "Compared with your past charges over the same part of the charge. A cold pack, a different charger or an ageing battery can all do this."
-                                                  : "Your last charge, compared with the ones before it over the same part of the charge.",
+                title: L("Your battery is charging {0}%% slower than its historical average", "\(slower)"),
+                detail: input.liveCharge != nil ? L("Compared with your past charges over the same part of the charge. A cold pack, a different charger or an ageing battery can all do this.")
+                                                  : L("Your last charge, compared with the ones before it over the same part of the charge."),
                 tone: .warning, priority: 60))
         }
 
@@ -494,20 +496,20 @@ public enum Intelligence {
             let st = r.status(odometerKm: input.odometerKm, now: now)
             if st.isDue {
                 insights.append(Insight(kind: .maintenance, id: "maint-\(r.id)", symbol: "wrench.and.screwdriver",
-                    title: "\(r.title) is due", detail: "Mark it done in Maintenance when you've checked it.",
+                    title: L("Due now: {0}", IntelligenceText.localize(r.title)), detail: L("Mark it done in Maintenance when you've checked it."),
                     tone: .warning, priority: 80))
                 continue
             }
             var soon: String? = nil
             if let left = st.kmLeft, let every = r.everyKm, left <= max(30, every * 0.1) {
-                soon = "in about \(u.distance(max(0, left)))"
+                soon = L("It comes due in about {0}.", u.distance(max(0, left)))
             } else if let due = st.dueDate, due.timeIntervalSince(now) <= 7 * 86_400 {
                 let days = max(0, Int((due.timeIntervalSince(now) / 86_400).rounded(.up)))
-                soon = days <= 1 ? "within a day" : "in \(days) days"
+                soon = days <= 1 ? L("It comes due within a day.") : L("It comes due in {0} days.", "\(days)")
             }
             if let soon {
                 insights.append(Insight(kind: .maintenance, id: "maint-\(r.id)", symbol: "wrench.and.screwdriver",
-                    title: "Your \(r.title.lowercasedFirst) reminder is approaching", detail: "It comes due \(soon).",
+                    title: L("Coming up: {0}", IntelligenceText.localize(r.title)), detail: soon,
                     tone: .info, priority: 55))
             }
         }
@@ -516,8 +518,8 @@ public enum Intelligence {
         if let r = range, let pct = input.batteryPct, let typical = typicalTripKm(rides) {
             let check = TripCheck.check(distanceKm: typical, batteryPct: Double(pct), range: r)
             insights.append(Insight(kind: .tripReady, id: "tripReady", symbol: check.enough ? "checkmark.seal" : "exclamationmark.triangle",
-                title: check.enough ? "Enough battery for your usual \(u.distance(typical)) ride"
-                                    : "Charge before your usual \(u.distance(typical)) ride",
+                title: check.enough ? L("Enough battery for your usual {0} ride", u.distance(typical))
+                                    : L("Charge before your usual {0} ride", u.distance(typical)),
                 detail: check.sentence(u), tone: check.enough ? .good : .warning, priority: check.enough ? 10 : 65))
         }
 
@@ -526,12 +528,12 @@ public enum Intelligence {
         if let latest = rides.first, now.timeIntervalSince(latest.startedAt) < 3 * 86_400,
            let kind = ach.newOnLatestRide.first, let rec = ach.records.first(where: { $0.kind == kind }) {
             insights.append(Insight(kind: .newRecord, id: "record-\(latest.id)", symbol: "trophy",
-                title: "New personal record: \(rec.title.lowercased())", detail: "\(rec.value) on your latest ride.",
+                title: L("New personal record: {0}", rec.title), detail: L("{0} on your latest ride.", rec.value),
                 tone: .good, priority: 45))
         }
         if ach.currentStreakDays >= 3 {
             insights.append(Insight(kind: .streak, id: "streak", symbol: "flame",
-                title: "\(ach.currentStreakDays)-day riding streak", detail: "Your longest is \(ach.longestStreakDays) days.",
+                title: L("{0}-day riding streak", "\(ach.currentStreakDays)"), detail: L("Your longest is {0} days.", "\(ach.longestStreakDays)"),
                 tone: .good, priority: 15))
         }
 
@@ -614,6 +616,22 @@ public enum Intelligence {
 
 // MARK: - Helpers
 
+/// Translation hook. NaveeCore builds Intelligence's sentences from English templates with numbered slots
+/// ("{0}% less range"); the app sets `localize` to look each template up in its String Catalog, so a translation
+/// can put the slots in its own order. Off-device (tests, the CLI) the English template is used as is.
+public enum IntelligenceText {
+    public static var localize: (String) -> String = { $0 }
+}
+
+/// A translated template with its slots filled.
+func L(_ template: String, _ args: String...) -> String {
+    var s = IntelligenceText.localize(template)
+    // Templates write a literal percent as %% so the String Catalog doesn't read it as a format specifier.
+    s = s.replacingOccurrences(of: "%%", with: "%")
+    for (i, a) in args.enumerated() { s = s.replacingOccurrences(of: "{\(i)}", with: a) }
+    return s
+}
+
 func median(_ xs: [Double]) -> Double {
     let s = xs.sorted()
     guard !s.isEmpty else { return 0 }
@@ -629,7 +647,3 @@ func linearSlope(_ xs: [Double], _ ys: [Double]) -> Double? {
     return zip(xs, ys).reduce(0) { $0 + ($1.0 - mx) * ($1.1 - my) } / sxx
 }
 
-extension String {
-    /// "Check tire pressure" → "check tire pressure".
-    var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
-}
