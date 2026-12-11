@@ -48,6 +48,9 @@ final class ChargeRecorder: ObservableObject {
     private let encoder = JSONEncoder()
     private let decoder = JSONDecoder()
 
+    /// One instance for the app: it attaches at launch so a background relaunch records too.
+    static let shared = ChargeRecorder()
+
     init() {
         let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         dir = docs.appendingPathComponent("Charges", isDirectory: true)

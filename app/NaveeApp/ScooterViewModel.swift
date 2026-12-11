@@ -160,7 +160,7 @@ final class ScooterViewModel: ObservableObject {
         guard hasAnyKey else { status = "Enter a 12-hex owner key first"; return nil }
         if ownerKey != nil { saveKey() }
         if let ble { return ble }
-        let ble = ScooterBLE(key: ownerKey)
+        let ble = ScooterBLE(key: ownerKey, restoreIdentifier: ScooterBLE.appRestoreIdentifier)
         self.ble = ble
         ble.onEvent = { [weak self] event in DispatchQueue.main.async { self?.handle(event) } }
         ble.onRawBytes = { [weak self] outgoing, bytes in
@@ -241,8 +241,29 @@ final class ScooterViewModel: ObservableObject {
         editingOwnerKey = false
     }
 
+    // MARK: Keeping the link across relaunches
+
+    /// The serial of the scooter whose link Cruisr is holding (connected, or waiting to reconnect after a drop).
+    /// Set once a real connection is ready; cleared when the person disconnects or the link ends for good. At
+    /// launch it says which scooter to pick back up, including when iOS relaunches Cruisr in the background
+    /// because that scooter sent something (Bluetooth state restoration).
+    private static let heldLinkKey = "heldScooterSerial"
+    private func setHeldLink(_ serial: String?) { UserDefaults.standard.set(serial, forKey: Self.heldLinkKey) }
+
+    /// At launch, before any scene: recreate the Bluetooth central with the restore identifier and resume the
+    /// scooter Cruisr was holding. iOS hands back the link it kept, if any; otherwise this is a quiet pending
+    /// connect that completes when the scooter is in range. Runs only for a saved scooter with a key on this phone.
+    func resumeHeldLink() {
+        guard mode == .idle, let serial = UserDefaults.standard.string(forKey: Self.heldLinkKey) else { return }
+        guard let s = savedScooters.first(where: { $0.serial == serial }), key(for: s) != nil else {
+            setHeldLink(nil); return
+        }
+        reconnect(s, quietly: true)
+    }
+
     /// Reconnect to a saved scooter by its identifier, without scanning. The connect waits until it's in range.
-    func reconnect(_ s: SavedScooter) {
+    /// `quietly` (the launch resume) skips the fallback scan and the "is it switched on?" prompt.
+    func reconnect(_ s: SavedScooter, quietly: Bool = false) {
         guard let id = UUID(uuidString: s.peripheralID) else {
             status = "Scan to find \(s.name) again"; startScan(); return
         }
@@ -258,6 +279,7 @@ final class ScooterViewModel: ObservableObject {
         reconnectingSerial = s.serial
         reconnectHint = nil
         ble.connect(savedPeripheralID: id, modelID: s.modelID, expectedSerial: s.serial, key: key)
+        guard !quietly else { return }
         // The direct reconnect waits silently for as long as it takes, and never completes if iOS has given the
         // scooter a new Bluetooth identifier. After a few seconds, also scan, and connect to it if it turns up
         // under a different identifier.
@@ -294,6 +316,7 @@ final class ScooterViewModel: ObservableObject {
         reconnectHint = nil
         ble?.stopScan()
         ble?.disconnect()
+        setHeldLink(nil)
         status = "Not connected"
     }
 
@@ -341,6 +364,7 @@ final class ScooterViewModel: ObservableObject {
         savedScooters = KeyOfferPolicy.remember(s, in: savedScooters)
         SavedScooterStore.save(savedScooters)
         UserDefaults.standard.set(s.serial, forKey: "lastScooterSerial")
+        setHeldLink(s.serial)
     }
 
     // MARK: Demo
@@ -371,6 +395,7 @@ final class ScooterViewModel: ObservableObject {
         hidePin()
         lastChangeKey = nil; droppedChangeKey = nil
         ble?.disconnect(); ble = nil
+        setHeldLink(nil)
         changeMessage = nil
         demo?.stop(); demo = nil
         mode = .idle
@@ -561,7 +586,9 @@ final class ScooterViewModel: ObservableObject {
         case .ready:
             status = "Connected to \(modelName)"
             reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil; reconnectingSerial = nil; reconnectHint = nil
-        case .failed(let m): status = m
+        case .failed(let m):
+            status = m
+            if mode == .real { setHeldLink(nil) }   // wrong key or serial: don't pick it back up at launch
         }
     }
 
@@ -602,6 +629,7 @@ final class ScooterViewModel: ObservableObject {
             status = "Connection lost. Reconnecting to \(connectedName) when it's in range…"
         case .disconnected(let e):
             connectionState = .idle
+            setHeldLink(nil)
             status = e == nil ? "Disconnected" : "Disconnected: \(e!.localizedDescription)"
         }
     }

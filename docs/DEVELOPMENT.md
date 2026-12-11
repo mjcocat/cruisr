@@ -119,6 +119,27 @@ The UT5 MAX and ST3 Pro have hand-checked rules in `Settings.swift`; every other
 from Volt's export into `VoltModelRules.swift` by `tools/parity/gen-volt-rules.py`. See
 `NaveeKit/Tests/NaveeCoreTests/Parity/NOTICE.txt`.
 
+## Staying connected in the background (Bluetooth state restoration)
+
+Cruisr keeps its scooter link while it's in the background (the `bluetooth-central` mode). iOS may still end a
+suspended app to free memory. So the app's one `CBCentralManager` carries a restore identifier
+(`ScooterBLE.appRestoreIdentifier`), which makes iOS keep the pending connect and the notify subscription. iOS then
+relaunches Cruisr in the background, with no window, when the scooter next sends something.
+
+- `NaveeAppApp.init` (before any scene) attaches the ride and charge recorders and calls
+  `ScooterViewModel.resumeHeldLink()`. That recreates the central with the same identifier and reconnects the scooter
+  Cruisr was holding (`heldScooterSerial` in UserDefaults; set once a connection is ready, cleared by Disconnect,
+  Cancel, a failed owner check, or a link that ends for good).
+- `ScooterBLE.willRestoreState` keeps the peripherals iOS hands back. `connect(savedPeripheralID:)` reuses them and
+  picks up an already-connected link where it is. The owner check always runs again.
+- The same resume runs on an ordinary launch, as a quiet pending connect (no fallback scan, no "switched on?" prompt).
+- iOS doesn't relaunch after a force quit from the app switcher, after Bluetooth is turned off, or before the first
+  unlock after a restart. The next normal launch resumes the link.
+- Testing: connect, background the app, then stop it from Xcode (Debug ▸ Detach doesn't count; use Stop). Note that
+  a Stop from Xcode is treated like a system kill, but swiping the app away is a force quit. Then make the scooter
+  send something (power it on or off, or lock it from the handlebar). Cruisr should relaunch in the background; the
+  device console shows it.
+
 ## iCloud sync (CloudKit)
 
 `app/NaveeApp/CloudSync.swift` syncs rides, charges, maintenance reminders and the saved-scooter list through

@@ -6,7 +6,7 @@ struct NaveeAppApp: App {
     @StateObject private var nav = NavigationSession()
     @StateObject private var recorder = RideRecorder.shared
     @StateObject private var lock = AppLock()
-    @StateObject private var charges = ChargeRecorder()
+    @StateObject private var charges = ChargeRecorder.shared
     @StateObject private var live = LiveActivityController()
     @StateObject private var watch = WatchBridge()
     @StateObject private var maintenance = MaintenanceStore()
@@ -16,6 +16,10 @@ struct NaveeAppApp: App {
         // Before any scene: Siri, Shortcuts and Control Center can launch Cruisr in the background.
         ScooterIntentRunner.register()
         RideRecorder.shared.attach(ScooterViewModel.shared)
+        // Also before any scene: a Bluetooth relaunch (state restoration) has no window, so charge recording and
+        // the scooter link must be live from here, not from the view's onAppear.
+        ChargeRecorder.shared.attach(ScooterViewModel.shared)
+        ScooterViewModel.shared.resumeHeldLink()
     }
 
     var body: some Scene {

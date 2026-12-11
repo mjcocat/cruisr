@@ -69,11 +69,24 @@ public final class ScooterBLE: NSObject, SessionTransport {
     private var stayConnected = false
     /// A saved scooter to connect to once Bluetooth is on.
     private var pendingTarget: UUID?
+    /// Peripherals iOS handed back after relaunching the app for a Bluetooth event (state restoration). Reused by
+    /// identifier so a connect resumes the link iOS kept instead of opening a new one.
+    private var restored: [UUID: CBPeripheral] = [:]
 
-    public init(key: OwnerKey?) {
+    /// The app's restore identifier. One central uses it at a time; a second would confuse iOS's restoration.
+    public static let appRestoreIdentifier = "com.mjcocat.cruisr.central"
+
+    /// `restoreIdentifier` opts in to Bluetooth state restoration (iPhone only): iOS keeps this central's pending
+    /// connect and subscription after it ends a suspended app, and relaunches the app in the background at the
+    /// scooter's next event. Create the central with the same identifier at launch so iOS can hand it back.
+    public init(key: OwnerKey?, restoreIdentifier: String? = nil) {
         self.defaultKey = key
         super.init()
-        central = CBCentralManager(delegate: self, queue: queue)
+        var options: [String: Any] = [:]
+        #if os(iOS)
+        if let restoreIdentifier { options[CBCentralManagerOptionRestoreIdentifierKey] = restoreIdentifier }
+        #endif
+        central = CBCentralManager(delegate: self, queue: queue, options: options.isEmpty ? nil : options)
     }
 
     /// Begin scanning for NAVEE scooters. Discovered peripherals arrive via `.discovered`. If Bluetooth isn't
@@ -127,7 +140,7 @@ public final class ScooterBLE: NSObject, SessionTransport {
 
     private func connectNow(_ id: UUID) {
         pendingTarget = nil
-        guard let p = central.retrievePeripherals(withIdentifiers: [id]).first else {
+        guard let p = restored[id] ?? central.retrievePeripherals(withIdentifiers: [id]).first else {
             onEvent?(.disconnected(nil))
             return
         }
@@ -135,9 +148,30 @@ public final class ScooterBLE: NSObject, SessionTransport {
     }
 
     private func open(_ p: CBPeripheral) {
+        // Switching scooters: drop the old link or pending connect, or CoreBluetooth keeps it open.
+        if let old = peripheral, old != p {
+            linkLost()
+            central.cancelPeripheralConnection(old)
+        }
         peripheral = p
         p.delegate = self
-        central.connect(p, options: nil)
+        // A link iOS kept for us through a relaunch is already up: pick it up where it is.
+        if p.state == .connected { resume(p) } else { central.connect(p, options: nil) }
+    }
+
+    /// Continue on an already-connected peripheral from whatever point it reached: services, characteristics,
+    /// subscription. The owner check always runs again (a new Session), as on any connect.
+    private func resume(_ p: CBPeripheral) {
+        guard let service = p.services?.first(where: { $0.uuid == Self.serviceUUID }) else {
+            p.discoverServices([Self.serviceUUID]); return
+        }
+        guard let chars = service.characteristics,
+              let write = chars.first(where: { $0.uuid == Self.writeUUID }),
+              let notify = chars.first(where: { $0.uuid == Self.notifyUUID }) else {
+            p.discoverCharacteristics([Self.writeUUID, Self.notifyUUID], for: service); return
+        }
+        writeChar = write
+        if notify.isNotifying { startSession() } else { p.setNotifyValue(true, for: notify) }
     }
 
     public func disconnect() {
@@ -145,6 +179,11 @@ public final class ScooterBLE: NSObject, SessionTransport {
         pendingTarget = nil
         pollTimer?.cancel(); pollTimer = nil
         if let p = peripheral { central.cancelPeripheralConnection(p) }
+        // Nothing iOS restored should stay pending once the app has said it doesn't want the link.
+        queue.async {
+            for p in self.restored.values where p != self.peripheral { self.central.cancelPeripheralConnection(p) }
+            self.restored = [:]
+        }
     }
 
     /// The connected scooter's CoreBluetooth identifier (what a saved scooter keeps).
@@ -179,6 +218,18 @@ public final class ScooterBLE: NSObject, SessionTransport {
 }
 
 extension ScooterBLE: CBCentralManagerDelegate {
+    #if os(iOS)
+    /// iOS relaunched the app for a Bluetooth event and hands back the peripherals this central had connected or
+    /// pending. Called before `centralManagerDidUpdateState`. Keep them; the app decides which one to resume
+    /// (only its saved scooter, through `connect(savedPeripheralID:)`, with the usual owner check).
+    public func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
+        for p in dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? [] {
+            p.delegate = self
+            restored[p.identifier] = p
+        }
+    }
+    #endif
+
     public func centralManagerDidUpdateState(_ central: CBCentralManager) {
         if central.state == .poweredOn {
             if wantScan { startScan() }
@@ -235,7 +286,12 @@ extension ScooterBLE: CBPeripheralDelegate {
 
     public func peripheral(_ peripheral: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?) {
         guard characteristic.uuid == Self.notifyUUID, writeChar != nil else { return }
-        // Notify subscribed and a writer in hand: start the Session handshake.
+        startSession()
+    }
+
+    /// Notify subscribed and a writer in hand: start the Session handshake (the owner check).
+    fileprivate func startSession() {
+        guard session == nil else { return }
         guard let key = connectKey ?? defaultKey else { disconnect(); onEvent?(.disconnected(nil)); return }
         let session = Session(transport: self, key: key, modelID: modelID, expectedSerial: expectedSerial)
         session.delegate = self
