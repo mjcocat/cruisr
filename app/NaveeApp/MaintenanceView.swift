@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import Combine
 import UserNotifications
 import NaveeCore
@@ -9,6 +10,23 @@ import NaveeCore
 final class MaintenanceStore: ObservableObject {
     @Published private(set) var reminders: [MaintenanceReminder] = []
     private static let defaultsKey = "maintenance.v1"
+    private static let notifyKey = "maintenance.notify"
+
+    /// Whether Cruisr sends a notification when a check comes due (on by default).
+    @Published private(set) var notify: Bool = UserDefaults.standard.object(forKey: MaintenanceStore.notifyKey) as? Bool ?? true
+
+    /// Turning it on asks iOS for permission if it hasn't been asked yet, and schedules every reminder's notice;
+    /// turning it off removes the pending ones.
+    func setNotify(_ on: Bool) {
+        notify = on
+        UserDefaults.standard.set(on, forKey: Self.notifyKey)
+        if on {
+            requestPermission()
+            reminders.forEach(schedule)
+        } else {
+            UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: reminders.map { noticeID($0.id) })
+        }
+    }
     private weak var vm: ScooterViewModel?
     private var cancellables = Set<AnyCancellable>()
 
@@ -38,7 +56,7 @@ final class MaintenanceStore: ObservableObject {
         reminders.append(r)
         save()
         schedule(r)
-        requestPermission()
+        if notify { requestPermission() }
         CloudSync.shared.saved(.reminder(r.id))
     }
 
@@ -108,7 +126,7 @@ final class MaintenanceStore: ObservableObject {
     private func schedule(_ r: MaintenanceReminder) {
         let center = UNUserNotificationCenter.current()
         center.removePendingNotificationRequests(withIdentifiers: [noticeID(r.id)])
-        guard let due = r.status(odometerKm: nil, now: Date()).dueDate, due > Date() else { return }
+        guard notify, let due = r.status(odometerKm: nil, now: Date()).dueDate, due > Date() else { return }
         let c = UNMutableNotificationContent()
         c.title = String(localized: "Maintenance due")
         c.body = r.title
@@ -120,6 +138,7 @@ final class MaintenanceStore: ObservableObject {
     }
 
     private func notifyNow(_ r: MaintenanceReminder, scooter: String) {
+        guard notify else { return }
         let c = UNMutableNotificationContent()
         c.title = String(localized: "Maintenance due: \(scooter)")
         c.body = r.title
@@ -130,15 +149,28 @@ final class MaintenanceStore: ObservableObject {
     private func requestPermission() {
         UNUserNotificationCenter.current().getNotificationSettings { s in
             guard s.authorizationStatus == .notDetermined else { return }
-            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+                DispatchQueue.main.async {
+                    // Schedule again now that iOS allows it.
+                    if granted { self.reminders.forEach(self.schedule) }
+                    self.permissionChanged.toggle()
+                }
+            }
         }
     }
+
+    /// Flips when the permission prompt is answered, so the screen can show the new state.
+    @Published var permissionChanged = false
 }
 
 struct MaintenanceView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var store: MaintenanceStore
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.openURL) private var openURL
     @State private var adding = false
+    /// iOS's notification permission for Cruisr (nil until read).
+    @State private var permission: UNAuthorizationStatus?
 
     private var serial: String? { vm.readings.serial.map(Session.normalizedSerial) }
     private var odo: Double? { vm.readings.odometerKm }
@@ -175,7 +207,7 @@ struct MaintenanceView: View {
                     }
                 } footer: {
                     if !list.isEmpty {
-                        Text("Swipe right when you've done a check to start the next round. Distance counts on the scooter's odometer while Cruisr is connected; time reminders arrive even when it isn't.")
+                        Text("Swipe right when you've done a check to start the next round.")
                     }
                 }
                 Section {
@@ -190,6 +222,7 @@ struct MaintenanceView: View {
                 } footer: {
                     Text(scheduleSource + " " + String(localized: "If you store it unused, charge it fully first, then every \(schedule.storageChargeDays) days."))
                 }
+                notificationsSection
                 if let o = odo {
                     Section { LabeledContent("Odometer", value: Units.distance(o, metric: vm.useMetric, decimals: 0) ?? "—") }
                 }
@@ -199,12 +232,38 @@ struct MaintenanceView: View {
         }
         .navigationTitle("Maintenance")
         .navigationBarTitleDisplayMode(.inline)
+        .task { await readPermission() }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await readPermission() } } }
+        .onChange(of: store.permissionChanged) { _, _ in Task { await readPermission() } }
         .sheet(isPresented: $adding) {
             if let serial {
                 AddReminderView(serial: serial, odometerKm: odo, metric: vm.useMetric, schedule: schedule,
                                 source: scheduleSource)
             }
         }
+    }
+
+    private var notificationsSection: some View {
+        Section {
+            Toggle(isOn: Binding(get: { store.notify }, set: { store.setNotify($0) })) {
+                Label("Notify me when a check is due", systemImage: "bell.badge")
+            }
+            if store.notify, permission == .denied {
+                Button { if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) } } label: {
+                    Label("Turn on notifications in Settings", systemImage: "gear")
+                }
+            }
+        } footer: {
+            if store.notify, permission == .denied {
+                Text("Notifications are off for Cruisr in iOS Settings, so reminders only show here.")
+            } else {
+                Text("Time reminders arrive at 9 am on the day they're due, even when Cruisr isn't connected. Distance reminders arrive when Cruisr sees the odometer pass the mark while connected.")
+            }
+        }
+    }
+
+    private func readPermission() async {
+        permission = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
     private var scheduleSource: String {

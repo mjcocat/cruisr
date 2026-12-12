@@ -38,6 +38,8 @@ NAVEE'S MAINTENANCE SCHEDULE
 • Maintenance now offers NAVEE's recommended schedule for your model, from its user manual: tire checks, screw
   tightening, brakes, charging and steering, each at NAVEE's interval. Add it all with one tap, or pick checks
   when adding a reminder. Models without a full manual get the schedule NAVEE gives for its other scooters.
+• Maintenance has a "Notify me when a check is due" switch, and tells you if notifications are off in iOS
+  Settings.
 
 FIXED IN BUILD 15
 • Units: Cruisr no longer switches back to kilometres when the scooter reports km. Choose miles or kilometres
