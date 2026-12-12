@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 import NaveeCore
+import NaveeBLE
 
 /// Owner-key entry + scan/connect. The key is the six-byte owner identity (12 hex), obtained by one of the
 /// authorized setup routes (Sign in with NAVEE, or Set up as new for a scooter you own).
