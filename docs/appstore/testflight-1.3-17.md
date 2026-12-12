@@ -1,4 +1,4 @@
-# TestFlight: Cruisr 1.3 (16)
+# TestFlight: Cruisr 1.3 (17)
 
 Paste into App Store Connect → TestFlight → the build → **Test Details → What to Test** (4,000 characters max).
 
@@ -24,7 +24,7 @@ STAYS CONNECTED
 If iOS closes Cruisr in the background, it now reconnects when the scooter next wakes, so ride and charge
 recording continue. (Swiping Cruisr away in the app switcher still stops it until you open it again.)
 
-NEW IN BUILD 16: SHARING WITH FAMILY
+NEW SINCE BUILD 15: SHARING WITH FAMILY
 • A scooter connects to one phone at a time. To hand yours to someone, tap Disconnect: Cruisr now lets go of it
   and won't take it back until you tap it again, and the Connect screen says so.
 • If the connection drops, the Connect screen now shows "Waiting for" your scooter while Cruisr reconnects by
