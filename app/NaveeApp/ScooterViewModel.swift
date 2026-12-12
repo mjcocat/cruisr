@@ -261,6 +261,9 @@ final class ScooterViewModel: ObservableObject {
         reconnect(s, quietly: true)
     }
 
+    /// Cruisr is picking a scooter back up without the person having tapped it (see `waitingScooter`).
+    @Published private(set) var waitingByItself = false
+
     /// Reconnect to a saved scooter by its identifier, without scanning. The connect waits until it's in range.
     /// `quietly` (the launch resume) skips the fallback scan and the "is it switched on?" prompt.
     func reconnect(_ s: SavedScooter, quietly: Bool = false) {
@@ -278,6 +281,7 @@ final class ScooterViewModel: ObservableObject {
         status = "Waiting for \(s.name)…"
         reconnectingSerial = s.serial
         reconnectHint = nil
+        waitingByItself = quietly
         ble.connect(savedPeripheralID: id, modelID: s.modelID, expectedSerial: s.serial, key: key)
         guard !quietly else { return }
         // The direct reconnect waits silently for as long as it takes, and never completes if iOS has given the
@@ -286,7 +290,7 @@ final class ScooterViewModel: ObservableObject {
         reconnectFallback?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.reconnectingSerial == s.serial, !self.isReady else { return }
-            self.reconnectHint = String(localized: "Still looking for \(s.name). Make sure it's switched on and nearby, and that the NAVEE app isn't connected to it.")
+            self.reconnectHint = String(localized: "Still looking for \(s.name). Make sure it's switched on and nearby, and that no other phone (the NAVEE app, or someone else's Cruisr) is connected to it.")
             self.ble?.startScan()
         }
         reconnectFallback = work
@@ -309,15 +313,18 @@ final class ScooterViewModel: ObservableObject {
         if currentSaved?.serial == s.serial { connectedName = savedScooters[i].name }
     }
 
-    /// Stop waiting for a saved scooter the person tapped.
+    /// Stop waiting for a saved scooter: one the person tapped, or one Cruisr is picking back up by itself after
+    /// the link dropped. Lets go of it completely, so another phone (someone in the family) can connect.
     func cancelReconnect() {
-        reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil
-        reconnectingSerial = nil
-        reconnectHint = nil
-        ble?.stopScan()
-        ble?.disconnect()
-        setHeldLink(nil)
-        status = "Not connected"
+        disconnect()
+    }
+
+    /// The saved scooter this iPhone is waiting for, while not connected. Until it connects or the person stops
+    /// it, Cruisr takes the scooter the moment it's free, so no one else's phone can connect to it.
+    /// Only when Cruisr is doing it by itself (after a drop, or resuming at launch), not right after a tap.
+    var waitingScooter: SavedScooter? {
+        guard waitingByItself, !isReady, let serial = reconnectingSerial else { return nil }
+        return savedScooters.first { $0.serial == serial }
     }
 
     /// Drop the current scooter and connect to another saved one.
@@ -391,6 +398,7 @@ final class ScooterViewModel: ObservableObject {
 
     func disconnect() {
         reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil; reconnectingSerial = nil; reconnectHint = nil
+        waitingByItself = false
         stopScan()
         hidePin()
         lastChangeKey = nil; droppedChangeKey = nil
@@ -587,6 +595,7 @@ final class ScooterViewModel: ObservableObject {
         case .ready:
             status = "Connected to \(modelName)"
             reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil; reconnectingSerial = nil; reconnectHint = nil
+            waitingByItself = false
         case .failed(let m):
             status = m
             if mode == .real { setHeldLink(nil) }   // wrong key or serial: don't pick it back up at launch
@@ -628,6 +637,13 @@ final class ScooterViewModel: ObservableObject {
                 changeMessage = "\(label(key)) sent; the connection dropped. Reconnecting to confirm…"
             }
             status = "Connection lost. Reconnecting to \(connectedName) when it's in range…"
+            // Show it on the connect screen (and let the person stop it): while this iPhone waits, the scooter
+            // goes straight back to it whenever it's free, and nobody else can connect.
+            if let s = currentSaved {
+                reconnectingSerial = s.serial
+                waitingByItself = true
+                reconnectHint = String(localized: "Reconnecting by itself when it's in range. Tap to stop, so someone else can connect.")
+            }
         case .disconnected(let e):
             connectionState = .idle
             setHeldLink(nil)

@@ -38,8 +38,23 @@ struct ConnectView: View {
                 .listRowBackground(Color.clear)
             }
 
-            // The owner key is set up once: at the top until then (or while changing it), at the bottom after.
-            if !vm.ownerKeyLocked { ownerKeySection }
+            // While this iPhone holds on to a scooter it isn't connected to, nobody else can connect to it. Say so
+            // first, with a way to let go (handing a scooter to someone in the family).
+            if let s = vm.waitingScooter {
+                Section {
+                    Button(role: .destructive) { vm.cancelReconnect() } label: {
+                        Label("Stop, so someone else can connect", systemImage: "person.line.dotted.person")
+                    }
+                } header: {
+                    Text("Waiting for \(s.name)")
+                } footer: {
+                    Text("A scooter connects to one phone at a time. This iPhone takes \(s.name) back as soon as it's free and in range, until you stop it.")
+                }
+            }
+
+            // The owner key is set up once: at the top for a first-time setup (or while changing it), at the bottom
+            // once there are scooters to connect to. Someone with only shared scooters doesn't need one at all.
+            if ownerKeyAtTop { ownerKeySection }
 
             if !vm.savedScooters.isEmpty {
                 Section {
@@ -79,6 +94,11 @@ struct ConnectView: View {
                             Button { newName = s.name; renaming = s } label: { Label("Rename", systemImage: "pencil") }
                             if vm.canShare(s) {
                                 Button { sharing = s } label: { Label("Share with family…", systemImage: "person.2") }
+                            }
+                            if vm.reconnectingSerial == s.serial {
+                                Button { vm.cancelReconnect() } label: {
+                                    Label("Stop connecting", systemImage: "xmark.circle")
+                                }
                             }
                             Button(role: .destructive) { vm.forget(s) } label: { Label("Forget", systemImage: "trash") }
                         }
@@ -168,7 +188,7 @@ struct ConnectView: View {
                 Text("Explore the full app against a simulated UT5 MAX — no scooter or owner key needed.")
             }
 
-            if vm.ownerKeyLocked { ownerKeySection }
+            if !ownerKeyAtTop { ownerKeySection }
         }
         .navigationTitle("Connect")
         .onDisappear { keyShown = false; keyHide?.cancel() }
@@ -180,7 +200,7 @@ struct ConnectView: View {
             Button("Keep trying") { vm.powerCheckName = nil }
             Button("Stop", role: .cancel) { vm.cancelReconnect() }
         } message: {
-            Text("Cruisr can't reach it. NAVEE scooters switch themselves off after a while; press the power button, and Cruisr connects as soon as it's on. Also check it's nearby and that the NAVEE app isn't connected to it.")
+            Text("Cruisr can't reach it. NAVEE scooters switch themselves off after a while; press the power button, and Cruisr connects as soon as it's on. Also check it's nearby and that no other phone is connected to it: the NAVEE app, or the person who shared it with you.")
         }
         .alert("Rename scooter", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)
@@ -212,6 +232,10 @@ struct ConnectView: View {
         } message: { d in
             Text("\(d.modelName) isn't one of your saved scooters. If it has no owner yet (new, or released), it will take this key as its owner. Only continue if it's yours and it's the one in front of you.")
         }
+    }
+
+    private var ownerKeyAtTop: Bool {
+        !vm.ownerKeyLocked && (vm.savedScooters.isEmpty || vm.editingOwnerKey)
     }
 
     /// Face ID (or the passcode) first when the app lock is on; straight through when it's off.
@@ -303,6 +327,8 @@ struct ConnectView: View {
         } footer: {
             if vm.ownerKeyLocked {
                 Text("Locked because your scooter accepts this key. You'd only change it after a factory reset or re-adding the scooter in the NAVEE app.")
+            } else if !vm.savedScooters.isEmpty && vm.savedScooters.allSatisfy(\.shared) {
+                Text("Only for scooters you own. Scooters shared with you use the key that came with them.")
             }
         }
     }
