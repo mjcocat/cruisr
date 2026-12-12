@@ -146,9 +146,11 @@ struct ConnectView: View {
                 Text(vm.status)
             }
 
-            if !vm.discoveries.isEmpty {
+            // Only scooters that aren't saved yet: saved ones are under "Your scooters" (tap one there), and one
+            // this iPhone is still holding would otherwise show up here as well.
+            if !nearby.isEmpty {
                 Section("Nearby") {
-                    ForEach(vm.discoveries) { d in
+                    ForEach(nearby) { d in
                         Button { vm.connect(d) } label: {
                             HStack {
                                 VStack(alignment: .leading) {
@@ -233,6 +235,8 @@ struct ConnectView: View {
             Text("\(d.modelName) isn't one of your saved scooters. If it has no owner yet (new, or released), it will take this key as its owner. Only continue if it's yours and it's the one in front of you.")
         }
     }
+
+    private var nearby: [ScooterBLE.Discovery] { vm.discoveries.filter { vm.saved($0) == nil } }
 
     private var ownerKeyAtTop: Bool {
         !vm.ownerKeyLocked && (vm.savedScooters.isEmpty || vm.editingOwnerKey)

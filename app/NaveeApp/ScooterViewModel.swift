@@ -400,6 +400,7 @@ final class ScooterViewModel: ObservableObject {
         reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil; reconnectingSerial = nil; reconnectHint = nil
         waitingByItself = false
         stopScan()
+        discoveries = []
         hidePin()
         lastChangeKey = nil; droppedChangeKey = nil
         ble?.disconnect(); ble = nil
@@ -596,6 +597,7 @@ final class ScooterViewModel: ObservableObject {
             status = "Connected to \(modelName)"
             reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil; reconnectingSerial = nil; reconnectHint = nil
             waitingByItself = false
+            discoveries = []   // the scan list is stale once connected
         case .failed(let m):
             status = m
             if mode == .real { setHeldLink(nil) }   // wrong key or serial: don't pick it back up at launch
