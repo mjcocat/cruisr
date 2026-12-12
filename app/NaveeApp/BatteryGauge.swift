@@ -34,7 +34,16 @@ struct BatteryGauge: View {
                 } else {
                     ProgressView()
                 }
-                if let subtitle { Text(subtitle).font(.callout).foregroundStyle(Theme.muted) }
+                if let subtitle {
+                    // Kept inside the ring: each " · " part on its own line ("charging" / "25m to 100%"), and
+                    // shrunk a little rather than spilling over the ring at larger text sizes.
+                    Text(subtitle.replacingOccurrences(of: " · ", with: "\n"))
+                        .font(.callout).foregroundStyle(Theme.muted)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.7)
+                        .frame(maxWidth: size * 0.68)
+                }
             }
         }
         .frame(width: size, height: size)
