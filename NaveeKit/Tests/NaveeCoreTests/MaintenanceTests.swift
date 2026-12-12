@@ -38,4 +38,42 @@ final class MaintenanceTests: XCTestCase {
         XCTAssertFalse(MaintenanceReminder(serial: "S", title: "X", everyKm: 0, everyDays: nil, sinceKm: 0, sinceDate: t0).isValid)
         XCTAssertTrue(MaintenanceReminder(serial: "S", title: "X", everyKm: nil, everyDays: 7, sinceKm: nil, sinceDate: t0).isValid)
     }
+
+    // NAVEE's schedules (from the manuals' maintenance tables).
+
+    func testST3ProScheduleFromItsManual() {
+        let s = NaveeMaintenanceSchedule.schedule(forAdvertisedID: 23452)
+        XCTAssertEqual(s.manual, "ST3 Pro")
+        XCTAssertEqual(s.storageChargeDays, 60)
+        // Tubeless: no pressure row. Has the disc brake caliper row.
+        XCTAssertFalse(s.items.contains(NaveeMaintenanceSchedule.tirePressure))
+        XCTAssertTrue(s.items.contains(NaveeMaintenanceSchedule.caliperScrews))
+        XCTAssertEqual(s.items.count, 7)
+        XCTAssertEqual(s.items.first, NaveeMaintenanceSchedule.treadWear)
+    }
+
+    func testTubedModelsGetMonthlyPressure() {
+        let s = NaveeMaintenanceSchedule.schedule(forSlug: "v25series")
+        XCTAssertEqual(s.items.first, NaveeMaintenanceSchedule.tirePressure)
+        XCTAssertEqual(s.items.first?.everyDays, 30)
+        XCTAssertEqual(s.storageChargeDays, 30)
+        XCTAssertTrue(NaveeMaintenanceSchedule.schedule(forSlug: "v40series").items.contains(NaveeMaintenanceSchedule.caliperScrews))
+    }
+
+    func testModelsWithoutAManualGetTheSharedCore() {
+        let s = NaveeMaintenanceSchedule.schedule(forAdvertisedID: 25382)   // UT5 MAX: quick guide only
+        XCTAssertTrue(s.basedOnOtherModels)
+        XCTAssertEqual(s.items.count, 6)
+        XCTAssertFalse(s.items.contains(NaveeMaintenanceSchedule.tirePressure))
+        XCTAssertTrue(NaveeMaintenanceSchedule.schedule(forSlug: nil).basedOnOtherModels)
+    }
+
+    func testEveryItemIsAValidReminder() {
+        for slug in ["st3", "gt3max", "s40", "v40series", "k100", "nope"] {
+            for item in NaveeMaintenanceSchedule.schedule(forSlug: slug).items {
+                XCTAssertTrue(MaintenanceReminder(serial: "S", title: item.title, everyKm: item.everyKm,
+                                                  everyDays: item.everyDays, sinceKm: 0, sinceDate: t0).isValid)
+            }
+        }
+    }
 }

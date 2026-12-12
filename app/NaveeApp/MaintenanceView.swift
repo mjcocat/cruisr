@@ -49,6 +49,21 @@ final class MaintenanceStore: ObservableObject {
         schedule(r)
     }
 
+    /// Adds the checks from NAVEE's schedule that this scooter doesn't have yet (matched by title). Returns how many.
+    @discardableResult
+    func addSchedule(_ schedule: NaveeMaintenanceSchedule.Schedule, serial: String, odometerKm: Double?) -> Int {
+        let have = Set(reminders(for: serial).map(\.title))
+        var added = 0
+        for item in schedule.items {
+            let title = String(localized: String.LocalizationValue(item.title))
+            guard !have.contains(title) else { continue }
+            add(MaintenanceReminder(serial: serial, title: title, everyKm: item.everyKm, everyDays: item.everyDays,
+                                    sinceKm: odometerKm, sinceDate: Date()))
+            added += 1
+        }
+        return added
+    }
+
     func markDone(_ id: UUID, odometerKm: Double?) {
         guard let i = reminders.firstIndex(where: { $0.id == id }) else { return }
         reminders[i].markDone(odometerKm: odometerKm, now: Date())
@@ -127,6 +142,13 @@ struct MaintenanceView: View {
 
     private var serial: String? { vm.readings.serial.map(Session.normalizedSerial) }
     private var odo: Double? { vm.readings.odometerKm }
+    private var schedule: NaveeMaintenanceSchedule.Schedule { NaveeMaintenanceSchedule.schedule(forAdvertisedID: vm.advertisedID) }
+
+    /// NAVEE's checks this scooter doesn't have a reminder for yet.
+    private func missing(_ serial: String) -> Int {
+        let have = Set(store.reminders(for: serial).map(\.title))
+        return schedule.items.filter { !have.contains(String(localized: String.LocalizationValue($0.title))) }.count
+    }
 
     var body: some View {
         List {
@@ -138,7 +160,7 @@ struct MaintenanceView: View {
                     }
                 Section {
                     if list.isEmpty {
-                        Text("No reminders yet. Add checks like tire pressure or brakes, by distance, by time, or whichever comes first.")
+                        Text("No reminders yet. Add NAVEE's recommended checks below, or your own: by distance, by time, or whichever comes first.")
                             .font(.footnote).foregroundStyle(Theme.muted)
                     }
                     ForEach(list) { r in
@@ -157,7 +179,16 @@ struct MaintenanceView: View {
                     }
                 }
                 Section {
+                    let n = missing(serial)
+                    if n > 0 {
+                        Button { store.addSchedule(schedule, serial: serial, odometerKm: odo) } label: {
+                            Label(list.isEmpty ? "Add NAVEE's recommended schedule" : "Add the rest of NAVEE's schedule (\(n))",
+                                  systemImage: "wrench.and.screwdriver")
+                        }
+                    }
                     Button { adding = true } label: { Label("Add reminder", systemImage: "plus.circle") }
+                } footer: {
+                    Text(scheduleSource + " " + String(localized: "If you store it unused, charge it fully first, then every \(schedule.storageChargeDays) days."))
                 }
                 if let o = odo {
                     Section { LabeledContent("Odometer", value: Units.distance(o, metric: vm.useMetric, decimals: 0) ?? "—") }
@@ -169,8 +200,18 @@ struct MaintenanceView: View {
         .navigationTitle("Maintenance")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $adding) {
-            if let serial { AddReminderView(serial: serial, odometerKm: odo, metric: vm.useMetric) }
+            if let serial {
+                AddReminderView(serial: serial, odometerKm: odo, metric: vm.useMetric, schedule: schedule,
+                                source: scheduleSource)
+            }
         }
+    }
+
+    private var scheduleSource: String {
+        if let manual = schedule.manual {
+            return String(localized: "NAVEE's schedule is from the \(manual) user manual.")
+        }
+        return String(localized: "NAVEE hasn't published a full manual for the \(vm.modelName), so this is the schedule its manuals give for NAVEE's other scooters.")
     }
 }
 
@@ -213,6 +254,8 @@ private struct AddReminderView: View {
     let serial: String
     let odometerKm: Double?
     let metric: Bool
+    let schedule: NaveeMaintenanceSchedule.Schedule
+    let source: String
 
     @State private var title = ""
     @State private var byDistance = true
@@ -225,8 +268,8 @@ private struct AddReminderView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Suggestions") {
-                    ForEach(MaintenanceReminder.suggestions, id: \.title) { s in
+                Section {
+                    ForEach(schedule.items, id: \.title) { s in
                         Button(LocalizedStringKey(s.title)) {
                             title = String(localized: String.LocalizationValue(s.title))
                             byDistance = s.everyKm != nil
@@ -235,6 +278,10 @@ private struct AddReminderView: View {
                             if let d = s.everyDays { days = d }
                         }
                     }
+                } header: {
+                    Text("NAVEE's schedule")
+                } footer: {
+                    Text(source)
                 }
                 Section {
                     TextField("What to check", text: $title)
@@ -251,7 +298,7 @@ private struct AddReminderView: View {
                         }
                     }
                 } footer: {
-                    Text("With both on, it's due at whichever comes first. The suggestions are starting points, not manufacturer intervals: check your scooter's manual.")
+                    Text("With both on, it's due at whichever comes first.")
                 }
             }
             .navigationTitle("Add reminder")

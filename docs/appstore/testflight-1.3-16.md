@@ -34,6 +34,11 @@ NEW IN BUILD 16: SHARING WITH FAMILY
 • Nearby now lists only scooters you haven't saved yet.
 • Contact: cruisr@niiice.com (also under About).
 
+NAVEE'S MAINTENANCE SCHEDULE
+• Maintenance now offers NAVEE's recommended schedule for your model, from its user manual: tire checks, screw
+  tightening, brakes, charging and steering, each at NAVEE's interval. Add it all with one tap, or pick checks
+  when adding a reminder. Models without a full manual get the schedule NAVEE gives for its other scooters.
+
 FIXED IN BUILD 15
 • Units: Cruisr no longer switches back to kilometres when the scooter reports km. Choose miles or kilometres
   in App settings → Units.
@@ -41,6 +46,7 @@ FIXED IN BUILD 15
 • Cruisr Intelligence and the terms are now translated into German, French, Spanish, Italian and Dutch.
 
 PLEASE TEST
+• Maintenance: add NAVEE's schedule. Do the checks and intervals match your scooter's manual?
 • Sharing a scooter: disconnect on your phone, then connect on a family member's. Does the handoff work both
   ways?
 • Do the insights and records look right for your riding? Tell us about any number that seems off.

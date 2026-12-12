@@ -60,13 +60,4 @@ public struct MaintenanceReminder: Codable, Equatable, Identifiable {
         sinceKm = odometerKm
         return true
     }
-
-    /// Common checks to start from. Intervals are suggestions to edit, not manufacturer figures.
-    public static let suggestions: [(title: String, everyKm: Double?, everyDays: Int?)] = [
-        ("Check tire pressure", nil, 14),
-        ("Inspect brakes", 300, 60),
-        ("Check folding mechanism and screws", 500, 90),
-        ("Check tire wear", 1000, 180),
-        ("Clean and check lights", nil, 90),
-    ]
 }
