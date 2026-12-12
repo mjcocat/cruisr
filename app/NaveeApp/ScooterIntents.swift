@@ -180,7 +180,8 @@ final class WidgetSnapshotWriter {
         s.metric = vm.useMetric
         s.connected = connected
         let important = last.map { $0.batteryPercent != s.batteryPercent || $0.locked != s.locked
-            || $0.charging != s.charging || $0.connected != s.connected } ?? true
+            || $0.charging != s.charging || $0.connected != s.connected
+            || abs(($0.rangeKm ?? 0) - (s.rangeKm ?? 0)) >= 1.6 } ?? true   // a mile or more of range
         guard important || Date().timeIntervalSince(lastReload) > 30 else { return }
         s.save()
         last = s

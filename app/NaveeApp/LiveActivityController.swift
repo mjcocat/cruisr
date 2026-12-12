@@ -23,8 +23,11 @@ final class LiveActivityController: ObservableObject {
     func attach(vm: ScooterViewModel, recorder: RideRecorder, nav: NavigationSession, charges: ChargeRecorder) {
         guard self.vm == nil else { return }
         self.vm = vm; self.recorder = recorder; self.nav = nav; self.charges = charges
-        // Pick up an activity left over from a previous launch.
-        activity = Activity<CruisrActivityAttributes>.activities.first
+        // Pick up an activity left over from a previous launch (updated or ended on the first refresh), and end any
+        // others: earlier builds or launches could leave several behind, frozen on old numbers.
+        let leftover = Activity<CruisrActivityAttributes>.activities
+        activity = leftover.first
+        for a in leftover.dropFirst() { Task { await a.end(nil, dismissalPolicy: .immediate) } }
         let tick = Timer.publish(every: 2, on: .main, in: .common).autoconnect().map { _ in () }
         Publishers.MergeMany(
             vm.$readings.map { _ in () }.eraseToAnyPublisher(),
@@ -57,19 +60,30 @@ final class LiveActivityController: ObservableObject {
         lastPush = Date()
         lastState = state
         let content = ActivityContent(state: state, staleDate: Date().addingTimeInterval(mode == .charging ? 15 * 60 : 120))
-        if let activity, activity.activityState == .active {
+        // A stale activity (no update for a couple of minutes, e.g. while iOS paused Cruisr) is still on screen and
+        // still takes updates. Replacing it with a new one left the old one behind on the Lock Screen, frozen.
+        if let activity, activity.activityState == .active || activity.activityState == .stale {
             Task { await activity.update(content) }
+            endAll(except: activity)
         } else {
+            endAll(except: nil)
             let attrs = CruisrActivityAttributes(scooterName: vm?.displayName ?? "Scooter")
             activity = try? Activity.request(attributes: attrs, content: content, pushType: nil)
         }
     }
 
+    /// Nothing to show: end ours, and any other Cruisr activity still on screen.
     private func end() {
-        guard let a = activity else { return }
         activity = nil
         lastState = nil
-        Task { await a.end(nil, dismissalPolicy: .immediate) }
+        endAll(except: nil)
+    }
+
+    private func endAll(except keep: Activity<CruisrActivityAttributes>?) {
+        for a in Activity<CruisrActivityAttributes>.activities where a.id != keep?.id && a.activityState != .ended
+            && a.activityState != .dismissed {
+            Task { await a.end(nil, dismissalPolicy: .immediate) }
+        }
     }
 
     private func makeState(_ mode: CruisrActivityAttributes.Mode) -> CruisrActivityAttributes.ContentState? {
