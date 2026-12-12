@@ -14,7 +14,6 @@ screen.
 • Insights such as "Your scooter is getting 8% less range than last month", your most efficient speed, a
   charge that's slower than usual, and maintenance coming due.
 • Personal records: longest ride, biggest climb, most efficient ride, top speed, best month and riding streaks.
-• Navigate: the route preview adds a line saying whether your last five rides suggest you have enough battery.
 
 Insights only appear once there's enough data. Battery capacity needs three charges that each add 15% or more
 with Cruisr connected, and range needs three rides of 0.6 mi or more. Until then, "Still learning" shows what
@@ -58,6 +57,5 @@ PLEASE TEST
 • Sharing a scooter: disconnect on your phone, then connect on a family member's. Does the handoff work both
   ways?
 • Do the insights and records look right for your riding? Tell us about any number that seems off.
-• Leave Cruisr in the background during a long charge or ride: does the recording continue?
 
 Send feedback from TestFlight (take a screenshot, or shake the iPhone) or at github.com/mjcocat/cruisr/issues.
