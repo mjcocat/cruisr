@@ -53,6 +53,20 @@ struct ConnectView: View {
                 }
             }
 
+            if let name = vm.letGoName {
+                Section {
+                    HStack(alignment: .top) {
+                        Label("Disconnected from \(name). Someone else can connect to it now; this iPhone won't reconnect until you tap it below.",
+                              systemImage: "person.line.dotted.person")
+                            .font(.callout)
+                        Spacer()
+                        Button { vm.letGoName = nil } label: { Image(systemName: "xmark") }
+                            .buttonStyle(.borderless).foregroundStyle(.secondary)
+                            .accessibilityLabel("Dismiss")
+                    }
+                }
+            }
+
             // The owner key is set up once: at the top for a first-time setup (or while changing it), at the bottom
             // once there are scooters to connect to. Someone with only shared scooters doesn't need one at all.
             if ownerKeyAtTop { ownerKeySection }

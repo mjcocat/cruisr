@@ -26,8 +26,8 @@ If iOS closes Cruisr in the background, it now reconnects when the scooter next 
 recording continue. (Swiping Cruisr away in the app switcher still stops it until you open it again.)
 
 NEW IN BUILD 16: SHARING WITH FAMILY
-• A scooter connects to one phone at a time. To hand yours to someone, tap "Disconnect, so someone else can
-  connect" on the Home screen; Cruisr won't take it back until you tap it again.
+• A scooter connects to one phone at a time. To hand yours to someone, tap Disconnect: Cruisr now lets go of it
+  and won't take it back until you tap it again, and the Connect screen says so.
 • If the connection drops, the Connect screen now shows "Waiting for" your scooter while Cruisr reconnects by
   itself, with a button to stop so someone else can connect.
 • On a phone with only shared scooters, the owner key box has moved to the bottom of the Connect screen.

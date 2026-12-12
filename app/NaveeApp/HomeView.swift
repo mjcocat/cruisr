@@ -140,20 +140,6 @@ struct HomeView: View {
                 }
             }
 
-            // A scooter takes one phone at a time. Disconnecting stops Cruisr picking it back up, so someone in the
-            // family can connect with their own iPhone.
-            if !vm.isDemo {
-                Section {
-                    Button { vm.disconnect() } label: {
-                        Label(vm.currentSaved?.shared == true ? "Disconnect, so the owner can connect"
-                                                               : "Disconnect, so someone else can connect",
-                              systemImage: "person.line.dotted.person")
-                    }
-                } footer: {
-                    Text("A scooter connects to one phone at a time. Cruisr won't reconnect to it until you tap it on the Connect screen.")
-                }
-            }
-
             // A shared scooter can't be released from here: that would take it away from its owner.
             if !vm.isDemo, vm.currentSaved?.shared != true {
                 Section {
@@ -170,7 +156,7 @@ struct HomeView: View {
         .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(vm.isDemo ? "Exit demo" : "Disconnect") { vm.disconnect() }
+                Button(vm.isDemo ? "Exit demo" : "Disconnect") { vm.disconnectByPerson() }
             }
             if !vm.isDemo, vm.savedScooters.count > 1 {
                 ToolbarItem(placement: .topBarLeading) {

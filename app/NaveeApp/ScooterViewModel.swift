@@ -174,6 +174,7 @@ final class ScooterViewModel: ObservableObject {
         guard let ble = makeBLE() else { return }
         mode = .real
         discoveries = []
+        letGoName = nil
         bluetoothOff = false
         isScanning = true
         status = "Scanning…"
@@ -282,6 +283,7 @@ final class ScooterViewModel: ObservableObject {
         reconnectingSerial = s.serial
         reconnectHint = nil
         waitingByItself = quietly
+        letGoName = nil
         ble.connect(savedPeripheralID: id, modelID: s.modelID, expectedSerial: s.serial, key: key)
         guard !quietly else { return }
         // The direct reconnect waits silently for as long as it takes, and never completes if iOS has given the
@@ -316,7 +318,7 @@ final class ScooterViewModel: ObservableObject {
     /// Stop waiting for a saved scooter: one the person tapped, or one Cruisr is picking back up by itself after
     /// the link dropped. Lets go of it completely, so another phone (someone in the family) can connect.
     func cancelReconnect() {
-        disconnect()
+        disconnectByPerson()
     }
 
     /// The saved scooter this iPhone is waiting for, while not connected. Until it connects or the person stops
@@ -395,6 +397,18 @@ final class ScooterViewModel: ObservableObject {
     func setDemoCharging(_ on: Bool) { demo?.setCharging(on); objectWillChange.send() }
 
     // MARK: Shared controls
+
+    /// The person tapped Disconnect (or Stop): Cruisr lets go of the scooter and won't take it back until they tap it
+    /// again, so someone else's phone can connect. Says so on the connect screen.
+    func disconnectByPerson() {
+        let name = mode == .real ? (currentSaved?.name ?? waitingScooter?.name) : nil
+        disconnect()
+        letGoName = name
+    }
+
+    /// The scooter the person just disconnected from, for the note at the top of the connect screen. Cleared when
+    /// they connect, scan or tap a scooter.
+    @Published var letGoName: String?
 
     func disconnect() {
         reconnectFallback?.cancel(); powerCheck?.cancel(); powerCheckName = nil; reconnectingSerial = nil; reconnectHint = nil
