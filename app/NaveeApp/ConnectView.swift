@@ -43,14 +43,20 @@ struct ConnectView: View {
             // While this iPhone holds on to a scooter it isn't connected to, nobody else can connect to it. Say so
             // first, with a way to let go (handing a scooter to someone in the family).
             if let s = vm.waitingScooter {
+                let mine = s.serial == vm.myScooterSerial
                 Section {
                     Button(role: .destructive) { vm.cancelReconnect() } label: {
-                        Label("Stop, so someone else can connect", systemImage: "person.line.dotted.person")
+                        Label(mine ? "Stop for now" : "Stop, so someone else can connect",
+                              systemImage: "person.line.dotted.person")
                     }
                 } header: {
                     Text("Waiting for \(s.name)")
                 } footer: {
-                    Text("A scooter connects to one phone at a time. This iPhone takes \(s.name) back as soon as it's free and in range, until you stop it.")
+                    if mine {
+                        Text("Your scooter: this iPhone connects as soon as it's on, in range and free. If someone else's phone has it, as soon as they let it go. Stop for now keeps it off until you tap it.")
+                    } else {
+                        Text("A scooter connects to one phone at a time. This iPhone takes \(s.name) back as soon as it's free and in range, until you stop it.")
+                    }
                 }
             }
 
@@ -86,6 +92,10 @@ struct ConnectView: View {
                                           : "\(ModelCatalog.name(for: s.modelID)) · serial ending \(String(s.serial.suffix(4)))")
                                          + (s.shared ? " · shared with you" : ""))
                                         .font(.caption).foregroundStyle(.secondary)
+                                    if s.serial == vm.myScooterSerial {
+                                        Label("My scooter · connects by itself", systemImage: "star.fill")
+                                            .font(.caption).foregroundStyle(Theme.accentText)
+                                    }
                                     if let line = presenceLine(s) {
                                         Label(line.text, systemImage: line.live ? "iphone.radiowaves.left.and.right" : "iphone")
                                             .font(.caption)
@@ -115,10 +125,18 @@ struct ConnectView: View {
                         .swipeActions {
                             Button("Forget", role: .destructive) { vm.forget(s) }
                             Button("Rename") { newName = s.name; renaming = s }.tint(Theme.blue)
+                            if s.serial != vm.myScooterSerial {
+                                Button("My scooter") { vm.setMyScooter(s) }.tint(Theme.orange)
+                            }
                             if vm.canShare(s) { Button("Share") { sharing = s }.tint(Theme.accent) }
                         }
                         .contextMenu {
                             Button { newName = s.name; renaming = s } label: { Label("Rename", systemImage: "pencil") }
+                            if s.serial == vm.myScooterSerial {
+                                Button { vm.setMyScooter(nil) } label: { Label("Not my scooter", systemImage: "star.slash") }
+                            } else {
+                                Button { vm.setMyScooter(s) } label: { Label("Make this my scooter", systemImage: "star") }
+                            }
                             if vm.canShare(s) {
                                 Button { sharing = s } label: { Label("Share with family…", systemImage: "person.2") }
                             }
@@ -133,7 +151,9 @@ struct ConnectView: View {
                 } header: {
                     Text("Your scooters")
                 } footer: {
-                    Text("Reconnects without scanning, and keeps trying until the scooter is in range. A saved scooter must show the same serial after connecting, or nothing is sent.")
+                    Text(vm.myScooterSerial == nil
+                         ? "Tap a scooter to connect. Long-press one and choose Make this my scooter, and this iPhone connects to it by itself whenever it's in range. A saved scooter must show the same serial after connecting, or nothing is sent."
+                         : "Your scooter (★) connects by itself whenever it's in range; the others when you tap them. A saved scooter must show the same serial after connecting, or nothing is sent.")
                 }
             }
 

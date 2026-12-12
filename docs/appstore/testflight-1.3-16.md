@@ -33,6 +33,8 @@ NEW IN BUILD 16: SHARING WITH FAMILY
 • On a phone with only shared scooters, the owner key box has moved to the bottom of the Connect screen.
 • Who has the scooter: the Connect screen shows "Connected to Emma's iPhone since 12:40" (or "Last on …") for
   scooters shared in the family. Name your iPhone in App settings → Family. Needs iCloud.
+• My scooter: long-press a scooter on the Connect screen → Make this my scooter. Cruisr connects to it by
+  itself whenever it's in range (and waits if someone else has it); other scooters only when you tap them.
 • Rename a scooter from Home (Rename scooter, or tap the title) or the pencil on the Connect screen. The owner's
   name for a scooter now appears on the phones it's shared with too.
 • Contact: cruisr@niiice.com (also under About).

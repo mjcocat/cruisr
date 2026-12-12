@@ -257,10 +257,44 @@ final class ScooterViewModel: ObservableObject {
     /// scooter Cruisr was holding. iOS hands back the link it kept, if any; otherwise this is a quiet pending
     /// connect that completes when the scooter is in range. Runs only for a saved scooter with a key on this phone.
     func resumeHeldLink() {
-        guard mode == .idle, let serial = UserDefaults.standard.string(forKey: Self.heldLinkKey) else { return }
-        guard let s = savedScooters.first(where: { $0.serial == serial }), key(for: s) != nil else {
-            setHeldLink(nil); return
+        guard mode == .idle, let serial = UserDefaults.standard.string(forKey: Self.heldLinkKey) else {
+            waitForMyScooter(); return
         }
+        guard let s = savedScooters.first(where: { $0.serial == serial }), key(for: s) != nil else {
+            setHeldLink(nil); waitForMyScooter(); return
+        }
+        reconnect(s, quietly: true)
+    }
+
+    // MARK: My scooter
+
+    private static let myScooterKey = "myScooterSerial"
+    private static let myScooterPausedKey = "myScooterPaused"
+
+    /// The scooter this phone connects to by itself whenever it's in range (set per phone on the Connect screen).
+    /// Every other saved scooter only connects when tapped, so a phone never takes a family member's scooter.
+    @Published private(set) var myScooterSerial: String? = UserDefaults.standard.string(forKey: ScooterViewModel.myScooterKey)
+
+    /// The person tapped Disconnect (or Stop) on their scooter: don't go back to it until they tap it again.
+    private var myScooterPaused: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.myScooterPausedKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.myScooterPausedKey) }
+    }
+
+    var myScooter: SavedScooter? { savedScooters.first { $0.serial == myScooterSerial } }
+
+    func setMyScooter(_ s: SavedScooter?) {
+        myScooterSerial = s?.serial
+        UserDefaults.standard.set(s?.serial, forKey: Self.myScooterKey)
+        myScooterPaused = false
+        waitForMyScooter()
+    }
+
+    /// Nothing connected or on its way: quietly wait for my scooter, which connects as soon as it's on, in range
+    /// and free (if someone else's phone has it, as soon as they let go).
+    func waitForMyScooter() {
+        guard !isDemo, !isReady, reconnectingSerial == nil, !isScanning, !myScooterPaused,
+              let s = myScooter, key(for: s) != nil else { return }
         reconnect(s, quietly: true)
     }
 
@@ -275,6 +309,7 @@ final class ScooterViewModel: ObservableObject {
         }
         guard let key = key(for: s) else { status = "No key for \(s.name) on this phone."; return }
         guard let ble = makeBLE() else { return }
+        if !quietly, s.serial == myScooterSerial { myScooterPaused = false }
         mode = .real
         connectedName = s.name
         advertisedID = s.modelID
@@ -357,6 +392,7 @@ final class ScooterViewModel: ObservableObject {
     }
 
     func forget(_ s: SavedScooter) {
+        if s.serial == myScooterSerial { setMyScooter(nil) }
         if s.shared { SharedKeyStore.delete(serial: s.serial) }
         savedScooters.removeAll { $0.serial == s.serial }
         SavedScooterStore.save(savedScooters)
@@ -417,8 +453,14 @@ final class ScooterViewModel: ObservableObject {
     /// again, so someone else's phone can connect. Says so on the connect screen.
     func disconnectByPerson() {
         let name = mode == .real ? (currentSaved?.name ?? waitingScooter?.name) : nil
+        let serial = currentSaved?.serial ?? reconnectingSerial
         disconnect()
         letGoName = name
+        if let serial, serial == myScooterSerial {
+            myScooterPaused = true      // let go of my scooter: stay off it until tapped
+        } else {
+            waitForMyScooter()          // done with another scooter: go back to waiting for mine
+        }
     }
 
     /// The scooter the person just disconnected from, for the note at the top of the connect screen. Cleared when

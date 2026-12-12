@@ -34,7 +34,7 @@ struct NaveeAppApp: App {
                 .environmentObject(lock)
                 .onChange(of: scenePhase) { _, phase in
                     lock.scenePhaseChanged(phase)
-                    if phase == .active { cloud.refresh(); vm.reloadKeyIfMissing() }
+                    if phase == .active { cloud.refresh(); vm.reloadKeyIfMissing(); vm.waitForMyScooter() }
                 }
                 .environmentObject(vm)
                 .environmentObject(nav)
