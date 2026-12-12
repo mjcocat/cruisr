@@ -103,6 +103,7 @@ struct AboutView: View {
                 NavigationLink { DisclaimerView() } label: { Text("Terms & disclaimer") }
                 Link("Privacy policy", destination: URL(string: "https://github.com/mjcocat/cruisr/blob/main/docs/PRIVACY.md")!)
                 Link("Source code and support", destination: URL(string: "https://github.com/mjcocat/cruisr")!)
+                Link("Contact: cruisr@niiice.com", destination: URL(string: "mailto:cruisr@niiice.com")!)
             }
         }
         .navigationTitle("About")

@@ -69,8 +69,8 @@ report goes over HTTPS to the developer's server and contains:
 
 It never contains your owner key, your scooter's serial number, Bluetooth address or nickname, your PIN, or
 your location. Reports are used only to check and fix Cruisr's support for scooter models, are not shared with
-anyone, and are deleted on request (open an issue, or email if you gave an address, quoting the report ID the
-app showed you). The App Store version of Cruisr doesn't include the check.
+anyone, and are deleted on request (email cruisr@niiice.com or open an issue, quoting the report ID the app
+showed you). The App Store version of Cruisr doesn't include the check.
 
 ## Data we collect
 
@@ -79,4 +79,5 @@ only the model check reports above, and only when you send one.
 
 ## Contact
 
-Questions about this policy: open an issue at <https://github.com/mjcocat/cruisr/issues>.
+Questions about this policy: email <cruisr@niiice.com> or open an issue at
+<https://github.com/mjcocat/cruisr/issues>.

@@ -15,6 +15,7 @@
 | Age rating | 4+ (answer "None" to every content question; no web access, no user content) |
 | Privacy policy URL | https://github.com/mjcocat/cruisr/blob/main/docs/PRIVACY.md |
 | Support URL | https://github.com/mjcocat/cruisr/issues |
+| Support email | cruisr@niiice.com |
 | Marketing URL | https://github.com/mjcocat/cruisr |
 | Copyright | 2026 Michael Cocat |
 
@@ -102,7 +103,8 @@ First release.
 ## App Review information
 
 - Sign-in required: **No**
-- Contact: your name, phone and email (App Store Connect fills these from the account)
+- Contact: your name and phone; email cruisr@niiice.com (App Store Connect fills these from the account, so
+  change the email there)
 - **Notes:**
 
 > Cruisr controls NAVEE electric scooters over Bluetooth Low Energy. Reviewing without a scooter: on the first
