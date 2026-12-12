@@ -9,6 +9,7 @@ import NaveeBLE
 struct ConnectView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var rideStore: RideStore
+    @EnvironmentObject var presence: PresenceService
     @State private var confirmEditKey = false
     @State private var renaming: SavedScooter?
     @State private var newName = ""
@@ -85,6 +86,12 @@ struct ConnectView: View {
                                           : "\(ModelCatalog.name(for: s.modelID)) · serial ending \(String(s.serial.suffix(4)))")
                                          + (s.shared ? " · shared with you" : ""))
                                         .font(.caption).foregroundStyle(.secondary)
+                                    if let line = presenceLine(s) {
+                                        Label(line.text, systemImage: line.live ? "iphone.radiowaves.left.and.right" : "iphone")
+                                            .font(.caption)
+                                            .foregroundStyle(line.live ? Theme.orange : Theme.muted)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                     if vm.reconnectingSerial == s.serial {
                                         Text(vm.reconnectHint ?? String(localized: "Connecting… tap again to stop"))
                                             .font(.caption).foregroundStyle(Theme.accentText)
@@ -92,6 +99,11 @@ struct ConnectView: View {
                                     }
                                 }
                                 Spacer()
+                                Button { newName = s.name; renaming = s } label: {
+                                    Image(systemName: "pencil").foregroundStyle(Theme.muted)
+                                }
+                                .buttonStyle(.borderless)
+                                .accessibilityLabel("Rename \(s.name)")
                                 if vm.reconnectingSerial == s.serial {
                                     ProgressView()
                                 } else {
@@ -217,7 +229,18 @@ struct ConnectView: View {
             Button("Keep trying") { vm.powerCheckName = nil }
             Button("Stop", role: .cancel) { vm.cancelReconnect() }
         } message: {
-            Text("Cruisr can't reach it. NAVEE scooters switch themselves off after a while; press the power button, and Cruisr connects as soon as it's on. Also check it's nearby and that no other phone is connected to it: the NAVEE app, or the person who shared it with you.")
+            if let who = connectedElsewhere {
+                Text("It's connected to \(who) right now, and a scooter takes one phone at a time. Ask them to tap Disconnect, and Cruisr connects straight after.")
+            } else {
+                Text("Cruisr can't reach it. NAVEE scooters switch themselves off after a while; press the power button, and Cruisr connects as soon as it's on. Also check it's nearby and that no other phone is connected to it: the NAVEE app, or the person who shared it with you.")
+            }
+        }
+        .task {
+            // Who has each scooter: check now, then every 30 seconds while this screen is up.
+            while !Task.isCancelled {
+                presence.refresh()
+                try? await Task.sleep(for: .seconds(30))
+            }
         }
         .alert("Rename scooter", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)
@@ -248,6 +271,26 @@ struct ConnectView: View {
             Button("Cancel", role: .cancel) { vm.confirmTarget = nil }
         } message: { d in
             Text("\(d.modelName) isn't one of your saved scooters. If it has no owner yet (new, or released), it will take this key as its owner. Only continue if it's yours and it's the one in front of you.")
+        }
+    }
+
+    /// The phone the scooter Cruisr is waiting for is connected to, when another phone says so.
+    private var connectedElsewhere: String? {
+        guard let serial = vm.reconnectingSerial, case .connected(let n)? = presence.status[serial] else { return nil }
+        return n.phoneName.isEmpty ? String(localized: "another iPhone") : n.phoneName
+    }
+
+    /// "On Emma's iPhone now" / "Last on Emma's iPhone, 12:40 PM", from the other phones' notes.
+    private func presenceLine(_ s: SavedScooter) -> (text: String, live: Bool)? {
+        guard let st = presence.status[s.serial] else { return nil }
+        switch st {
+        case .connected(let n):
+            let who = n.phoneName.isEmpty ? String(localized: "another iPhone") : n.phoneName
+            return (String(localized: "Connected to \(who) since \(n.since.formatted(date: .omitted, time: .shortened))"), true)
+        case .last(let n):
+            let who = n.phoneName.isEmpty ? String(localized: "another iPhone") : n.phoneName
+            let when = n.connected ? n.heartbeat : n.since
+            return (String(localized: "Last on \(who), \(when.formatted(.relative(presentation: .named)))"), false)
         }
     }
 

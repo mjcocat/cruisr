@@ -20,6 +20,8 @@ public struct SavedScooter: Codable, Equatable, Identifiable {
     /// Added from someone else's share (ScooterShare): it has its own key, kept apart from this phone's owner key,
     /// and it can't be shared again.
     public var shared: Bool
+    /// The person named it on this phone. A shared scooter otherwise follows the owner's name for it.
+    public var customName: Bool = false
 
     public var id: String { serial }
 
@@ -32,7 +34,7 @@ public struct SavedScooter: Codable, Equatable, Identifiable {
         self.shared = shared
     }
 
-    private enum CodingKeys: String, CodingKey { case peripheralID, address, serial, modelID, name, shared }
+    private enum CodingKeys: String, CodingKey { case peripheralID, address, serial, modelID, name, shared, customName }
 
     // Lists saved before sharing existed have no "shared" field.
     public init(from decoder: Decoder) throws {
@@ -43,6 +45,7 @@ public struct SavedScooter: Codable, Equatable, Identifiable {
         modelID = try c.decode(Int.self, forKey: .modelID)
         name = try c.decode(String.self, forKey: .name)
         shared = try c.decodeIfPresent(Bool.self, forKey: .shared) ?? false
+        customName = try c.decodeIfPresent(Bool.self, forKey: .customName) ?? false
     }
 }
 

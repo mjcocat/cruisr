@@ -166,6 +166,23 @@ before that, so a missing container can't crash the app.
 To test: two devices on the same Apple ID, sync on for both. A ride saved on one shows up on the other after
 the push arrives, or when Cruisr comes to the foreground, or after **Sync now**.
 
+### Who's connected (CloudKit public database)
+
+`PresenceService` lets family phones see which phone a shared scooter is on. Each phone saves one
+`CruisrPresence` record per shared scooter in the container's **public** database: `tag` (SHA-256 of the
+scooter's serial and owner key) and `box` (the `PresenceNote` sealed with AES-GCM under a key derived from the same
+two values). Phones find each other's records with a query on `tag`, so the record type needs an index:
+
+1. Run a build with a shared scooter (or after tapping **Share with family**) and connect to it. That creates
+   `CruisrPresence` with fields `tag` (String) and `box` (Bytes) in **Development**.
+2. CloudKit Console → the container → **Development** → Schema → Indexes → `CruisrPresence` → add
+   **Queryable** on `tag`. (If queries fail with "recordName is not marked queryable", add Queryable on
+   `recordName` too.)
+3. **Deploy Schema Changes…** to Production before a TestFlight build, as above.
+
+Leave the public database's default security roles: anyone signed in to iCloud may create records, only the
+creator may change them, which is why each phone writes its own record.
+
 ## Hardware status (Dec 2026)
 
 - **UT5 Max:** connects, logs in, reads live readings, and **Lock is confirmed on hardware**. The other

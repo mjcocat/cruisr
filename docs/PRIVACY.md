@@ -72,6 +72,18 @@ your location. Reports are used only to check and fix Cruisr's support for scoot
 anyone, and are deleted on request (email cruisr@niiice.com or open an issue, quoting the report ID the app
 showed you). The App Store version of Cruisr doesn't include the check.
 
+## Who's connected (scooters shared with family)
+
+A scooter connects to one phone at a time, so for scooters shared between family members Cruisr tells the
+others which phone has it. When your iPhone connects to a shared scooter, lets it go, and every few minutes
+while connected, Cruisr saves a small note in Apple's iCloud public database: the name you gave this iPhone in
+App settings (if any), whether it's connected and since when, a random ID for this install, and for the owner,
+their name for the scooter. The note is encrypted with a key made from that scooter's owner key and serial, and
+filed under a code made from the same two values, so only phones that hold the scooter's key can find or read
+it. Neither we nor Apple can read it. Cruisr only writes notes for scooters that are shared, and you can turn
+it off with **Show family who's connected** in App settings, which also deletes this iPhone's notes. It needs
+you to be signed in to iCloud.
+
 ## Data we collect
 
 In the App Store version, none. Cruisr contains no analytics, advertising or tracking code. In beta builds,

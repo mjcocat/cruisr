@@ -10,6 +10,8 @@ struct HomeView: View {
     @EnvironmentObject var charges: ChargeRecorder
     @EnvironmentObject var maintenance: MaintenanceStore
     @State private var sharing: SavedScooter?
+    @State private var renaming = false
+    @State private var newName = ""
     /// This scooter's rides (all of them in demo mode, or before the serial has been read).
     private var rideCount: Int {
         guard let s = vm.rideScooter else { return rideStore.summaries.count }
@@ -132,6 +134,12 @@ struct HomeView: View {
                 }
             }
 
+            if let s = vm.currentSaved {
+                Section {
+                    Button { newName = s.name; renaming = true } label: { Label("Rename scooter", systemImage: "pencil") }
+                }
+            }
+
             if let s = vm.currentSaved, vm.canShare(s) {
                 Section {
                     Button { sharing = s } label: { Label("Share with family", systemImage: "person.2") }
@@ -153,6 +161,20 @@ struct HomeView: View {
             }
         }
         .navigationTitle(vm.displayName)
+        // Tap the title for a menu with Rename.
+        .toolbarTitleMenu {
+            if let s = vm.currentSaved {
+                Button { newName = s.name; renaming = true } label: { Label("Rename", systemImage: "pencil") }
+            }
+        }
+        .alert("Rename scooter", isPresented: $renaming) {
+            TextField("Name", text: $newName)
+            Button("Save") { if let s = vm.currentSaved { vm.rename(s, to: newName) } }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(vm.currentSaved?.shared == true ? "Only on this iPhone. Leave it empty to use the owner's name again."
+                                                 : "Phones you've shared it with see the new name too.")
+        }
         .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

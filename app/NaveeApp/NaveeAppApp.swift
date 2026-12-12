@@ -12,6 +12,7 @@ struct NaveeAppApp: App {
     @StateObject private var watch = WatchBridge()
     @StateObject private var maintenance = MaintenanceStore()
     @StateObject private var cloud = CloudSync.shared
+    @StateObject private var presence = PresenceService.shared
     @Environment(\.scenePhase) private var scenePhase
     init() {
         // Before any scene: Siri, Shortcuts and Control Center can launch Cruisr in the background.
@@ -43,12 +44,14 @@ struct NaveeAppApp: App {
                 .environmentObject(live)
                 .environmentObject(maintenance)
                 .environmentObject(cloud)
+                .environmentObject(presence)
                 .onAppear {
                     nav.attach(vm); recorder.attach(vm); charges.attach(vm); maintenance.attach(vm)
                     WidgetSnapshotWriter.shared.attach(vm)
                     cloud.attach(rides: recorder.store, charges: charges, maintenance: maintenance, vm: vm)
                     live.attach(vm: vm, recorder: recorder, nav: nav, charges: charges)
                     watch.attach(vm: vm, recorder: recorder, nav: nav, charges: charges)
+                    presence.attach(vm)
                 }
                 .tint(Theme.accent)
                 .preferredColorScheme(.dark)

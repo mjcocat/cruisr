@@ -138,6 +138,7 @@ struct AppSettingsView: View {
     @EnvironmentObject var live: LiveActivityController
     @EnvironmentObject var cloud: CloudSync
     @EnvironmentObject var vm: ScooterViewModel
+    @EnvironmentObject var presence: PresenceService
     /// Section notes tucked behind info buttons; these are the open ones.
     @State private var openNotes: Set<String> = []
 
@@ -188,6 +189,25 @@ struct AppSettingsView: View {
                 InfoHeader("Lock Screen", id: "live", open: $openNotes, about: "About the Live Activity")
             } footer: {
                 if openNotes.contains("live") { Text("Shows speed, battery and range on the Lock Screen and in the Dynamic Island while you ride or navigate, and time to full while charging.") }
+            }
+
+            Section {
+                Toggle(isOn: Binding(get: { presence.enabled }, set: { presence.setEnabled($0) })) {
+                    Label("Show family who's connected", systemImage: "person.2.wave.2")
+                }
+                if presence.enabled {
+                    TextField("This iPhone's name, e.g. Emma's iPhone", text: $presence.phoneName)
+                        .textInputAutocapitalization(.words)
+                        .submitLabel(.done)
+                }
+            } header: {
+                InfoHeader("Family", id: "family", open: $openNotes, about: "About sharing who's connected")
+            } footer: {
+                if presence.enabled && presence.phoneName.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Text("Give this iPhone a name so family members see who has the scooter. Until then it shows as \"another iPhone\".")
+                } else if openNotes.contains("family") {
+                    Text("A scooter connects to one phone at a time. When this iPhone connects to a scooter or lets it go, Cruisr leaves a note in iCloud, encrypted with that scooter's key, so only phones it's shared with can read it. The Connect screen shows whose phone each scooter is on. Needs iCloud.")
+                }
             }
 
             Section {

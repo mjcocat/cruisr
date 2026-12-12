@@ -31,7 +31,10 @@ NEW IN BUILD 16: SHARING WITH FAMILY
 • If the connection drops, the Connect screen now shows "Waiting for" your scooter while Cruisr reconnects by
   itself, with a button to stop so someone else can connect.
 • On a phone with only shared scooters, the owner key box has moved to the bottom of the Connect screen.
-• Nearby now lists only scooters you haven't saved yet.
+• Who has the scooter: the Connect screen shows "Connected to Emma's iPhone since 12:40" (or "Last on …") for
+  scooters shared in the family. Name your iPhone in App settings → Family. Needs iCloud.
+• Rename a scooter from Home (Rename scooter, or tap the title) or the pencil on the Connect screen. The owner's
+  name for a scooter now appears on the phones it's shared with too.
 • Contact: cruisr@niiice.com (also under About).
 
 NAVEE'S MAINTENANCE SCHEDULE
@@ -48,11 +51,11 @@ FIXED IN BUILD 15
 • Cruisr Intelligence and the terms are now translated into German, French, Spanish, Italian and Dutch.
 
 PLEASE TEST
+• Two phones sharing a scooter: does the Connect screen on one show when the other is connected?
 • Maintenance: add NAVEE's schedule. Do the checks and intervals match your scooter's manual?
 • Sharing a scooter: disconnect on your phone, then connect on a family member's. Does the handoff work both
   ways?
 • Do the insights and records look right for your riding? Tell us about any number that seems off.
 • Leave Cruisr in the background during a long charge or ride: does the recording continue?
-• The first launch after updating rebuilds your ride list once, so it may take a moment.
 
 Send feedback from TestFlight (take a screenshot, or shake the iPhone) or at github.com/mjcocat/cruisr/issues.

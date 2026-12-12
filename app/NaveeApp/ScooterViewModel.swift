@@ -122,6 +122,8 @@ final class ScooterViewModel: ObservableObject {
 
     func invite(for s: SavedScooter) -> ScooterShare? {
         guard canShare(s), let key = ownerKey else { return nil }
+        let serial = s.serial
+        Task { @MainActor in PresenceService.shared.markShared(serial) }
         return ScooterShare(scooter: s, key: key)
     }
 
@@ -311,8 +313,21 @@ final class ScooterViewModel: ObservableObject {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let i = savedScooters.firstIndex(where: { $0.serial == s.serial }) else { return }
         savedScooters[i].name = trimmed.isEmpty ? ModelCatalog.name(for: s.modelID) : trimmed
+        savedScooters[i].customName = !trimmed.isEmpty
         SavedScooterStore.save(savedScooters)
         if currentSaved?.serial == s.serial { connectedName = savedScooters[i].name }
+        // The owner's name for it goes to the phones it's shared with.
+        if !s.shared { let renamed = savedScooters[i]; Task { @MainActor in PresenceService.shared.nameChanged(renamed) } }
+    }
+
+    /// The owner renamed a scooter shared with this phone: follow it, unless it was named here.
+    func adoptOwnerName(serial: String, name: String) {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, let i = savedScooters.firstIndex(where: { $0.serial == serial }),
+              savedScooters[i].shared, !savedScooters[i].customName, savedScooters[i].name != trimmed else { return }
+        savedScooters[i].name = trimmed
+        SavedScooterStore.save(savedScooters)
+        if currentSaved?.serial == serial { connectedName = trimmed }
     }
 
     /// Stop waiting for a saved scooter: one the person tapped, or one Cruisr is picking back up by itself after

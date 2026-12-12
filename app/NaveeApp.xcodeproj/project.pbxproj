@@ -27,6 +27,7 @@
 		AA0000000000000000003006 /* CruisrLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003005 /* CruisrLiveActivity.swift */; };
 		AA0000000000000000003021 /* CruisrWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = AA0000000000000000003008 /* CruisrWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		AA00000000000000000020A8 /* LiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A8 /* LiveActivityController.swift */; };
+		AA00000000000000000020A9 /* PresenceService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000010A9 /* PresenceService.swift */; };
 		AA00000000000000000000B9 /* NaveeCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B7 /* NaveeCore */; };
 		AA00000000000000000000C0 /* NaveeBLE in Frameworks */ = {isa = PBXBuildFile; productRef = AA00000000000000000000B8 /* NaveeBLE */; };
 		AA00000000000000000000C2 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000C1 /* Assets.xcassets */; };
@@ -131,6 +132,7 @@
 		AA0000000000000000003007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		AA0000000000000000003008 /* CruisrWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CruisrWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA00000000000000000010A8 /* LiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityController.swift; sourceTree = "<group>"; };
+		AA00000000000000000010A9 /* PresenceService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresenceService.swift; sourceTree = "<group>"; };
 		AA00000000000000000000A6 /* NaveeApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NaveeApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AA00000000000000000000C1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		AA0000000000000000001000 /* NaveeAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NaveeAppApp.swift; sourceTree = "<group>"; };
@@ -279,6 +281,7 @@
 				AA0000000000000000001009 /* SpeedGauge.swift */,
 				AA0000000000000000001010 /* RideView.swift */,
 				AA00000000000000000010A8 /* LiveActivityController.swift */,
+				AA00000000000000000010A9 /* PresenceService.swift */,
 				AA0000000000000000004006 /* WatchBridge.swift */,
 				AA00000000000000000010A7 /* BatteryView.swift */,
 				AA00000000000000000010A6 /* ChargeRecorder.swift */,
@@ -492,6 +495,7 @@
 				AA0000000000000000002009 /* SpeedGauge.swift in Sources */,
 				AA0000000000000000002010 /* RideView.swift in Sources */,
 				AA00000000000000000020A8 /* LiveActivityController.swift in Sources */,
+				AA00000000000000000020A9 /* PresenceService.swift in Sources */,
 				AA0000000000000000003001 /* CruisrActivityAttributes.swift in Sources */,
 				AA0000000000000000004010 /* WatchSnapshot.swift in Sources */,
 				AA0000000000000000004016 /* WatchBridge.swift in Sources */,
