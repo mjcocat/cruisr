@@ -1,4 +1,4 @@
-# TestFlight: Cruisr 1.3 (15)
+# TestFlight: Cruisr 1.3 (16)
 
 Paste into App Store Connect → TestFlight → the build → **Test Details → What to Test** (4,000 characters max).
 
@@ -25,6 +25,15 @@ STAYS CONNECTED
 If iOS closes Cruisr in the background, it now reconnects when the scooter next wakes, so ride and charge
 recording continue. (Swiping Cruisr away in the app switcher still stops it until you open it again.)
 
+NEW IN BUILD 16: SHARING WITH FAMILY
+• A scooter connects to one phone at a time. To hand yours to someone, tap "Disconnect, so someone else can
+  connect" on the Home screen; Cruisr won't take it back until you tap it again.
+• If the connection drops, the Connect screen now shows "Waiting for" your scooter while Cruisr reconnects by
+  itself, with a button to stop so someone else can connect.
+• On a phone with only shared scooters, the owner key box has moved to the bottom of the Connect screen.
+• Nearby now lists only scooters you haven't saved yet.
+• Contact: cruisr@niiice.com (also under About).
+
 FIXED IN BUILD 15
 • Units: Cruisr no longer switches back to kilometres when the scooter reports km. Choose miles or kilometres
   in App settings → Units.
@@ -32,6 +41,8 @@ FIXED IN BUILD 15
 • Cruisr Intelligence and the terms are now translated into German, French, Spanish, Italian and Dutch.
 
 PLEASE TEST
+• Sharing a scooter: disconnect on your phone, then connect on a family member's. Does the handoff work both
+  ways?
 • Do the insights and records look right for your riding? Tell us about any number that seems off.
 • Leave Cruisr in the background during a long charge or ride: does the recording continue?
 • The first launch after updating rebuilds your ride list once, so it may take a moment.
