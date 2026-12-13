@@ -50,7 +50,8 @@ struct NavigateView: View {
                 },
                 onLongPress: dropPin,
                 onRegionChange: { region = $0 })
-            .ignoresSafeArea(.all, edges: .bottom)
+            // The map runs edge to edge, up under the status bar and the (glass) navigation bar.
+            .ignoresSafeArea()
 
             VStack(spacing: 0) {
                 topControls
@@ -62,6 +63,7 @@ struct NavigateView: View {
         .background(Theme.bg)
         .navigationTitle("Map")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button { showSettings = true } label: { Image(systemName: "slider.horizontal.3") }
