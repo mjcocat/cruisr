@@ -141,7 +141,9 @@ private struct SettingRow: View {
                 get: { current ?? options.first?.value ?? 0 },
                 set: { vm.apply(setting, value: $0) }
             )) {
-                ForEach(options, id: \.value) { Text($0.label.localized).tag($0.value) }
+                ForEach(options, id: \.value) {
+                    Text(Units.speedOptionLabel($0.label, metric: vm.useMetric).localized).tag($0.value)
+                }
             } label: { label }
 
         case .speedCap(let lo, let hi):

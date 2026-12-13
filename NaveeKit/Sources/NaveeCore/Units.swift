@@ -30,6 +30,13 @@ public enum Units {
         return format(distanceValue(km, metric: metric), decimals) + " " + distanceUnit(metric)
     }
 
+    /// A setting option labelled in km/h on the wire ("40 km/h") shown in the rider's units: with miles,
+    /// "25 mph (40 km/h)", so the value the scooter gets is still visible. Any other label passes through.
+    public static func speedOptionLabel(_ label: String, metric: Bool) -> String {
+        guard !metric, label.hasSuffix(" km/h"), let kmh = Int(label.dropLast(5)) else { return label }
+        return "\(Int(speedValue(Double(kmh), metric: false).rounded())) mph (\(kmh) km/h)"
+    }
+
     private static func format(_ v: Double, _ decimals: Int) -> String {
         String(format: "%.\(decimals)f", v == 0 ? 0.0 : v)
     }

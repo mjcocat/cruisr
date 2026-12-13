@@ -60,4 +60,12 @@ final class ReadingsDisplayTests: XCTestCase {
         let device = sections.first { $0.title == "Device" }!
         XCTAssertTrue(device.rows.contains(DisplayRow("Serial", "A1B2C3D4E5F6G7H8")))
     }
+
+    func testSpeedOptionLabelsFollowUnits() {
+        XCTAssertEqual(Units.speedOptionLabel("40 km/h", metric: false), "25 mph (40 km/h)")
+        XCTAssertEqual(Units.speedOptionLabel("32 km/h", metric: false), "20 mph (32 km/h)")
+        XCTAssertEqual(Units.speedOptionLabel("40 km/h", metric: true), "40 km/h")
+        XCTAssertEqual(Units.speedOptionLabel("Eco", metric: false), "Eco")
+        XCTAssertEqual(Units.speedOptionLabel("Kilometers / km/h", metric: false), "Kilometers / km/h")
+    }
 }
