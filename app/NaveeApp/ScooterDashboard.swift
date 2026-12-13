@@ -460,6 +460,10 @@ struct ScooterDashboard: View {
             r.temperature.map { metric ? "\(Int($0.rounded()))°C pack" : "\(Int(($0 * 9 / 5 + 32).rounded()))°F pack" },
             r.batteryHealthPercent.map { "Health \($0)%" },
             r.speedKmh.flatMap { $0 > 0.5 ? Units.speed($0, metric: metric, decimals: 0) : nil },
+            r.odometerKm.map { km in
+                let v = Int(Units.distanceValue(km, metric: metric).rounded())
+                return "\(v.formatted()) \(Units.distanceUnit(metric)) odometer"
+            },
         ].compactMap { $0 }
         return FlowChips(items: items)
     }
