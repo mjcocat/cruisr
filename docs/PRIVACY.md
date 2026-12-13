@@ -3,8 +3,8 @@
 _Last updated: December 13, 2026 (crash reports you choose to send)_
 
 Cruisr is an app for NAVEE electric scooters. It talks to your scooter directly over Bluetooth. Cruisr has no
-accounts, and does not sell or share your data. The only things ever sent to the developer are a crash report
-or an optional model check report from beta (TestFlight) builds, and only when you tap Send (below).
+accounts, and does not sell or share your data. The only things ever sent to the developer are a message you
+write, a crash report, or a model check report from beta (TestFlight) builds, and only when you tap Send (below).
 
 ## What stays on your iPhone
 
