@@ -21,6 +21,8 @@ struct NavigateView: View {
     @State private var showSettings = false
     @AppStorage("nav.reach.roundTrip") private var roundTrip = false
     @AppStorage("nav.explore.satellite") private var satellite = false
+    /// The bottom panel shrunk to the search bar and a summary line, for more map. Remembered.
+    @AppStorage("nav.panel.collapsed") private var panelCollapsed = false
     @FocusState private var searchFocused: Bool
 
     private var metric: Bool { nav.metric }
@@ -197,6 +199,7 @@ struct NavigateView: View {
     // MARK: Explore (search, filters, battery)
 
     @ViewBuilder private var explorePanel: some View {
+        grabber
         searchField
         if searchFocused || !search.query.isEmpty {
             ScrollView {
@@ -219,10 +222,65 @@ struct NavigateView: View {
             }
             .frame(maxHeight: 300)
             .scrollDismissesKeyboard(.interactively)
+        } else if panelCollapsed {
+            collapsedSummary
         } else {
             filterChips
             batteryCard
         }
+    }
+
+    /// Drag down (or tap) to shrink the panel to the search bar and a one-line summary; drag up to bring it back.
+    private var grabber: some View {
+        Capsule()
+            .fill(Theme.outline)
+            .frame(width: 40, height: 5)
+            .frame(maxWidth: .infinity)
+            .padding(.top, -6)
+            .padding(.bottom, 2)
+            .contentShape(Rectangle().inset(by: -12))
+            .onTapGesture { togglePanel() }
+            .gesture(DragGesture(minimumDistance: 10).onEnded { v in
+                if v.translation.height > 30, !panelCollapsed { togglePanel() }
+                if v.translation.height < -30, panelCollapsed { togglePanel() }
+            })
+            .accessibilityElement()
+            .accessibilityLabel(panelCollapsed ? "Show range and filters" : "Hide range and filters")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { togglePanel() }
+    }
+
+    private func togglePanel() {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { panelCollapsed.toggle() }
+    }
+
+    /// The collapsed panel: battery, range and the active filter in one tappable line.
+    private var collapsedSummary: some View {
+        Button { togglePanel() } label: {
+            HStack(spacing: 8) {
+                Image(systemName: batterySymbol(planPercent ?? 50))
+                    .foregroundStyle(nav.whatIfPercent == nil ? Theme.ok : Theme.accentText)
+                Text(planPercent.map { "\(Int($0.rounded()))%" } ?? "—").fontWeight(.semibold).monospacedDigit()
+                if let r = nav.reach {
+                    let s = r.span(roundTrip: roundTrip)
+                    Text("·").foregroundStyle(Theme.dim)
+                    Text((roundTrip ? "round trip " : "reach ") + spanText(s)).lineLimit(1)
+                } else if nav.reachLoading || nav.roadRaysRunning {
+                    ProgressView().controlSize(.mini)
+                }
+                if let f = pois.active {
+                    Text("·").foregroundStyle(Theme.dim)
+                    Label(f.label, systemImage: f.symbol).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.up").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+            }
+            .font(.subheadline)
+            .foregroundStyle(Theme.text)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint("Shows the range and filters")
     }
 
     private var searchField: some View {
