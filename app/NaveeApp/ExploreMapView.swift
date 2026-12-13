@@ -4,56 +4,77 @@ import NaveeCore
 
 // MARK: - Place filters
 
-/// The quick filters on the Navigate map: places people ride a scooter to.
-enum POIFilter: String, CaseIterable, Identifiable {
-    case coffee, food, parks, beaches, trails, sights
-
-    var id: String { rawValue }
-
-    var label: String {
-        switch self {
-        case .coffee: return "Coffee"
-        case .food: return "Food"
-        case .parks: return "Parks"
-        case .beaches: return "Beaches"
-        case .trails: return "Trails"
-        case .sights: return "Sights"
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .coffee: return "cup.and.saucer.fill"
-        case .food: return "fork.knife"
-        case .parks: return "tree.fill"
-        case .beaches: return "beach.umbrella.fill"
-        case .trails: return "figure.hiking"
-        case .sights: return "building.columns.fill"
-        }
-    }
-
+/// A kind of place to look for on the Navigate map: somewhere people ride a scooter to.
+struct POIFilter: Identifiable, Hashable {
+    let id: String
+    let label: String
+    let symbol: String
     /// What's typed into Apple's search alongside the category filter.
-    var query: String {
-        switch self {
-        case .coffee: return "Coffee"
-        case .food: return "Restaurants"
-        case .parks: return "Parks"
-        case .beaches: return "Beach"
-        case .trails: return "Trail"
-        case .sights: return "Landmarks"
-        }
+    let query: String
+    /// Apple place categories to keep (empty = rely on the query alone, e.g. ice cream or bike shops).
+    let categories: [MKPointOfInterestCategory]
+
+    static func == (a: POIFilter, b: POIFilter) -> Bool { a.id == b.id }
+    func hash(into h: inout Hasher) { h.combine(id) }
+
+    struct Group: Identifiable {
+        let title: String
+        let filters: [POIFilter]
+        var id: String { title }
     }
 
-    var categories: [MKPointOfInterestCategory] {
-        switch self {
-        case .coffee: return [.cafe, .bakery]
-        case .food: return [.restaurant, .bakery, .brewery, .winery]
-        case .parks: return [.park, .nationalPark]
-        case .beaches: return [.beach, .marina]
-        case .trails: return [.hiking, .park, .nationalPark]
-        case .sights: return [.landmark, .museum, .nationalMonument, .castle]
-        }
-    }
+    static let coffee = POIFilter(id: "coffee", label: "Coffee", symbol: "cup.and.saucer.fill", query: "Coffee", categories: [.cafe])
+    static let food = POIFilter(id: "food", label: "Restaurants", symbol: "fork.knife", query: "Restaurants", categories: [.restaurant])
+    static let parks = POIFilter(id: "parks", label: "Parks", symbol: "tree.fill", query: "Park", categories: [.park, .nationalPark])
+    static let beaches = POIFilter(id: "beaches", label: "Beaches", symbol: "beach.umbrella.fill", query: "Beach", categories: [.beach])
+    static let trails = POIFilter(id: "trails", label: "Trails", symbol: "figure.hiking", query: "Trail", categories: [.hiking, .park, .nationalPark])
+
+    /// Shown as chips; everything is in the menu.
+    static let quick: [POIFilter] = [coffee, food, parks, beaches, trails]
+
+    static let groups: [Group] = [
+        Group(title: "Eat and drink", filters: [
+            coffee,
+            POIFilter(id: "bakery", label: "Bakeries", symbol: "birthday.cake.fill", query: "Bakery", categories: [.bakery]),
+            POIFilter(id: "icecream", label: "Ice cream", symbol: "snowflake", query: "Ice cream", categories: []),
+            food,
+            POIFilter(id: "brewery", label: "Breweries and wineries", symbol: "mug.fill", query: "Brewery",
+                      categories: [.brewery, .winery, .distillery]),
+        ]),
+        Group(title: "Outdoors", filters: [
+            parks, beaches, trails,
+            POIFilter(id: "marina", label: "Lakefronts and marinas", symbol: "sailboat.fill", query: "Marina", categories: [.marina]),
+            POIFilter(id: "skate", label: "Skate parks", symbol: "figure.skateboarding", query: "Skate park", categories: [.skatePark]),
+            POIFilter(id: "zoo", label: "Zoos and aquariums", symbol: "pawprint.fill", query: "Zoo", categories: [.zoo, .aquarium]),
+            POIFilter(id: "camp", label: "Campgrounds", symbol: "tent.fill", query: "Campground", categories: [.campground]),
+        ]),
+        Group(title: "Things to do", filters: [
+            POIFilter(id: "sights", label: "Landmarks", symbol: "building.columns.fill", query: "Landmarks",
+                      categories: [.landmark, .nationalMonument, .castle, .fortress]),
+            POIFilter(id: "museum", label: "Museums", symbol: "photo.artframe", query: "Museum", categories: [.museum, .planetarium]),
+            POIFilter(id: "movies", label: "Movies", symbol: "film.fill", query: "Movie theater", categories: [.movieTheater]),
+            POIFilter(id: "music", label: "Live music and theater", symbol: "music.mic", query: "Live music",
+                      categories: [.musicVenue, .theater]),
+            POIFilter(id: "minigolf", label: "Mini golf", symbol: "figure.golf", query: "Mini golf", categories: [.miniGolf]),
+            POIFilter(id: "bowling", label: "Bowling", symbol: "figure.bowling", query: "Bowling", categories: [.bowling]),
+            POIFilter(id: "fun", label: "Amusement parks and fairs", symbol: "ferriswheel", query: "Amusement park",
+                      categories: [.amusementPark, .fairground]),
+            POIFilter(id: "stadium", label: "Stadiums", symbol: "sportscourt.fill", query: "Stadium", categories: [.stadium]),
+            POIFilter(id: "library", label: "Libraries", symbol: "books.vertical.fill", query: "Library", categories: [.library]),
+        ]),
+        Group(title: "Errands and getting around", filters: [
+            POIFilter(id: "grocery", label: "Groceries", symbol: "cart.fill", query: "Grocery", categories: [.foodMarket]),
+            POIFilter(id: "pharmacy", label: "Pharmacies", symbol: "cross.case.fill", query: "Pharmacy", categories: [.pharmacy]),
+            POIFilter(id: "shops", label: "Shopping", symbol: "bag.fill", query: "Shopping", categories: [.store]),
+            POIFilter(id: "gym", label: "Gyms", symbol: "dumbbell.fill", query: "Gym", categories: [.fitnessCenter]),
+            POIFilter(id: "atm", label: "ATMs and banks", symbol: "banknote.fill", query: "ATM", categories: [.atm, .bank]),
+            POIFilter(id: "transit", label: "Train and bus stations", symbol: "tram.fill", query: "Station", categories: [.publicTransport]),
+            POIFilter(id: "campus", label: "Colleges", symbol: "graduationcap.fill", query: "College", categories: [.university]),
+            POIFilter(id: "bikeshop", label: "Bike and scooter shops", symbol: "wrench.and.screwdriver.fill",
+                      query: "Bike shop", categories: []),
+            POIFilter(id: "restroom", label: "Restrooms", symbol: "toilet.fill", query: "Restroom", categories: [.restroom]),
+        ]),
+    ]
 }
 
 /// One place on the map from a filter search (or a dropped pin), with how the range looks to it.
@@ -115,7 +136,7 @@ final class POISearch: ObservableObject {
             let req = MKLocalSearch.Request()
             req.naturalLanguageQuery = f.query
             req.resultTypes = .pointOfInterest
-            req.pointOfInterestFilter = MKPointOfInterestFilter(including: f.categories)
+            req.pointOfInterestFilter = f.categories.isEmpty ? nil : MKPointOfInterestFilter(including: f.categories)
             req.region = region
             let response = try? await MKLocalSearch(request: req).start()
             guard !Task.isCancelled else { return }
@@ -185,10 +206,10 @@ struct ExploreMapView: UIViewRepresentable {
         c.parent = self
 
         // Map style. Filtered categories are hidden from Apple's own labels so pins don't double up.
-        let styleKey = "\(satellite)-\(activeFilter?.rawValue ?? "")"
+        let styleKey = "\(satellite)-\(activeFilter?.id ?? "")"
         if styleKey != c.styleKey {
             c.styleKey = styleKey
-            let filter = activeFilter.map { MKPointOfInterestFilter(excluding: $0.categories) } ?? .includingAll
+            let filter = activeFilter.flatMap { $0.categories.isEmpty ? nil : MKPointOfInterestFilter(excluding: $0.categories) } ?? .includingAll
             if satellite {
                 let cfg = MKHybridMapConfiguration(elevationStyle: .flat)
                 cfg.pointOfInterestFilter = filter

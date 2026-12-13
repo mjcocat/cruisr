@@ -12,21 +12,36 @@ so it works with the scooter off). Move it around, then:
 - **Tap any place** on the map, **search** ("Where to?"), pick a **recent**, or **touch and hold** anywhere to
   drop a pin. A card shows how far it is in a straight line, the battery % you'd arrive with and come back
   with, and **Route** to get the real route preview below.
-- **Filters**: Coffee, Food, Parks, Beaches, Trails, Sights. Results in the part of the map on screen, coloured
-  teal (there and back), orange (one way only) or grey (out of range). Pan away and **Search this area** to
-  look again.
+- **Places**: quick chips for Coffee, Restaurants, Parks, Beaches and Trails, and a **Places** dropdown with
+  about 30 kinds of place people ride to, grouped as Eat and drink, Outdoors, Things to do, and Errands and
+  getting around (groceries, pharmacies, train and bus stations, bike shops, restrooms…). Results come from
+  the part of the map on screen, coloured teal (there and back), orange (one way only) or grey (out of
+  range). Pan away and **Search this area** to look again.
+- **Which scooter**: the card shows the scooter you're planning for (the connected one, else your ★ scooter,
+  else the one seen most recently). With more than one saved scooter, tap its name to switch. Each scooter
+  keeps its own last reading, and the range uses its model (battery size, tires).
 - **The range shape** (teal): how far the charge reaches from here before hitting your reserve. **One way** is
   the default; **Round trip** shows how far out you can go and still get back. Not shown during navigation.
 - **Battery slider**: plans with the live battery when connected, otherwise the last reading ("last reading,
   2 hr. ago"). Slide it to see a different charge: "if I leave now at 62%", "if I charge to 90%". It also
   applies to the route preview, which says so. Navigation itself always runs on the real battery.
 
-How the shape is worked out (`NaveeCore/ReachPlanner.swift`): 24 lines fan out from you, each sampled 16
-times for terrain (one Open-Meteo request per 100 points, done once and again only after you move ~1.5 km).
-Along each line the same energy model as the route check runs (weight, speed, hills, wind, cold pack, your
-learned factor), assuming roads are 1.3× the straight-line distance, a typical street-network detour. So the
-shape is shorter into the wind and uphill and longer downwind and downhill, while round trip cancels the
-wind out. A reading over an hour old says nothing about the pack's temperature on the ride, so today's air
+How the shape is worked out (`NaveeCore/ReachPlanner.swift`, `RoadReachService` in `NavServices.swift`):
+24 directions fan out from you.
+
+1. **Instant estimate.** Each direction is sampled 16 times for terrain along a straight line and ridden as
+   roads 1.3× longer (a typical street-network detour).
+2. **Real roads.** Then, three at a time, Cruisr asks Apple Maps for a route toward a point far out in each
+   direction (bike routing on iOS 26, so bike paths and trails count; roads avoiding highways before that),
+   fetches terrain along it, and swaps it in. The card shows "Checking real roads: 9 of 24". Rivers without
+   bridges, lakes, winding streets and trail networks all show up. If there's no route at all that way (open
+   water), that direction is closed; if the route stops short (a shoreline), reach stops there too.
+
+Along each direction the same energy model as the route check runs (weight, speed, hills, wind, cold pack,
+your learned factor) until the reserve is hit; the straight-line distance to that point is the reach that
+way. So the shape is shorter into the wind and uphill and longer downwind and downhill, while round trip
+cancels the wind out. Routes and terrain are fetched once per spot (again after you move ~1.5 km); the
+battery slider and scooter switch recompute on the phone instantly. A reading over an hour old says nothing about the pack's temperature on the ride, so today's air
 temperature is used instead. It's an estimate; the route preview is the real check.
 
 **Route preview.** Search for a place and you get the route on a map, distance / time / total climb, and the
@@ -126,7 +141,7 @@ reserve + buffer, default 15%), voice on/off, and the learned factor with a rese
 
 ## Tests
 
-`NavigationTests.swift` has 25 tests and `ReachTests.swift` 8 more for the range map, all running on Linux/CI:
+`NavigationTests.swift` has 25 tests and `ReachTests.swift` 12 more for the range map, all running on Linux/CI:
 
 - the ST3 Pro calibration against the published range tests
 - physics behaviour: speed, weight, hills, headwind vs tailwind, regen, cold pack

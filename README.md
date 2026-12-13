@@ -66,10 +66,11 @@ Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred. (Versio
 - **Navigation with a range check:** turn-by-turn directions with a "miles to empty" bar. The estimate counts
   your speed, hills, wind and temperature, warns you (by voice too) if you won't make it, and tells you what
   speed will get you there.
-- **Range map:** a map of how far your charge reaches from where you are, one way or there and back, shaped by
-  hills and today's wind. Filter for coffee, food, parks, beaches, trails and sights, coloured by whether you
-  can get there and back. A battery slider shows what a different charge would reach ("if I charge to 90%"),
-  and it works with the scooter off, from its last reading.
+- **Range map:** a map of how far your charge reaches from where you are, one way or there and back, following
+  real Apple Maps routes (bike paths and trails on iOS 26) with hills and today's wind. Find places to ride to
+  (coffee, parks, beaches, trails and about 30 more kinds), coloured by whether you can get there and back.
+  Pick which scooter you're planning for, and slide the battery to see what a different charge would reach
+  ("if I charge to 90%"). Works with the scooter off, from its last reading.
 - **Settings:** every setting has an (i) button that explains what it does. Top speed, start speed, cruise control, traction control, energy recovery, acceleration,
   display units, range estimate, tail light, auto-sensing headlight, turn signal sound, and the ST3 Pro's
   ambient light (animation and colour).

@@ -114,4 +114,69 @@ final class ReachTests: XCTestCase {
         XCTAssertTrue(grid.covers(Geo.destination(chicago, bearingDeg: 90, distanceM: 1000)))
         XCTAssertFalse(grid.covers(Geo.destination(chicago, bearingDeg: 90, distanceM: 3000)))
     }
+
+    // MARK: Road profiles
+
+    /// A road ride from `origin` through the given waypoints (flat), cut into segments every ~200 m.
+    private func roadProfile(bearing: Double, via waypoints: [GeoPoint]) -> ReachProfile {
+        let path = RoutePath(points: [chicago] + waypoints)
+        let d = path.sampleDistances(spacingM: 200, maxSamples: 400)
+        let segs = RouteProfile.segments(path: path, sampleDistances: d, elevationsM: nil)
+        return ReachProfile.road(origin: chicago, bearingDeg: bearing, path: path, segments: segs)
+    }
+
+    func testDetouringRoadReachesLessThanAStraightOne() {
+        let p = planner()
+        let pack = PackState(percent: 30)
+        // North: a straight road. South: the road first runs 4 km east (to a bridge) before heading south.
+        let north = roadProfile(bearing: 0, via: [Geo.destination(chicago, bearingDeg: 0, distanceM: 40_000)])
+        let bridge = Geo.destination(chicago, bearingDeg: 90, distanceM: 4_000)
+        let south = roadProfile(bearing: 180, via: [bridge, Geo.destination(bridge, bearingDeg: 180, distanceM: 40_000)])
+        XCTAssertTrue(north.fromRoads)
+        XCTAssertEqual(north.crowM.count, north.segments.count + 1)
+        // Pad to 4 evenly spaced rays (east/west blocked).
+        let map = p.reach(origin: chicago, profiles: [north, .blocked(bearingDeg: 90), south, .blocked(bearingDeg: 270)],
+                          hasTerrain: false, pack: pack, cruiseKmh: 25)
+        XCTAssertEqual(map.roadRays, 4)
+        XCTAssertGreaterThan(map.oneWayRadiusM[0], map.oneWayRadiusM[2] + 2_000)
+        // A straight road gets the full flat range (no 1.3x detour).
+        let flatM = st3Pro.availableWh(pack, reservePercent: 5) / st3Pro.flatWhPerKm(speedKmh: 25) * 1000
+        XCTAssertEqual(map.oneWayRadiusM[0], flatM, accuracy: flatM * 0.02)
+        XCTAssertEqual(map.oneWayRadiusM[1], 0)
+        // Blocked directions don't drag the shortest reach to zero.
+        XCTAssertGreaterThan(map.span(roundTrip: false).min, 0)
+    }
+
+    func testPlaceBesideABlockedRayUsesTheOpenSide() {
+        let p = planner()
+        let north = roadProfile(bearing: 0, via: [Geo.destination(chicago, bearingDeg: 0, distanceM: 40_000)])
+        let map = p.reach(origin: chicago, profiles: [north, .blocked(bearingDeg: 90), .blocked(bearingDeg: 180), .blocked(bearingDeg: 270)],
+                          hasTerrain: false, pack: PackState(percent: 80), cruiseKmh: 25)
+        let nearNorth = map.estimate(to: Geo.destination(chicago, bearingDeg: 20, distanceM: 3_000))
+        XCTAssertEqual(nearNorth.status, .roundTrip)
+        let south = map.estimate(to: Geo.destination(chicago, bearingDeg: 200, distanceM: 3_000))
+        XCTAssertEqual(south.status, .outOfRange)
+    }
+
+    func testRoadThatEndsEarlyExtendsWithItsOwnDetour() {
+        let p = planner()
+        // Road only goes 2 km, winding (2 km of road for ~1.41 km straight line).
+        let corner = Geo.destination(chicago, bearingDeg: 0, distanceM: 1_000)
+        let short = roadProfile(bearing: 45, via: [corner, Geo.destination(corner, bearingDeg: 90, distanceM: 1_000)])
+        XCTAssertEqual(short.tailRoadFactor, 2_000 / 1_414, accuracy: 0.05)
+        let map = p.reach(origin: chicago, profiles: [short, short, short, short], hasTerrain: false,
+                          pack: PackState(percent: 60), cruiseKmh: 25)
+        XCTAssertGreaterThan(map.oneWayRadiusM[0], 5_000)
+    }
+
+    func testDeadEndRoadStopsAtTheShore() {
+        let p = planner()
+        var shore = roadProfile(bearing: 90, via: [Geo.destination(chicago, bearingDeg: 90, distanceM: 1_500)])
+        shore.deadEnd = true
+        let map = p.reach(origin: chicago, profiles: [shore, shore, shore, shore], hasTerrain: false,
+                          pack: PackState(percent: 90), cruiseKmh: 25)
+        XCTAssertEqual(map.oneWayRadiusM[0], 1_500, accuracy: 20)
+        XCTAssertEqual(map.estimate(to: Geo.destination(chicago, bearingDeg: 90, distanceM: 3_000)).status, .outOfRange)
+    }
 }
+

@@ -82,6 +82,7 @@ struct NavigateView: View {
             if let c = nav.bestKnownOrigin { search.setRegion(around: c) }
         }
         .onChange(of: vm.readings.batteryPercent) { nav.recomputeReach() }
+        .onChange(of: vm.currentSaved?.serial) { nav.refreshPreview(); nav.loadReach() }
     }
 
     // MARK: Map content
@@ -284,17 +285,10 @@ struct NavigateView: View {
         VStack(alignment: .leading, spacing: 8) {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(POIFilter.allCases) { f in
-                        let on = pois.active == f
-                        Button { pois.toggle(f, region: region) } label: {
-                            Label(f.label, systemImage: f.symbol)
-                                .font(.subheadline.weight(.medium))
-                                .padding(.horizontal, 12).padding(.vertical, 7)
-                                .background(Capsule().fill(on ? Theme.accent : Theme.raised))
-                                .foregroundStyle(on ? Color.black : Theme.text)
-                        }
-                        .buttonStyle(.plain)
-                    }
+                    placesMenu
+                    // A pick from the menu that isn't one of the quick chips shows up front, so it can be turned off.
+                    if let f = pois.active, !POIFilter.quick.contains(f) { chip(f) }
+                    ForEach(POIFilter.quick) { f in chip(f) }
                 }
             }
             if let f = pois.active {
@@ -316,6 +310,45 @@ struct NavigateView: View {
         }
     }
 
+    private func chip(_ f: POIFilter) -> some View {
+        let on = pois.active == f
+        return Button { pois.toggle(f, region: region) } label: {
+            Label(f.label, systemImage: f.symbol)
+                .font(.subheadline.weight(.medium))
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(Capsule().fill(on ? Theme.accent : Theme.raised))
+                .foregroundStyle(on ? Color.black : Theme.text)
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Every kind of place, grouped, in a dropdown.
+    private var placesMenu: some View {
+        Menu {
+            if pois.active != nil {
+                Button(role: .destructive) { pois.clear() } label: { Label("Clear filter", systemImage: "xmark") }
+            }
+            ForEach(POIFilter.groups) { g in
+                Section(g.title) {
+                    ForEach(g.filters) { f in
+                        Button {
+                            if pois.active != f { pois.toggle(f, region: region) }
+                        } label: {
+                            if pois.active == f { Label(f.label, systemImage: "checkmark") } else { Label(f.label, systemImage: f.symbol) }
+                        }
+                    }
+                }
+            }
+        } label: {
+            Label("Places", systemImage: "line.3.horizontal.decrease.circle")
+                .font(.subheadline.weight(.semibold))
+                .padding(.horizontal, 12).padding(.vertical, 7)
+                .background(Capsule().strokeBorder(Theme.accent.opacity(0.8)))
+                .foregroundStyle(Theme.accentText)
+        }
+        .accessibilityLabel("All place types")
+    }
+
     private func legendDot(_ color: Color, _ text: String) -> some View {
         HStack(spacing: 4) {
             Circle().fill(color).frame(width: 8, height: 8)
@@ -330,6 +363,7 @@ struct NavigateView: View {
 
     private var batteryCard: some View {
         VStack(alignment: .leading, spacing: 8) {
+            scooterRow
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: batterySymbol(planPercent ?? 50))
                     .foregroundStyle(nav.whatIfPercent == nil ? Theme.ok : Theme.accentText)
@@ -357,9 +391,59 @@ struct NavigateView: View {
         }
     }
 
+    /// Which scooter the plan is for, with a picker when there's more than one.
+    @ViewBuilder private var scooterRow: some View {
+        if vm.isDemo {
+            Label("Demo scooter", systemImage: "scooter").font(.subheadline.weight(.semibold)).foregroundStyle(Theme.text)
+        } else if let current = nav.planScooter {
+            HStack(spacing: 8) {
+                if vm.savedScooters.count > 1 {
+                    Menu {
+                        ForEach(vm.savedScooters) { sc in
+                            Button { nav.planSerial = sc.serial } label: {
+                                if sc.serial == current.serial {
+                                    Label(scooterMenuTitle(sc), systemImage: "checkmark")
+                                } else {
+                                    Text(scooterMenuTitle(sc))
+                                }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 5) {
+                            Image(systemName: "scooter")
+                            Text(current.name).fontWeight(.semibold).lineLimit(1)
+                            Image(systemName: "chevron.up.chevron.down").font(.caption2)
+                        }
+                        .foregroundStyle(Theme.text)
+                    }
+                    .accessibilityLabel("Scooter: \(current.name). Change scooter")
+                } else {
+                    Label(current.name, systemImage: "scooter").fontWeight(.semibold).foregroundStyle(Theme.text).lineLimit(1)
+                }
+                let model = ModelCatalog.name(for: current.modelID)
+                if model != current.name {
+                    Text(model).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                }
+                Spacer(minLength: 0)
+                if nav.planningConnected {
+                    Text("Connected").font(.caption.weight(.semibold)).foregroundStyle(Theme.ok)
+                }
+            }
+            .font(.subheadline)
+        }
+    }
+
+    private func scooterMenuTitle(_ sc: SavedScooter) -> String {
+        var t = sc.name
+        if sc.serial == vm.myScooterSerial { t += " ★" }
+        if sc.serial == vm.currentSaved?.serial { t += " · connected" }
+        else if let k = nav.lastKnownPacks[sc.serial] { t += " · \(Int(k.percent.rounded()))%" }
+        return t
+    }
+
     private var batterySource: String {
         if nav.whatIfPercent != nil { return "what if" }
-        if vm.readings.batteryPercent != nil { return vm.isDemo ? "demo scooter" : "now" }
+        if nav.planningConnected { return vm.isDemo ? "demo scooter" : "now" }
         if let k = nav.lastKnown {
             let f = RelativeDateTimeFormatter(); f.unitsStyle = .short
             return "last reading, " + f.localizedString(for: k.date, relativeTo: Date())
@@ -384,6 +468,13 @@ struct NavigateView: View {
                 } else {
                     Text("Reach \(spanText(s)), depending on direction")
                 }
+                if nav.roadRaysRunning, nav.roadRaysDone < nav.roadRayTotal {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.mini)
+                        Text("Checking real roads: \(nav.roadRaysDone) of \(nav.roadRayTotal) directions")
+                    }
+                    .font(.caption).foregroundStyle(Theme.muted)
+                }
                 Text(reachFootnote(r)).font(.caption2).foregroundStyle(Theme.dim)
             }
             .font(.subheadline)
@@ -403,10 +494,18 @@ struct NavigateView: View {
     }
 
     private func reachFootnote(_ r: ReachMap) -> String {
-        var parts = ["Straight-line estimate allowing for road detours"]
+        var parts: [String] = []
+        if r.roadRays == 0 {
+            parts.append("Straight-line estimate allowing for road detours")
+        } else if r.roadRays < r.bearingsDeg.count {
+            parts.append("Apple Maps routes in \(r.roadRays) of \(r.bearingsDeg.count) directions, estimates elsewhere")
+        } else {
+            parts.append(nav.roadRaysAreBike ? "Apple Maps bike routes, including bike paths and trails"
+                                             : "Apple Maps road routes avoiding highways (bike paths need iOS 26)")
+        }
         parts.append(r.hasTerrain ? "hills" : "flat ground (terrain unavailable)")
         if let w = nav.weather, w.windSpeedMs > 0.5 { parts.append("today's wind") }
-        return parts.joined(separator: ", ") + ", keeping your \(Int(nav.settings.reservePercent))% reserve. The route check is exact."
+        return parts.joined(separator: ", ") + ", keeping your \(Int(nav.settings.reservePercent))% reserve. Tap a place for its exact route."
     }
 
     // MARK: Place card
@@ -491,9 +590,16 @@ struct NavigateView: View {
                 Text(route.name).font(.headline)
                 Text(summary(route)).font(.subheadline).foregroundStyle(Theme.muted).monospacedDigit()
             }
+            if let sc = nav.planScooter, vm.savedScooters.count > 1 {
+                Label("For \(sc.name)", systemImage: "scooter").font(.caption).foregroundStyle(Theme.muted)
+            }
             if let w = nav.whatIfPercent {
                 Label("Planning with \(Int(w))% (what if). Navigation uses the real battery.", systemImage: "slider.horizontal.below.rectangle")
                     .font(.caption).foregroundStyle(Theme.accentText)
+            }
+            if vm.isReady, !vm.isDemo, !nav.planningConnected, let c = vm.currentSaved {
+                Label("You're connected to \(c.name). The ride's live range check uses its battery.", systemImage: "info.circle")
+                    .font(.caption).foregroundStyle(Theme.orange)
             }
             if let f = nav.forecast {
                 VerdictLabel(forecast: f, metric: metric)

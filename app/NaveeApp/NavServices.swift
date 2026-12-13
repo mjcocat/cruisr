@@ -32,11 +32,12 @@ enum RouteError: LocalizedError {
 enum RouteService {
     /// Scooters belong on bike infrastructure. MapKit only offers cycling directions to apps from iOS 26;
     /// before that we ask for road directions that avoid highways (walking routes would include stairs).
-    static func directions(from origin: CLLocationCoordinate2D, to destination: MKMapItem) async throws -> (routes: [MKRoute], bike: Bool) {
+    static func directions(from origin: CLLocationCoordinate2D, to destination: MKMapItem,
+                           alternates: Bool = true) async throws -> (routes: [MKRoute], bike: Bool) {
         let request = MKDirections.Request()
         request.source = MKMapItem(placemark: MKPlacemark(coordinate: origin))
         request.destination = destination
-        request.requestsAlternateRoutes = true
+        request.requestsAlternateRoutes = alternates
         var bike = false
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
@@ -78,6 +79,73 @@ enum RouteService {
         let segments = RouteProfile.segments(path: path, sampleDistances: distances, elevationsM: elevations)
         return PlannedRoute(destination: destination, polyline: poly, path: path, steps: steps, segments: segments,
                             hasElevation: elevations != nil, climbM: RouteProfile.totalClimbM(segments), isBikeRoute: bike)
+    }
+}
+
+/// Real-road rays for the Navigate range map: an Apple Maps route (bike routing on iOS 26, so bike paths and
+/// trails count; road routing avoiding highways before that) toward a point far out in one direction, with
+/// terrain along it, as a `ReachProfile`.
+enum RoadReachService {
+    struct Result {
+        var profile: ReachProfile
+        var bike: Bool
+        var hasTerrain: Bool
+    }
+
+    /// nil = couldn't find out (offline, throttled): keep the straight-line estimate for this direction.
+    static func profile(origin: GeoPoint, bearingDeg: Double, radiusM: Double) async -> Result? {
+        let from = CLLocationCoordinate2D(latitude: origin.lat, longitude: origin.lon)
+        var bike = false
+        // Aim far out first; if there's no route that way (open water, no roads), aim closer.
+        for fraction in [1.0, 0.55, 0.3] {
+            let aimD = radiusM * fraction
+            let aim = Geo.destination(origin, bearingDeg: bearingDeg, distanceM: aimD)
+            let dest = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: aim.lat, longitude: aim.lon)))
+            let route: MKRoute
+            do {
+                let r = try await directions(from: from, to: dest)
+                guard let first = r.routes.first else { continue }
+                route = first; bike = r.bike
+            } catch let e as MKError where e.code == .directionsNotFound {
+                continue
+            } catch RouteError.noRoute {
+                continue
+            } catch {
+                return nil
+            }
+            let path = RoutePath(points: points(route.polyline))
+            guard let end = path.points.last, path.lengthM > 50 else { continue }
+            let gap = Geo.distanceM(end, aim)
+            var turn = abs(Geo.bearingDeg(origin, end) - bearingDeg)
+            turn = min(turn, 360 - turn)
+            // A route that ends up somewhere else entirely (round a lake to the far shore) isn't this direction.
+            if turn > 50, gap > aimD * 0.4 { continue }
+            let d = path.sampleDistances(spacingM: max(150, path.lengthM / 60), maxSamples: 61)
+            let elevations = await ElevationService.elevations(d.compactMap { path.point(atDistance: $0) })
+            let segs = RouteProfile.segments(path: path, sampleDistances: d, elevationsM: elevations)
+            var profile = ReachProfile.road(origin: origin, bearingDeg: bearingDeg, path: path, segments: segs)
+            // Apple snaps an unreachable aim point to the nearest road; stopping well short means the road
+            // ends there (a shoreline), so nothing past it counts.
+            profile.deadEnd = gap > aimD * 0.35
+            return Result(profile: profile, bike: bike, hasTerrain: elevations != nil)
+        }
+        return Result(profile: .blocked(bearingDeg: bearingDeg), bike: bike, hasTerrain: true)
+    }
+
+    /// One direction request, retried once after a pause if Apple asks us to slow down.
+    private static func directions(from: CLLocationCoordinate2D, to: MKMapItem) async throws -> (routes: [MKRoute], bike: Bool) {
+        do {
+            return try await RouteService.directions(from: from, to: to, alternates: false)
+        } catch let e as MKError where e.code == .loadingThrottled {
+            try await Task.sleep(nanoseconds: 4_000_000_000)
+            return try await RouteService.directions(from: from, to: to, alternates: false)
+        }
+    }
+
+    private static func points(_ poly: MKPolyline) -> [GeoPoint] {
+        var coords = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: poly.pointCount)
+        poly.getCoordinates(&coords, range: NSRange(location: 0, length: poly.pointCount))
+        return coords.map { GeoPoint(lat: $0.latitude, lon: $0.longitude) }
     }
 }
 
