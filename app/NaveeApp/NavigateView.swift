@@ -38,8 +38,9 @@ struct NavigateView: View {
                 emptyAtM: nav.forecast.flatMap { $0.rangeToEmptyM < $0.remainingM ? $0.rangeToEmptyM : nil },
                 satellite: satellite,
                 recenterTick: recenterTick,
-                origin: nav.bestKnownOrigin,
-                showOriginMarker: vm.isDemo && nav.userCoordinate == nil,
+                origin: nav.planOrigin,
+                showOriginMarker: nav.customStart != nil || (vm.isDemo && nav.userCoordinate == nil),
+                originTitle: nav.customStart?.name ?? "Start",
                 onPick: { p in
                     guard !inPreview, nav.phase != .planning else { return }
                     searchFocused = false
@@ -74,15 +75,16 @@ struct NavigateView: View {
         .onAppear {
             nav.requestLocation()
             nav.loadReach()
-            if let c = nav.bestKnownOrigin { search.setRegion(around: c) }
+            if let c = nav.planOrigin { search.setRegion(around: c) }
         }
         .onDisappear { nav.stopLocationIfIdle() }
         .onChange(of: nav.userCoordinate?.latitude) {
             nav.loadReach()
-            if let c = nav.bestKnownOrigin { search.setRegion(around: c) }
+            if let c = nav.planOrigin { search.setRegion(around: c) }
         }
         .onChange(of: vm.readings.batteryPercent) { nav.recomputeReach() }
         .onChange(of: vm.currentSaved?.serial) { nav.refreshPreview(); nav.loadReach() }
+        .onChange(of: nav.customStart) { if let c = nav.planOrigin { search.setRegion(around: c) } }
     }
 
     // MARK: Map content
@@ -363,6 +365,7 @@ struct NavigateView: View {
 
     private var batteryCard: some View {
         VStack(alignment: .leading, spacing: 8) {
+            startRow
             scooterRow
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: batterySymbol(planPercent ?? 50))
@@ -389,6 +392,26 @@ struct NavigateView: View {
             .pickerStyle(.segmented)
             reachSummary
         }
+    }
+
+    /// Where the plan starts: here, or a place chosen with "Start here" on a place card.
+    private var startRow: some View {
+        HStack(spacing: 8) {
+            Image(systemName: nav.customStart == nil ? "location.fill" : "mappin.circle.fill")
+                .foregroundStyle(Theme.accentText)
+            if let s = nav.customStart {
+                Text("From \(s.name)").fontWeight(.semibold).foregroundStyle(Theme.text).lineLimit(1)
+                Spacer(minLength: 0)
+                Button("Use my location") { nav.customStart = nil }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(Theme.accentText)
+            } else {
+                Text("From my location").fontWeight(.semibold).foregroundStyle(Theme.text)
+                Spacer(minLength: 0)
+                Text("Tap a place to start elsewhere").font(.caption).foregroundStyle(Theme.dim).lineLimit(1)
+            }
+        }
+        .font(.subheadline)
     }
 
     /// Which scooter the plan is for, with a picker when there's more than one.
@@ -469,11 +492,14 @@ struct NavigateView: View {
                     Text("Reach \(spanText(s)), depending on direction")
                 }
                 if nav.roadRaysRunning, nav.roadRaysDone < nav.roadRayTotal {
-                    HStack(spacing: 6) {
-                        ProgressView().controlSize(.mini)
+                    VStack(alignment: .leading, spacing: 3) {
                         Text("Checking real roads: \(nav.roadRaysDone) of \(nav.roadRayTotal) directions")
+                        ProgressView(value: Double(nav.roadRaysDone), total: Double(nav.roadRayTotal)).tint(Theme.accent)
                     }
                     .font(.caption).foregroundStyle(Theme.muted)
+                } else if r.roadRays == r.bearingsDeg.count {
+                    Label("Following real roads in every direction", systemImage: "checkmark.circle.fill")
+                        .font(.caption).foregroundStyle(Theme.accentText)
                 }
                 Text(reachFootnote(r)).font(.caption2).foregroundStyle(Theme.dim)
             }
@@ -483,7 +509,7 @@ struct NavigateView: View {
                 ProgressView().controlSize(.small)
                 Text("Checking hills and wind around you…").font(.subheadline).foregroundStyle(Theme.muted)
             }
-        } else if nav.bestKnownOrigin == nil {
+        } else if nav.planOrigin == nil {
             Text("Waiting for your location to show your range.").font(.subheadline).foregroundStyle(Theme.muted)
         }
     }
@@ -535,17 +561,32 @@ struct NavigateView: View {
             if let w = nav.whatIfPercent {
                 Text("Planning with \(Int(w))% (what if)").font(.caption).foregroundStyle(Theme.accentText)
             }
-            Button {
-                let c = p.coordinate
-                recordRecent(RecentPlace(name: p.name, subtitle: p.subtitle, lat: c.latitude, lon: c.longitude))
-                nav.plan(to: p.item)
-            } label: {
-                Label("Route", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
-                    .frame(maxWidth: .infinity).fontWeight(.semibold)
+            HStack(spacing: 10) {
+                Button {
+                    let c = p.coordinate
+                    recordRecent(RecentPlace(name: p.name, subtitle: p.subtitle, lat: c.latitude, lon: c.longitude))
+                    nav.plan(to: p.item)
+                } label: {
+                    Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                        .frame(maxWidth: .infinity).fontWeight(.semibold)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+                .foregroundStyle(.black)
+
+                Button {
+                    let c = p.coordinate
+                    recordRecent(RecentPlace(name: p.name, subtitle: p.subtitle, lat: c.latitude, lon: c.longitude))
+                    withAnimation(.snappy) {
+                        nav.customStart = PlanStart(name: p.name, lat: c.latitude, lon: c.longitude)
+                        picked = nil
+                    }
+                } label: {
+                    Label("Start here", systemImage: "mappin.and.ellipse").frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .tint(Theme.accentText)
             }
-            .buttonStyle(.borderedProminent)
-            .tint(Theme.accent)
-            .foregroundStyle(.black)
         }
     }
 
@@ -590,6 +631,9 @@ struct NavigateView: View {
                 Text(route.name).font(.headline)
                 Text(summary(route)).font(.subheadline).foregroundStyle(Theme.muted).monospacedDigit()
             }
+            if let s = nav.customStart {
+                Label("From \(s.name)", systemImage: "mappin.circle.fill").font(.caption).foregroundStyle(Theme.muted)
+            }
             if let sc = nav.planScooter, vm.savedScooters.count > 1 {
                 Label("For \(sc.name)", systemImage: "scooter").font(.caption).foregroundStyle(Theme.muted)
             }
@@ -624,14 +668,30 @@ struct NavigateView: View {
                     .foregroundStyle(Theme.muted)
             }
 
-            Button {
-                picked = nil
-                nav.start()
-            } label: {
-                Label(startLabel, systemImage: "location.north.line.fill").frame(maxWidth: .infinity).fontWeight(.semibold)
+            if nav.canStartNavigation {
+                Button {
+                    picked = nil
+                    nav.start()
+                } label: {
+                    Label(startLabel, systemImage: "location.north.line.fill").frame(maxWidth: .infinity).fontWeight(.semibold)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint((nav.forecast?.verdict.severity ?? 0) >= 2 ? Theme.danger : Theme.accent)
+            } else if let s = nav.customStart {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label("Start becomes available when you're at \(s.name).", systemImage: "clock")
+                        .font(.footnote).foregroundStyle(Theme.muted)
+                    Button {
+                        let dest = route.destination
+                        nav.customStart = nil
+                        nav.plan(to: dest)
+                    } label: {
+                        Label("Route from my location instead", systemImage: "location.fill").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Theme.accentText)
+                }
             }
-            .buttonStyle(.borderedProminent)
-            .tint((nav.forecast?.verdict.severity ?? 0) >= 2 ? Theme.danger : Theme.accent)
 
             Button("Back to map", role: .cancel) { nav.cancelPreview() }
                 .frame(maxWidth: .infinity)

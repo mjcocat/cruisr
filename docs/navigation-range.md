@@ -17,6 +17,11 @@ so it works with the scooter off). Move it around, then:
   getting around (groceries, pharmacies, train and bus stations, bike shops, restrooms…). Results come from
   the part of the map on screen, coloured teal (there and back), orange (one way only) or grey (out of
   range). Pan away and **Search this area** to look again.
+- **Start somewhere else**: on any place card (a search result, a tapped place, a dropped pin) choose
+  **Start here**. The range, place colours and routes are then worked out from there ("I'll take the
+  scooter to the city and ride from there"). **Use my location** switches back. You can preview routes from
+  a chosen start any time; **Start** becomes available once you're within about 300 m of it, or choose
+  **Route from my location instead**.
 - **Which scooter**: the card shows the scooter you're planning for (the connected one, else your ★ scooter,
   else the one seen most recently). With more than one saved scooter, tap its name to switch. Each scooter
   keeps its own last reading, and the range uses its model (battery size, tires).

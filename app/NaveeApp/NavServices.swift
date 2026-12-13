@@ -111,6 +111,9 @@ enum RoadReachService {
             } catch RouteError.noRoute {
                 continue
             } catch {
+                #if DEBUG
+                print("[reach] \(Int(bearingDeg))°: routing failed (\(error.localizedDescription)), keeping estimate")
+                #endif
                 return nil
             }
             let path = RoutePath(points: points(route.polyline))
@@ -127,8 +130,14 @@ enum RoadReachService {
             // Apple snaps an unreachable aim point to the nearest road; stopping well short means the road
             // ends there (a shoreline), so nothing past it counts.
             profile.deadEnd = gap > aimD * 0.35
+            #if DEBUG
+            print("[reach] \(Int(bearingDeg))°: \(bike ? "bike" : "road") route \(Int(path.lengthM)) m, ends \(Int(profile.crowM.last ?? 0)) m out\(profile.deadEnd ? " (dead end)" : "")")
+            #endif
             return Result(profile: profile, bike: bike, hasTerrain: elevations != nil)
         }
+        #if DEBUG
+        print("[reach] \(Int(bearingDeg))°: no route that way, closed")
+        #endif
         return Result(profile: .blocked(bearingDeg: bearingDeg), bike: bike, hasTerrain: true)
     }
 

@@ -65,6 +65,13 @@ struct LastKnownPack: Codable, Equatable {
     }
 }
 
+/// A planning start point other than the rider's location.
+struct PlanStart: Equatable {
+    var name: String
+    var lat: Double
+    var lon: Double
+}
+
 /// A range alert ready to show.
 struct RangeBanner: Identifiable, Equatable {
     let id = UUID()
@@ -119,6 +126,14 @@ final class NavigationSession: NSObject, ObservableObject {
     @Published private(set) var roadRaysAreBike = false
     /// The last reading seen from each real scooter, by serial (persisted).
     @Published private(set) var lastKnownPacks: [String: LastKnownPack] = LastKnownPack.loadAll()
+    /// A start point chosen on the map ("I'll take the scooter to the city and ride from there"). nil = here.
+    @Published var customStart: PlanStart? = nil {
+        didSet {
+            guard customStart != oldValue else { return }
+            if phase == .preview || phase == .planning { cancelPreview() }
+            loadReach()
+        }
+    }
     /// The scooter Navigate plans for, chosen on the map screen. nil = automatic (the connected one, else
     /// "my scooter", else the one seen most recently).
     @Published var planSerial: String? = nil {
@@ -180,6 +195,7 @@ final class NavigationSession: NSObject, ObservableObject {
     private var cancellables: Set<AnyCancellable> = []
     private var reachGrid: ReachGrid?
     private var reachTask: Task<Void, Never>?
+    private var reachTaskOrigin: GeoPoint?
     private var roadProfiles: [Int: ReachProfile] = [:]
     /// Rays already asked about (including ones that failed, so they aren't retried on every visit).
     private var roadAttempted: Set<Int> = []
@@ -275,13 +291,20 @@ final class NavigationSession: NSObject, ObservableObject {
     /// Fetch terrain and weather around the rider once (again only after moving more than ~1.5 km or when the
     /// grid is too small), then compute the reach shape. Cheap to call often.
     func loadReach() {
-        guard !isNavigating, let o = bestKnownOrigin, let pack = planningPack else { return }
+        guard !isNavigating, let o = planOrigin, let pack = planningPack else { return }
         let origin = GeoPoint(lat: o.latitude, lon: o.longitude)
         let reachPlanner = ReachPlanner(model: planner.model, reservePercent: settings.reservePercent)
         let radius = reachPlanner.gridRadiusM(pack: pack, cruiseKmh: settings.cruiseKmh)
         if let g = reachGrid, g.covers(origin), g.radiusM >= radius * 0.8 { recomputeReach(); loadRoadRays(); return }
-        guard reachTask == nil else { return }
+        if reachTask != nil {
+            // Already fetching for this spot: wait for it. For somewhere else (a new start point): start over.
+            if let pending = reachTaskOrigin, Geo.distanceM(pending, origin) < 1500 { return }
+            reachTask?.cancel(); reachTask = nil
+        }
+        // The old shape belongs to another spot; don't leave it on screen while the new one loads.
+        if let g = reachGrid, !g.covers(origin) { reachGrid = nil; reach = nil }
         reachLoading = true
+        reachTaskOrigin = origin
         roadTask?.cancel(); roadTask = nil
         roadProfiles = [:]; roadAttempted = []; roadRaysDone = 0; roadTerrainMissing = false
         reachTask = Task { [weak self] in
@@ -290,7 +313,7 @@ final class NavigationSession: NSObject, ObservableObject {
             let elevations = await ElevationService.elevations(grid.samplePoints)
             grid.setElevations(elevations)
             let w = await wx
-            guard let self else { return }
+            guard let self, !Task.isCancelled else { return }
             if let w { self.weather = w }
             self.reachGrid = grid
             self.reachLoading = false
@@ -358,13 +381,27 @@ final class NavigationSession: NSObject, ObservableObject {
 
     /// Where routes start. In demo mode with no location permission, start downtown Chicago so the whole
     /// flow can still be tried on the simulator.
+    /// Where planning starts: a start point the rider chose on the map (planning a ride from somewhere they'll
+    /// take the scooter), else their location.
+    var planOrigin: CLLocationCoordinate2D? {
+        customStart.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) } ?? bestKnownOrigin
+    }
+
+    /// Navigation can only start from where the rider actually is. With a start point somewhere else, wait
+    /// until they're within ~300 m of it (demo mode always can).
+    var canStartNavigation: Bool {
+        guard let s = customStart, !(vm?.isDemo ?? false) else { return true }
+        guard let u = userCoordinate ?? location.location?.coordinate else { return false }
+        return Geo.distanceM(GeoPoint(lat: u.latitude, lon: u.longitude), GeoPoint(lat: s.lat, lon: s.lon)) < 300
+    }
+
     var bestKnownOrigin: CLLocationCoordinate2D? {
         userCoordinate ?? location.location?.coordinate
             ?? ((vm?.isDemo ?? false) ? CLLocationCoordinate2D(latitude: 41.8827, longitude: -87.6233) : nil)
     }
 
     func plan(to destination: MKMapItem) {
-        guard let origin = bestKnownOrigin else {
+        guard let origin = planOrigin else {
             error = "Waiting for your location — make sure Location is allowed for NaveeApp."
             requestLocation(); return
         }

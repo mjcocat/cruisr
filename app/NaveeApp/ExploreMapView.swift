@@ -173,6 +173,7 @@ struct ExploreMapView: UIViewRepresentable {
     var recenterTick: Int
     var origin: CLLocationCoordinate2D?
     var showOriginMarker: Bool
+    var originTitle: String = "Start"
     var onPick: (PickedPlace) -> Void
     var onLongPress: (CLLocationCoordinate2D) -> Void
     var onRegionChange: (MKCoordinateRegion) -> Void
@@ -242,9 +243,10 @@ struct ExploreMapView: UIViewRepresentable {
                 if pts.count >= 3 {
                     let poly = MKPolygon(coordinates: pts, count: pts.count)
                     map.addOverlay(poly, level: .aboveRoads)
-                    // Frame the shape the first time it appears (and on recenter), not on every slider move.
-                    if !c.framedReach, picked == nil {
-                        c.framedReach = true
+                    // Frame the shape the first time it appears around a spot (and on recenter), not on every
+                    // slider move.
+                    if c.framedReachOrigin != reach.origin, picked == nil {
+                        c.framedReachOrigin = reach.origin
                         fit(map, rect: poly.boundingMapRect, animated: true)
                     }
                 }
@@ -287,6 +289,7 @@ struct ExploreMapView: UIViewRepresentable {
         if showOriginMarker, let origin {
             if c.originMarker == nil { c.originMarker = OriginMarker(); map.addAnnotation(c.originMarker!) }
             c.originMarker!.coordinate = origin
+            c.originMarker!.title = originTitle
         } else if let m = c.originMarker {
             map.removeAnnotation(m); c.originMarker = nil
         }
@@ -299,9 +302,16 @@ struct ExploreMapView: UIViewRepresentable {
                 map.setRegion(MKCoordinateRegion(center: origin, latitudinalMeters: 8000, longitudinalMeters: 8000), animated: true)
             }
         }
-        if !c.framedOrigin, let origin {
-            c.framedOrigin = true
-            map.setRegion(MKCoordinateRegion(center: origin, latitudinalMeters: 8000, longitudinalMeters: 8000), animated: false)
+        if let origin {
+            // First fix, or a new start point somewhere else: go there while its range loads.
+            let moved = c.lastOrigin.map { CLLocation(latitude: $0.latitude, longitude: $0.longitude)
+                .distance(from: CLLocation(latitude: origin.latitude, longitude: origin.longitude)) > 1500 } ?? false
+            if !c.framedOrigin || moved {
+                map.setRegion(MKCoordinateRegion(center: origin, latitudinalMeters: 8000, longitudinalMeters: 8000),
+                              animated: c.framedOrigin)
+                c.framedOrigin = true
+            }
+            c.lastOrigin = origin
         }
     }
 
@@ -368,8 +378,9 @@ struct ExploreMapView: UIViewRepresentable {
         var styleKey = ""
         var overlayKey = ""
         var placeKey = ""
-        var framedReach = false
+        var framedReachOrigin: GeoPoint?
         var framedOrigin = false
+        var lastOrigin: CLLocationCoordinate2D?
         var lastRecenter = 0
         var shownPickID: String?
         var originMarker: OriginMarker?
@@ -457,7 +468,7 @@ struct ExploreMapView: UIViewRepresentable {
                 }
             case is OriginMarker:
                 v.glyphImage = UIImage(systemName: "scooter"); v.markerTintColor = UIColor(Theme.accent)
-                v.titleVisibility = .hidden
+                v.titleVisibility = .visible
                 v.displayPriority = .required
             default:
                 break
