@@ -42,7 +42,8 @@
 		AA0000000000000000009002 /* IntelligenceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000009001 /* IntelligenceView.swift */; };
 		AA0000000000000000005031 /* CloudSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000005030 /* CloudSync.swift */; };
 		AA0000000000000000002005 /* OwnerKeyHelpView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001005 /* OwnerKeyHelpView.swift */; };
-		AA0000000000000000002006 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* HomeView.swift */; };
+		AA0000000000000000002006 /* ScooterDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001006 /* ScooterDashboard.swift */; };
+		AA0000000000000000002098 /* YouView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001098 /* YouView.swift */; };
 		AA0000000000000000002007 /* BatteryGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001007 /* BatteryGauge.swift */; };
 		AA0000000000000000002008 /* SettingsControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001008 /* SettingsControlView.swift */; };
 		AA0000000000000000002009 /* SpeedGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* SpeedGauge.swift */; };
@@ -148,7 +149,8 @@
 		AA0000000000000000005030 /* CloudSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSync.swift; sourceTree = "<group>"; };
 		AA0000000000000000005007 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		AA0000000000000000001005 /* OwnerKeyHelpView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OwnerKeyHelpView.swift; sourceTree = "<group>"; };
-		AA0000000000000000001006 /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001006 /* ScooterDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScooterDashboard.swift; sourceTree = "<group>"; };
+		AA0000000000000000001098 /* YouView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001007 /* BatteryGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryGauge.swift; sourceTree = "<group>"; };
 		AA0000000000000000001008 /* SettingsControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControlView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001009 /* SpeedGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedGauge.swift; sourceTree = "<group>"; };
@@ -277,7 +279,8 @@
 				AA0000000000000000005017 /* NaveeApp.entitlements */,
 				AA0000000000000000005007 /* Localizable.xcstrings */,
 				AA0000000000000000001005 /* OwnerKeyHelpView.swift */,
-				AA0000000000000000001006 /* HomeView.swift */,
+				AA0000000000000000001006 /* ScooterDashboard.swift */,
+				AA0000000000000000001098 /* YouView.swift */,
 				AA0000000000000000001007 /* BatteryGauge.swift */,
 				AA0000000000000000001008 /* SettingsControlView.swift */,
 				AA0000000000000000001009 /* SpeedGauge.swift */,
@@ -492,7 +495,8 @@
 				AA0000000000000000009002 /* IntelligenceView.swift in Sources */,
 				AA0000000000000000005031 /* CloudSync.swift in Sources */,
 				AA0000000000000000002005 /* OwnerKeyHelpView.swift in Sources */,
-				AA0000000000000000002006 /* HomeView.swift in Sources */,
+				AA0000000000000000002006 /* ScooterDashboard.swift in Sources */,
+				AA0000000000000000002098 /* YouView.swift in Sources */,
 				AA0000000000000000002007 /* BatteryGauge.swift in Sources */,
 				AA0000000000000000002008 /* SettingsControlView.swift in Sources */,
 				AA0000000000000000002009 /* SpeedGauge.swift in Sources */,

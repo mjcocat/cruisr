@@ -157,26 +157,7 @@ struct ConnectView: View {
                 }
             }
 
-            // Everyday first (your scooters, then your rides); finding, adding and demo below.
-            if !rideStore.summaries.isEmpty {
-                Section {
-                    NavigationLink { RidesListView() } label: {
-                        HStack {
-                            Label("Your rides", systemImage: "point.topleft.down.to.point.bottomright.curvepath")
-                            Spacer()
-                            Text("\(rideStore.summaries.count)").foregroundStyle(Theme.muted)
-                        }
-                    }
-                }
-            }
-
-            // Plan a ride without the scooter connected (uses its last reading, or the battery slider).
-            Section {
-                NavigationLink { NavigateView() } label: {
-                    Label("Plan a ride", systemImage: "map")
-                }
-            }
-
+            // Your scooters first (rides and the map have their own tabs); finding, adding and demo below.
             if vm.bluetoothOff {
                 Section {
                     Label("Bluetooth is off or this app isn't allowed to use it. Enable it in Settings.",

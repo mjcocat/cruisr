@@ -58,7 +58,7 @@ struct NavigateView: View {
             panel
         }
         .background(Theme.bg)
-        .navigationTitle("Navigate")
+        .navigationTitle("Map")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

@@ -65,14 +65,10 @@ struct RootView: View {
     @EnvironmentObject var nav: NavigationSession
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var lock: AppLock
+    @StateObject private var router = TabRouter()
     var body: some View {
-        NavigationStack {
-            if vm.isReady {
-                HomeView()
-            } else {
-                ConnectView()
-            }
-        }
+        MainTabView()
+            .environmentObject(router)
         .rideLockPrompt()
         .sharedScooterPrompt()
         // Turn-by-turn lives here, above the connect/home switch, so losing Bluetooth mid-ride doesn't end it.
