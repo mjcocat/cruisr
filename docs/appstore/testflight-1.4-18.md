@@ -8,8 +8,8 @@ New in 1.4:
 
 A NEW LAYOUT
 • Five tabs: Scooter, Map, Rides, Settings and You. Map and Rides work with the scooter off.
-• Scooter: battery ring with range, and slide to lock / unlock (red locked, green unlocked). Below it, cards
-  you choose: tap Edit home screen to add, remove and reorder them (range map, last ride, battery, settings,
+• Scooter: battery ring with range, and slide to lock / unlock (red locked, green unlocked). It starts clean;
+  tap Add cards to your home screen to add, remove and reorder cards (range map, last ride, battery, settings,
   maintenance, security, readings, Cruisr Intelligence, ride screen).
 • Settings: your scooter's controls in their own tab.
 • You: security, maintenance, battery, readings, your scooters, app settings.

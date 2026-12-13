@@ -112,7 +112,8 @@ enum HomeCard: String, CaseIterable, Identifiable {
         switch self { case .lastRide, .battery, .maintenance, .settings, .security, .readings: return true; default: return false }
     }
 
-    static let defaults: [HomeCard] = [.range, .lastRide, .battery, .settings, .maintenance]
+    /// A clean home screen to start: battery and slide to lock only, until the rider adds cards.
+    static let defaults: [HomeCard] = []
     static var defaultRaw: String { defaults.map(\.rawValue).joined(separator: ",") }
 
     static func parse(_ raw: String) -> [HomeCard] {
@@ -238,7 +239,8 @@ struct ScooterDashboard: View {
                     }
                 }
                 Button { editingHome = true } label: {
-                    Label("Edit home screen", systemImage: "square.grid.2x2")
+                    Label(homeCards.isEmpty ? "Add cards to your home screen" : "Edit home screen",
+                          systemImage: homeCards.isEmpty ? "plus.square.on.square" : "square.grid.2x2")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(Theme.accentText)
                         .frame(maxWidth: .infinity, minHeight: 44)
