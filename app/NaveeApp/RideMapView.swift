@@ -36,6 +36,8 @@ struct RideMapView: UIViewRepresentable {
     let analysis: RideAnalysis
     var satellite = false
     var interactive = true
+    /// Units for the markers' details (tap a marker to see them).
+    var metric = false
     /// Bump to re-fit the map to the route.
     var fitTick = 0
 
@@ -83,12 +85,30 @@ struct RideMapView: UIViewRepresentable {
             start = i
         }
         let first = s[0], last = s[s.count - 1]
-        map.addAnnotation(RideMarker(kind: .start, coordinate: .init(latitude: first.lat, longitude: first.lon)))
-        map.addAnnotation(RideMarker(kind: .finish, coordinate: .init(latitude: last.lat, longitude: last.lon)))
+        let start = RideMarker(kind: .start, coordinate: .init(latitude: first.lat, longitude: first.lon))
+        start.subtitle = detail([time(first.t), first.batteryPct.map { "battery \($0)%" }])
+        let finish = RideMarker(kind: .finish, coordinate: .init(latitude: last.lat, longitude: last.lon))
+        finish.subtitle = detail([time(last.t), Units.distance(analysis.distanceKm, metric: metric),
+                                  minutes(analysis.movingS), last.batteryPct.map { "battery \($0)%" }])
+        map.addAnnotation(start)
+        map.addAnnotation(finish)
         if let i = analysis.maxIndex, analysis.maxKmh >= 5 {
-            map.addAnnotation(RideMarker(kind: .topSpeed, coordinate: .init(latitude: s[i].lat, longitude: s[i].lon)))
+            let top = RideMarker(kind: .topSpeed, coordinate: .init(latitude: s[i].lat, longitude: s[i].lon))
+            top.subtitle = detail([Units.speed(analysis.maxKmh, metric: metric, decimals: 0), "at " + time(s[i].t)])
+            map.addAnnotation(top)
         }
     }
+
+    private func time(_ t: Double) -> String {
+        Date(timeIntervalSince1970: t).formatted(date: .omitted, time: .shortened)
+    }
+
+    private func minutes(_ s: Double) -> String? {
+        guard s >= 60 else { return nil }
+        return "\(Int((s / 60).rounded())) min riding"
+    }
+
+    private func detail(_ parts: [String?]) -> String { parts.compactMap { $0 }.joined(separator: " · ") }
 
     private func fit(_ map: MKMapView, animated: Bool) {
         let rect = map.overlays.reduce(MKMapRect.null) { $0.union($1.boundingMapRect) }
@@ -102,6 +122,8 @@ struct RideMapView: UIViewRepresentable {
         enum Kind { case start, finish, topSpeed }
         let kind: Kind
         let coordinate: CLLocationCoordinate2D
+        /// Shown in the callout when the marker is tapped: times, distance, speed, battery.
+        var subtitle: String?
         init(kind: Kind, coordinate: CLLocationCoordinate2D) { self.kind = kind; self.coordinate = coordinate }
         var title: String? {
             switch kind { case .start: return "Start"; case .finish: return "Finish"; case .topSpeed: return "Top speed" }
@@ -128,6 +150,8 @@ struct RideMapView: UIViewRepresentable {
             let v = MKMarkerAnnotationView(annotation: m, reuseIdentifier: nil)
             v.titleVisibility = .hidden
             v.displayPriority = .required
+            // Tap a marker for its details (on the full map; the small preview opens the full map instead).
+            v.canShowCallout = mapView.isZoomEnabled
             switch m.kind {
             case .start:
                 v.markerTintColor = UIColor(Theme.ok); v.glyphImage = UIImage(systemName: "play.fill")

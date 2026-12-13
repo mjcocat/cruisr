@@ -90,7 +90,7 @@ struct RideDetailView: View {
     private func mapCard(_ a: RideAnalysis) -> some View {
         VStack(spacing: 0) {
             ZStack(alignment: .topTrailing) {
-                RideMapView(analysis: a, satellite: satellite, interactive: false)
+                RideMapView(analysis: a, satellite: satellite, interactive: false, metric: metric)
                     .frame(height: 300)
                     .onTapGesture { fullMap = true }
                 HStack(spacing: 8) {
@@ -476,7 +476,7 @@ struct FullRideMap: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            RideMapView(analysis: analysis, satellite: satellite, interactive: true, fitTick: fit).ignoresSafeArea()
+            RideMapView(analysis: analysis, satellite: satellite, interactive: true, metric: metric, fitTick: fit).ignoresSafeArea()
             HStack {
                 circle("xmark") { dismiss() }
                 Spacer()
