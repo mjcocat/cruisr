@@ -149,7 +149,8 @@ private struct SettingRow: View {
                     }
                 }
             )) {
-                ChoiceItems(items: menuItems(options)).equatable()
+                // Rows go straight in the Picker (a wrapper view hides their tags from it).
+                ForEach(menuItems(options), id: \.value) { Text($0.text).tag($0.value) }
             } label: { label }
             .alert("Above NAVEE's limit for this scooter", isPresented: Binding(
                 get: { pendingFastSpeed != nil }, set: { if !$0 { pendingFastSpeed = nil } })) {
@@ -187,8 +188,10 @@ private struct SettingRow: View {
 
     private var isTopSpeed: Bool { setting.key == "maximum_speed" }
 
-    /// The menu's rows, worked out once per render so the open menu only redraws when they really change.
-    private func menuItems(_ options: [SettingOption]) -> [ChoiceItems.Item] {
+    struct MenuItem: Equatable { let value: Int; let text: String }
+
+    /// The menu's rows: plain text with no branches, so the open menu keeps its identity between updates.
+    private func menuItems(_ options: [SettingOption]) -> [MenuItem] {
         options.map { o in
             var text = Units.speedOptionLabel(o.label, metric: vm.useMetric).localized
             if isTopSpeed, TopSpeedAdvisory.needsAcknowledgement(model: vm.advertisedID, kmh: o.value) {
@@ -464,12 +467,3 @@ private struct LightGroupRow: View {
     }
 }
 
-/// A choice menu's rows. Equatable, so live readings arriving while the menu is open don't rebuild it.
-struct ChoiceItems: View, Equatable {
-    struct Item: Equatable { let value: Int; let text: String }
-    let items: [Item]
-
-    var body: some View {
-        ForEach(items, id: \.value) { Text($0.text).tag($0.value) }
-    }
-}
