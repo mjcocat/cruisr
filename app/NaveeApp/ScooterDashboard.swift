@@ -432,16 +432,16 @@ struct ScooterDashboard: View {
                         }
                     }
                 } else if let km = r.remainingRangeKm {
-                    VStack(alignment: .leading, spacing: 3) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("EST. RANGE").font(.caption2.weight(.semibold)).tracking(0.6).foregroundStyle(Theme.muted)
                         HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text("\(Int(Units.distanceValue(km, metric: metric).rounded()))")
                                 .font(.system(size: 36, weight: .bold, design: .rounded))
                             Text(Units.distanceUnit(metric)).font(.headline).foregroundStyle(Theme.muted)
                         }
-                        Text("range, scooter's estimate").font(.footnote).foregroundStyle(Theme.muted)
                     }
                 }
-                chips
+                stats
             }
             Spacer(minLength: 0)
         }
@@ -455,17 +455,27 @@ struct ScooterDashboard: View {
         .animation(.easeInOut(duration: 0.5), value: unlocked)
     }
 
-    private var chips: some View {
-        let items: [String] = [
-            r.temperature.map { metric ? "\(Int($0.rounded()))°C pack" : "\(Int(($0 * 9 / 5 + 32).rounded()))°F pack" },
-            r.batteryHealthPercent.map { "Health \($0)%" },
-            r.speedKmh.flatMap { $0 > 0.5 ? Units.speed($0, metric: metric, decimals: 0) : nil },
+    /// Quiet label/value rows under the range: odometer, pack temperature, health, and speed while moving.
+    private var stats: some View {
+        let rows: [(String, String)] = [
+            r.speedKmh.flatMap { $0 > 0.5 ? Units.speed($0, metric: metric, decimals: 0) : nil }.map { ("Speed", $0) },
             r.odometerKm.map { km in
-                let v = Int(Units.distanceValue(km, metric: metric).rounded())
-                return "\(v.formatted()) \(Units.distanceUnit(metric)) odometer"
+                ("Odometer", "\(Int(Units.distanceValue(km, metric: metric).rounded()).formatted()) \(Units.distanceUnit(metric))")
             },
+            r.temperature.map { ("Pack", metric ? "\(Int($0.rounded()))°C" : "\(Int(($0 * 9 / 5 + 32).rounded()))°F") },
+            r.batteryHealthPercent.map { ("Health", "\($0)%") },
         ].compactMap { $0 }
-        return FlowChips(items: items)
+        return VStack(alignment: .leading, spacing: 5) {
+            ForEach(rows, id: \.0) { label, value in
+                HStack(spacing: 8) {
+                    Text(LocalizedStringKey(label)).foregroundStyle(Theme.muted)
+                    Spacer(minLength: 4)
+                    Text(value).monospacedDigit().foregroundStyle(Theme.text)
+                }
+                .font(.subheadline)
+            }
+        }
+        .frame(maxWidth: 190)
     }
 
     // MARK: Demo
@@ -578,22 +588,6 @@ struct ScooterDashboard: View {
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
         .background(card(20))
-    }
-}
-
-/// Small grey capsules that wrap onto more lines.
-struct FlowChips: View {
-    var items: [String]
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 6) { ForEach(items, id: \.self) { chip($0) } }
-            VStack(alignment: .leading, spacing: 6) { ForEach(items, id: \.self) { chip($0) } }
-        }
-    }
-    private func chip(_ s: String) -> some View {
-        Text(s).font(.caption).foregroundStyle(Theme.text.opacity(0.85))
-            .padding(.horizontal, 9).padding(.vertical, 5)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.raised))
     }
 }
 
