@@ -62,10 +62,12 @@ struct ScooterDashboard: View {
     @State private var newName = ""
     @State private var showReadings = false
     @State private var mapCamera: MapCameraPosition = .automatic
+    @State private var pulse = false
 
     private var r: Readings { vm.readings }
     private var metric: Bool { vm.useMetric }
     private var charging: Bool { (r.chargingStateRaw ?? 0) != 0 || (r.current ?? 0) < -0.05 }
+    private var unlocked: Bool { r.locked == false }
 
     var body: some View {
         ScrollView {
@@ -116,6 +118,14 @@ struct ScooterDashboard: View {
         .onDisappear { nav.stopLocationIfIdle() }
         .onChange(of: nav.reach?.hashKey) { mapCamera = .automatic }
         .onChange(of: r.batteryPercent) { nav.recomputeReach() }
+        .onChange(of: r.locked) { old, new in
+            // Unlocking wakes the dashboard up: the battery ring gives a little bounce.
+            guard old == true, new == false else { return }
+            withAnimation(.spring(response: 0.22, dampingFraction: 0.45)) { pulse = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { pulse = false }
+            }
+        }
         .alert("Rename scooter", isPresented: $renaming) {
             TextField("Name", text: $newName)
             Button("Save") { if let s = vm.currentSaved { vm.rename(s, to: newName) } }
@@ -159,11 +169,13 @@ struct ScooterDashboard: View {
                 } else {
                     Text(vm.displayName).font(.title2.weight(.bold)).lineLimit(1)
                 }
-                HStack(spacing: 6) {
-                    Circle().fill(Theme.ok).frame(width: 7, height: 7)
+                HStack(spacing: 5) {
+                    Image(systemName: unlocked ? "lock.open.fill" : "lock.fill").font(.caption2)
                     Text(statusLine).lineLimit(1)
                 }
-                .font(.footnote).foregroundStyle(Theme.ok)
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(unlocked ? Theme.ok : Theme.muted)
+                .animation(.easeInOut(duration: 0.3), value: unlocked)
             }
             Spacer(minLength: 0)
             Menu {
@@ -190,7 +202,13 @@ struct ScooterDashboard: View {
     }
 
     private var statusLine: String {
-        var parts = [vm.isDemo ? String(localized: "Demo") : String(localized: "Connected")]
+        var parts: [String] = []
+        if vm.isDemo { parts.append(String(localized: "Demo")) }
+        switch r.locked {
+        case .some(true): parts.append(String(localized: "Locked"))
+        case .some(false): parts.append(String(localized: "Unlocked, ready to ride"))
+        case nil: parts.append(String(localized: "Connected"))
+        }
         if let mode = r.drivingModeRaw {
             parts.append(DriveMode.label(productID: ModelCatalog.driveModeProduct(for: vm.advertisedID), code: mode))
         }
@@ -202,6 +220,7 @@ struct ScooterDashboard: View {
     private var heroCard: some View {
         HStack(spacing: 18) {
             BatteryGauge(percent: r.batteryPercent, charging: charging, subtitle: nil, size: 140)
+                .scaleEffect(pulse ? 1.07 : 1)
             VStack(alignment: .leading, spacing: 10) {
                 if charging {
                     VStack(alignment: .leading, spacing: 3) {
@@ -228,6 +247,12 @@ struct ScooterDashboard: View {
         }
         .padding(18)
         .background(card(26))
+        .overlay(
+            RoundedRectangle(cornerRadius: 26, style: .continuous)
+                .strokeBorder(Theme.ok.opacity(unlocked ? 0.75 : 0), lineWidth: 2)
+        )
+        .shadow(color: Theme.ok.opacity(unlocked ? 0.28 : 0), radius: 18)
+        .animation(.easeInOut(duration: 0.5), value: unlocked)
     }
 
     private var chips: some View {
@@ -262,8 +287,8 @@ struct ScooterDashboard: View {
                         let pts = reach.polygon(roundTrip: false).map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
                         if pts.count >= 3 {
                             MapPolygon(coordinates: pts)
-                                .foregroundStyle(Theme.accent.opacity(0.18))
-                                .stroke(Theme.accent, lineWidth: 2)
+                                .foregroundStyle(Theme.accent.opacity(reach.isProvisional ? 0.07 : 0.18))
+                                .stroke(Theme.accent.opacity(reach.isProvisional ? 0.45 : 1), lineWidth: 2)
                         }
                     }
                     if let o = nav.planOrigin {
@@ -387,40 +412,64 @@ struct FlowChips: View {
 // MARK: - Slide to lock
 
 /// Slide the knob all the way across to lock or unlock, like the old iPhone lock screen: a deliberate gesture,
-/// so a pocket tap can't do it. VoiceOver gets a plain button action.
+/// so a pocket tap can't do it. When the scooter confirms, the whole track fills with the new state's colour,
+/// the knob shows a tick, and a two-beat haptic (a firm clunk, then a click) lands, so you feel it happen.
+/// VoiceOver gets a plain button action.
 struct SlideToLock: View {
     var locked: Bool?
     var action: () -> Void
     @State private var drag: CGFloat = 0
+    @State private var travel: CGFloat = 1
     @State private var pending = false
     @State private var shimmer = false
+    /// The state just confirmed by the scooter, shown for a moment before the slider resets.
+    @State private var confirmed: Bool?
 
     private var isLocked: Bool { locked ?? false }
     private var label: String {
+        if let c = confirmed { return c ? String(localized: "Locked") : String(localized: "Unlocked · ready to ride") }
         if pending { return isLocked ? String(localized: "Unlocking…") : String(localized: "Locking…") }
         return isLocked ? String(localized: "slide to unlock") : String(localized: "slide to lock")
     }
+    /// The knob invites the next action: teal to unlock, orange to lock.
     private var tint: Color { isLocked ? Theme.accent : Theme.orange }
+    /// The colour of a just-confirmed state: green for ready to ride, teal for locked.
+    private var confirmTint: Color { confirmed == false ? Theme.ok : Theme.accent }
     private let knob: CGFloat = 56
     private let inset: CGFloat = 4
 
     var body: some View {
         GeometryReader { geo in
-            let travel = max(1, geo.size.width - knob - inset * 2)
-            let progress = min(1, drag / travel)
+            let full = max(1, geo.size.width - knob - inset * 2)
+            let progress = min(1, drag / full)
             ZStack(alignment: .leading) {
                 Capsule().fill(Theme.surface)
-                    .overlay(Capsule().strokeBorder(tint.opacity(0.55), lineWidth: 1.5))
-                Capsule().fill(tint.opacity(0.18))
+                    .overlay(Capsule().strokeBorder((confirmed != nil ? confirmTint : tint).opacity(0.55), lineWidth: 1.5))
+                Capsule().fill((confirmed != nil ? confirmTint : tint).opacity(confirmed != nil ? 0.9 : 0.18 + 0.25 * progress))
                     .frame(width: knob + inset * 2 + drag)
-                shimmerText
-                    .frame(maxWidth: .infinity)
-                    .padding(.leading, knob)
-                    .opacity(pending ? 1 : max(0, 1 - progress * 1.6))
-                Circle().fill(tint)
+                if confirmed != nil {
+                    Text(label)
+                        .font(.headline)
+                        .foregroundStyle(.black.opacity(0.85))
+                        .frame(maxWidth: .infinity)
+                        .padding(.trailing, knob)
+                        .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                } else {
+                    shimmerText
+                        .frame(maxWidth: .infinity)
+                        .padding(.leading, knob)
+                        .opacity(pending ? 1 : max(0, 1 - progress * 1.6))
+                }
+                Circle().fill(confirmed != nil ? Color.white : tint)
                     .frame(width: knob, height: knob)
+                    .shadow(color: .black.opacity(0.3), radius: 4, y: 2)
                     .overlay {
-                        if pending {
+                        if confirmed != nil {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 22, weight: .heavy))
+                                .foregroundStyle(confirmTint)
+                                .transition(.scale.combined(with: .opacity))
+                        } else if pending {
                             ProgressView().tint(.black)
                         } else {
                             Image(systemName: isLocked ? "lock.fill" : "lock.open.fill")
@@ -428,17 +477,21 @@ struct SlideToLock: View {
                                 .foregroundStyle(.black.opacity(0.8))
                         }
                     }
+                    .scaleEffect(confirmed != nil ? 1.08 : 1)
                     .offset(x: inset + drag)
                     .gesture(
                         DragGesture(minimumDistance: 2)
                             .onChanged { v in
-                                guard !pending, locked != nil else { return }
-                                drag = min(max(0, v.translation.width), travel)
+                                guard !pending, confirmed == nil, locked != nil else { return }
+                                let was = drag
+                                drag = min(max(0, v.translation.width), full)
+                                // A tick as the knob reaches the end, so you know letting go will do it.
+                                if was < full * 0.85, drag >= full * 0.85 { UISelectionFeedbackGenerator().selectionChanged() }
                             }
                             .onEnded { _ in
-                                guard !pending else { return }
-                                if drag >= travel * 0.85 {
-                                    withAnimation(.spring(response: 0.25)) { drag = travel }
+                                guard !pending, confirmed == nil else { return }
+                                if drag >= full * 0.85 {
+                                    withAnimation(.spring(response: 0.25)) { drag = full }
                                     complete()
                                 } else {
                                     withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { drag = 0 }
@@ -446,17 +499,28 @@ struct SlideToLock: View {
                             }
                     )
             }
+            .onAppear { travel = full }
+            .onChange(of: geo.size.width) { travel = full }
         }
         .frame(height: knob + inset * 2)
-        .onChange(of: locked) {
+        .onChange(of: locked) { _, new in
+            let ours = pending
             pending = false
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { drag = 0 }
+            guard ours, let new else {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { drag = 0 }
+                return
+            }
+            celebrate(new)
         }
         .task(id: pending) {
             // No answer from the scooter: put the knob back so it can be tried again.
             guard pending else { return }
             try? await Task.sleep(nanoseconds: 8_000_000_000)
-            if pending { pending = false; withAnimation(.spring) { drag = 0 } }
+            if pending {
+                pending = false
+                UINotificationFeedbackGenerator().notificationOccurred(.error)
+                withAnimation(.spring) { drag = 0 }
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(locked == nil ? "Lock status unknown" : (isLocked ? "Scooter locked" : "Scooter unlocked"))
@@ -484,7 +548,25 @@ struct SlideToLock: View {
 
     private func complete() {
         pending = true
-        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
         action()
+    }
+
+    /// The scooter confirmed: fill the track, clunk-click, hold a moment, then reset for the next slide.
+    private func celebrate(_ nowLocked: Bool) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            confirmed = nowLocked
+            drag = travel
+        }
+        UIImpactFeedbackGenerator(style: .heavy).impactOccurred(intensity: 1)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {
+                confirmed = nil
+                drag = 0
+            }
+        }
     }
 }

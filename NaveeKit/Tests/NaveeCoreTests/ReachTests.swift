@@ -178,5 +178,23 @@ final class ReachTests: XCTestCase {
         XCTAssertEqual(map.oneWayRadiusM[0], 1_500, accuracy: 20)
         XCTAssertEqual(map.estimate(to: Geo.destination(chicago, bearingDeg: 90, distanceM: 3_000)).status, .outOfRange)
     }
+
+    func testShoreRouteIsDrawnOnTheShoreNotOverTheWater() {
+        let p = planner()
+        // Lake to the east: the route aimed east turns north along the shore 300 m from the rider.
+        let shore = Geo.destination(chicago, bearingDeg: 90, distanceM: 300)
+        let eastward = roadProfile(bearing: 90, via: [shore, Geo.destination(shore, bearingDeg: 0, distanceM: 30_000)])
+        XCTAssertNotNil(eastward.points)
+        let north = roadProfile(bearing: 0, via: [Geo.destination(chicago, bearingDeg: 0, distanceM: 30_000)])
+        let map = p.reach(origin: chicago, profiles: [north, eastward, .blocked(bearingDeg: 180), .blocked(bearingDeg: 270)],
+                          hasTerrain: false, pack: PackState(percent: 40), cruiseKmh: 25)
+        let reachPoint = map.oneWayPoints[1]
+        // Far out, but along the shore: it never goes more than the shoreline offset east of the rider.
+        XCTAssertGreaterThan(Geo.distanceM(chicago, reachPoint), 5_000)
+        XCTAssertLessThan(reachPoint.lon, shore.lon + 0.001)
+        // And no outline point sits out over the lake.
+        for pt in map.polygon(roundTrip: false) { XCTAssertLessThan(pt.lon, shore.lon + 0.001) }
+        XCTAssertFalse(map.isProvisional)
+    }
 }
 

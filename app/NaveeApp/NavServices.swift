@@ -119,10 +119,10 @@ enum RoadReachService {
             let path = RoutePath(points: points(route.polyline))
             guard let end = path.points.last, path.lengthM > 50 else { continue }
             let gap = Geo.distanceM(end, aim)
-            var turn = abs(Geo.bearingDeg(origin, end) - bearingDeg)
-            turn = min(turn, 360 - turn)
-            // A route that ends up somewhere else entirely (round a lake to the far shore) isn't this direction.
-            if turn > 50, gap > aimD * 0.4 { continue }
+            // Apple snapped the aim point to a road right beside us: nothing that way at this distance.
+            if Geo.distanceM(origin, end) < 300, gap > aimD * 0.5 { continue }
+            // Wherever the route actually goes (along a shore, round a lake) is where the reach is drawn, so a
+            // route that bends away from the aim is still good information.
             let d = path.sampleDistances(spacingM: max(150, path.lengthM / 60), maxSamples: 61)
             let elevations = await ElevationService.elevations(d.compactMap { path.point(atDistance: $0) })
             let segs = RouteProfile.segments(path: path, sampleDistances: d, elevationsM: elevations)

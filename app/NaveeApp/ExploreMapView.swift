@@ -241,7 +241,8 @@ struct ExploreMapView: UIViewRepresentable {
             } else if let reach {
                 let pts = reach.polygon(roundTrip: roundTrip).map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
                 if pts.count >= 3 {
-                    let poly = MKPolygon(coordinates: pts, count: pts.count)
+                    let poly = ReachPolygon(coordinates: pts, count: pts.count)
+                    poly.provisional = reach.isProvisional
                     map.addOverlay(poly, level: .aboveRoads)
                     // Frame the shape the first time it appears around a spot (and on recenter), not on every
                     // slider move.
@@ -371,6 +372,10 @@ struct ExploreMapView: UIViewRepresentable {
 
     final class OriginMarker: MKPointAnnotation {}
 
+    final class ReachPolygon: MKPolygon {
+        var provisional = false
+    }
+
     // MARK: Coordinator
 
     final class Coordinator: NSObject, MKMapViewDelegate {
@@ -428,11 +433,13 @@ struct ExploreMapView: UIViewRepresentable {
 
         func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
             if let poly = overlay as? MKPolygon {
+                // Straight-line estimate (real roads still loading): fainter, dotted.
+                let provisional = (poly as? ReachPolygon)?.provisional ?? false
                 let r = MKPolygonRenderer(polygon: poly)
-                r.fillColor = UIColor(Theme.accent).withAlphaComponent(0.13)
-                r.strokeColor = UIColor(Theme.accent).withAlphaComponent(0.85)
+                r.fillColor = UIColor(Theme.accent).withAlphaComponent(provisional ? 0.06 : 0.13)
+                r.strokeColor = UIColor(Theme.accent).withAlphaComponent(provisional ? 0.45 : 0.85)
                 r.lineWidth = 2
-                if parent.roundTrip { r.lineDashPattern = [8, 6] }
+                if provisional { r.lineDashPattern = [2, 6] } else if parent.roundTrip { r.lineDashPattern = [8, 6] }
                 return r
             }
             if let line = overlay as? RouteMapView.Tagged {
@@ -491,6 +498,6 @@ extension ReachMap {
     /// Cheap identity for "did the shape change?" in the map's update pass.
     var hashKey: String {
         let r = oneWayRadiusM.reduce(0, +), t = roundTripRadiusM.reduce(0, +)
-        return "\(origin.lat),\(origin.lon),\(Int(r)),\(Int(t))"
+        return "\(origin.lat),\(origin.lon),\(Int(r)),\(Int(t)),\(roadRays)"
     }
 }

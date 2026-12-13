@@ -112,11 +112,16 @@ public struct ReachProfile: Equatable {
     public var fromRoads: Bool
     /// The road stops here (a shoreline, the edge of a park): nothing is reachable past the last point.
     public var deadEnd: Bool
+    /// Where the ride actually is at the start and the end of each segment (count = crowM.count), for a real
+    /// route. The reach point is drawn there, not along `bearingDeg`: a route aimed east from a lakeshore
+    /// runs along the shore, and its reach belongs on the shore, not out over the water.
+    public var points: [GeoPoint]?
 
     public init(bearingDeg: Double, segments: [RouteSegment], crowM: [Double], tailRoadFactor: Double,
-                blocked: Bool = false, fromRoads: Bool = false, deadEnd: Bool = false) {
+                blocked: Bool = false, fromRoads: Bool = false, deadEnd: Bool = false, points: [GeoPoint]? = nil) {
         self.bearingDeg = bearingDeg; self.segments = segments; self.crowM = crowM
         self.tailRoadFactor = tailRoadFactor; self.blocked = blocked; self.fromRoads = fromRoads; self.deadEnd = deadEnd
+        self.points = points?.count == crowM.count ? points : nil
     }
 
     public static func blocked(bearingDeg: Double) -> ReachProfile {
@@ -139,12 +144,16 @@ public struct ReachProfile: Equatable {
     /// A real route heading out in direction `bearingDeg`, already cut into energy segments (with terrain).
     public static func road(origin: GeoPoint, bearingDeg: Double, path: RoutePath, segments: [RouteSegment]) -> ReachProfile {
         var crow = [0.0], best = 0.0
+        var pts = [path.point(atDistance: 0) ?? origin]
         for s in segments {
-            if let p = path.point(atDistance: s.endM) { best = max(best, Geo.distanceM(origin, p)) }
+            let p = path.point(atDistance: s.endM) ?? pts.last!
+            best = max(best, Geo.distanceM(origin, p))
             crow.append(best)
+            pts.append(p)
         }
         let tail = best > 100 ? min(2.5, max(1, path.lengthM / best)) : 1.3
-        return ReachProfile(bearingDeg: bearingDeg, segments: segments, crowM: crow, tailRoadFactor: tail, fromRoads: true)
+        return ReachProfile(bearingDeg: bearingDeg, segments: segments, crowM: crow, tailRoadFactor: tail,
+                            fromRoads: true, points: pts)
     }
 }
 
@@ -162,6 +171,14 @@ public struct ReachMap: Equatable {
     public let hasTerrain: Bool
     /// How many rays follow real roads (the rest are straight-line estimates).
     public let roadRays: Int
+    /// Whether every ray is still the straight-line estimate or only some have real roads yet: worth drawing
+    /// as provisional.
+    public var isProvisional: Bool { roadRays < bearingsDeg.count }
+    /// Where each ray's reach ends on the map, one way and round trip (the rider's spot for a closed ray).
+    public let oneWayPoints: [GeoPoint]
+    public let roundTripPoints: [GeoPoint]
+    /// Rays whose point lies on a real route (drawn as is; straight-line rays are joined with arcs).
+    let rayFromRoads: [Bool]
 
     let fullWh: Double
     let rays: [Ray]
@@ -177,22 +194,34 @@ public struct ReachMap: Equatable {
         var blocked: Bool
     }
 
-    /// Closed outline for drawing (first point not repeated). `subdivisions` points per gap between rays,
-    /// with the radius interpolated, so 24 rays still draw a smooth shape.
+    /// Closed outline for drawing (first point not repeated): each ray's reach point, in order round the
+    /// rider. Real-route points are used as they are; between two straight-line rays, `subdivisions` points
+    /// per gap follow an arc so 24 rays still draw a smooth shape. A closed direction pulls the outline back
+    /// to the rider, so the shape never spreads over water there.
     public func polygon(roundTrip: Bool, subdivisions: Int = 4) -> [GeoPoint] {
         let radii = roundTrip ? roundTripRadiusM : oneWayRadiusM
+        let pts = roundTrip ? roundTripPoints : oneWayPoints
         let n = radii.count, steps = max(1, subdivisions)
         guard n > 0, radii.contains(where: { $0 > 0 }) else { return [] }
-        var pts: [GeoPoint] = []
-        for j in 0..<n {
-            let a = radii[j], b = radii[(j + 1) % n]
-            for s in 0..<steps {
+        struct V { var angle: Double; var point: GeoPoint; var road: Bool; var r: Double }
+        let verts: [V] = (0..<n).map { j in
+            guard radii[j] > 1 else { return V(angle: bearingsDeg[j], point: origin, road: true, r: 0) }
+            let road = rayFromRoads[j]
+            return V(angle: road ? Geo.bearingDeg(origin, pts[j]) : bearingsDeg[j], point: pts[j], road: road, r: radii[j])
+        }.sorted { $0.angle < $1.angle }
+        var out: [GeoPoint] = []
+        for i in 0..<n {
+            let a = verts[i], b = verts[(i + 1) % n]
+            out.append(a.point)
+            guard !a.road, !b.road else { continue }
+            var span = b.angle - a.angle
+            if span <= 0 { span += 360 }
+            for s in 1..<steps {
                 let t = Double(s) / Double(steps)
-                let bearing = (Double(j) + t) * 360 / Double(n)
-                pts.append(Geo.destination(origin, bearingDeg: bearing, distanceM: a + (b - a) * t))
+                out.append(Geo.destination(origin, bearingDeg: a.angle + span * t, distanceM: a.r + (b.r - a.r) * t))
             }
         }
-        return pts
+        return out
     }
 
     /// Shortest and longest one-way (or round-trip) reach in any direction, m. Blocked directions (no road)
@@ -276,10 +305,11 @@ public struct ReachPlanner {
         let full = model.fullPackUsableWh(pack)
         let avail = max(0, (pack.percent - reservePercent) / 100 * full)
         var oneWay: [Double] = [], round: [Double] = [], rays: [ReachMap.Ray] = []
+        var oneWayPts: [GeoPoint] = [], roundPts: [GeoPoint] = [], onRoads: [Bool] = []
 
         for pr in profiles {
             if pr.blocked {
-                oneWay.append(0); round.append(0)
+                oneWay.append(0); round.append(0); oneWayPts.append(origin); roundPts.append(origin); onRoads.append(true)
                 rays.append(.init(crowM: [0], outWh: [0], backWh: [0], outPerM: 1e9, backPerM: 1e9, blocked: true))
                 continue
             }
@@ -297,26 +327,52 @@ public struct ReachPlanner {
             let pb = pr.deadEnd ? 1e9 : max(0.001, model.predictedWh(lengthM: pr.tailRoadFactor * 1000, climbM: 0, speedKmh: cruiseKmh,
                                                   bearingDeg: rb, weather: weather) / 1000)
             let total = zip(out, back).map { $0 + $1 }
-            oneWay.append(Self.crossing(out, crow: pr.crowM, perM: po, budget: avail))
-            round.append(Self.crossing(total, crow: pr.crowM, perM: po + pb, budget: avail))
+            let ow = Self.crossingPosition(out, crow: pr.crowM, perM: po, budget: avail)
+            let rt = Self.crossingPosition(total, crow: pr.crowM, perM: po + pb, budget: avail)
+            oneWay.append(ow.crowM); round.append(rt.crowM)
+            oneWayPts.append(Self.point(ow, profile: pr, origin: origin))
+            roundPts.append(Self.point(rt, profile: pr, origin: origin))
+            onRoads.append(pr.points != nil)
             rays.append(.init(crowM: pr.crowM, outWh: out, backWh: back, outPerM: po, backPerM: pb, blocked: false))
         }
         return ReachMap(origin: origin, bearingsDeg: profiles.map(\.bearingDeg), oneWayRadiusM: oneWay,
                         roundTripRadiusM: round, percent: pack.percent, reservePercent: reservePercent,
-                        hasTerrain: hasTerrain, roadRays: profiles.filter(\.fromRoads).count, fullWh: full, rays: rays)
+                        hasTerrain: hasTerrain, roadRays: profiles.filter(\.fromRoads).count,
+                        oneWayPoints: oneWayPts, roundTripPoints: roundPts, rayFromRoads: onRoads, fullWh: full, rays: rays)
+    }
+
+    /// Where along a ray the budget runs out: inside point k's segment (between k-1 and k, fraction t), or
+    /// `beyondM` straight-line metres past the last point.
+    struct Position { var k: Int; var t: Double; var beyondM: Double; var crowM: Double }
+
+    static func crossingPosition(_ wh: [Double], crow: [Double], perM: Double, budget: Double) -> Position {
+        guard budget > 0 else { return Position(k: 0, t: 0, beyondM: 0, crowM: 0) }
+        for k in 1..<wh.count where wh[k] > budget {
+            let rise = wh[k] - wh[k - 1]
+            let t = rise > 0 ? max(0, min(1, (budget - wh[k - 1]) / rise)) : 0
+            return Position(k: k, t: t, beyondM: 0, crowM: crow[k - 1] + (crow[k] - crow[k - 1]) * t)
+        }
+        let last = wh.count - 1
+        let beyond = max(0, budget - wh[last]) / perM
+        return Position(k: last, t: 1, beyondM: beyond, crowM: crow[last] + beyond)
+    }
+
+    /// The map point for a crossing: on the route itself for a real route (continuing straight on, away from
+    /// the rider, past its end), along the ray's bearing for the straight-line estimate.
+    static func point(_ pos: Position, profile pr: ReachProfile, origin: GeoPoint) -> GeoPoint {
+        guard let pts = pr.points else { return Geo.destination(origin, bearingDeg: pr.bearingDeg, distanceM: pos.crowM) }
+        if pos.crowM <= 0 || pos.k == 0 { return pts[0] }
+        let a = pts[pos.k - 1], b = pts[pos.k]
+        let onRoute = pos.beyondM > 0 ? pts[pos.k] : Geo.lerp(a, b, pos.t)
+        guard pos.beyondM > 0 else { return onRoute }
+        let away = Geo.distanceM(origin, onRoute) > 50 ? Geo.bearingDeg(origin, onRoute) : pr.bearingDeg
+        return Geo.destination(onRoute, bearingDeg: away, distanceM: pos.beyondM)
     }
 
     /// Straight-line distance at which cumulative energy first passes `budget` (linear between points, flat
     /// past the last). Downhill stretches can make the cumulative dip; the first crossing wins, because the
     /// pack would already have hit the reserve there.
     static func crossing(_ wh: [Double], crow: [Double], perM: Double, budget: Double) -> Double {
-        guard budget > 0 else { return 0 }
-        for k in 1..<wh.count where wh[k] > budget {
-            let rise = wh[k] - wh[k - 1]
-            let t = rise > 0 ? max(0, min(1, (budget - wh[k - 1]) / rise)) : 0
-            return crow[k - 1] + (crow[k] - crow[k - 1]) * t
-        }
-        let last = wh.count - 1
-        return crow[last] + max(0, budget - wh[last]) / perM
+        crossingPosition(wh, crow: crow, perM: perM, budget: budget).crowM
     }
 }

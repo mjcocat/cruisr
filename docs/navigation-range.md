@@ -42,6 +42,13 @@ How the shape is worked out (`NaveeCore/ReachPlanner.swift`, `RoadReachService` 
    bridges, lakes, winding streets and trail networks all show up. If there's no route at all that way (open
    water), that direction is closed; if the route stops short (a shoreline), reach stops there too.
 
+While real roads are still loading, the shape is drawn faint and dotted (it's the straight-line estimate,
+which can't see water). Each real route is drawn where it actually goes: a route aimed east from the
+lakefront runs along the shore, so its reach lands on the shore, not out over Lake Michigan, and a direction
+with no route at all pulls the outline back to you. Routes are fetched out to the distance a full charge
+could reach, so moving the battery slider (even to 100%) only re-runs the energy model along routes already
+fetched; nothing new needs loading.
+
 Along each direction the same energy model as the route check runs (weight, speed, hills, wind, cold pack,
 your learned factor) until the reserve is hit; the straight-line distance to that point is the reach that
 way. So the shape is shorter into the wind and uphill and longer downwind and downhill, while round trip
