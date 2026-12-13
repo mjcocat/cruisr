@@ -199,12 +199,18 @@ final class NavigationSession: NSObject, ObservableObject {
     private var roadProfiles: [Int: ReachProfile] = [:]
     /// Rays already asked about (including ones that failed, so they aren't retried on every visit).
     private var roadAttempted: Set<Int> = []
-    private var roadRetryPasses = 0
+    /// How far out each direction's route was aimed (a route is aimed just past the reach it needs to show,
+    /// and re-fetched further out when more battery needs more road).
+    private var roadAim: [Int: Double] = [:]
+    /// Directions that couldn't be routed, with Apple's reason (tried again next time the map opens).
+    private var roadFailed: [Int: String] = [:]
     private var roadTerrainMissing = false
     private var roadTask: Task<Void, Never>? { didSet { roadRaysRunning = roadTask != nil } }
     var roadRayTotal: Int { reachGrid?.rays ?? 24 }
-    /// Real-road routes are being fetched (or a retry is waiting).
+    /// Real-road routes are being fetched.
     @Published private(set) var roadRaysRunning = false
+    /// Why some directions have no real route yet ("3 directions: Directions Not Available"), else nil.
+    @Published private(set) var roadIssue: String?
 
     override init() {
         super.init()
@@ -308,11 +314,12 @@ final class NavigationSession: NSObject, ObservableObject {
         reachLoading = true
         reachTaskOrigin = origin
         roadTask?.cancel(); roadTask = nil
-        roadProfiles = [:]; roadAttempted = []; roadRaysDone = 0; roadTerrainMissing = false; roadRetryPasses = 0
+        roadProfiles = [:]; roadAttempted = []; roadAim = [:]; roadFailed = [:]; roadIssue = nil
+        roadRaysDone = 0; roadTerrainMissing = false
         reachTask = Task { [weak self] in
             var grid = ReachGrid(origin: origin, radiusM: radius)
             async let wx = WeatherService.current(at: origin)
-            let elevations = await ElevationService.elevations(grid.samplePoints)
+            let elevations = await ElevationService.elevations(grid.samplePoints, zoom: 10)
             grid.setElevations(elevations)
             let w = await wx
             guard let self, !Task.isCancelled else { return }
@@ -331,51 +338,65 @@ final class NavigationSession: NSObject, ObservableObject {
         guard roadTask == nil, !isNavigating, let grid = reachGrid else { return }
         let todo = (0..<grid.rays).filter { !roadAttempted.contains($0) }
         guard !todo.isEmpty else { return }
-        let origin = grid.origin, radius = grid.radiusM
-        let jobs = todo.map { ($0, grid.bearingDeg(ray: $0)) }
+        let origin = grid.origin, full = grid.radiusM
+        // Aim each route a little past the reach it has to show (shorter routes come back faster), never past
+        // what a full charge could need.
+        let jobs: [(ray: Int, bearing: Double, aim: Double)] = todo.map { j in
+            let need = reach.flatMap { j < $0.oneWayRadiusM.count ? $0.oneWayRadiusM[j] : nil } ?? full * 0.5
+            let aim = min(full, max(3_000, need * 1.5, roadAim[j].map { $0 * 1.3 } ?? 0))
+            return (j, grid.bearingDeg(ray: j), aim)
+        }
         roadTask = Task { [weak self] in
-            var failed = 0
-            await withTaskGroup(of: (Int, RoadReachService.Result?).self) { group in
-                // Two requests in flight at a time (Apple throttles bursts of direction requests).
+            await withTaskGroup(of: (Int, Double, RoadReachService.Outcome).self) { group in
+                // As many in flight as Apple will take; if it throttles, each request waits as long as Apple says.
                 var next = 0
-                while next < min(2, jobs.count) {
-                    let (ray, bearing) = jobs[next]; next += 1
-                    group.addTask { (ray, await RoadReachService.profile(origin: origin, bearingDeg: bearing, radiusM: radius)) }
+                while next < min(8, jobs.count) {
+                    let job = jobs[next]; next += 1
+                    group.addTask { (job.ray, job.aim, await RoadReachService.profile(origin: origin, bearingDeg: job.bearing, aimM: job.aim)) }
                 }
-                while let (ray, result) = await group.next() {
+                while let (ray, aim, outcome) = await group.next() {
                     guard !Task.isCancelled, let self, self.reachGrid?.origin == origin else { group.cancelAll(); return }
-                    if let r = result {
-                        // Only a real answer counts as done; a failed one (throttled, offline) is asked again.
-                        self.roadAttempted.insert(ray)
+                    self.roadAttempted.insert(ray)
+                    switch outcome {
+                    case .done(let r):
                         self.roadProfiles[ray] = r.profile
+                        self.roadAim[ray] = aim
+                        self.roadFailed[ray] = nil
                         if r.profile.fromRoads, !r.profile.blocked { self.roadRaysAreBike = r.bike }
                         if !r.hasTerrain { self.roadTerrainMissing = true }
-                    } else {
-                        failed += 1
+                    case .failed(let why):
+                        // Keep any route we already had for this direction; ask again next time the map opens.
+                        if self.roadProfiles[ray] == nil { self.roadAttempted.remove(ray) }
+                        self.roadFailed[ray] = why
                     }
-                    self.roadRaysDone = self.roadAttempted.count
-                    self.recomputeReach()
+                    self.roadRaysDone = self.roadProfiles.count
+                    self.updateRoadIssue()
+                    self.recomputeReach(extending: false)
                     if next < jobs.count {
-                        let (ray2, bearing2) = jobs[next]; next += 1
-                        group.addTask { (ray2, await RoadReachService.profile(origin: origin, bearingDeg: bearing2, radiusM: radius)) }
+                        let job = jobs[next]; next += 1
+                        group.addTask { (job.ray, job.aim, await RoadReachService.profile(origin: origin, bearingDeg: job.bearing, aimM: job.aim)) }
                     }
                 }
             }
-            // Some directions failed: wait for Apple's limit to reset and ask again (twice at most per spot).
-            if failed > 0, let self, !Task.isCancelled, self.roadRetryPasses < 2 {
-                self.roadRetryPasses += 1
-                try? await Task.sleep(nanoseconds: 25_000_000_000)
-                guard !Task.isCancelled, self.reachGrid?.origin == origin else { return }
-                self.roadTask = nil
-                self.loadRoadRays()
-                return
-            }
-            self?.roadTask = nil
+            guard let self else { return }
+            self.roadTask = nil
+            // More battery may have asked for longer routes while this pass ran.
+            self.recomputeReach()
         }
     }
 
+    private func updateRoadIssue() {
+        guard !roadFailed.isEmpty else { roadIssue = nil; return }
+        let counts = Dictionary(grouping: roadFailed.values, by: { $0 }).mapValues(\.count)
+        let (why, n) = counts.max { $0.value < $1.value }!
+        roadIssue = roadFailed.count == 1 ? "1 direction couldn't be routed: \(why)"
+                                          : "\(roadFailed.count) directions couldn't be routed (\(n)×: \(why))"
+    }
+
     /// Re-run the reach model on the terrain already fetched (battery slider, settings, wind).
-    func recomputeReach() {
+    func recomputeReach() { recomputeReach(extending: true) }
+
+    private func recomputeReach(extending: Bool) {
         guard let grid = reachGrid else { loadReach(); return }
         guard let pack = planningPack else { reach = nil; return }
         let reachPlanner = ReachPlanner(model: planner.model, reservePercent: settings.reservePercent)
@@ -385,6 +406,19 @@ final class NavigationSession: NSObject, ObservableObject {
         reach = reachPlanner.reach(origin: grid.origin, profiles: profiles,
                                    hasTerrain: grid.elevationsM != nil && !roadTerrainMissing,
                                    pack: pack, cruiseKmh: settings.cruiseKmh, weather: weather ?? .calm)
+
+        // More battery (the slider, a bigger scooter) can reach past the end of a route fetched for less: fetch
+        // those directions again, aimed further out. The shape grows as they come back.
+        guard extending, let r = reach else { return }
+        var grow = false
+        for (j, pr) in roadProfiles where pr.fromRoads && !pr.blocked && !pr.deadEnd && roadAttempted.contains(j) {
+            let end = pr.crowM.last ?? 0
+            let aim = roadAim[j] ?? grid.radiusM
+            if j < r.oneWayRadiusM.count, r.oneWayRadiusM[j] > end * 0.9, aim < grid.radiusM * 0.98 {
+                roadAttempted.remove(j); grow = true
+            }
+        }
+        if grow { loadRoadRays() }
     }
 
     // MARK: Planning

@@ -497,9 +497,18 @@ struct NavigateView: View {
                         ProgressView(value: Double(nav.roadRaysDone), total: Double(nav.roadRayTotal)).tint(Theme.accent)
                     }
                     .font(.caption).foregroundStyle(Theme.muted)
+                } else if nav.roadRaysRunning {
+                    HStack(spacing: 6) {
+                        ProgressView().controlSize(.mini)
+                        Text("Following roads further out for the extra range…")
+                    }
+                    .font(.caption).foregroundStyle(Theme.muted)
                 } else if r.roadRays == r.bearingsDeg.count {
                     Label("Following real roads in every direction", systemImage: "checkmark.circle.fill")
                         .font(.caption).foregroundStyle(Theme.accentText)
+                }
+                if let issue = nav.roadIssue, !nav.roadRaysRunning {
+                    Label(issue, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(Theme.orange)
                 }
                 Text(reachFootnote(r)).font(.caption2).foregroundStyle(Theme.dim)
             }
@@ -701,7 +710,7 @@ struct NavigateView: View {
                 if !route.isBikeRoute { Text("Road route avoiding highways. Bike-path routing needs iOS 26.") }
                 if !route.hasElevation { Text("Couldn't load terrain, so hills aren't in this estimate.") }
                 if let w = nav.weather { Text(weatherLine(w)) }
-                Text("Terrain and weather: Open-Meteo.com (Copernicus DEM). Estimates, not guarantees.")
+                Text("Terrain: AWS Terrain Tiles (Mapzen). Weather: Open-Meteo.com. Estimates, not guarantees.")
             }
             .font(.caption2)
             .foregroundStyle(Theme.dim)

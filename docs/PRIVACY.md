@@ -51,8 +51,11 @@ copy in iCloud, go to iOS Settings → your name → iCloud → Manage Account S
 
 - **Apple Maps** for map display, place search, directions and place names. Apple's privacy policy applies:
   <https://www.apple.com/legal/privacy/>.
-- **Open-Meteo** for route elevation and weather. Cruisr sends coordinates (points along a planned route,
-  points spread around you for the Navigate range map, and your position for the current weather) and nothing that identifies you: <https://open-meteo.com/en/terms>.
+- **AWS Terrain Tiles** (Amazon's Registry of Open Data, Mapzen's terrain set) for terrain heights along
+  routes and around you on the range map. Cruisr downloads whole map tiles (each about 15 km across), not
+  your coordinates, and sends nothing that identifies you: <https://registry.opendata.aws/terrain-tiles/>.
+- **Open-Meteo** for weather. Cruisr sends your position (or a chosen start point) for the current
+  temperature and wind, and nothing that identifies you: <https://open-meteo.com/en/terms>.
 
 ## Model check reports (TestFlight beta builds only, optional)
 

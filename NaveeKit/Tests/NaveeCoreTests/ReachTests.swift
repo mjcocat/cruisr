@@ -198,3 +198,27 @@ final class ReachTests: XCTestCase {
     }
 }
 
+
+final class TerrainTileTests: XCTestCase {
+    func testLocatesChicagoInItsZoom11Tile() {
+        let loc = TerrainTiles.locate(GeoPoint(lat: 41.88, lon: -87.63))
+        XCTAssertEqual(loc.tile, TerrainTiles.Tile(z: 11, x: 525, y: 761))
+        XCTAssertEqual(loc.px, 0.4826 * 256, accuracy: 1)
+        XCTAssertEqual(loc.py, 0.1702 * 256, accuracy: 1)
+        XCTAssertEqual(loc.tile.url, "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/11/525/761.png")
+    }
+
+    func testDecodesTerrariumHeights() {
+        // 181.24 m (the Loop) = 32949.24 → R 128, G 181, B 61.
+        XCTAssertEqual(TerrainTiles.height(r: 128, g: 181, b: 61), 181.24, accuracy: 0.01)
+        XCTAssertEqual(TerrainTiles.height(r: 128, g: 0, b: 0), 0)
+    }
+
+    func testBilinearSampleBlendsNeighbours() {
+        var tile = [Float](repeating: 100, count: 256 * 256)
+        tile[10 * 256 + 11] = 200   // pixel (11, 10)
+        XCTAssertEqual(TerrainTiles.sample(tile, px: 11.5, py: 10.5), 200, accuracy: 0.001)
+        XCTAssertEqual(TerrainTiles.sample(tile, px: 11.0, py: 10.5), 150, accuracy: 0.001)
+        XCTAssertEqual(TerrainTiles.sample(tile, px: 200, py: 200), 100, accuracy: 0.001)
+    }
+}

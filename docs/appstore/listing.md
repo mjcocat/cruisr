@@ -22,7 +22,7 @@
 ## App privacy (the "nutrition label")
 
 **Data Not Collected.** Cruisr has no servers, analytics or tracking; location, rides and the owner key never
-leave the iPhone. (Apple Maps and Open-Meteo requests are covered by those services' own policies and don't
+leave the iPhone. (Apple Maps, AWS Terrain Tiles and Open-Meteo requests are covered by those services' own policies and don't
 count as collection by the app.)
 
 ## Promotional text (170)

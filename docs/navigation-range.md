@@ -102,7 +102,7 @@ one the model works out the battery energy needed to push you and the scooter al
 - **Aerodynamic drag** at your speed *plus the headwind on that stretch*. Current wind and temperature come
   from Open-Meteo, with the 10 m forecast wind scaled down to rider height. Cold air is denser, so it costs
   more.
-- **Climbing**, from a terrain profile along the route (Open-Meteo / Copernicus DEM). The profile is smoothed
+- **Climbing**, from a terrain profile along the route (AWS Terrain Tiles, ~57 m resolution). The profile is smoothed
   so DEM noise doesn't count as phantom hills. Descents give some energy back through regen, but never as
   much as the climb cost.
 - **Drivetrain efficiency, stop-and-go overhead, and lights/controller draw.**

@@ -153,8 +153,8 @@ saved scooters in your own private iCloud, and your owner key in end-to-end encr
 files, and Cruisr has no servers, accounts, analytics or tracking. The only exception is the optional
 **Sign in with NAVEE**, which sends your NAVEE email and password straight to NAVEE's own server once to look
 up your user ID; nothing from it is stored except the key. Location is used only for navigation and
-for recording your rides. Map searches and directions go through Apple Maps, and route elevation comes from
-Open-Meteo. Full policy: [docs/PRIVACY.md](docs/PRIVACY.md).
+for recording your rides. Map searches and directions go through Apple Maps, terrain heights come from the public AWS Terrain Tiles
+set, and weather from Open-Meteo. Full policy: [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Safety
 

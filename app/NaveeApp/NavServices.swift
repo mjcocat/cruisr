@@ -1,5 +1,6 @@
 import Foundation
 import MapKit
+import UIKit
 import NaveeCore
 
 /// A route ready to ride: Apple's geometry and steps, plus our elevation-aware energy segments.
@@ -28,7 +29,7 @@ enum RouteError: LocalizedError {
     var errorDescription: String? { "No route found to that destination." }
 }
 
-/// MapKit directions + Open-Meteo terrain → PlannedRoute candidates.
+/// MapKit directions + terrain tiles → PlannedRoute candidates.
 enum RouteService {
     /// Scooters belong on bike infrastructure. MapKit only offers cycling directions to apps from iOS 26;
     /// before that we ask for road directions that avoid highways (walking routes would include stairs).
@@ -92,13 +93,20 @@ enum RoadReachService {
         var hasTerrain: Bool
     }
 
-    /// nil = couldn't find out (offline, throttled): keep the straight-line estimate for this direction.
-    static func profile(origin: GeoPoint, bearingDeg: Double, radiusM: Double) async -> Result? {
+    enum Outcome {
+        /// A route (or, if no route goes that way at all, a closed direction).
+        case done(Result)
+        /// Couldn't find out; the reason is shown on the map card so problems are visible, not silent.
+        case failed(String)
+    }
+
+    /// One direction: an Apple Maps route toward a point `aimM` out, with terrain along it.
+    static func profile(origin: GeoPoint, bearingDeg: Double, aimM: Double) async -> Outcome {
         let from = CLLocationCoordinate2D(latitude: origin.lat, longitude: origin.lon)
         var bike = false
-        // Aim far out first; if there's no route that way (open water, no roads), aim closer.
+        // Aim out first; if there's no route that way (open water, no roads), aim closer.
         for fraction in [1.0, 0.5] {
-            let aimD = radiusM * fraction
+            let aimD = aimM * fraction
             let aim = Geo.destination(origin, bearingDeg: bearingDeg, distanceM: aimD)
             let dest = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: aim.lat, longitude: aim.lon)))
             let route: MKRoute
@@ -106,26 +114,26 @@ enum RoadReachService {
                 let r = try await directions(from: from, to: dest)
                 guard let first = r.routes.first else { continue }
                 route = first; bike = r.bike
-            } catch let e as MKError where e.code != .serverFailure && e.code != .loadingThrottled {
-                // No route (an aim point out in the lake can come back as "not found" or "no placemark"):
-                // try closer, and if nothing works this direction is closed.
-                continue
             } catch RouteError.noRoute {
                 continue
             } catch {
+                let ns = error as NSError
                 #if DEBUG
-                print("[reach] \(Int(bearingDeg))°: routing failed (\(error.localizedDescription)), keeping estimate")
+                print("[reach] \(Int(bearingDeg))°: \(ns.domain) \(ns.code) \(ns.localizedDescription)")
                 #endif
-                return nil
+                if ns.domain == MKError.errorDomain,
+                   ns.code == Int(MKError.Code.directionsNotFound.rawValue) || ns.code == Int(MKError.Code.placemarkNotFound.rawValue) {
+                    continue   // nothing routable at that aim point (out in the lake): try closer, else closed
+                }
+                return .failed(ns.localizedDescription)
             }
             let path = RoutePath(points: points(route.polyline))
             guard let end = path.points.last, path.lengthM > 50 else { continue }
             let gap = Geo.distanceM(end, aim)
             // Apple snapped the aim point to a road right beside us: nothing that way at this distance.
             if Geo.distanceM(origin, end) < 300, gap > aimD * 0.5 { continue }
-            // Wherever the route actually goes (along a shore, round a lake) is where the reach is drawn, so a
-            // route that bends away from the aim is still good information.
-            let d = path.sampleDistances(spacingM: max(200, path.lengthM / 40), maxSamples: 41)
+            // Wherever the route actually goes (along a shore, round a lake) is where the reach is drawn.
+            let d = path.sampleDistances(spacingM: 150, maxSamples: 120)
             let elevations = await ElevationService.elevations(d.compactMap { path.point(atDistance: $0) })
             let segs = RouteProfile.segments(path: path, sampleDistances: d, elevationsM: elevations)
             var profile = ReachProfile.road(origin: origin, bearingDeg: bearingDeg, path: path, segments: segs)
@@ -135,30 +143,44 @@ enum RoadReachService {
             #if DEBUG
             print("[reach] \(Int(bearingDeg))°: \(bike ? "bike" : "road") route \(Int(path.lengthM)) m, ends \(Int(profile.crowM.last ?? 0)) m out\(profile.deadEnd ? " (dead end)" : "")")
             #endif
-            return Result(profile: profile, bike: bike, hasTerrain: elevations != nil)
+            return .done(Result(profile: profile, bike: bike, hasTerrain: elevations != nil))
         }
         #if DEBUG
         print("[reach] \(Int(bearingDeg))°: no route that way, closed")
         #endif
-        return Result(profile: .blocked(bearingDeg: bearingDeg), bike: bike, hasTerrain: true)
+        return .done(Result(profile: .blocked(bearingDeg: bearingDeg), bike: bike, hasTerrain: true))
     }
 
-    /// One direction request, retried once after a pause if Apple asks us to slow down.
+    /// One direction request. If Apple says slow down, wait as long as it says (its error carries the time
+    /// until the limit resets, when it gives one) and try again; no fixed limit is assumed.
     private static func directions(from: CLLocationCoordinate2D, to: MKMapItem) async throws -> (routes: [MKRoute], bike: Bool) {
-        // Apple allows roughly 50 direction requests a minute; back off and retry when it says slow down.
-        var wait: UInt64 = 5
-        for _ in 0..<3 {
+        var attempt = 0
+        while true {
             do {
                 return try await RouteService.directions(from: from, to: to, alternates: false)
-            } catch let e as MKError where e.code == .loadingThrottled {
+            } catch {
+                let ns = error as NSError
+                guard ns.domain == MKError.errorDomain, ns.code == Int(MKError.Code.loadingThrottled.rawValue), attempt < 4 else { throw error }
+                attempt += 1
+                let wait = min(30, max(1, resetSeconds(ns) ?? Double(attempt * 2)))
                 #if DEBUG
-                print("[reach] throttled by Apple, waiting \(wait) s")
+                print("[reach] Apple throttled directions; retrying in \(wait) s")
                 #endif
-                try await Task.sleep(nanoseconds: wait * 1_000_000_000)
-                wait *= 2
+                try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             }
         }
-        return try await RouteService.directions(from: from, to: to, alternates: false)
+    }
+
+    /// GeoServices puts "timeUntilReset" (seconds) in a throttled error's user info, sometimes one level down.
+    private static func resetSeconds(_ e: NSError) -> Double? {
+        for (key, value) in e.userInfo {
+            if key.lowercased().contains("reset"), let n = value as? NSNumber { return n.doubleValue }
+            if let inner = value as? NSError, let n = resetSeconds(inner) { return n }
+            if let dict = value as? [String: Any] {
+                for (k, v) in dict where k.lowercased().contains("reset") { if let n = v as? NSNumber { return n.doubleValue } }
+            }
+        }
+        return nil
     }
 
     private static func points(_ poly: MKPolyline) -> [GeoPoint] {
@@ -168,75 +190,89 @@ enum RoadReachService {
     }
 }
 
-/// Terrain heights from Open-Meteo's free elevation API (Copernicus 90 m DEM, ≤100 points per call).
+/// Terrain heights from the AWS Terrain Tiles set (see NaveeCore/TerrainTiles.swift): a few dozen PNG tiles
+/// cover a whole range map, decoded once and kept for the session. No per-point quota, unlike Open-Meteo's
+/// elevation API, which counted every point as a call and ran out after one or two range maps.
 enum ElevationService {
-    /// Heights already fetched this session, by ~10 m grid cell, so re-planning, moving the start point or
-    /// switching scooters doesn't ask Open-Meteo again (and doesn't run into its rate limit).
-    private actor Cache {
-        var heights: [String: Double] = [:]
-        func get(_ keys: [String]) -> [String: Double] {
-            var out: [String: Double] = [:]
-            for k in keys { if let h = heights[k] { out[k] = h } }
-            return out
-        }
-        func put(_ pairs: [(String, Double)]) {
-            if heights.count > 50_000 { heights.removeAll() }
-            for (k, h) in pairs { heights[k] = h }
+    private actor Store {
+        var tiles: [TerrainTiles.Tile: [Float]] = [:]
+        var order: [TerrainTiles.Tile] = []
+        var inflight: [TerrainTiles.Tile: Task<[Float]?, Never>] = [:]
+
+        func heights(_ t: TerrainTiles.Tile) async -> [Float]? {
+            if let h = tiles[t] { return h }
+            if let task = inflight[t] { return await task.value }
+            let task = Task { await ElevationService.download(t) }
+            inflight[t] = task
+            let h = await task.value
+            inflight[t] = nil
+            if let h {
+                tiles[t] = h; order.append(t)
+                if order.count > 160 { tiles[order.removeFirst()] = nil }   // ~40 MB at most
+            }
+            return h
         }
     }
-    private static let cache = Cache()
-    private static func key(_ p: GeoPoint) -> String { String(format: "%.4f,%.4f", p.lat, p.lon) }
+    private static let store = Store()
 
-    static func elevations(_ points: [GeoPoint]) async -> [Double]? {
+    /// Heights at `points`. Zoom 11 (~57 m pixels) for routes; the range map's coarse grid uses 10.
+    static func elevations(_ points: [GeoPoint], zoom: Int = TerrainTiles.zoom) async -> [Double]? {
         guard !points.isEmpty else { return nil }
-        let keys = points.map(key)
-        var known = await cache.get(keys)
-        // Only the points not seen before, once each.
-        var missing: [GeoPoint] = [], seen = Set<String>()
-        for (p, k) in zip(points, keys) where known[k] == nil && !seen.contains(k) { missing.append(p); seen.insert(k) }
-        if !missing.isEmpty {
-            let chunks = stride(from: 0, to: missing.count, by: 100).map { Array(missing[$0..<min($0 + 100, missing.count)]) }
-            for chunk in chunks {
-                guard let e = await fetchRetrying(chunk) else {
-                    #if DEBUG
-                    print("[elevation] Open-Meteo failed for \(chunk.count) points")
-                    #endif
-                    return nil
-                }
-                let pairs = zip(chunk.map(key), e).map { ($0, $1) }
-                await cache.put(pairs)
-                for (k, h) in pairs { known[k] = h }
-            }
+        let located = points.map { TerrainTiles.locate($0, zoom: zoom) }
+        let needed = Array(Set(located.map(\.tile)))
+        var got: [TerrainTiles.Tile: [Float]] = [:]
+        await withTaskGroup(of: (TerrainTiles.Tile, [Float]?).self) { group in
+            for t in needed { group.addTask { (t, await store.heights(t)) } }
+            for await (t, h) in group { if let h { got[t] = h } }
         }
-        let out = keys.compactMap { known[$0] }
-        return out.count == points.count ? out : nil
+        guard got.count == needed.count else {
+            #if DEBUG
+            print("[elevation] \(needed.count - got.count) of \(needed.count) terrain tiles failed")
+            #endif
+            return nil
+        }
+        return located.map { TerrainTiles.sample(got[$0.tile]!, px: $0.px, py: $0.py) }
     }
 
-    /// One request, retried twice with a pause if the service is busy or rate-limiting (HTTP 429 / 5xx).
-    private static func fetchRetrying(_ pts: [GeoPoint]) async -> [Double]? {
-        for attempt in 0..<3 {
-            do { return try await fetch(pts) } catch {
-                if attempt < 2 { try? await Task.sleep(nanoseconds: UInt64(1.5 * Double(attempt + 1) * 1_000_000_000)) }
+    /// Download one tile and decode its pixels straight from the PNG's own bytes (no colour conversion,
+    /// which would change the heights packed into the colours).
+    fileprivate static func download(_ t: TerrainTiles.Tile) async -> [Float]? {
+        guard let url = URL(string: t.url) else { return nil }
+        for attempt in 0..<2 {
+            var req = URLRequest(url: url)
+            req.timeoutInterval = 10
+            if let (data, resp) = try? await URLSession.shared.data(for: req),
+               (resp as? HTTPURLResponse)?.statusCode == 200,
+               let img = UIImage(data: data)?.cgImage,
+               img.width == 256, img.height == 256, img.bitsPerComponent == 8,
+               let raw = img.dataProvider?.data as Data? {
+                let bpp = img.bitsPerPixel / 8, row = img.bytesPerRow
+                guard bpp == 3 || bpp == 4 else { return nil }
+                // Where R, G and B sit in each pixel's bytes (ImageIO may hand back RGB, RGBX, XRGB or BGRX).
+                var ri = 0, gi = 1, bi = 2
+                if bpp == 4 {
+                    let a = img.alphaInfo
+                    let alphaFirst = a == .first || a == .premultipliedFirst || a == .noneSkipFirst
+                    if img.bitmapInfo.contains(.byteOrder32Little) {
+                        if alphaFirst { ri = 2; gi = 1; bi = 0 } else { ri = 3; gi = 2; bi = 1 }
+                    } else if alphaFirst {
+                        ri = 1; gi = 2; bi = 3
+                    }
+                }
+                var out = [Float](repeating: 0, count: 256 * 256)
+                raw.withUnsafeBytes { (b: UnsafeRawBufferPointer) in
+                    for y in 0..<256 {
+                        for x in 0..<256 {
+                            let o = y * row + x * bpp
+                            out[y * 256 + x] = Float(TerrainTiles.height(r: b[o + ri], g: b[o + gi], b: b[o + bi]))
+                        }
+                    }
+                }
+                return out
             }
+            if attempt == 0 { try? await Task.sleep(nanoseconds: 700_000_000) }
         }
         return nil
-    }
-
-    private struct Response: Decodable { let elevation: [Double] }
-
-    private static func fetch(_ pts: [GeoPoint]) async throws -> [Double] {
-        var c = URLComponents(string: "https://api.open-meteo.com/v1/elevation")!
-        c.queryItems = [
-            URLQueryItem(name: "latitude", value: pts.map { String(format: "%.5f", $0.lat) }.joined(separator: ",")),
-            URLQueryItem(name: "longitude", value: pts.map { String(format: "%.5f", $0.lon) }.joined(separator: ",")),
-        ]
-        var req = URLRequest(url: c.url!)
-        req.timeoutInterval = 8
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        guard (resp as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        let e = try JSONDecoder().decode(Response.self, from: data).elevation
-        guard e.count == pts.count else { throw URLError(.cannotParseResponse) }
-        return e
     }
 }
 
