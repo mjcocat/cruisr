@@ -26,6 +26,15 @@
 	<string>$(CRUISR_REPORT_URL)</string>
 	<key>CruisrReportToken</key>
 	<string>$(CRUISR_REPORT_TOKEN)</string>
+	<!-- Launch screen: the forest path with the Cruisr logo (Assets: LaunchImage, 440 × 956 pt, shown centred
+	     at its own size so it fills every iPhone). SplashView repeats it and fades into the app. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIImageName</key>
+		<string>LaunchImage</string>
+		<key>UIImageRespectsSafeAreaInsets</key>
+		<false/>
+	</dict>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>location</string>

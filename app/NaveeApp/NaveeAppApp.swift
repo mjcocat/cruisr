@@ -66,9 +66,22 @@ struct RootView: View {
     @EnvironmentObject var recorder: RideRecorder
     @EnvironmentObject var lock: AppLock
     @StateObject private var router = TabRouter()
+    @State private var showSplash = true
     var body: some View {
-        MainTabView()
-            .environmentObject(router)
+        ZStack {
+            MainTabView()
+                .environmentObject(router)
+            // Carries on from the launch screen for a moment, then drifts forward down the path and fades.
+            if showSplash {
+                SplashView()
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity.combined(with: .scale(scale: 1.08))))
+                    .zIndex(1)
+            }
+        }
+        .task {
+            try? await Task.sleep(nanoseconds: 1_100_000_000)
+            withAnimation(.easeInOut(duration: 0.6)) { showSplash = false }
+        }
         .rideLockPrompt()
         .sharedScooterPrompt()
         // Turn-by-turn lives here, above the connect/home switch, so losing Bluetooth mid-ride doesn't end it.
@@ -113,4 +126,22 @@ extension View {
 
     /// Cover this view with the lock screen (or a privacy cover in the app switcher) while Cruisr is locked.
     func appLockOverlay() -> some View { modifier(AppLockOverlay()) }
+}
+
+/// The launch picture (forest path + Cruisr logo), drawn exactly as iOS draws the launch screen: centred at its
+/// own size (440 × 956 pt), so the hand-off from the launch screen is seamless on every iPhone.
+struct SplashView: View {
+    var body: some View {
+        ZStack {
+            Color(red: 0.05, green: 0.08, blue: 0.06)
+            Image("LaunchImage")
+                .resizable()
+                .frame(width: 440, height: 956)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
+        .ignoresSafeArea()
+        .accessibilityElement()
+        .accessibilityLabel("Cruisr")
+    }
 }

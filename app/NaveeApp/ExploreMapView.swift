@@ -347,7 +347,7 @@ struct ExploreMapView: UIViewRepresentable {
 
     /// Fit a rect above the bottom panel.
     private func fit(_ map: MKMapView, rect: MKMapRect, animated: Bool) {
-        map.setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 140, left: 30, bottom: 300, right: 30), animated: animated)
+        map.setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 90, left: 30, bottom: 300, right: 30), animated: animated)
     }
 
     // MARK: Annotations

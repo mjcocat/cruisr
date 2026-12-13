@@ -62,14 +62,8 @@ struct NavigateView: View {
         }
         .background(Theme.bg)
         .navigationTitle("Map")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(.hidden, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button { showSettings = true } label: { Image(systemName: "slider.horizontal.3") }
-                    .accessibilityLabel("Range settings")
-            }
-        }
+        // No header: the map runs to the top of the screen; range settings sits with the map buttons.
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showSettings) {
             NavigationStack { RangeSettingsView() }
                 .environmentObject(nav)
@@ -143,6 +137,7 @@ struct NavigateView: View {
             }
             Spacer()
             VStack(spacing: 10) {
+                mapButton("slider.horizontal.3", label: "Range settings") { showSettings = true }
                 mapButton(satellite ? "map.fill" : "globe.americas.fill", label: satellite ? "Map" : "Satellite") {
                     satellite.toggle()
                 }
