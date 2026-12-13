@@ -177,6 +177,8 @@ struct YouView: View {
                 Divider().overlay(Theme.outline)
                 row(diagnostics.unsentCount > 0 ? "Crash reports · \(diagnostics.unsentCount) new" : "Crash reports",
                     symbol: "ant") { DiagnosticsView() }
+                Divider().overlay(Theme.outline)
+                row("Contact us", symbol: "envelope") { ContactView() }
                 if TestFlightBuild.isActive, connected, !vm.isDemo {
                     Divider().overlay(Theme.outline)
                     row("Help test this model", symbol: "checklist") { ModelCheckView() }

@@ -89,6 +89,12 @@ It never contains your location, owner key, scooter serial numbers, PIN or anyth
 are used only to fix Cruisr, are not shared with anyone, and are deleted on request (email cruisr@niiice.com,
 quoting the reference the app showed you). You can delete the reports on your iPhone at any time.
 
+## Contact us (optional)
+
+**You → Contact us** sends your message to the developer over HTTPS, with the Cruisr version, iOS version,
+iPhone model and, if one is connected, your scooter's model (not its serial). Your email address is included
+only if you type one, so we can reply. Messages are used only to answer you and improve Cruisr.
+
 ## Who's connected (scooters shared with family)
 
 A scooter connects to one phone at a time, so for scooters shared between family members Cruisr tells the
@@ -104,7 +110,7 @@ you to be signed in to iCloud.
 ## Data we collect
 
 Cruisr contains no analytics, advertising or tracking code. The only data that leaves your iPhone for the
-developer is a crash report or (in beta builds) a model check report, and only when you send one.
+developer is a message, a crash report or (in beta builds) a model check report, and only when you send one.
 
 ## Contact
 
