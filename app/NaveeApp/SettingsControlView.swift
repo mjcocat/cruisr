@@ -139,19 +139,22 @@ private struct SettingRow: View {
             )) { label }
 
         case .choice(let options):
-            Picker(selection: Binding(
-                get: { current ?? options.first?.value ?? 0 },
-                set: { v in
-                    if isTopSpeed, TopSpeedAdvisory.needsAcknowledgement(model: vm.advertisedID, kmh: v) {
-                        pendingFastSpeed = v   // ask first; nothing is sent until they confirm
-                    } else {
-                        vm.apply(setting, value: v)
-                    }
-                }
-            )) {
-                // Rows go straight in the Picker (a wrapper view hides their tags from it).
-                ForEach(menuItems(options), id: \.value) { Text($0.text).tag($0.value) }
-            } label: { label }
+            // The menu is its own Equatable view with no link to the live readings, so the many status frames
+            // a second don't redraw it (redrawing an open menu made it flash).
+            ChoiceMenu(title: setting.label.localized,
+                       hasHelp: SettingHelp.text(for: setting.key) != nil,
+                       badge: badge,
+                       showHelp: $showHelp,
+                       selected: current ?? options.first?.value ?? 0,
+                       items: menuItems(options),
+                       onSelect: { v in
+                           if isTopSpeed, TopSpeedAdvisory.needsAcknowledgement(model: vm.advertisedID, kmh: v) {
+                               pendingFastSpeed = v   // ask first; nothing is sent until they confirm
+                           } else {
+                               vm.apply(setting, value: v)
+                           }
+                       })
+            .equatable()
             .alert("Above NAVEE's limit for this scooter", isPresented: Binding(
                 get: { pendingFastSpeed != nil }, set: { if !$0 { pendingFastSpeed = nil } })) {
                 Button("Set \(pendingSpeedText) anyway", role: .destructive) {
@@ -188,10 +191,8 @@ private struct SettingRow: View {
 
     private var isTopSpeed: Bool { setting.key == "maximum_speed" }
 
-    struct MenuItem: Equatable { let value: Int; let text: String }
-
     /// The menu's rows: plain text with no branches, so the open menu keeps its identity between updates.
-    private func menuItems(_ options: [SettingOption]) -> [MenuItem] {
+    private func menuItems(_ options: [SettingOption]) -> [ChoiceMenu.Item] {
         options.map { o in
             var text = Units.speedOptionLabel(o.label, metric: vm.useMetric).localized
             if isTopSpeed, TopSpeedAdvisory.needsAcknowledgement(model: vm.advertisedID, kmh: o.value) {
@@ -226,6 +227,14 @@ private struct SettingRow: View {
         return String(format: "%.1f mph", Double(v) * 0.6)
     }
 
+    private var badge: ChoiceMenu.Badge? {
+        switch setting.evidence(for: vm.advertisedID) {
+        case .official?: return .flask
+        case .experimental?: return .experimental
+        default: return nil
+        }
+    }
+
     private var label: some View {
         HStack(spacing: 6) {
             Text(setting.label.localized)
@@ -239,6 +248,42 @@ private struct SettingRow: View {
                 Text("Experimental").font(.caption2).foregroundStyle(.orange)
             default:
                 EmptyView()
+            }
+        }
+    }
+}
+
+/// A setting's choice menu. It only redraws when what it shows changes (its value, rows or help state), not on
+/// every status frame from the scooter, which kept an open menu flashing.
+private struct ChoiceMenu: View, Equatable {
+    struct Item: Equatable { let value: Int; let text: String }
+    enum Badge: Equatable { case flask, experimental }
+
+    let title: String
+    let hasHelp: Bool
+    let badge: Badge?
+    @Binding var showHelp: Bool
+    let selected: Int
+    let items: [Item]
+    let onSelect: (Int) -> Void
+
+    static func == (l: Self, r: Self) -> Bool {
+        l.title == r.title && l.hasHelp == r.hasHelp && l.badge == r.badge && l.showHelp == r.showHelp
+            && l.selected == r.selected && l.items == r.items
+    }
+
+    var body: some View {
+        Picker(selection: Binding(get: { selected }, set: onSelect)) {
+            ForEach(items, id: \.value) { Text($0.text).tag($0.value) }
+        } label: {
+            HStack(spacing: 6) {
+                Text(title)
+                if hasHelp { InfoToggle(isOn: $showHelp, label: "What \(title) does") }
+                switch badge {
+                case .flask?: Image(systemName: "flask").font(.caption2).foregroundStyle(.orange)
+                case .experimental?: Text("Experimental").font(.caption2).foregroundStyle(.orange)
+                case nil: EmptyView()
+                }
             }
         }
     }
