@@ -121,11 +121,11 @@ enum RoadReachService {
                 #if DEBUG
                 print("[reach] \(Int(bearingDeg))°: \(ns.domain) \(ns.code) \(ns.localizedDescription)")
                 #endif
-                if ns.domain == MKError.errorDomain,
-                   ns.code == Int(MKError.Code.directionsNotFound.rawValue) || ns.code == Int(MKError.Code.placemarkNotFound.rawValue) {
-                    continue   // nothing routable at that aim point (out in the lake): try closer, else closed
-                }
-                return .failed(ns.localizedDescription)
+                // Only a network problem or Apple's rate limit means "couldn't find out". Any other answer
+                // ("No Route Available" comes back from GeoServices, not always as MKError.directionsNotFound)
+                // means nothing routable at that aim point, e.g. out on the lake: try closer, else closed.
+                if isTransient(ns) { return .failed(ns.localizedDescription) }
+                continue
             }
             let path = RoutePath(points: points(route.polyline))
             guard let end = path.points.last, path.lengthM > 50 else { continue }
@@ -169,6 +169,18 @@ enum RoadReachService {
                 try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             }
         }
+    }
+
+    /// Offline, timed out, server trouble or throttled: worth asking again later. Everything else is an answer.
+    private static func isTransient(_ e: NSError) -> Bool {
+        if e.domain == NSURLErrorDomain { return true }
+        if e.domain == MKError.errorDomain {
+            return e.code == Int(MKError.Code.serverFailure.rawValue) || e.code == Int(MKError.Code.loadingThrottled.rawValue)
+                || e.code == Int(MKError.Code.unknown.rawValue)
+        }
+        if let inner = e.userInfo[NSUnderlyingErrorKey] as? NSError { return isTransient(inner) }
+        let text = e.localizedDescription.lowercased()
+        return text.contains("network") || text.contains("offline") || text.contains("timed out") || text.contains("throttl")
     }
 
     /// GeoServices puts "timeUntilReset" (seconds) in a throttled error's user info, sometimes one level down.
