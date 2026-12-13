@@ -170,6 +170,13 @@ struct ConnectView: View {
                 }
             }
 
+            // Plan a ride without the scooter connected (uses its last reading, or the battery slider).
+            Section {
+                NavigationLink { NavigateView() } label: {
+                    Label("Plan a ride", systemImage: "map")
+                }
+            }
+
             if vm.bluetoothOff {
                 Section {
                     Label("Bluetooth is off or this app isn't allowed to use it. Enable it in Settings.",

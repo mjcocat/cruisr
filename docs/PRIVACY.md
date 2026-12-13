@@ -52,7 +52,7 @@ copy in iCloud, go to iOS Settings → your name → iCloud → Manage Account S
 - **Apple Maps** for map display, place search, directions and place names. Apple's privacy policy applies:
   <https://www.apple.com/legal/privacy/>.
 - **Open-Meteo** for route elevation and weather. Cruisr sends coordinates (points along a planned route,
-  and your position for the current weather) and nothing that identifies you: <https://open-meteo.com/en/terms>.
+  points spread around you for the Navigate range map, and your position for the current weather) and nothing that identifies you: <https://open-meteo.com/en/terms>.
 
 ## Model check reports (TestFlight beta builds only, optional)
 

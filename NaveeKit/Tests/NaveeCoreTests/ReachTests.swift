@@ -1,0 +1,117 @@
+import XCTest
+@testable import NaveeCore
+
+final class ReachTests: XCTestCase {
+    let chicago = GeoPoint(lat: 41.8827, lon: -87.6233)
+    let st3Pro = EnergyModel(profile: .defaults(forModel: 23452, riderKg: 80))
+
+    private func planner(reserve: Double = 5) -> ReachPlanner { ReachPlanner(model: st3Pro, reservePercent: reserve) }
+
+    func testDestinationRoundTripsWithDistanceAndBearing() {
+        for bearing in stride(from: 0.0, to: 360, by: 45) {
+            let p = Geo.destination(chicago, bearingDeg: bearing, distanceM: 12_000)
+            XCTAssertEqual(Geo.distanceM(chicago, p), 12_000, accuracy: 1)
+            let diff = abs(Geo.bearingDeg(chicago, p) - bearing)
+            XCTAssertLessThan(min(diff, 360 - diff), 0.5)
+        }
+    }
+
+    func testFlatCalmReachIsCircularAndMatchesRangeDividedByRoadFactor() {
+        let pack = PackState(percent: 80)
+        let p = planner()
+        let grid = ReachGrid(origin: chicago, radiusM: p.gridRadiusM(pack: pack, cruiseKmh: 25))
+        let map = p.reach(grid: grid, pack: pack, cruiseKmh: 25)
+        let expectedRoadM = st3Pro.availableWh(pack, reservePercent: 5) / st3Pro.flatWhPerKm(speedKmh: 25) * 1000
+        let span = map.span(roundTrip: false)
+        XCTAssertEqual(span.min, span.max, accuracy: 1)
+        XCTAssertEqual(span.max, expectedRoadM / 1.3, accuracy: 50)
+        // Round trip on flat calm ground: half the one-way reach.
+        XCTAssertEqual(map.span(roundTrip: true).max, span.max / 2, accuracy: 50)
+        XCTAssertFalse(map.hasTerrain)
+    }
+
+    func testWindMakesTheShapeLopsidedButRoundTripStaysSymmetric() {
+        let pack = PackState(percent: 70)
+        let p = planner()
+        let grid = ReachGrid(origin: chicago, radiusM: p.gridRadiusM(pack: pack, cruiseKmh: 25), rays: 8)
+        let wind = RideWeather(airTempC: 15, windSpeedMs: 6, windFromDeg: 0)   // from the north
+        let map = p.reach(grid: grid, pack: pack, cruiseKmh: 25, weather: wind)
+        // Ray 0 heads north (into the wind), ray 4 south (with it).
+        XCTAssertLessThan(map.oneWayRadiusM[0], map.oneWayRadiusM[4] * 0.85)
+        // Out and back cancels the direction, so north and south round trips are equal.
+        XCTAssertEqual(map.roundTripRadiusM[0], map.roundTripRadiusM[4], accuracy: 1)
+    }
+
+    func testUphillShortensReachDownhillExtendsIt() {
+        let pack = PackState(percent: 60)
+        let p = planner()
+        var grid = ReachGrid(origin: chicago, radiusM: 20_000, rays: 8, samplesPerRay: 10)
+        // Terrain rises 8 m per sample to the north, falls 8 m per sample to the south, flat east/west.
+        var flat = [200.0]
+        for r in 0..<8 {
+            let slope: Double = r == 0 ? 8 : r == 4 ? -8 : 0
+            for k in 1...10 { flat.append(200 + slope * Double(k)) }
+        }
+        grid.setElevations(flat)
+        XCTAssertNotNil(grid.elevationsM)
+        let map = p.reach(grid: grid, pack: pack, cruiseKmh: 25)
+        XCTAssertTrue(map.hasTerrain)
+        XCTAssertLessThan(map.oneWayRadiusM[0], map.oneWayRadiusM[2])
+        XCTAssertGreaterThan(map.oneWayRadiusM[4], map.oneWayRadiusM[2])
+        // Hills don't come free on a round trip: north/south round trip costs at least as much as flat.
+        XCTAssertLessThanOrEqual(map.roundTripRadiusM[0], map.roundTripRadiusM[2] + 1)
+    }
+
+    func testMoreBatteryMeansMoreReachAndReserveIsZeroReach() {
+        let p = planner(reserve: 10)
+        let grid = ReachGrid(origin: chicago, radiusM: 40_000)
+        let low = p.reach(grid: grid, pack: PackState(percent: 40), cruiseKmh: 25)
+        let high = p.reach(grid: grid, pack: PackState(percent: 90), cruiseKmh: 25)
+        XCTAssertGreaterThan(high.span(roundTrip: false).max, low.span(roundTrip: false).max * 1.5)
+        let empty = p.reach(grid: grid, pack: PackState(percent: 8), cruiseKmh: 25)
+        XCTAssertEqual(empty.span(roundTrip: false).max, 0)
+        XCTAssertTrue(empty.polygon(roundTrip: false).isEmpty)
+    }
+
+    func testEstimateClassifiesPlacesAgainstTheShape() {
+        let pack = PackState(percent: 80)
+        let p = planner()
+        let grid = ReachGrid(origin: chicago, radiusM: p.gridRadiusM(pack: pack, cruiseKmh: 25))
+        let map = p.reach(grid: grid, pack: pack, cruiseKmh: 25)
+        let r1 = map.oneWayRadiusM[0], rt = map.roundTripRadiusM[0]
+        let near = map.estimate(to: Geo.destination(chicago, bearingDeg: 30, distanceM: rt * 0.8))
+        let mid = map.estimate(to: Geo.destination(chicago, bearingDeg: 100, distanceM: (rt + r1) / 2))
+        let far = map.estimate(to: Geo.destination(chicago, bearingDeg: 200, distanceM: r1 * 1.2))
+        XCTAssertEqual(near.status, .roundTrip)
+        XCTAssertEqual(mid.status, .oneWay)
+        XCTAssertEqual(far.status, .outOfRange)
+        XCTAssertLessThan(near.arrivalPercent, 80)
+        XCTAssertLessThan(near.roundTripPercent, near.arrivalPercent)
+        // At the one-way edge you arrive at the reserve.
+        let edge = map.estimate(to: Geo.destination(chicago, bearingDeg: 0, distanceM: r1))
+        XCTAssertEqual(edge.arrivalPercent, 5, accuracy: 0.5)
+    }
+
+    func testPolygonIsSmoothAndClosedAroundOrigin() {
+        let pack = PackState(percent: 50)
+        let p = planner()
+        let grid = ReachGrid(origin: chicago, radiusM: 30_000, rays: 24)
+        let poly = p.reach(grid: grid, pack: pack, cruiseKmh: 25).polygon(roundTrip: false, subdivisions: 4)
+        XCTAssertEqual(poly.count, 96)
+        XCTAssertGreaterThan(poly[0].lat, chicago.lat)           // starts due north
+        XCTAssertGreaterThan(poly[24].lon, chicago.lon)          // a quarter of the way round: east
+    }
+
+    func testGridSamplePointsAndElevationLayout() {
+        var grid = ReachGrid(origin: chicago, radiusM: 16_000, rays: 8, samplesPerRay: 4)
+        XCTAssertEqual(grid.samplePoints.count, 1 + 8 * 4)
+        XCTAssertEqual(grid.spacingM, 4_000)
+        grid.setElevations(Array(repeating: 1.0, count: 5))   // wrong length → flat
+        XCTAssertNil(grid.elevationsM)
+        grid.setElevations((0...32).map(Double.init))
+        XCTAssertEqual(grid.elevationsM?[0], [0, 1, 2, 3, 4])
+        XCTAssertEqual(grid.elevationsM?[7], [0, 29, 30, 31, 32])
+        XCTAssertTrue(grid.covers(Geo.destination(chicago, bearingDeg: 90, distanceM: 1000)))
+        XCTAssertFalse(grid.covers(Geo.destination(chicago, bearingDeg: 90, distanceM: 3000)))
+    }
+}

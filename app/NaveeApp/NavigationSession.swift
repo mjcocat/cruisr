@@ -42,6 +42,27 @@ struct RangeSettings: Equatable {
     static func setLearnedFactor(_ k: Double, model: Int) { d.set(k, forKey: "range.learned.\(model)") }
 }
 
+/// The last battery reading Cruisr saw, kept across launches so Navigate can plan with it while the scooter
+/// is off or out of range ("as of 2 h ago").
+struct LastKnownPack: Codable, Equatable {
+    var percent: Double
+    var healthPercent: Double?
+    var temperatureC: Double?
+    var modelID: Int
+    var date: Date
+
+    var pack: PackState { PackState(percent: percent, healthPercent: healthPercent, temperatureC: temperatureC) }
+
+    private static let key = "nav.lastKnownPack"
+    static func load() -> LastKnownPack? {
+        guard let data = UserDefaults.standard.data(forKey: key) else { return nil }
+        return try? JSONDecoder().decode(LastKnownPack.self, from: data)
+    }
+    func save() {
+        if let data = try? JSONEncoder().encode(self) { UserDefaults.standard.set(data, forKey: Self.key) }
+    }
+}
+
 /// A range alert ready to show.
 struct RangeBanner: Identifiable, Equatable {
     let id = UUID()
@@ -76,13 +97,30 @@ final class NavigationSession: NSObject, ObservableObject {
     @Published var settings = RangeSettings.load() {
         didSet {
             guard settings != oldValue else { return }
-            settings.save(); voice.voiceIdentifier = settings.voiceID; refreshPreview()
+            settings.save(); voice.voiceIdentifier = settings.voiceID; refreshPreview(); recomputeReach()
         }
     }
+    /// The Navigate map's battery slider: plan with this % instead of the scooter's ("what if I charge to
+    /// 90%?"). nil = use the scooter's live or last-known reading. Cleared when navigation starts.
+    @Published var whatIfPercent: Double? = nil {
+        didSet {
+            guard whatIfPercent != oldValue else { return }
+            refreshPreview(); recomputeReach()
+        }
+    }
+    /// The reach shape around the rider for the Navigate map (one way and round trip).
+    @Published private(set) var reach: ReachMap?
+    @Published private(set) var reachLoading = false
+    /// The last reading seen from a real scooter (persisted).
+    @Published private(set) var lastKnown: LastKnownPack? = LastKnownPack.load()
 
     var isNavigating: Bool { phase == .navigating || phase == .arrived }
     var metric: Bool { vm?.useMetric ?? false }
-    var modelID: Int { vm?.advertisedID ?? 0 }
+    /// The connected scooter's model, else the one the last-known reading came from.
+    var modelID: Int {
+        if let id = vm?.advertisedID, id != 0 { return id }
+        return lastKnown?.modelID ?? 0
+    }
     var learnedFactor: Double { RangeSettings.learnedFactor(model: modelID) }
 
     private weak var vm: ScooterViewModel?
@@ -98,9 +136,12 @@ final class NavigationSession: NSObject, ObservableObject {
     private var startTime = Date()
     private var lastReroute = Date.distantPast
     private var cancellables: Set<AnyCancellable> = []
+    private var reachGrid: ReachGrid?
+    private var reachTask: Task<Void, Never>?
 
     override init() {
         super.init()
+        lastPack = lastKnown?.pack
         location.delegate = self
         location.desiredAccuracy = kCLLocationAccuracyBestForNavigation
         location.activityType = .otherNavigation
@@ -119,7 +160,9 @@ final class NavigationSession: NSObject, ObservableObject {
         guard self.vm !== vm else { return }
         self.vm = vm
         vm.$readings.receive(on: RunLoop.main).sink { [weak self] r in
-            if let p = PackState(r) { self?.lastPack = p }
+            guard let self, let p = PackState(r) else { return }
+            self.lastPack = p
+            self.remember(p)
         }.store(in: &cancellables)
     }
 
@@ -141,6 +184,77 @@ final class NavigationSession: NSObject, ObservableObject {
     }
 
     private var cruiseKmh: Double { liveCruiseKmh ?? settings.cruiseKmh }
+
+    /// Persist a real reading (not demo) when it changes, or once a minute, for the Navigate map.
+    private func remember(_ p: PackState) {
+        guard let vm, !vm.isDemo, vm.advertisedID != 0 else { return }
+        if let old = lastKnown, old.percent == p.percent, Date().timeIntervalSince(old.date) < 60 { return }
+        let k = LastKnownPack(percent: p.percent, healthPercent: p.healthPercent, temperatureC: p.temperatureC,
+                              modelID: vm.advertisedID, date: Date())
+        k.save()
+        lastKnown = k
+    }
+
+    /// The scooter's own battery % right now: live if connected, else the last reading.
+    var scooterPercent: Double? {
+        if let p = vm?.readings.batteryPercent { return Double(p) }
+        return lastKnown?.percent
+    }
+
+    /// The pack the Navigate map and route preview plan with: the slider's % if moved, on top of the live or
+    /// last-known pack. A reading over an hour old says nothing about the pack's temperature on the ride, so
+    /// today's air temperature stands in for it.
+    var planningPack: PackState? {
+        let live = vm.flatMap { PackState($0.readings) }
+        var p: PackState
+        if let live {
+            p = live
+        } else if let known = lastPack {
+            p = known
+            if Date().timeIntervalSince(lastKnown?.date ?? .distantPast) > 3600, let w = weather { p.temperatureC = w.airTempC }
+        } else if let w = whatIfPercent {
+            p = PackState(percent: w, temperatureC: weather?.airTempC)
+        } else {
+            return nil
+        }
+        if let w = whatIfPercent { p.percent = w }
+        return p
+    }
+
+    // MARK: Reach (Navigate map)
+
+    /// Fetch terrain and weather around the rider once (again only after moving more than ~1.5 km or when the
+    /// grid is too small), then compute the reach shape. Cheap to call often.
+    func loadReach() {
+        guard !isNavigating, let o = bestKnownOrigin, let pack = planningPack else { return }
+        let origin = GeoPoint(lat: o.latitude, lon: o.longitude)
+        let reachPlanner = ReachPlanner(model: planner.model, reservePercent: settings.reservePercent)
+        let radius = reachPlanner.gridRadiusM(pack: pack, cruiseKmh: settings.cruiseKmh)
+        if let g = reachGrid, g.covers(origin), g.radiusM >= radius * 0.8 { recomputeReach(); return }
+        guard reachTask == nil else { return }
+        reachLoading = true
+        reachTask = Task { [weak self] in
+            var grid = ReachGrid(origin: origin, radiusM: radius)
+            async let wx = WeatherService.current(at: origin)
+            let elevations = await ElevationService.elevations(grid.samplePoints)
+            grid.setElevations(elevations)
+            let w = await wx
+            guard let self else { return }
+            if let w { self.weather = w }
+            self.reachGrid = grid
+            self.reachLoading = false
+            self.reachTask = nil
+            self.recomputeReach()
+        }
+    }
+
+    /// Re-run the reach model on the terrain already fetched (battery slider, settings, wind).
+    func recomputeReach() {
+        guard let grid = reachGrid else { loadReach(); return }
+        guard let pack = planningPack else { reach = nil; return }
+        let reachPlanner = ReachPlanner(model: planner.model, reservePercent: settings.reservePercent)
+        reach = reachPlanner.reach(grid: grid, pack: pack, cruiseKmh: settings.cruiseKmh, weather: weather ?? .calm)
+    }
 
     // MARK: Planning
 
@@ -181,7 +295,7 @@ final class NavigationSession: NSObject, ObservableObject {
 
     /// Apple's first route, unless it won't comfortably make it and another one would (or uses less energy).
     private func choose(_ candidates: [PlannedRoute]) -> PlannedRoute? {
-        guard let first = candidates.first, let pack else { return candidates.first }
+        guard let first = candidates.first, let pack = planningPack else { return candidates.first }
         let p = planner, w = weather ?? .calm
         let f = candidates.map { p.forecast(segments: $0.segments, pack: pack, cruiseKmh: settings.cruiseKmh, weather: w) }
         if f[0].verdict.severity <= 1 { return first }
@@ -192,7 +306,7 @@ final class NavigationSession: NSObject, ObservableObject {
     }
 
     func refreshPreview() {
-        guard phase == .preview, let route, let pack else { return }
+        guard phase == .preview, let route, let pack = planningPack else { return }
         let p = planner, w = weather ?? .calm
         forecast = p.forecast(segments: route.segments, pack: pack, cruiseKmh: settings.cruiseKmh, weather: w)
         // Round trip: the way back starts with whatever's left on arrival.
@@ -216,6 +330,7 @@ final class NavigationSession: NSObject, ObservableObject {
         startTime = Date()
         if let pack { meter = TripEnergyMeter(startPercent: pack.percent, fullUsableWh: planner.model.fullPackUsableWh(pack)) }
         phase = .navigating
+        whatIfPercent = nil   // the ride itself always runs on the real battery
         UIApplication.shared.isIdleTimerDisabled = true
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
 
@@ -255,7 +370,7 @@ final class NavigationSession: NSObject, ObservableObject {
 
     func dismissBanner() { banner = nil }
 
-    func resetLearning() { RangeSettings.setLearnedFactor(1.0, model: modelID); refreshPreview() }
+    func resetLearning() { RangeSettings.setLearnedFactor(1.0, model: modelID); refreshPreview(); recomputeReach() }
 
     private func onTick() {
         guard phase == .navigating else { return }

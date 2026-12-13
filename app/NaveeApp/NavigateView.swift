@@ -3,7 +3,9 @@ import MapKit
 import AVFoundation
 import NaveeCore
 
-/// Pick a destination, see whether the charge covers it, then start turn-by-turn.
+/// Map-first Navigate: move the map around, see how far the charge reaches (one way or round trip), filter
+/// for places worth riding to, tap any place (or long-press anywhere), check the range, then route and ride.
+/// A battery slider plans with a different charge ("if I leave at 62%", "if I charge to 90%").
 struct NavigateView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @EnvironmentObject var nav: NavigationSession
@@ -11,117 +13,493 @@ struct NavigateView: View {
     @EnvironmentObject var charges: ChargeRecorder
     @EnvironmentObject var maintenance: MaintenanceStore
     @StateObject private var search = PlaceSearch()
+    @StateObject private var pois = POISearch()
     @State private var recents = RecentSearches.load()
+    @State private var picked: PickedPlace?
+    @State private var region: MKCoordinateRegion?
+    @State private var recenterTick = 0
+    @State private var showSettings = false
+    @AppStorage("nav.reach.roundTrip") private var roundTrip = false
+    @AppStorage("nav.explore.satellite") private var satellite = false
+    @FocusState private var searchFocused: Bool
 
     private var metric: Bool { nav.metric }
+    private var inPreview: Bool { nav.phase == .preview && nav.route != nil }
 
     var body: some View {
-        List {
-            if !search.query.isEmpty {
-                SearchResultsSection(search: search) { recordRecent($0) }
+        ZStack(alignment: .bottom) {
+            ExploreMapView(
+                reach: inPreview || nav.phase == .planning ? nil : nav.reach,
+                roundTrip: roundTrip,
+                places: mapPlaces,
+                activeFilter: pois.active,
+                picked: picked,
+                route: inPreview ? nav.route : nil,
+                emptyAtM: nav.forecast.flatMap { $0.rangeToEmptyM < $0.remainingM ? $0.rangeToEmptyM : nil },
+                satellite: satellite,
+                recenterTick: recenterTick,
+                origin: nav.bestKnownOrigin,
+                showOriginMarker: vm.isDemo && nav.userCoordinate == nil,
+                onPick: { p in
+                    guard !inPreview, nav.phase != .planning else { return }
+                    searchFocused = false
+                    withAnimation(.snappy) { picked = p }
+                },
+                onLongPress: dropPin,
+                onRegionChange: { region = $0 })
+            .ignoresSafeArea(.all, edges: .bottom)
+
+            VStack(spacing: 0) {
+                topControls
+                Spacer(minLength: 0)
             }
-            switch nav.phase {
-            case .preview where nav.route != nil:
-                preview(nav.route!)
-            case .planning:
-                Section { HStack { ProgressView(); Text("Finding a route and checking the hills…").foregroundStyle(Theme.muted) } }
-            default:
-                if search.query.isEmpty {
-                    recentsSection
-                    searchHint
-                }
-            }
-            if let e = nav.error {
-                Section { Label(e, systemImage: "exclamationmark.triangle").foregroundStyle(Theme.orange) }
-            }
-            settingsSection
+
+            panel
         }
+        .background(Theme.bg)
         .navigationTitle("Navigate")
         .navigationBarTitleDisplayMode(.inline)
-        // The system search bar owns its own text field and focus, so live updates elsewhere on this screen
-        // (battery, GPS) can't knock the keyboard out of it.
-        .searchable(text: $search.query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Where to?")
-        .autocorrectionDisabled()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button { showSettings = true } label: { Image(systemName: "slider.horizontal.3") }
+                    .accessibilityLabel("Range settings")
+            }
+        }
+        .sheet(isPresented: $showSettings) {
+            NavigationStack { RangeSettingsView() }
+                .environmentObject(nav)
+                .environmentObject(vm)
+                .presentationDetents([.medium, .large])
+        }
         .onAppear {
             nav.requestLocation()
+            nav.loadReach()
             if let c = nav.bestKnownOrigin { search.setRegion(around: c) }
         }
         .onDisappear { nav.stopLocationIfIdle() }
+        .onChange(of: nav.userCoordinate?.latitude) {
+            nav.loadReach()
+            if let c = nav.bestKnownOrigin { search.setRegion(around: c) }
+        }
+        .onChange(of: vm.readings.batteryPercent) { nav.recomputeReach() }
     }
 
-    // MARK: Search
+    // MARK: Map content
+
+    private var mapPlaces: [MapPlace] {
+        pois.items.map { item in
+            let c = item.placemark.coordinate
+            return MapPlace(item: item, filter: pois.active,
+                            status: nav.reach?.estimate(to: GeoPoint(lat: c.latitude, lon: c.longitude)).status)
+        }
+    }
+
+    private func estimate(_ c: CLLocationCoordinate2D) -> ReachEstimate? {
+        nav.reach?.estimate(to: GeoPoint(lat: c.latitude, lon: c.longitude))
+    }
+
+    private func dropPin(_ c: CLLocationCoordinate2D) {
+        guard !inPreview, nav.phase != .planning else { return }
+        searchFocused = false
+        let item = MKMapItem(placemark: MKPlacemark(coordinate: c))
+        item.name = "Dropped pin"
+        withAnimation(.snappy) { picked = PickedPlace(item: item, fromMap: false) }
+        // Put a name on it if there is one (street address, park, …).
+        CLGeocoder().reverseGeocodeLocation(CLLocation(latitude: c.latitude, longitude: c.longitude)) { marks, _ in
+            guard let m = marks?.first else { return }
+            DispatchQueue.main.async {
+                guard let cur = picked, cur.coordinate.latitude == c.latitude, cur.coordinate.longitude == c.longitude else { return }
+                let named = MKMapItem(placemark: MKPlacemark(coordinate: c))
+                named.name = m.name ?? "Dropped pin"
+                let street = [m.subThoroughfare, m.thoroughfare].compactMap { $0 }.joined(separator: " ")
+                let sub = [named.name == street || street.isEmpty ? nil : street, m.locality].compactMap { $0 }.joined(separator: ", ")
+                picked = PickedPlace(item: named, fromMap: false, subtitle: sub)
+            }
+        }
+    }
+
+    // MARK: Top controls
+
+    private var topControls: some View {
+        HStack(alignment: .top) {
+            Spacer()
+            if pois.isStale(for: region), !inPreview {
+                Button { pois.search(in: region) } label: {
+                    Label("Search this area", systemImage: "arrow.clockwise")
+                        .font(.subheadline.weight(.semibold))
+                        .padding(.horizontal, 14).padding(.vertical, 9)
+                        .background(.ultraThinMaterial, in: Capsule())
+                        .overlay(Capsule().strokeBorder(Theme.outline.opacity(0.6)))
+                }
+                .foregroundStyle(Theme.text)
+                .padding(.leading, 52)
+            }
+            Spacer()
+            VStack(spacing: 10) {
+                mapButton(satellite ? "map.fill" : "globe.americas.fill", label: satellite ? "Map" : "Satellite") {
+                    satellite.toggle()
+                }
+                if !inPreview {
+                    mapButton("location.fill", label: "Show my range") { recenterTick += 1 }
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 10)
+    }
+
+    private func mapButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(Theme.text)
+                .frame(width: 42, height: 42)
+                .background(.ultraThinMaterial, in: Circle())
+                .overlay(Circle().strokeBorder(Theme.outline.opacity(0.6)))
+        }
+        .accessibilityLabel(label)
+    }
+
+    // MARK: Bottom panel
+
+    private var panel: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if nav.phase == .planning {
+                HStack(spacing: 10) {
+                    ProgressView()
+                    Text("Finding a route and checking the hills…").foregroundStyle(Theme.muted)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else if inPreview, let route = nav.route {
+                ScrollView { preview(route) }
+                    .frame(maxHeight: 400)
+                    .scrollBounceBehavior(.basedOnSize)
+            } else if let p = picked {
+                placeCard(p)
+            } else {
+                explorePanel
+            }
+            if let e = nav.error {
+                Label(e, systemImage: "exclamationmark.triangle").font(.footnote).foregroundStyle(Theme.orange)
+            }
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.surface.opacity(0.97)))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.outline.opacity(0.5)))
+        .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
+        .padding(.horizontal, 8)
+        .padding(.bottom, 6)
+    }
+
+    // MARK: Explore (search, filters, battery)
+
+    @ViewBuilder private var explorePanel: some View {
+        searchField
+        if searchFocused || !search.query.isEmpty {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    if search.query.isEmpty {
+                        recentsList
+                    } else {
+                        ForEach(search.results, id: \.self) { r in
+                            resultRow(title: r.title, subtitle: r.subtitle, symbol: "mappin.circle.fill") {
+                                Task {
+                                    guard let item = await search.mapItem(for: r) else { return }
+                                    search.query = ""
+                                    searchFocused = false
+                                    withAnimation(.snappy) { picked = PickedPlace(item: item, fromMap: false, subtitle: r.subtitle) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(maxHeight: 300)
+            .scrollDismissesKeyboard(.interactively)
+        } else {
+            filterChips
+            batteryCard
+        }
+    }
+
+    private var searchField: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").foregroundStyle(Theme.muted)
+                TextField("Where to?", text: $search.query)
+                    .focused($searchFocused)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                if !search.query.isEmpty {
+                    Button { search.query = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted) }
+                        .accessibilityLabel("Clear search")
+                }
+            }
+            .padding(.horizontal, 10).padding(.vertical, 9)
+            .background(Theme.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            if searchFocused || !search.query.isEmpty {
+                Button("Cancel") { search.query = ""; searchFocused = false }
+                    .foregroundStyle(Theme.accentText)
+            }
+        }
+    }
+
+    @ViewBuilder private var recentsList: some View {
+        if recents.isEmpty {
+            Text("Search for a place, tap one on the map, or touch and hold anywhere to drop a pin.")
+                .font(.footnote).foregroundStyle(Theme.muted).padding(.vertical, 8)
+        } else {
+            HStack {
+                Text("Recent").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                Spacer()
+                Button("Clear") { recents = []; RecentSearches.save([]) }.font(.caption)
+            }
+            .padding(.vertical, 4)
+            ForEach(recents) { p in
+                resultRow(title: p.name, subtitle: p.subtitle, symbol: "clock.arrow.circlepath") {
+                    searchFocused = false
+                    withAnimation(.snappy) { picked = PickedPlace(item: p.mapItem, fromMap: false, subtitle: p.subtitle) }
+                }
+            }
+        }
+    }
+
+    private func resultRow(title: String, subtitle: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).foregroundStyle(Theme.muted).frame(width: 22)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).foregroundStyle(Theme.text).lineLimit(1)
+                    if !subtitle.isEmpty { Text(subtitle).font(.caption).foregroundStyle(Theme.muted).lineLimit(1) }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var filterChips: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(POIFilter.allCases) { f in
+                        let on = pois.active == f
+                        Button { pois.toggle(f, region: region) } label: {
+                            Label(f.label, systemImage: f.symbol)
+                                .font(.subheadline.weight(.medium))
+                                .padding(.horizontal, 12).padding(.vertical, 7)
+                                .background(Capsule().fill(on ? Theme.accent : Theme.raised))
+                                .foregroundStyle(on ? Color.black : Theme.text)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            }
+            if let f = pois.active {
+                HStack(spacing: 12) {
+                    if pois.loading {
+                        ProgressView().controlSize(.small)
+                        Text("Finding \(f.label.lowercased())…").foregroundStyle(Theme.muted)
+                    } else if pois.items.isEmpty {
+                        Text("No \(f.label.lowercased()) found here. Move or zoom out the map, then search this area.")
+                            .foregroundStyle(Theme.muted)
+                    } else if nav.reach != nil {
+                        legendDot(Theme.accent, "There and back")
+                        legendDot(Theme.orange, "One way")
+                        legendDot(Theme.dim, "Out of range")
+                    }
+                }
+                .font(.caption)
+            }
+        }
+    }
+
+    private func legendDot(_ color: Color, _ text: String) -> some View {
+        HStack(spacing: 4) {
+            Circle().fill(color).frame(width: 8, height: 8)
+            Text(text).foregroundStyle(Theme.muted)
+        }
+    }
+
+    // MARK: Battery and reach
+
+    /// The % the map is planning with.
+    private var planPercent: Double? { nav.whatIfPercent ?? nav.scooterPercent }
+
+    private var batteryCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Image(systemName: batterySymbol(planPercent ?? 50))
+                    .foregroundStyle(nav.whatIfPercent == nil ? Theme.ok : Theme.accentText)
+                Text(planPercent.map { "\(Int($0.rounded()))%" } ?? "—")
+                    .font(.title3.weight(.semibold)).monospacedDigit()
+                Text(batterySource).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+                Spacer(minLength: 0)
+                if nav.whatIfPercent != nil, let real = nav.scooterPercent {
+                    Button("Back to \(Int(real.rounded()))%") { nav.whatIfPercent = nil }
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(Theme.accentText)
+                }
+            }
+            Slider(value: Binding(get: { planPercent ?? 50 },
+                                  set: { v in nav.whatIfPercent = v.rounded() == nav.scooterPercent?.rounded() ? nil : v.rounded() }),
+                   in: 5...100, step: 1)
+                .tint(Theme.accent)
+                .accessibilityLabel("Battery level to plan with")
+            Picker("Range", selection: $roundTrip) {
+                Text("One way").tag(false)
+                Text("Round trip").tag(true)
+            }
+            .pickerStyle(.segmented)
+            reachSummary
+        }
+    }
+
+    private var batterySource: String {
+        if nav.whatIfPercent != nil { return "what if" }
+        if vm.readings.batteryPercent != nil { return vm.isDemo ? "demo scooter" : "now" }
+        if let k = nav.lastKnown {
+            let f = RelativeDateTimeFormatter(); f.unitsStyle = .short
+            return "last reading, " + f.localizedString(for: k.date, relativeTo: Date())
+        }
+        return "no reading yet, slide to plan"
+    }
+
+    private func batterySymbol(_ pct: Double) -> String {
+        switch pct { case ..<13: return "battery.0percent"; case ..<38: return "battery.25percent"
+                     case ..<63: return "battery.50percent"; case ..<88: return "battery.75percent"
+                     default: return "battery.100percent" }
+    }
+
+    @ViewBuilder private var reachSummary: some View {
+        if let r = nav.reach {
+            let s = r.span(roundTrip: roundTrip)
+            VStack(alignment: .leading, spacing: 3) {
+                if s.max <= 0 {
+                    Text("At or below your \(Int(nav.settings.reservePercent))% reserve.").foregroundStyle(Theme.orange)
+                } else if roundTrip {
+                    Text("Go out \(spanText(s)) and still make it back")
+                } else {
+                    Text("Reach \(spanText(s)), depending on direction")
+                }
+                Text(reachFootnote(r)).font(.caption2).foregroundStyle(Theme.dim)
+            }
+            .font(.subheadline)
+        } else if nav.reachLoading {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Checking hills and wind around you…").font(.subheadline).foregroundStyle(Theme.muted)
+            }
+        } else if nav.bestKnownOrigin == nil {
+            Text("Waiting for your location to show your range.").font(.subheadline).foregroundStyle(Theme.muted)
+        }
+    }
+
+    private func spanText(_ s: (min: Double, max: Double)) -> String {
+        if s.max - s.min < s.max * 0.12 { return "about " + NavDistance.short(s.max, metric: metric) }
+        return NavDistance.short(s.min, metric: metric) + " to " + NavDistance.short(s.max, metric: metric)
+    }
+
+    private func reachFootnote(_ r: ReachMap) -> String {
+        var parts = ["Straight-line estimate allowing for road detours"]
+        parts.append(r.hasTerrain ? "hills" : "flat ground (terrain unavailable)")
+        if let w = nav.weather, w.windSpeedMs > 0.5 { parts.append("today's wind") }
+        return parts.joined(separator: ", ") + ", keeping your \(Int(nav.settings.reservePercent))% reserve. The route check is exact."
+    }
+
+    // MARK: Place card
+
+    private func placeCard(_ p: PickedPlace) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p.name).font(.headline).foregroundStyle(Theme.text)
+                    if !p.subtitle.isEmpty { Text(p.subtitle).font(.caption).foregroundStyle(Theme.muted) }
+                }
+                Spacer()
+                Button { withAnimation(.snappy) { picked = nil } } label: {
+                    Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Theme.muted)
+                }
+                .accessibilityLabel("Close")
+            }
+            if let e = estimate(p.coordinate) {
+                Label(statusText(e.status), systemImage: statusSymbol(e.status))
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(statusColor(e.status))
+                Text(estimateLine(e)).font(.footnote).foregroundStyle(Theme.muted).monospacedDigit()
+            } else if planPercent == nil {
+                Text("Connect your scooter or set a battery level to check the range.")
+                    .font(.footnote).foregroundStyle(Theme.muted)
+            }
+            if let w = nav.whatIfPercent {
+                Text("Planning with \(Int(w))% (what if)").font(.caption).foregroundStyle(Theme.accentText)
+            }
+            Button {
+                let c = p.coordinate
+                recordRecent(RecentPlace(name: p.name, subtitle: p.subtitle, lat: c.latitude, lon: c.longitude))
+                nav.plan(to: p.item)
+            } label: {
+                Label("Route", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                    .frame(maxWidth: .infinity).fontWeight(.semibold)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(Theme.accent)
+            .foregroundStyle(.black)
+        }
+    }
+
+    private func statusText(_ s: ReachStatus) -> String {
+        switch s {
+        case .roundTrip: return "Enough charge to get there and back"
+        case .oneWay: return "Enough to get there, but not back"
+        case .outOfRange: return "Probably out of range"
+        }
+    }
+
+    private func statusSymbol(_ s: ReachStatus) -> String {
+        switch s {
+        case .roundTrip: return "checkmark.circle.fill"
+        case .oneWay: return "arrow.right.circle.fill"
+        case .outOfRange: return "exclamationmark.triangle.fill"
+        }
+    }
+
+    private func statusColor(_ s: ReachStatus) -> Color {
+        switch s { case .roundTrip: return Theme.accentText; case .oneWay: return Theme.orange; case .outOfRange: return Theme.danger }
+    }
+
+    private func estimateLine(_ e: ReachEstimate) -> String {
+        var parts = [NavDistance.short(e.distanceM, metric: metric) + " away"]
+        if e.arrivalPercent > 0 { parts.append("arrive with ~\(Int(e.arrivalPercent.rounded()))%") }
+        if e.roundTripPercent > 0 { parts.append("back with ~\(Int(e.roundTripPercent.rounded()))%") }
+        return parts.joined(separator: " · ")
+    }
 
     private func recordRecent(_ p: RecentPlace) {
         RecentSearches.add(p)
         recents = RecentSearches.load()
     }
 
-    /// Recently chosen destinations, shown under the search bar before anything is typed. Tap to re-plan.
-    @ViewBuilder private var recentsSection: some View {
-        if !recents.isEmpty {
-            Section {
-                ForEach(recents) { p in
-                    Button {
-                        recordRecent(p)   // bump to top
-                        nav.plan(to: p.mapItem)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "clock.arrow.circlepath").foregroundStyle(Theme.muted)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(p.name).foregroundStyle(Theme.text)
-                                if !p.subtitle.isEmpty {
-                                    Text(p.subtitle).font(.caption).foregroundStyle(Theme.muted)
-                                }
-                            }
-                        }
-                    }
-                }
-                .onDelete { idx in
-                    recents.remove(atOffsets: idx)
-                    RecentSearches.save(recents)
-                }
-            } header: {
-                HStack {
-                    Text("Recent")
-                    Spacer()
-                    Button("Clear") { recents = []; RecentSearches.save([]) }
-                        .font(.caption).textCase(nil)
-                }
-            }
-        }
-    }
-
-    /// Shown under the search bar before anything is typed. Deliberately not search-shaped.
-    @ViewBuilder private var searchHint: some View {
-        if vm.readings.batteryPercent == nil {
-            Section {
-                Label("Connect the scooter (or use demo mode) so the range check has a battery reading.",
-                      systemImage: "battery.0")
-                    .font(.footnote).foregroundStyle(Theme.muted)
-            }
-        }
-    }
-
-    // MARK: Preview
+    // MARK: Route preview
 
     @ViewBuilder
     private func preview(_ route: PlannedRoute) -> some View {
-        Section {
-            RouteMapView(path: route.path, emptyAtM: nav.forecast.flatMap { $0.rangeToEmptyM < $0.remainingM ? $0.rangeToEmptyM : nil },
-                         destination: route.destination.placemark.coordinate)
-                .frame(height: 260)
-                .listRowInsets(EdgeInsets())
-        }
-
-        Section {
+        VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(route.name).font(.headline)
                 Text(summary(route)).font(.subheadline).foregroundStyle(Theme.muted).monospacedDigit()
             }
+            if let w = nav.whatIfPercent {
+                Label("Planning with \(Int(w))% (what if). Navigation uses the real battery.", systemImage: "slider.horizontal.below.rectangle")
+                    .font(.caption).foregroundStyle(Theme.accentText)
+            }
             if let f = nav.forecast {
                 VerdictLabel(forecast: f, metric: metric)
                 RangeBar(forecast: f, reservePercent: nav.settings.reservePercent,
-                         batteryPercent: vm.readings.batteryPercent.map(Double.init), metric: metric, stale: nav.usingStalePack)
+                         batteryPercent: planPercent, metric: metric,
+                         stale: nav.usingStalePack && nav.whatIfPercent == nil)
                     .padding(.vertical, 4)
                 if let trip = personalTrip(route) {
                     Label(trip.sentence(InsightUnits(metric: metric)),
@@ -136,10 +514,12 @@ struct NavigateView: View {
                     }
                 }
             } else {
-                Label("No battery reading — range check unavailable", systemImage: "battery.0").foregroundStyle(Theme.muted)
+                Label("No battery reading. Set one with the slider to check the range.", systemImage: "battery.0")
+                    .foregroundStyle(Theme.muted)
             }
 
             Button {
+                picked = nil
                 nav.start()
             } label: {
                 Label(startLabel, systemImage: "location.north.line.fill").frame(maxWidth: .infinity).fontWeight(.semibold)
@@ -147,16 +527,18 @@ struct NavigateView: View {
             .buttonStyle(.borderedProminent)
             .tint((nav.forecast?.verdict.severity ?? 0) >= 2 ? Theme.danger : Theme.accent)
 
-            Button("Choose a different destination", role: .cancel) { nav.cancelPreview() }
+            Button("Back to map", role: .cancel) { nav.cancelPreview() }
                 .frame(maxWidth: .infinity)
-        } footer: {
+
             VStack(alignment: .leading, spacing: 4) {
                 if route.choseForEnergy { Text("Picked an alternative route that uses less energy than Apple's fastest.") }
-                if !route.isBikeRoute { Text("Road route avoiding highways — bike-path routing needs iOS 26.") }
+                if !route.isBikeRoute { Text("Road route avoiding highways. Bike-path routing needs iOS 26.") }
                 if !route.hasElevation { Text("Couldn't load terrain, so hills aren't in this estimate.") }
                 if let w = nav.weather { Text(weatherLine(w)) }
                 Text("Terrain and weather: Open-Meteo.com (Copernicus DEM). Estimates, not guarantees.")
             }
+            .font(.caption2)
+            .foregroundStyle(Theme.dim)
         }
     }
 
@@ -185,20 +567,26 @@ struct NavigateView: View {
         return names[Int(((deg + 22.5).truncatingRemainder(dividingBy: 360)) / 45) % 8]
     }
 
-    // MARK: Settings
-
     /// A second opinion from your own recent rides (Cruisr Intelligence), next to the route's terrain model.
     private func personalTrip(_ route: PlannedRoute) -> TripCheck? {
-        guard let pct = vm.readings.batteryPercent, !vm.isDemo else { return nil }
+        guard let pct = planPercent, !vm.isDemo else { return nil }
         let report = IntelligenceReport.current(vm: vm, rides: rideStore, charges: charges, maintenance: maintenance)
         guard let range = report.range else { return nil }
-        return TripCheck.check(distanceKm: route.path.lengthM / 1000, batteryPct: Double(pct), range: range,
+        return TripCheck.check(distanceKm: route.path.lengthM / 1000, batteryPct: pct, range: range,
                                reservePct: nav.settings.reservePercent)
     }
+}
 
-    private var settingsSection: some View {
-        Section {
-            DisclosureGroup("Range settings") {
+/// Range settings (rider weight, speed, reserve, voice, learned consumption), opened from Navigate's toolbar.
+struct RangeSettingsView: View {
+    @EnvironmentObject var nav: NavigationSession
+    @Environment(\.dismiss) private var dismiss
+
+    private var metric: Bool { nav.metric }
+
+    var body: some View {
+        Form {
+            Section {
                 Stepper(value: Binding(get: { displayWeight }, set: { setWeight($0) }), in: weightRange, step: metric ? 1 : 5) {
                     LabeledContent("Rider + gear", value: metric ? "\(Int(displayWeight)) kg" : "\(Int(displayWeight)) lb")
                 }
@@ -211,6 +599,10 @@ struct NavigateView: View {
                 Stepper(value: $nav.settings.bufferPercent, in: 0...30) {
                     LabeledContent("Warn if arriving under", value: "\(Int(nav.settings.reservePercent + nav.settings.bufferPercent))%")
                 }
+            } footer: {
+                Text("The range check is physics (weight, speed, hills, wind and battery temperature) tuned by what your own rides actually use. Cruising speed is replaced by your real pace once you're riding.")
+            }
+            Section {
                 Toggle("Voice guidance", isOn: $nav.settings.voice)
                 if nav.settings.voice {
                     Picker("Voice", selection: $nav.settings.voiceID) {
@@ -221,12 +613,17 @@ struct NavigateView: View {
                     }
                     Button { nav.previewVoice() } label: { Label("Play sample", systemImage: "speaker.wave.2") }
                 }
+            } footer: {
+                Text("iOS doesn't let other apps use Siri's voices. For the most natural directions, download a Premium voice in Settings → Accessibility → Read & Speak → Voices, then pick it here.")
+            }
+            Section {
                 LabeledContent("Your consumption vs. model", value: String(format: "%.2f×", nav.learnedFactor))
                 Button("Reset learned consumption") { nav.resetLearning() }
             }
-        } footer: {
-            Text("The range check is physics — weight, speed, hills, wind and battery temperature — tuned by what your own rides actually use. Cruising speed is replaced by your real pace once you're riding.\n\niOS doesn't let other apps use Siri's voices. For the most natural directions, download a Premium voice in Settings → Accessibility → Read & Speak → Voices, then pick it here.")
         }
+        .navigationTitle("Range settings")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
     }
 
     private var voices: [AVSpeechSynthesisVoice] { VoiceGuide.installedVoices() }
@@ -240,40 +637,6 @@ struct NavigateView: View {
     private func setWeight(_ v: Double) { nav.settings.riderKg = metric ? v : v / 2.20462 }
     private var displaySpeed: Double { metric ? nav.settings.cruiseKmh.rounded() : (nav.settings.cruiseKmh * Units.milesPerKm).rounded() }
     private func setSpeed(_ v: Double) { nav.settings.cruiseKmh = metric ? v : v / Units.milesPerKm }
-}
-
-/// Search suggestions. A separate view so it can read `dismissSearch` (only available *inside* a
-/// `.searchable` view): picking a place closes the search and drops the keyboard.
-private struct SearchResultsSection: View {
-    @ObservedObject var search: PlaceSearch
-    @EnvironmentObject var nav: NavigationSession
-    @Environment(\.dismissSearch) private var dismissSearch
-    var onPick: (RecentPlace) -> Void
-
-    var body: some View {
-        Section {
-            ForEach(search.results, id: \.self) { r in
-                Button {
-                    dismissSearch()
-                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                    Task {
-                        if let item = await search.mapItem(for: r) {
-                            let c = item.placemark.coordinate
-                            onPick(RecentPlace(name: item.name ?? r.title, subtitle: r.subtitle,
-                                               lat: c.latitude, lon: c.longitude))
-                            search.query = ""
-                            nav.plan(to: item)
-                        }
-                    }
-                } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(r.title).foregroundStyle(Theme.text)
-                        if !r.subtitle.isEmpty { Text(r.subtitle).font(.caption).foregroundStyle(Theme.muted) }
-                    }
-                }
-            }
-        }
-    }
 }
 
 /// A previously chosen destination, persisted so the Navigate search shows recent places.
