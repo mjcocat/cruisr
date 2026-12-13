@@ -8,6 +8,7 @@ struct YouView: View {
     @EnvironmentObject var nav: NavigationSession
     @EnvironmentObject var router: TabRouter
     @EnvironmentObject var maintenance: MaintenanceStore
+    @ObservedObject private var diagnostics = DiagnosticsStore.shared
     @State private var sharing: SavedScooter?
     @State private var renaming: SavedScooter?
     @State private var newName = ""
@@ -173,6 +174,9 @@ struct YouView: View {
                 row("App settings", symbol: "gearshape") { AppSettingsView() }
                 Divider().overlay(Theme.outline)
                 row("Cruisr Intelligence", symbol: "sparkles") { IntelligenceView() }
+                Divider().overlay(Theme.outline)
+                row(diagnostics.unsentCount > 0 ? "Crash reports · \(diagnostics.unsentCount) new" : "Crash reports",
+                    symbol: "ant") { DiagnosticsView() }
                 if TestFlightBuild.isActive, connected, !vm.isDemo {
                     Divider().overlay(Theme.outline)
                     row("Help test this model", symbol: "checklist") { ModelCheckView() }

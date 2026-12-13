@@ -1,11 +1,10 @@
 # Cruisr privacy policy
 
-_Last updated: December 4, 2026 (model check reports in beta builds)_
+_Last updated: December 13, 2026 (crash reports you choose to send)_
 
 Cruisr is an app for NAVEE electric scooters. It talks to your scooter directly over Bluetooth. Cruisr has no
-accounts, and the App Store version does not collect, sell or share your data. The only thing ever sent to
-the developer is an optional model check report from beta (TestFlight) builds, and only when you tap Send
-(below).
+accounts, and does not sell or share your data. The only things ever sent to the developer are a crash report
+or an optional model check report from beta (TestFlight) builds, and only when you tap Send (below).
 
 ## What stays on your iPhone
 
@@ -75,6 +74,21 @@ your location. Reports are used only to check and fix Cruisr's support for scoot
 anyone, and are deleted on request (email cruisr@niiice.com or open an issue, quoting the report ID the app
 showed you). The App Store version of Cruisr doesn't include the check.
 
+## Crash reports (optional)
+
+If Cruisr crashes, freezes, or is stopped by iOS, your iPhone hands Cruisr a report about it the next time
+you open the app (Apple's MetricKit). Cruisr keeps the last few on your iPhone under **You → Crash reports**.
+Nothing is sent unless you tap **Send to the developer** there (or share the file yourself). A report goes over
+HTTPS to the developer's server and contains:
+
+- what went wrong (for example the kind of crash or how long the app froze) and where in Cruisr's code;
+- the Cruisr version, iOS version and iPhone model;
+- a note, only if you type one.
+
+It never contains your location, owner key, scooter serial numbers, PIN or anything about your rides. Reports
+are used only to fix Cruisr, are not shared with anyone, and are deleted on request (email cruisr@niiice.com,
+quoting the reference the app showed you). You can delete the reports on your iPhone at any time.
+
 ## Who's connected (scooters shared with family)
 
 A scooter connects to one phone at a time, so for scooters shared between family members Cruisr tells the
@@ -89,8 +103,8 @@ you to be signed in to iCloud.
 
 ## Data we collect
 
-In the App Store version, none. Cruisr contains no analytics, advertising or tracking code. In beta builds,
-only the model check reports above, and only when you send one.
+Cruisr contains no analytics, advertising or tracking code. The only data that leaves your iPhone for the
+developer is a crash report or (in beta builds) a model check report, and only when you send one.
 
 ## Contact
 

@@ -24,6 +24,8 @@ struct NaveeAppApp: App {
         // the scooter link must be live from here, not from the view's onAppear.
         ChargeRecorder.shared.attach(ScooterViewModel.shared)
         ScooterViewModel.shared.resumeHeldLink()
+        // Crash and freeze reports iOS kept from earlier runs (You → Crash reports).
+        DiagnosticsStore.shared.start()
     }
 
     var body: some Scene {
