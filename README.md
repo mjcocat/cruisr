@@ -15,23 +15,24 @@ build's **Help test this model** check sends us what we need to confirm it.
 
 ## Screenshots
 
-Running on an ST3 Pro (Dec 2026). Map areas and identifiers are blurred. (Version 1.1)
+Running on a UT5 Max, version 1.4 (Dec 2026). Planned from public spots in downtown Chicago; personal places
+are blurred.
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/connect.png" width="260" alt="Connect screen with a locked owner key and a saved scooter"><br><sub><b>Connect</b>: saved scooters and a locked owner key</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/home.png" width="260" alt="Home screen with battery ring and lock button"><br><sub><b>Home</b>: battery, range and one-tap lock</sub></td>
-    <td align="center" width="33%"><img src="docs/screenshots/home-menu.png" width="260" alt="Home screen menu with Navigate, Ride, Settings and readings"><br><sub><b>At a glance</b>: drive mode, navigation and controls</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/home-locked.png" width="260" alt="Scooter tab: battery ring, range and slide to unlock"><br><sub><b>Scooter</b>: battery, range and slide to unlock</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/home-unlocked.png" width="260" alt="Scooter tab just after unlocking, ready to ride"><br><sub><b>Unlocked</b>: confirmed by the scooter, ready to ride</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/range-map.png" width="260" alt="Range map around downtown Chicago following real roads and the lakeshore"><br><sub><b>Range map</b>: how far your charge reaches, along real roads</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/settings-controls.png" width="260" alt="Settings with lock, proximity unlock, cruise control and start speed"><br><sub><b>Controls</b>: security and ride settings, confirmed by the scooter</sub></td>
-    <td align="center"><img src="docs/screenshots/settings-lights.png" width="260" alt="Lights settings with ambient light animation and color"><br><sub><b>Lights</b>: tail light, auto headlight and ambient light</sub></td>
-    <td align="center"><img src="docs/screenshots/readings.png" width="260" alt="Detailed battery and ride readings"><br><sub><b>Readings</b>: battery health, voltage, current and trip</sub></td>
+    <td align="center"><img src="docs/screenshots/places.png" width="260" alt="Coffee shops near Millennium Park coloured by range, with a what-if battery level"><br><sub><b>Places</b>: coffee, parks, trails and more, coloured by range</sub></td>
+    <td align="center"><img src="docs/screenshots/place-card.png" width="260" alt="Place card: enough charge to get there and back, with Route here and Start here"><br><sub><b>Can I get there?</b> There and back, at a glance</sub></td>
+    <td align="center"><img src="docs/screenshots/route-preview.png" width="260" alt="Route preview with a charge check and round trip"><br><sub><b>Route check</b>: hills, wind and your battery, before you go</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/navigate.png" width="260" alt="Route preview with a range check"><br><sub><b>Navigate</b>: route preview with a charge check and round trip</sub></td>
-    <td align="center"><img src="docs/screenshots/navigation.png" width="260" alt="Turn-by-turn navigation with range bar"><br><sub><b>Turn by turn</b>: arrival time, live speed and range left</sub></td>
-    <td align="center"><img src="docs/screenshots/ride.png" width="260" alt="Ride dashboard over a map"><br><sub><b>Ride</b>: speedometer, trip and odometer</sub></td>
+    <td align="center"><img src="docs/screenshots/settings.png" width="260" alt="Settings tab with lock, proximity unlock, cruise control, top speed and start speed"><br><sub><b>Settings</b>: security and ride settings, confirmed by the scooter</sub></td>
+    <td align="center"><img src="docs/screenshots/settings-lights.png" width="260" alt="Battery, lights and sound settings"><br><sub><b>Lights and battery</b>: charge limit, lights and sounds</sub></td>
+    <td align="center"><img src="docs/screenshots/rides.png" width="260" alt="Rides tab with monthly totals and rides from two scooters"><br><sub><b>Rides</b>: every ride, for each of your scooters</sub></td>
   </tr>
 </table>
 
