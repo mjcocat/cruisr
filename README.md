@@ -4,7 +4,7 @@
 scooter's settings, navigate with a range check that tells you whether you'll make it, and record every ride
 on a map coloured by speed. No account, no cloud: Cruisr talks to your scooter directly over Bluetooth.
 
-> **Public beta:** Cruisr 1.3 is in TestFlight. The public invite link will be posted here as soon as Apple
+> **Public beta:** Cruisr 1.4 is in TestFlight. The public invite link will be posted here as soon as Apple
 > finishes its beta review. Until then you can build it yourself (see [Install](#install)).
 
 Supported scooters: **every NAVEE model Cruisr recognises**, from the V25 and EasyRide series to the GT, XT, NT,
