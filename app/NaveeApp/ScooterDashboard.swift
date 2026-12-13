@@ -1,6 +1,6 @@
 import SwiftUI
 import MapKit
-import NaveeCore
+@preconcurrency import NaveeCore
 
 /// Which tab is showing; cards on one tab can send you to another (the range card opens Map).
 @MainActor
@@ -311,8 +311,7 @@ struct ScooterDashboard: View {
         Button { router.tab = .rides } label: {
             VStack(alignment: .leading, spacing: 8) {
                 if let ride = rideStore.summaries.first {
-                    RouteOutline(points: ride.outline)
-                        .stroke(Theme.blue, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    RouteOutline(points: ride.outline, colors: ride.outlineColors)
                         .frame(height: 44)
                     Text(ride.title).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                     Text("\(Units.distance(ride.distanceKm, metric: metric) ?? "") · \(Int((ride.movingS / 60).rounded())) min")
@@ -366,27 +365,6 @@ struct ScooterDashboard: View {
         .padding(14)
         .frame(maxWidth: .infinity, minHeight: 124, alignment: .topLeading)
         .background(card(20))
-    }
-}
-
-/// A ride's route outline scaled into its frame (north up, aspect kept).
-struct RouteOutline: Shape {
-    var points: [GeoPoint]
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        guard points.count >= 2 else { return p }
-        let lats = points.map(\.lat), lons = points.map(\.lon)
-        let minLat = lats.min()!, maxLat = lats.max()!, minLon = lons.min()!, maxLon = lons.max()!
-        let k = cos(((minLat + maxLat) / 2) * .pi / 180)
-        let w = max((maxLon - minLon) * k, 1e-9), h = max(maxLat - minLat, 1e-9)
-        let scale = min(rect.width / w, rect.height / h)
-        let ox = rect.minX + (rect.width - w * scale) / 2, oy = rect.minY + (rect.height - h * scale) / 2
-        for (i, g) in points.enumerated() {
-            let pt = CGPoint(x: ox + (g.lon - minLon) * k * scale, y: oy + (maxLat - g.lat) * scale)
-            if i == 0 { p.move(to: pt) } else { p.addLine(to: pt) }
-        }
-        return p
     }
 }
 
