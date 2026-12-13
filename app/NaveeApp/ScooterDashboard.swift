@@ -5,7 +5,7 @@ import MapKit
 /// Which tab is showing; cards on one tab can send you to another (the range card opens Map).
 @MainActor
 final class TabRouter: ObservableObject {
-    enum Tab: Hashable { case scooter, map, rides, you }
+    enum Tab: Hashable { case scooter, map, rides, settings, you }
     @Published var tab: Tab = .scooter
 }
 
@@ -38,10 +38,155 @@ struct MainTabView: View {
             .tabItem { Label("Rides", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
             .tag(TabRouter.Tab.rides)
 
+            NavigationStack {
+                if vm.isReady { SettingsControlView() } else { SettingsDisconnectedView() }
+            }
+            .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
+            .tag(TabRouter.Tab.settings)
+
             NavigationStack { YouView() }
                 .tabItem { Label("You", systemImage: "person.crop.circle") }
                 .tag(TabRouter.Tab.you)
         }
+    }
+}
+
+/// The Settings tab with no scooter connected.
+struct SettingsDisconnectedView: View {
+    @EnvironmentObject var router: TabRouter
+    var body: some View {
+        VStack(spacing: 14) {
+            Image(systemName: "slider.horizontal.3").font(.system(size: 44)).foregroundStyle(Theme.accent)
+            Text("Connect to change settings").font(.title3.weight(.semibold))
+            Text("Top speed, start speed, cruise control, lights and the rest are read from the scooter and changed on it, so it needs to be connected.")
+                .font(.subheadline).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
+            Button { router.tab = .scooter } label: { Text("Connect").fontWeight(.semibold).frame(maxWidth: 220) }
+                .buttonStyle(.borderedProminent).tint(Theme.accent).foregroundStyle(.black)
+        }
+        .padding(32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Theme.bg)
+        .navigationTitle("Settings")
+    }
+}
+
+// MARK: - Home screen cards
+
+/// The cards on the Scooter tab. Battery ring and slide to lock are always there; everything below is the
+/// rider's pick, in their order (stored as a comma list in "home.cards").
+enum HomeCard: String, CaseIterable, Identifiable {
+    case range, lastRide, battery, maintenance, settings, security, readings, insight, rideScreen
+
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .range: return "Where can you go (range map)"
+        case .lastRide: return "Last ride"
+        case .battery: return "Battery"
+        case .maintenance: return "Maintenance"
+        case .settings: return "Settings"
+        case .security: return "Security"
+        case .readings: return "All readings"
+        case .insight: return "Cruisr Intelligence"
+        case .rideScreen: return "Ride screen"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .range: return "map"
+        case .lastRide: return "point.topleft.down.to.point.bottomright.curvepath"
+        case .battery: return "battery.75percent"
+        case .maintenance: return "wrench.and.screwdriver"
+        case .settings: return "slider.horizontal.3"
+        case .security: return "lock.shield"
+        case .readings: return "list.bullet.rectangle"
+        case .insight: return "sparkles"
+        case .rideScreen: return "speedometer"
+        }
+    }
+
+    /// Half-width cards sit two to a row.
+    var isSmall: Bool {
+        switch self { case .lastRide, .battery, .maintenance, .settings, .security, .readings: return true; default: return false }
+    }
+
+    static let defaults: [HomeCard] = [.range, .lastRide, .battery, .settings, .maintenance]
+    static var defaultRaw: String { defaults.map(\.rawValue).joined(separator: ",") }
+
+    static func parse(_ raw: String) -> [HomeCard] {
+        var seen = Set<HomeCard>()
+        return raw.split(separator: ",").compactMap { HomeCard(rawValue: String($0)) }.filter { seen.insert($0).inserted }
+    }
+
+    static func raw(_ cards: [HomeCard]) -> String { cards.map(\.rawValue).joined(separator: ",") }
+
+    /// Lay the cards out in rows: two small cards in a row share it; anything else gets a row to itself.
+    static func rows(_ cards: [HomeCard]) -> [[HomeCard]] {
+        var out: [[HomeCard]] = []
+        var i = 0
+        while i < cards.count {
+            if cards[i].isSmall, i + 1 < cards.count, cards[i + 1].isSmall {
+                out.append([cards[i], cards[i + 1]]); i += 2
+            } else {
+                out.append([cards[i]]); i += 1
+            }
+        }
+        return out
+    }
+}
+
+/// Pick and order the home screen's cards.
+struct HomeCardEditor: View {
+    @Binding var raw: String
+    @Environment(\.dismiss) private var dismiss
+
+    private var shown: [HomeCard] { HomeCard.parse(raw) }
+    private var hidden: [HomeCard] { HomeCard.allCases.filter { !shown.contains($0) } }
+
+    var body: some View {
+        List {
+            Section {
+                ForEach(shown) { c in
+                    Label(c.title, systemImage: c.symbol)
+                }
+                .onMove { from, to in
+                    var list = shown
+                    list.move(fromOffsets: from, toOffset: to)
+                    raw = HomeCard.raw(list)
+                }
+                .onDelete { idx in
+                    var list = shown
+                    list.remove(atOffsets: idx)
+                    raw = HomeCard.raw(list)
+                }
+            } header: {
+                Text("On your home screen")
+            } footer: {
+                Text("Drag to reorder. Small cards sit two to a row. The battery and slide to lock are always at the top.")
+            }
+            if !hidden.isEmpty {
+                Section("More cards") {
+                    ForEach(hidden) { c in
+                        Button { raw = HomeCard.raw(shown + [c]) } label: {
+                            HStack {
+                                Label(c.title, systemImage: c.symbol).foregroundStyle(Theme.text)
+                                Spacer()
+                                Image(systemName: "plus.circle.fill").foregroundStyle(Theme.ok)
+                            }
+                        }
+                    }
+                }
+            }
+            Section {
+                Button("Reset to default") { raw = HomeCard.defaultRaw }
+            }
+        }
+        .environment(\.editMode, .constant(.active))
+        .navigationTitle("Home screen")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
     }
 }
 
@@ -63,6 +208,8 @@ struct ScooterDashboard: View {
     @State private var showReadings = false
     @State private var mapCamera: MapCameraPosition = .automatic
     @State private var pulse = false
+    @State private var editingHome = false
+    @AppStorage("home.cards") private var homeCardsRaw = HomeCard.defaultRaw
 
     private var r: Readings { vm.readings }
     private var metric: Bool { vm.useMetric }
@@ -79,33 +226,23 @@ struct ScooterDashboard: View {
                     Text(m).font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                 }
                 if vm.isDemo { demoCard }
-                rangeCard
-                HStack(alignment: .top, spacing: 12) {
-                    lastRideCard
-                    attentionCard
-                }
-                HomeInsightCard()
-                    .buttonStyle(.plain)
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(card(20))
-                NavigationLink { RideView() } label: {
-                    HStack {
-                        Label("Ride screen", systemImage: "speedometer").fontWeight(.semibold)
-                        Spacer()
-                        if recorder.isRecording {
-                            HStack(spacing: 5) {
-                                Circle().fill(recorder.state == .paused ? Theme.orange : Theme.danger).frame(width: 8, height: 8)
-                                Text(recorder.state == .paused ? "Paused" : "Recording")
-                            }
-                            .font(.footnote).foregroundStyle(Theme.muted)
+                // The cards you chose (Edit home screen), small ones paired side by side.
+                ForEach(HomeCard.rows(homeCards), id: \.self) { row in
+                    if row.count == 2 {
+                        HStack(alignment: .top, spacing: 12) {
+                            cardView(row[0])
+                            cardView(row[1])
                         }
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim)
+                    } else {
+                        cardView(row[0])
                     }
-                    .padding(16)
-                    .background(card(18))
                 }
-                .buttonStyle(.plain)
+                Button { editingHome = true } label: {
+                    Label("Edit home screen", systemImage: "square.grid.2x2")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accentText)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
@@ -135,6 +272,67 @@ struct ScooterDashboard: View {
                                                  : "Phones you've shared it with see the new name too.")
         }
         .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
+        .sheet(isPresented: $editingHome) { NavigationStack { HomeCardEditor(raw: $homeCardsRaw) } }
+    }
+
+    private var homeCards: [HomeCard] { HomeCard.parse(homeCardsRaw) }
+
+    @ViewBuilder private func cardView(_ c: HomeCard) -> some View {
+        switch c {
+        case .range: rangeCard
+        case .lastRide: lastRideCard
+        case .battery:
+            NavigationLink { BatteryView() } label: {
+                smallCard(symbol: charging ? "battery.100percent.bolt" : "battery.75percent", tint: Theme.ok, caption: "Battery",
+                          title: charging ? "Charging" : (r.batteryHealthPercent.map { "Health \($0)%" } ?? "Health and charging"))
+            }
+            .buttonStyle(.plain)
+        case .maintenance:
+            NavigationLink { MaintenanceView() } label: {
+                smallCard(symbol: "wrench.and.screwdriver.fill", tint: dueCount > 0 ? Theme.orange : Theme.accentText, caption: "Maintenance",
+                          title: dueCount == 0 ? "All checks done" : (dueCount == 1 ? "1 check due" : "\(dueCount) checks due"))
+            }
+            .buttonStyle(.plain)
+        case .settings:
+            Button { router.tab = .settings } label: {
+                smallCard(symbol: "slider.horizontal.3", tint: Theme.blue, caption: "Settings", title: "Speed, lights, more")
+            }
+            .buttonStyle(.plain)
+        case .security:
+            NavigationLink { FindMyInfoView() } label: {
+                smallCard(symbol: "lock.shield.fill", tint: Theme.blue, caption: "Security", title: "PIN and Find My")
+            }
+            .buttonStyle(.plain)
+        case .insight:
+            HomeInsightCard()
+                .buttonStyle(.plain)
+                .padding(14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(card(20))
+        case .rideScreen:
+            NavigationLink { RideView() } label: {
+                HStack {
+                    Label("Ride screen", systemImage: "speedometer").fontWeight(.semibold)
+                    Spacer()
+                    if recorder.isRecording {
+                        HStack(spacing: 5) {
+                            Circle().fill(recorder.state == .paused ? Theme.orange : Theme.danger).frame(width: 8, height: 8)
+                            Text(recorder.state == .paused ? "Paused" : "Recording")
+                        }
+                        .font(.footnote).foregroundStyle(Theme.muted)
+                    }
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim)
+                }
+                .padding(16)
+                .background(card(18))
+            }
+            .buttonStyle(.plain)
+        case .readings:
+            NavigationLink { DetailView() } label: {
+                smallCard(symbol: "list.bullet.rectangle", tint: Theme.blue, caption: "Readings", title: "Everything it reports")
+            }
+            .buttonStyle(.plain)
+        }
     }
 
     private func card(_ radius: CGFloat) -> some View {
@@ -358,22 +556,6 @@ struct ScooterDashboard: View {
     private var dueCount: Int {
         guard !vm.isDemo, let s = r.serial else { return 0 }
         return maintenance.dueCount(for: Session.normalizedSerial(s), odometerKm: r.odometerKm)
-    }
-
-    @ViewBuilder private var attentionCard: some View {
-        if dueCount > 0 {
-            NavigationLink { MaintenanceView() } label: {
-                smallCard(symbol: "wrench.and.screwdriver.fill", tint: Theme.orange, caption: "Maintenance",
-                          title: dueCount == 1 ? "1 check due" : "\(dueCount) checks due")
-            }
-            .buttonStyle(.plain)
-        } else {
-            NavigationLink { BatteryView() } label: {
-                smallCard(symbol: charging ? "battery.100percent.bolt" : "battery.75percent", tint: Theme.ok,
-                          caption: "Battery", title: charges.current != nil ? "Logging charge" : "Health and charging")
-            }
-            .buttonStyle(.plain)
-        }
     }
 
     private func smallCard(symbol: String, tint: Color, caption: String, title: String) -> some View {

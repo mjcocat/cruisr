@@ -55,41 +55,38 @@ struct YouView: View {
 
     @ViewBuilder private var scooterSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle(connected ? vm.displayName : String(localized: "Scooter settings"))
+            sectionTitle(connected ? vm.displayName : String(localized: "Scooter"))
             if connected {
-                LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-                    NavigationLink { SettingsControlView() } label: {
-                        Tile(symbol: "gauge.with.dots.needle.67percent", tint: Theme.accentText,
-                             title: "How it rides", detail: "Speed, start, cruise, lights")
-                    }
-                    NavigationLink { FindMyInfoView() } label: {
-                        Tile(symbol: "lock.shield", tint: Theme.blue, title: "Security", detail: "PIN, proximity, Find My")
-                    }
+                VStack(spacing: 0) {
+                    row("Security", symbol: "lock.shield") { FindMyInfoView() }
                     if !vm.isDemo {
-                        NavigationLink { MaintenanceView() } label: {
-                            Tile(symbol: "wrench.and.screwdriver", tint: dueCount > 0 ? Theme.orange : Theme.accentText,
-                                 title: "Maintenance",
-                                 detail: dueCount > 0 ? (dueCount == 1 ? "1 check due" : "\(dueCount) checks due") : "All checks up to date")
-                        }
+                        Divider().overlay(Theme.outline)
+                        row(dueCount > 0 ? "Maintenance · \(dueCount) due" : "Maintenance", symbol: "wrench.and.screwdriver") { MaintenanceView() }
                     }
-                    NavigationLink { BatteryView() } label: {
-                        Tile(symbol: "battery.75percent", tint: Theme.ok, title: "Battery", detail: "Health, cycles, charging")
-                    }
-                    NavigationLink { DetailView() } label: {
-                        Tile(symbol: "list.bullet.rectangle", tint: Theme.blue, title: "All readings", detail: "Everything it reports")
-                    }
+                    Divider().overlay(Theme.outline)
+                    row("Battery and charging", symbol: "battery.75percent") { BatteryView() }
+                    Divider().overlay(Theme.outline)
+                    row("All readings", symbol: "list.bullet.rectangle") { DetailView() }
                     if let s = vm.currentSaved, vm.canShare(s) {
+                        Divider().overlay(Theme.outline)
                         Button { sharing = s } label: {
-                            Tile(symbol: "person.2", tint: Theme.accentText, title: "Share", detail: "Give family their own key")
+                            HStack(spacing: 12) {
+                                Image(systemName: "person.2").foregroundStyle(Theme.accentText).frame(width: 24)
+                                Text("Share with family").foregroundStyle(Theme.text)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(.horizontal, 16).frame(minHeight: 50)
+                            .contentShape(Rectangle())
                         }
+                        .buttonStyle(.plain)
                     }
                 }
-                .buttonStyle(.plain)
+                .background(card())
             } else {
                 Button { router.tab = .scooter } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "antenna.radiowaves.left.and.right").foregroundStyle(Theme.accentText)
-                        Text("Connect to a scooter to change its settings.").foregroundStyle(Theme.text)
+                        Text("Connect to a scooter to see its security, maintenance and battery.").foregroundStyle(Theme.text)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim)
                     }
@@ -185,11 +182,11 @@ struct YouView: View {
         }
     }
 
-    private func row<D: View>(_ title: LocalizedStringKey, symbol: String, @ViewBuilder destination: @escaping () -> D) -> some View {
+    private func row<D: View>(_ title: String, symbol: String, @ViewBuilder destination: @escaping () -> D) -> some View {
         NavigationLink(destination: destination) {
             HStack(spacing: 12) {
                 Image(systemName: symbol).foregroundStyle(Theme.accentText).frame(width: 24)
-                Text(title).foregroundStyle(Theme.text)
+                Text(LocalizedStringKey(title)).foregroundStyle(Theme.text)
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim)
             }
@@ -219,33 +216,5 @@ struct YouView: View {
             }
             .padding(.top, 8)
         }
-    }
-}
-
-/// A settings tile: icon, title, one line of what's inside.
-struct Tile: View {
-    var symbol: String
-    var tint: Color
-    var title: LocalizedStringKey
-    var detail: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: symbol)
-                .font(.body.weight(.semibold))
-                .foregroundStyle(tint)
-                .frame(width: 34, height: 34)
-                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(tint.opacity(0.15)))
-            Text(title).font(.subheadline.weight(.bold)).foregroundStyle(Theme.text)
-            Text(detail).font(.caption).foregroundStyle(Theme.muted).lineLimit(2).multilineTextAlignment(.leading)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 112, alignment: .topLeading)
-        .background(
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .fill(Theme.surface)
-                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Theme.outline.opacity(0.7)))
-        )
-        .contentShape(Rectangle())
     }
 }
