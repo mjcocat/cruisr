@@ -174,6 +174,8 @@ struct ExploreMapView: UIViewRepresentable {
     var origin: CLLocationCoordinate2D?
     var showOriginMarker: Bool
     var originTitle: String = "Start"
+    /// How much of the bottom the panel covers, so a route is framed above it (refits when it changes).
+    var bottomInset: CGFloat = 300
     var onPick: (PickedPlace) -> Void
     var onLongPress: (CLLocationCoordinate2D) -> Void
     var onRegionChange: (MKCoordinateRegion) -> Void
@@ -231,6 +233,11 @@ struct ExploreMapView: UIViewRepresentable {
         } else {
             overlayKey = "none"
         }
+        // The panel grew or shrank over a route (collapsed or expanded): frame the route again above it.
+        if let route, overlayKey == c.overlayKey, c.lastInset != bottomInset {
+            fit(map, rect: route.polyline.boundingMapRect, animated: true)
+        }
+        c.lastInset = bottomInset
         if overlayKey != c.overlayKey {
             c.overlayKey = overlayKey
             map.removeOverlays(map.overlays)
@@ -347,7 +354,7 @@ struct ExploreMapView: UIViewRepresentable {
 
     /// Fit a rect above the bottom panel.
     private func fit(_ map: MKMapView, rect: MKMapRect, animated: Bool) {
-        map.setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 90, left: 30, bottom: 300, right: 30), animated: animated)
+        map.setVisibleMapRect(rect, edgePadding: UIEdgeInsets(top: 90, left: 30, bottom: bottomInset, right: 30), animated: animated)
     }
 
     // MARK: Annotations
@@ -382,6 +389,7 @@ struct ExploreMapView: UIViewRepresentable {
         var parent: ExploreMapView
         var styleKey = ""
         var overlayKey = ""
+        var lastInset: CGFloat = 0
         var placeKey = ""
         var framedReachOrigin: GeoPoint?
         var framedOrigin = false

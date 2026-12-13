@@ -24,6 +24,8 @@ struct NavigateView: View {
     /// The bottom panel shrunk to the search bar and a summary line, for more map. Remembered.
     @AppStorage("nav.panel.collapsed") private var panelCollapsed = false
     @FocusState private var searchFocused: Bool
+    /// The route preview shrunk to one line so the route can be seen on the map. Opens again for each new route.
+    @State private var previewCollapsed = false
 
     private var metric: Bool { nav.metric }
     private var inPreview: Bool { nav.phase == .preview && nav.route != nil }
@@ -43,6 +45,7 @@ struct NavigateView: View {
                 origin: nav.planOrigin,
                 showOriginMarker: nav.customStart != nil || (vm.isDemo && nav.userCoordinate == nil),
                 originTitle: nav.customStart?.name ?? "Start",
+                bottomInset: inPreview ? (previewCollapsed ? 230 : 480) : 300,
                 onPick: { p in
                     guard !inPreview, nav.phase != .planning else { return }
                     searchFocused = false
@@ -82,6 +85,7 @@ struct NavigateView: View {
         }
         .onChange(of: vm.readings.batteryPercent) { nav.recomputeReach() }
         .onChange(of: vm.currentSaved?.serial) { nav.refreshPreview(); nav.loadReach() }
+        .onChange(of: nav.route?.id) { previewCollapsed = false }
         .onChange(of: nav.customStart) { if let c = nav.planOrigin { search.setRegion(around: c) } }
     }
 
@@ -173,9 +177,14 @@ struct NavigateView: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else if inPreview, let route = nav.route {
-                ScrollView { preview(route) }
-                    .frame(maxHeight: 400)
-                    .scrollBounceBehavior(.basedOnSize)
+                previewGrabber
+                if previewCollapsed {
+                    collapsedPreview(route)
+                } else {
+                    ScrollView { preview(route) }
+                        .frame(maxHeight: 400)
+                        .scrollBounceBehavior(.basedOnSize)
+                }
             } else if let p = picked {
                 placeCard(p)
             } else {
@@ -687,6 +696,86 @@ struct NavigateView: View {
     }
 
     // MARK: Route preview
+
+    /// Drag down (or tap) to shrink the preview to one line and see the whole route; drag up to bring it back.
+    private var previewGrabber: some View {
+        Capsule()
+            .fill(Theme.outline)
+            .frame(width: 40, height: 5)
+            .frame(maxWidth: .infinity)
+            .padding(.top, -6)
+            .padding(.bottom, 2)
+            .contentShape(Rectangle().inset(by: -12))
+            .onTapGesture { togglePreview() }
+            .gesture(DragGesture(minimumDistance: 10).onEnded { v in
+                if v.translation.height > 30, !previewCollapsed { togglePreview() }
+                if v.translation.height < -30, previewCollapsed { togglePreview() }
+            })
+            .accessibilityElement()
+            .accessibilityLabel(previewCollapsed ? "Show route details" : "Hide route details")
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { togglePreview() }
+    }
+
+    private func togglePreview() {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { previewCollapsed.toggle() }
+    }
+
+    /// The collapsed preview: where, how far, whether the charge is enough, and Start when it's available.
+    private func collapsedPreview(_ route: PlannedRoute) -> some View {
+        HStack(spacing: 10) {
+            Button { togglePreview() } label: {
+                HStack(spacing: 8) {
+                    if let f = nav.forecast {
+                        Image(systemName: verdictSymbol(f)).foregroundStyle(verdictColor(f))
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(route.name).font(.subheadline.weight(.semibold)).lineLimit(1)
+                        Text(collapsedLine(route)).font(.caption).foregroundStyle(Theme.muted).monospacedDigit().lineLimit(1)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.up").font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+                }
+                .foregroundStyle(Theme.text)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Shows the route details")
+            if nav.canStartNavigation {
+                Button {
+                    picked = nil
+                    nav.start()
+                } label: {
+                    Label(startLabel, systemImage: "location.north.line.fill").fontWeight(.semibold)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint((nav.forecast?.verdict.severity ?? 0) >= 2 ? Theme.danger : Theme.accent)
+            }
+        }
+    }
+
+    private func collapsedLine(_ route: PlannedRoute) -> String {
+        var parts = [summary(route)]
+        if let f = nav.forecast { parts.append("arrive \(max(0, Int(f.arrivalPercent.rounded())))%") }
+        return parts.joined(separator: " · ")
+    }
+
+    private func verdictSymbol(_ f: RangeForecast) -> String {
+        switch f.verdict {
+        case .comfortable: return "checkmark.circle.fill"
+        case .tight: return "exclamationmark.circle.fill"
+        case .slowDown: return "tortoise.fill"
+        case .cannotReach: return "bolt.slash.fill"
+        }
+    }
+
+    private func verdictColor(_ f: RangeForecast) -> Color {
+        switch f.verdict {
+        case .comfortable: return Theme.ok
+        case .tight: return Theme.orange
+        case .slowDown, .cannotReach: return Theme.danger
+        }
+    }
 
     @ViewBuilder
     private func preview(_ route: PlannedRoute) -> some View {
