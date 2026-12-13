@@ -116,7 +116,7 @@ private struct AppLockOverlay: ViewModifier {
     @EnvironmentObject var lock: AppLock
     func body(content: Content) -> some View {
         content.overlay {
-            if lock.locked { LockScreen() } else if lock.obscured { PrivacyCover() }
+            if lock.locked { LockScreen() }
         }
     }
 }
@@ -124,7 +124,7 @@ private struct AppLockOverlay: ViewModifier {
 extension View {
     func rideLockPrompt() -> some View { modifier(RideLockPrompt()) }
 
-    /// Cover this view with the lock screen (or a privacy cover in the app switcher) while Cruisr is locked.
+    /// Cover this view with the lock screen while Cruisr is locked.
     func appLockOverlay() -> some View { modifier(AppLockOverlay()) }
 }
 

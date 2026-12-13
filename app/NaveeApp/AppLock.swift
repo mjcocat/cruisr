@@ -21,8 +21,6 @@ final class AppLock: ObservableObject {
     }
     /// The lock screen is up.
     @Published private(set) var locked: Bool
-    /// Hide the app's content in the app switcher while the lock is on.
-    @Published private(set) var obscured = false
 
     private var backgroundedAt: Date?
     /// A system prompt is up (it makes the app briefly inactive; that mustn't cover or relock the app).
@@ -53,15 +51,14 @@ final class AppLock: ObservableObject {
 
     @MainActor
     func scenePhaseChanged(_ phase: ScenePhase) {
-        guard enabled else { obscured = false; return }
+        // The lock is about who controls the scooter, not privacy: the app switcher shows the app as it was.
+        guard enabled else { return }
         switch phase {
         case .background:
             backgroundedAt = Date()
-            obscured = true
         case .inactive:
-            if !AppLock.authenticating { obscured = true }
+            break
         case .active:
-            obscured = false
             if let t = backgroundedAt, Date().timeIntervalSince(t) >= Double(relock.rawValue) { locked = true }
             backgroundedAt = nil
         @unknown default: break
@@ -122,11 +119,6 @@ struct LockScreen: View {
         }
         .task { await lock.unlock() }
     }
-}
-
-/// Cover for the app switcher snapshot while the lock is on: the launch picture, nothing private.
-struct PrivacyCover: View {
-    var body: some View { SplashView() }
 }
 
 /// App-wide settings (not the scooter's): security, ride recording, about.
