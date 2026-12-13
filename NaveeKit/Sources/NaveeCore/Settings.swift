@@ -400,3 +400,20 @@ public enum SettingsCatalog {
         }
     }
 }
+
+/// Top speeds Cruisr offers (from Volt's per-model presets) that go past what NAVEE's own app offers for a
+/// model. They stay available, but only after the rider acknowledges a warning, every time.
+public enum TopSpeedAdvisory {
+    /// The highest top speed (km/h) NAVEE's app offers for a model, where Cruisr's presets go higher.
+    /// GT5 Max: NAVEE's app stops at 40 km/h and NAVEE publishes 25 mph; Volt's presets include 45
+    /// (a tester confirmed the app's 40 limit, Dec 2026).
+    static let officialMaxKmh: [Int: Int] = [25462: 40, 25463: 40]
+
+    public static func officialMaxKmh(forModel id: Int) -> Int? { officialMaxKmh[id] }
+
+    /// Whether setting `kmh` on model `id` needs the rider's acknowledgement first.
+    public static func needsAcknowledgement(model id: Int, kmh: Int) -> Bool {
+        guard let max = officialMaxKmh[id] else { return false }
+        return kmh > max
+    }
+}

@@ -304,3 +304,14 @@ final class EstimatesTests: XCTestCase {
         XCTAssertNil(Estimates.rangeKm(percent: nil, fullRangeKm: 45))
     }
 }
+
+final class TopSpeedAdvisoryTests: XCTestCase {
+    func testGT5MaxAbove40NeedsAcknowledgement() {
+        XCTAssertTrue(TopSpeedAdvisory.needsAcknowledgement(model: 25462, kmh: 45))
+        XCTAssertTrue(TopSpeedAdvisory.needsAcknowledgement(model: 25463, kmh: 45))
+        XCTAssertFalse(TopSpeedAdvisory.needsAcknowledgement(model: 25462, kmh: 40))
+        XCTAssertFalse(TopSpeedAdvisory.needsAcknowledgement(model: 25382, kmh: 50))   // UT5 MAX: 50 is official
+        XCTAssertEqual(TopSpeedAdvisory.officialMaxKmh(forModel: 25462), 40)
+        XCTAssertNil(TopSpeedAdvisory.officialMaxKmh(forModel: 23452))
+    }
+}

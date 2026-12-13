@@ -112,6 +112,8 @@ private struct SettingRow: View {
     @EnvironmentObject var vm: ScooterViewModel
     let setting: ScooterSetting
     @State private var showHelp = false
+    /// A top speed above NAVEE's own limit for this model, waiting for the rider to acknowledge the warning.
+    @State private var pendingFastSpeed: Int?
 
     private var current: Int? { vm.currentValue(setting) }
 
@@ -139,12 +141,33 @@ private struct SettingRow: View {
         case .choice(let options):
             Picker(selection: Binding(
                 get: { current ?? options.first?.value ?? 0 },
-                set: { vm.apply(setting, value: $0) }
+                set: { v in
+                    if isTopSpeed, TopSpeedAdvisory.needsAcknowledgement(model: vm.advertisedID, kmh: v) {
+                        pendingFastSpeed = v   // ask first; nothing is sent until they confirm
+                    } else {
+                        vm.apply(setting, value: v)
+                    }
+                }
             )) {
-                ForEach(options, id: \.value) {
-                    Text(Units.speedOptionLabel($0.label, metric: vm.useMetric).localized).tag($0.value)
+                ForEach(options, id: \.value) { o in
+                    let text = Units.speedOptionLabel(o.label, metric: vm.useMetric).localized
+                    if isTopSpeed, TopSpeedAdvisory.needsAcknowledgement(model: vm.advertisedID, kmh: o.value) {
+                        Text("\(text) · not recommended").tag(o.value)
+                    } else {
+                        Text(text).tag(o.value)
+                    }
                 }
             } label: { label }
+            .alert("Above NAVEE's limit for this scooter", isPresented: Binding(
+                get: { pendingFastSpeed != nil }, set: { if !$0 { pendingFastSpeed = nil } })) {
+                Button("Set \(pendingSpeedText) anyway", role: .destructive) {
+                    if let v = pendingFastSpeed { vm.apply(setting, value: v) }
+                    pendingFastSpeed = nil
+                }
+                Button("Cancel", role: .cancel) { pendingFastSpeed = nil }
+            } message: {
+                Text(fastSpeedWarning)
+            }
 
         case .speedCap(let lo, let hi):
             // Slider position lo-1 means "off" (sent as 0).
@@ -167,6 +190,19 @@ private struct SettingRow: View {
             AmbientLightControl(current: current, style: vm.readings.ambientStyleRaw,
                                 send: { vm.apply(setting, value: $0) }, label: { label })
         }
+    }
+
+    private var isTopSpeed: Bool { setting.key == "maximum_speed" }
+
+    private func speedText(_ kmh: Int) -> String {
+        vm.useMetric ? "\(kmh) km/h" : "\(Int(Units.speedValue(Double(kmh), metric: false).rounded())) mph"
+    }
+
+    private var pendingSpeedText: String { pendingFastSpeed.map(speedText) ?? "" }
+
+    private var fastSpeedWarning: String {
+        let limit = TopSpeedAdvisory.officialMaxKmh(forModel: vm.advertisedID).map(speedText) ?? ""
+        return "NAVEE's own app stops at \(limit) for the \(ModelCatalog.name(for: vm.advertisedID)), and going above it is not recommended. The brakes, tires and motor weren't specified for \(pendingSpeedText), and riding that fast may be against the law where you ride. Continue only if you understand and accept the risk."
     }
 
     /// Speed caps are km/h on the wire; when the scooter is set to miles we show the mph equivalent too,
