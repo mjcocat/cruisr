@@ -149,14 +149,7 @@ private struct SettingRow: View {
                     }
                 }
             )) {
-                ForEach(options, id: \.value) { o in
-                    let text = Units.speedOptionLabel(o.label, metric: vm.useMetric).localized
-                    if isTopSpeed, TopSpeedAdvisory.needsAcknowledgement(model: vm.advertisedID, kmh: o.value) {
-                        Text("\(text) · not recommended").tag(o.value)
-                    } else {
-                        Text(text).tag(o.value)
-                    }
-                }
+                ChoiceItems(items: menuItems(options)).equatable()
             } label: { label }
             .alert("Above NAVEE's limit for this scooter", isPresented: Binding(
                 get: { pendingFastSpeed != nil }, set: { if !$0 { pendingFastSpeed = nil } })) {
@@ -193,6 +186,17 @@ private struct SettingRow: View {
     }
 
     private var isTopSpeed: Bool { setting.key == "maximum_speed" }
+
+    /// The menu's rows, worked out once per render so the open menu only redraws when they really change.
+    private func menuItems(_ options: [SettingOption]) -> [ChoiceItems.Item] {
+        options.map { o in
+            var text = Units.speedOptionLabel(o.label, metric: vm.useMetric).localized
+            if isTopSpeed, TopSpeedAdvisory.needsAcknowledgement(model: vm.advertisedID, kmh: o.value) {
+                text += " · " + String(localized: "not recommended")
+            }
+            return .init(value: o.value, text: text)
+        }
+    }
 
     private func speedText(_ kmh: Int) -> String {
         vm.useMetric ? "\(kmh) km/h" : "\(Int(Units.speedValue(Double(kmh), metric: false).rounded())) mph"
@@ -457,5 +461,15 @@ private struct LightGroupRow: View {
             default: EmptyView()
             }
         }
+    }
+}
+
+/// A choice menu's rows. Equatable, so live readings arriving while the menu is open don't rebuild it.
+struct ChoiceItems: View, Equatable {
+    struct Item: Equatable { let value: Int; let text: String }
+    let items: [Item]
+
+    var body: some View {
+        ForEach(items, id: \.value) { Text($0.text).tag($0.value) }
     }
 }

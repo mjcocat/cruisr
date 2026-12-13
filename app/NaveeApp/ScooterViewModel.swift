@@ -48,6 +48,8 @@ final class ScooterViewModel: ObservableObject {
     /// Values the scooter acknowledged but never reports back (e.g. acceleration on the UT5 MAX, the drive-mode
     /// cap on an ST3 Pro), so their controls show what was sent instead of snapping back. Cleared on disconnect.
     @Published private(set) var sentValues: [String: Int] = [:]
+    /// The last value each setting read back (not published: it only smooths over frames that omit it).
+    private var lastReadValues: [String: Int] = [:]
     /// The handlebar PIN, shown for a few seconds after the owner taps Show. Never stored.
     @Published private(set) var revealedPin: String?
     /// The owner key is locked once a scooter has connected with it; changing it takes a deliberate tap.
@@ -654,7 +656,13 @@ final class ScooterViewModel: ObservableObject {
 
     /// Current value of a setting for the UI, read back from live readings (nil if not reported).
     func currentValue(_ setting: ScooterSetting) -> Int? {
-        readings.value(forReadback: setting.readback) ?? sentValues[setting.key]
+        // Some frames don't carry every setting; keep showing the last value read rather than flicking back to
+        // the first option (or blank) between frames, which made open menus flash.
+        if let v = readings.value(forReadback: setting.readback) {
+            lastReadValues[setting.key] = v
+            return v
+        }
+        return sentValues[setting.key] ?? lastReadValues[setting.key]
     }
 
     // MARK: Event handling
@@ -662,7 +670,7 @@ final class ScooterViewModel: ObservableObject {
     private func setState(_ s: SessionState) {
         connectionState = s
         switch s {
-        case .idle: status = "Not connected"; sentValues = [:]
+        case .idle: status = "Not connected"; sentValues = [:]; lastReadValues = [:]
         case .authenticating: status = "Checking owner…"
         case .ready:
             status = "Connected to \(modelName)"
