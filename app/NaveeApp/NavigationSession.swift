@@ -199,10 +199,12 @@ final class NavigationSession: NSObject, ObservableObject {
     private var roadProfiles: [Int: ReachProfile] = [:]
     /// Rays already asked about (including ones that failed, so they aren't retried on every visit).
     private var roadAttempted: Set<Int> = []
+    private var roadRetryPasses = 0
     private var roadTerrainMissing = false
-    private var roadTask: Task<Void, Never>?
+    private var roadTask: Task<Void, Never>? { didSet { roadRaysRunning = roadTask != nil } }
     var roadRayTotal: Int { reachGrid?.rays ?? 24 }
-    var roadRaysRunning: Bool { roadTask != nil }
+    /// Real-road routes are being fetched (or a retry is waiting).
+    @Published private(set) var roadRaysRunning = false
 
     override init() {
         super.init()
@@ -306,7 +308,7 @@ final class NavigationSession: NSObject, ObservableObject {
         reachLoading = true
         reachTaskOrigin = origin
         roadTask?.cancel(); roadTask = nil
-        roadProfiles = [:]; roadAttempted = []; roadRaysDone = 0; roadTerrainMissing = false
+        roadProfiles = [:]; roadAttempted = []; roadRaysDone = 0; roadTerrainMissing = false; roadRetryPasses = 0
         reachTask = Task { [weak self] in
             var grid = ReachGrid(origin: origin, radiusM: radius)
             async let wx = WeatherService.current(at: origin)
@@ -332,20 +334,24 @@ final class NavigationSession: NSObject, ObservableObject {
         let origin = grid.origin, radius = grid.radiusM
         let jobs = todo.map { ($0, grid.bearingDeg(ray: $0)) }
         roadTask = Task { [weak self] in
+            var failed = 0
             await withTaskGroup(of: (Int, RoadReachService.Result?).self) { group in
-                // Three requests in flight at a time.
+                // Two requests in flight at a time (Apple throttles bursts of direction requests).
                 var next = 0
-                while next < min(3, jobs.count) {
+                while next < min(2, jobs.count) {
                     let (ray, bearing) = jobs[next]; next += 1
                     group.addTask { (ray, await RoadReachService.profile(origin: origin, bearingDeg: bearing, radiusM: radius)) }
                 }
                 while let (ray, result) = await group.next() {
                     guard !Task.isCancelled, let self, self.reachGrid?.origin == origin else { group.cancelAll(); return }
-                    self.roadAttempted.insert(ray)
                     if let r = result {
+                        // Only a real answer counts as done; a failed one (throttled, offline) is asked again.
+                        self.roadAttempted.insert(ray)
                         self.roadProfiles[ray] = r.profile
                         if r.profile.fromRoads, !r.profile.blocked { self.roadRaysAreBike = r.bike }
                         if !r.hasTerrain { self.roadTerrainMissing = true }
+                    } else {
+                        failed += 1
                     }
                     self.roadRaysDone = self.roadAttempted.count
                     self.recomputeReach()
@@ -354,6 +360,15 @@ final class NavigationSession: NSObject, ObservableObject {
                         group.addTask { (ray2, await RoadReachService.profile(origin: origin, bearingDeg: bearing2, radiusM: radius)) }
                     }
                 }
+            }
+            // Some directions failed: wait for Apple's limit to reset and ask again (twice at most per spot).
+            if failed > 0, let self, !Task.isCancelled, self.roadRetryPasses < 2 {
+                self.roadRetryPasses += 1
+                try? await Task.sleep(nanoseconds: 25_000_000_000)
+                guard !Task.isCancelled, self.reachGrid?.origin == origin else { return }
+                self.roadTask = nil
+                self.loadRoadRays()
+                return
             }
             self?.roadTask = nil
         }

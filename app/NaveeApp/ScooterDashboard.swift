@@ -174,7 +174,7 @@ struct ScooterDashboard: View {
                     Text(statusLine).lineLimit(1)
                 }
                 .font(.footnote.weight(.medium))
-                .foregroundStyle(unlocked ? Theme.ok : Theme.muted)
+                .foregroundStyle(r.locked == nil ? Theme.muted : (unlocked ? Theme.ok : Theme.danger))
                 .animation(.easeInOut(duration: 0.3), value: unlocked)
             }
             Spacer(minLength: 0)
@@ -412,8 +412,8 @@ struct FlowChips: View {
 // MARK: - Slide to lock
 
 /// Slide the knob all the way across to lock or unlock, like the old iPhone lock screen: a deliberate gesture,
-/// so a pocket tap can't do it. When the scooter confirms, the whole track fills with the new state's colour,
-/// the knob shows a tick, and a two-beat haptic (a firm clunk, then a click) lands, so you feel it happen.
+/// so a pocket tap can't do it. Red means locked, green unlocked. When the scooter confirms, the whole track
+/// fills with the new state's colour, the knob shows a tick, and a light two-beat haptic lands.
 /// VoiceOver gets a plain button action.
 struct SlideToLock: View {
     var locked: Bool?
@@ -431,10 +431,10 @@ struct SlideToLock: View {
         if pending { return isLocked ? String(localized: "Unlocking…") : String(localized: "Locking…") }
         return isLocked ? String(localized: "slide to unlock") : String(localized: "slide to lock")
     }
-    /// The knob invites the next action: teal to unlock, orange to lock.
-    private var tint: Color { isLocked ? Theme.accent : Theme.orange }
-    /// The colour of a just-confirmed state: green for ready to ride, teal for locked.
-    private var confirmTint: Color { confirmed == false ? Theme.ok : Theme.accent }
+    /// The knob shows the state the scooter is in: red locked, green unlocked (grey when unknown).
+    private var tint: Color { locked == nil ? Theme.muted : (isLocked ? Theme.danger : Theme.ok) }
+    /// The colour of a just-confirmed state: green unlocked, red locked.
+    private var confirmTint: Color { confirmed == false ? Theme.ok : Theme.danger }
     private let knob: CGFloat = 56
     private let inset: CGFloat = 4
 
@@ -558,9 +558,10 @@ struct SlideToLock: View {
             confirmed = nowLocked
             drag = travel
         }
-        UIImpactFeedbackGenerator(style: .heavy).impactOccurred(intensity: 1)
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+        // A firm but not heavy tap, then a soft echo.
+        UIImpactFeedbackGenerator(style: .rigid).impactOccurred(intensity: 0.55)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.11) {
+            UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: 0.4)
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.82)) {

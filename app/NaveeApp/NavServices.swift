@@ -97,7 +97,7 @@ enum RoadReachService {
         let from = CLLocationCoordinate2D(latitude: origin.lat, longitude: origin.lon)
         var bike = false
         // Aim far out first; if there's no route that way (open water, no roads), aim closer.
-        for fraction in [1.0, 0.55, 0.3] {
+        for fraction in [1.0, 0.5] {
             let aimD = radiusM * fraction
             let aim = Geo.destination(origin, bearingDeg: bearingDeg, distanceM: aimD)
             let dest = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: aim.lat, longitude: aim.lon)))
@@ -106,7 +106,9 @@ enum RoadReachService {
                 let r = try await directions(from: from, to: dest)
                 guard let first = r.routes.first else { continue }
                 route = first; bike = r.bike
-            } catch let e as MKError where e.code == .directionsNotFound {
+            } catch let e as MKError where e.code != .serverFailure && e.code != .loadingThrottled {
+                // No route (an aim point out in the lake can come back as "not found" or "no placemark"):
+                // try closer, and if nothing works this direction is closed.
                 continue
             } catch RouteError.noRoute {
                 continue
@@ -123,7 +125,7 @@ enum RoadReachService {
             if Geo.distanceM(origin, end) < 300, gap > aimD * 0.5 { continue }
             // Wherever the route actually goes (along a shore, round a lake) is where the reach is drawn, so a
             // route that bends away from the aim is still good information.
-            let d = path.sampleDistances(spacingM: max(150, path.lengthM / 60), maxSamples: 61)
+            let d = path.sampleDistances(spacingM: max(200, path.lengthM / 40), maxSamples: 41)
             let elevations = await ElevationService.elevations(d.compactMap { path.point(atDistance: $0) })
             let segs = RouteProfile.segments(path: path, sampleDistances: d, elevationsM: elevations)
             var profile = ReachProfile.road(origin: origin, bearingDeg: bearingDeg, path: path, segments: segs)
@@ -143,12 +145,20 @@ enum RoadReachService {
 
     /// One direction request, retried once after a pause if Apple asks us to slow down.
     private static func directions(from: CLLocationCoordinate2D, to: MKMapItem) async throws -> (routes: [MKRoute], bike: Bool) {
-        do {
-            return try await RouteService.directions(from: from, to: to, alternates: false)
-        } catch let e as MKError where e.code == .loadingThrottled {
-            try await Task.sleep(nanoseconds: 4_000_000_000)
-            return try await RouteService.directions(from: from, to: to, alternates: false)
+        // Apple allows roughly 50 direction requests a minute; back off and retry when it says slow down.
+        var wait: UInt64 = 5
+        for _ in 0..<3 {
+            do {
+                return try await RouteService.directions(from: from, to: to, alternates: false)
+            } catch let e as MKError where e.code == .loadingThrottled {
+                #if DEBUG
+                print("[reach] throttled by Apple, waiting \(wait) s")
+                #endif
+                try await Task.sleep(nanoseconds: wait * 1_000_000_000)
+                wait *= 2
+            }
         }
+        return try await RouteService.directions(from: from, to: to, alternates: false)
     }
 
     private static func points(_ poly: MKPolyline) -> [GeoPoint] {
@@ -160,22 +170,56 @@ enum RoadReachService {
 
 /// Terrain heights from Open-Meteo's free elevation API (Copernicus 90 m DEM, ≤100 points per call).
 enum ElevationService {
+    /// Heights already fetched this session, by ~10 m grid cell, so re-planning, moving the start point or
+    /// switching scooters doesn't ask Open-Meteo again (and doesn't run into its rate limit).
+    private actor Cache {
+        var heights: [String: Double] = [:]
+        func get(_ keys: [String]) -> [String: Double] {
+            var out: [String: Double] = [:]
+            for k in keys { if let h = heights[k] { out[k] = h } }
+            return out
+        }
+        func put(_ pairs: [(String, Double)]) {
+            if heights.count > 50_000 { heights.removeAll() }
+            for (k, h) in pairs { heights[k] = h }
+        }
+    }
+    private static let cache = Cache()
+    private static func key(_ p: GeoPoint) -> String { String(format: "%.4f,%.4f", p.lat, p.lon) }
+
     static func elevations(_ points: [GeoPoint]) async -> [Double]? {
         guard !points.isEmpty else { return nil }
-        let chunks = stride(from: 0, to: points.count, by: 100).map { Array(points[$0..<min($0 + 100, points.count)]) }
-        do {
-            return try await withThrowingTaskGroup(of: (Int, [Double]).self) { group in
-                for (i, chunk) in chunks.enumerated() {
-                    group.addTask { (i, try await fetch(chunk)) }
+        let keys = points.map(key)
+        var known = await cache.get(keys)
+        // Only the points not seen before, once each.
+        var missing: [GeoPoint] = [], seen = Set<String>()
+        for (p, k) in zip(points, keys) where known[k] == nil && !seen.contains(k) { missing.append(p); seen.insert(k) }
+        if !missing.isEmpty {
+            let chunks = stride(from: 0, to: missing.count, by: 100).map { Array(missing[$0..<min($0 + 100, missing.count)]) }
+            for chunk in chunks {
+                guard let e = await fetchRetrying(chunk) else {
+                    #if DEBUG
+                    print("[elevation] Open-Meteo failed for \(chunk.count) points")
+                    #endif
+                    return nil
                 }
-                var parts = [[Double]](repeating: [], count: chunks.count)
-                for try await (i, e) in group { parts[i] = e }
-                let all = parts.flatMap { $0 }
-                return all.count == points.count ? all : nil
+                let pairs = zip(chunk.map(key), e).map { ($0, $1) }
+                await cache.put(pairs)
+                for (k, h) in pairs { known[k] = h }
             }
-        } catch {
-            return nil
         }
+        let out = keys.compactMap { known[$0] }
+        return out.count == points.count ? out : nil
+    }
+
+    /// One request, retried twice with a pause if the service is busy or rate-limiting (HTTP 429 / 5xx).
+    private static func fetchRetrying(_ pts: [GeoPoint]) async -> [Double]? {
+        for attempt in 0..<3 {
+            do { return try await fetch(pts) } catch {
+                if attempt < 2 { try? await Task.sleep(nanoseconds: UInt64(1.5 * Double(attempt + 1) * 1_000_000_000)) }
+            }
+        }
+        return nil
     }
 
     private struct Response: Decodable { let elevation: [Double] }
