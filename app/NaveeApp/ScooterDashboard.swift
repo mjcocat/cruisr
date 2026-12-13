@@ -301,8 +301,8 @@ struct ScooterDashboard: View {
             }
             .buttonStyle(.plain)
         case .security:
-            NavigationLink { FindMyInfoView() } label: {
-                smallCard(symbol: "lock.shield.fill", tint: Theme.blue, caption: "Security", title: "PIN and Find My")
+            NavigationLink { SecurityView() } label: {
+                smallCard(symbol: "lock.shield.fill", tint: Theme.blue, caption: "Security", title: "App lock, PIN, Find My")
             }
             .buttonStyle(.plain)
         case .insight:

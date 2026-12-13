@@ -6,10 +6,17 @@ import LocalAuthentication
 /// passcode, so it works when Face ID fails or isn't set up.
 final class AppLock: ObservableObject {
     enum Relock: Int, CaseIterable, Identifiable {
-        case immediately = 0, oneMinute = 60, fiveMinutes = 300
+        case immediately = 0, oneMinute = 60, fiveMinutes = 300, fifteenMinutes = 900, thirtyMinutes = 1800, oneHour = 3600
         var id: Int { rawValue }
         var label: String {
-            switch self { case .immediately: return "Immediately"; case .oneMinute: return "After 1 minute"; case .fiveMinutes: return "After 5 minutes" }
+            switch self {
+            case .immediately: return "Immediately"
+            case .oneMinute: return "After 1 minute"
+            case .fiveMinutes: return "After 5 minutes"
+            case .fifteenMinutes: return "After 15 minutes"
+            case .thirtyMinutes: return "After 30 minutes"
+            case .oneHour: return "After 1 hour"
+            }
         }
     }
 
@@ -121,7 +128,48 @@ struct LockScreen: View {
     }
 }
 
-/// App-wide settings (not the scooter's): security, ride recording, about.
+/// Security in one place: the app lock (Face ID before anyone can use Cruisr, and how soon it locks again)
+/// and, with a scooter connected, its Find My and handlebar PIN. Proximity unlock is in the Settings tab.
+struct SecurityView: View {
+    @EnvironmentObject var lock: AppLock
+    @EnvironmentObject var vm: ScooterViewModel
+
+    var body: some View {
+        List {
+            Section {
+                Toggle(isOn: Binding(get: { lock.enabled }, set: { on in Task { await lock.setEnabled(on) } })) {
+                    Label("Require \(lock.methodName)", systemImage: lock.methodSymbol)
+                }
+                .disabled(!lock.available)
+                if lock.enabled {
+                    Picker("Lock again", selection: $lock.relock) {
+                        ForEach(AppLock.Relock.allCases) { Text($0.label).tag($0) }
+                    }
+                }
+            } header: {
+                Text("App lock")
+            } footer: {
+                if !lock.available {
+                    Text("Set a passcode in iOS Settings to use this.")
+                } else {
+                    Text("Asks for \(lock.methodName) before anyone can use Cruisr, when you open it and after you've been away for the time you choose. Showing the handlebar PIN, releasing the scooter and changing the owner key always ask, even with this off.")
+                }
+            }
+            if vm.isReady, !vm.isDemo {
+                Section {
+                    NavigationLink { FindMyInfoView() } label: { Label("Find My and handlebar PIN", systemImage: "location.circle") }
+                } header: {
+                    Text(vm.displayName)
+                } footer: {
+                    Text("Proximity unlock and the lock itself are in the Settings tab.")
+                }
+            }
+        }
+        .navigationTitle("Security")
+    }
+}
+
+/// App-wide settings (not the scooter's): units, ride recording, about. Security has its own page.
 struct AppSettingsView: View {
     @EnvironmentObject var lock: AppLock
     @EnvironmentObject var recorder: RideRecorder
@@ -134,26 +182,6 @@ struct AppSettingsView: View {
 
     var body: some View {
         List {
-            Section {
-                Toggle(isOn: Binding(get: { lock.enabled }, set: { on in Task { await lock.setEnabled(on) } })) {
-                    Label("Require \(lock.methodName)", systemImage: lock.methodSymbol)
-                }
-                .disabled(!lock.available)
-                if lock.enabled {
-                    Picker("Lock", selection: $lock.relock) {
-                        ForEach(AppLock.Relock.allCases) { Text($0.label).tag($0) }
-                    }
-                }
-            } header: {
-                InfoHeader("Security", id: "security", open: $openNotes, about: "About security")
-            } footer: {
-                if !lock.available {
-                    Text("Set a passcode in iOS Settings to use this.")   // a status, so always shown
-                } else if openNotes.contains("security") {
-                    Text("Asks for \(lock.methodName) when you open Cruisr. Showing the handlebar PIN, releasing the scooter and changing the owner key always ask, even with this off.")
-                }
-            }
-
             Section {
                 Picker("Distance and speed", selection: $vm.useMetric) {
                     Text("Miles / mph").tag(false)

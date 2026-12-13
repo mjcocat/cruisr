@@ -58,12 +58,10 @@ struct YouView: View {
             sectionTitle(connected ? vm.displayName : String(localized: "Scooter"))
             if connected {
                 VStack(spacing: 0) {
-                    row("Security", symbol: "lock.shield") { FindMyInfoView() }
                     if !vm.isDemo {
-                        Divider().overlay(Theme.outline)
                         row(dueCount > 0 ? "Maintenance · \(dueCount) due" : "Maintenance", symbol: "wrench.and.screwdriver") { MaintenanceView() }
                     }
-                    Divider().overlay(Theme.outline)
+                    if !vm.isDemo { Divider().overlay(Theme.outline) }
                     row("Battery and charging", symbol: "battery.75percent") { BatteryView() }
                     Divider().overlay(Theme.outline)
                     row("All readings", symbol: "list.bullet.rectangle") { DetailView() }
@@ -86,7 +84,7 @@ struct YouView: View {
                 Button { router.tab = .scooter } label: {
                     HStack(spacing: 12) {
                         Image(systemName: "antenna.radiowaves.left.and.right").foregroundStyle(Theme.accentText)
-                        Text("Connect to a scooter to see its security, maintenance and battery.").foregroundStyle(Theme.text)
+                        Text("Connect to a scooter to see its maintenance and battery.").foregroundStyle(Theme.text)
                         Spacer(minLength: 0)
                         Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim)
                     }
@@ -170,6 +168,8 @@ struct YouView: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle(String(localized: "App"))
             VStack(spacing: 0) {
+                row("Security", symbol: "lock.shield") { SecurityView() }
+                Divider().overlay(Theme.outline)
                 row("App settings", symbol: "gearshape") { AppSettingsView() }
                 Divider().overlay(Theme.outline)
                 row("Cruisr Intelligence", symbol: "sparkles") { IntelligenceView() }
