@@ -1,72 +1,50 @@
 import SwiftUI
 import NaveeCore
 
-/// Walks through Apple Find My setup and proximity unlock. Find My needs no command from Cruisr: the handlebar
-/// gesture puts the scooter's Find My chip into pairing mode, and Apple's own Find My app does the pairing
-/// directly with the scooter. This screen is a guide, plus a link to set the handlebar PIN.
+/// The handlebar PIN, and a short guide to adding the scooter to Apple's Find My (which pairs with Apple
+/// directly; Cruisr sends nothing). Longer explanations sit behind the info buttons, like the Settings tab.
 struct FindMyInfoView: View {
     @EnvironmentObject var vm: ScooterViewModel
-    private let intro = "Two separate things. The handlebar PIN and proximity unlock are the scooter's own features, over Bluetooth. Apple Find My is Apple's — Cruisr only shows you how to set it up; the pairing happens in Apple's Find My app."
+    @State private var openNotes: Set<String> = []
 
     var body: some View {
         List {
-            Section { Text(intro).font(.callout) }
-
-            Section {
-                if SettingsCatalog.offersPin(vm.advertisedID) {
-                    NavigationLink {
-                        PinSetupView()
-                    } label: {
+            if SettingsCatalog.offersPin(vm.advertisedID) {
+                Section {
+                    NavigationLink { PinSetupView() } label: {
                         Label("Set the handlebar PIN", systemImage: "key.horizontal")
                     }
+                } header: {
+                    InfoHeader("Handlebar PIN", id: "pin", open: $openNotes, about: "About the handlebar PIN")
+                } footer: {
+                    if openNotes.contains("pin") {
+                        Text("Unlocks the scooter from its handlebar buttons. Proximity unlock (in Settings) needs a PIN set first.")
+                    }
                 }
-                NavigationLink {
-                    ProximityInfoView()
-                } label: {
-                    Label("About proximity unlock", systemImage: "location.circle")
-                }
-            } header: {
-                Text("On the scooter")
-            } footer: {
-                Text("Proximity unlock needs a handlebar PIN set first.")
             }
 
             Section {
-                step(1, "Make sure the scooter is on and awake, and that you're signed in to iCloud on this iPhone.")
-                step(2, "Put the scooter's Find My chip into pairing mode with the handlebar gesture: hold the brake and press the throttle three times. (Confirm the exact gesture for your scooter — it may differ.)")
-                step(3, "Open Apple's Find My app → Items → Add Item → Other Supported Item, and follow the prompts. Apple pairs with the scooter directly.")
-                step(4, "To move it to another Apple ID later, remove it in Find My first, then redo the gesture and pair again.")
+                step(1, "Turn the scooter on and sign in to iCloud.")
+                step(2, "Hold the brake and press the throttle three times.")
+                step(3, "In Apple's Find My: Items → Add Item → Other Supported Item.")
             } header: {
-                Text("Apple Find My")
+                InfoHeader("Apple Find My", id: "findmy", open: $openNotes, about: "About Find My")
             } footer: {
-                Text("Find My is built into the scooter's firmware and talks to Apple directly — there's no setting for it in Cruisr or the NAVEE app, and nothing for Cruisr to send. If the scooter doesn't appear as an item to add, its Find My may not be active; the official app or a firmware update can enable it. Tracking always lives in Apple's Find My app.")
+                if openNotes.contains("findmy") {
+                    Text("Find My is built into the scooter and pairs with Apple directly; Cruisr only shows the steps. The gesture can differ by model. If the scooter doesn't show up, it may need a firmware update. To move it to another Apple ID, remove it in Find My first.")
+                }
             }
         }
         .navigationTitle("Find My & PIN")
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func step(_ n: Int, _ text: String) -> some View {
+    private func step(_ n: Int, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Text("\(n)").font(.headline).foregroundStyle(.tint).frame(width: 20)
             Text(text).font(.callout)
         }
         .padding(.vertical, 2)
-    }
-}
-
-/// Explains proximity unlock (a real `0x61` setting), and why Cruisr doesn't flip it on for you yet.
-struct ProximityInfoView: View {
-    private let body1 = "When it's on, the scooter unlocks as your paired phone comes near, and re-locks when you walk away. It falls back to the handlebar PIN when your phone isn't there, so a PIN must be set first."
-    private let body2 = "Cruisr doesn't toggle proximity unlock yet: on iOS the phone has to be bonded with the scooter, and that pairing step still needs working out on a real scooter. For now, turn it on in the official NAVEE app once your PIN is set."
-
-    var body: some View {
-        List {
-            Section { Text(body1).font(.callout) }
-            Section { Text(body2).font(.callout).foregroundStyle(.secondary) }
-        }
-        .navigationTitle("Proximity unlock")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
 

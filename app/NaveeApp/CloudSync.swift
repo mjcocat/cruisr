@@ -84,12 +84,12 @@ final class CloudSync: NSObject, ObservableObject, CKSyncEngineDelegate, @unchec
 
     private func start(uploadEverything: Bool) {
         status = .starting
-        lock.lock()
-        if let data = try? Data(contentsOf: Self.cacheURL), let c = try? JSONDecoder().decode(Cache.self, from: data) {
-            cache = c
+        let state = lock.withLock {
+            if let data = try? Data(contentsOf: Self.cacheURL), let c = try? JSONDecoder().decode(Cache.self, from: data) {
+                cache = c
+            }
+            return cache.engineState
         }
-        let state = cache.engineState
-        lock.unlock()
 
         let container = CKContainer(identifier: Self.containerID)
         let config = CKSyncEngine.Configuration(database: container.privateCloudDatabase,
@@ -143,7 +143,7 @@ final class CloudSync: NSObject, ObservableObject, CKSyncEngineDelegate, @unchec
     func handleEvent(_ event: CKSyncEngine.Event, syncEngine: CKSyncEngine) async {
         switch event {
         case .stateUpdate(let e):
-            lock.lock(); cache.engineState = e.stateSerialization; lock.unlock()
+            lock.withLock { cache.engineState = e.stateSerialization }
             persist()
 
         case .accountChange(let e):
@@ -153,7 +153,7 @@ final class CloudSync: NSObject, ObservableObject, CKSyncEngineDelegate, @unchec
                 await setStatus(.syncing)
             case .signOut, .switchAccounts:
                 // Keep everything on this phone; just forget what belonged to the other account's records.
-                lock.lock(); cache = Cache(); lock.unlock()
+                lock.withLock { cache = Cache() }
                 persist()
                 engine = nil
                 await setStatus(.noAccount)
@@ -165,7 +165,7 @@ final class CloudSync: NSObject, ObservableObject, CKSyncEngineDelegate, @unchec
         case .fetchedDatabaseChanges(let e):
             // Our zone was deleted (for example from iCloud settings): make it again and upload everything.
             if e.deletions.contains(where: { $0.zoneID == zoneID }) {
-                lock.lock(); cache.systemFields = [:]; lock.unlock()
+                lock.withLock { cache.systemFields = [:] }
                 syncEngine.state.add(pendingDatabaseChanges: [.saveZone(CKRecordZone(zoneID: zoneID))])
                 queueEverything()
             }
@@ -248,7 +248,7 @@ final class CloudSync: NSObject, ObservableObject, CKSyncEngineDelegate, @unchec
     }
 
     private func cachedRecord(_ id: CKRecord.ID) -> CKRecord? {
-        lock.lock(); let data = cache.systemFields[id.recordName]; lock.unlock()
+        let data = lock.withLock { cache.systemFields[id.recordName] }
         guard let data, let coder = try? NSKeyedUnarchiver(forReadingFrom: data) else { return nil }
         coder.requiresSecureCoding = true
         defer { coder.finishDecoding() }
@@ -263,12 +263,12 @@ final class CloudSync: NSObject, ObservableObject, CKSyncEngineDelegate, @unchec
             coder.finishEncoding()
             data = coder.encodedData
         }
-        lock.lock(); cache.systemFields[id.recordName] = data; lock.unlock()
+        lock.withLock { cache.systemFields[id.recordName] = data }
         persist()
     }
 
     private func persist() {
-        lock.lock(); let c = cache; lock.unlock()
+        let c = lock.withLock { cache }
         if let data = try? JSONEncoder().encode(c) { try? data.write(to: Self.cacheURL, options: .atomic) }
     }
 

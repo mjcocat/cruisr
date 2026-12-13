@@ -85,12 +85,12 @@ struct RideMapView: UIViewRepresentable {
             start = i
         }
         let first = s[0], last = s[s.count - 1]
-        let start = RideMarker(kind: .start, coordinate: .init(latitude: first.lat, longitude: first.lon))
-        start.subtitle = detail([time(first.t), first.batteryPct.map { "battery \($0)%" }])
+        let startMarker = RideMarker(kind: .start, coordinate: .init(latitude: first.lat, longitude: first.lon))
+        startMarker.subtitle = detail([time(first.t), first.batteryPct.map { "battery \($0)%" }])
         let finish = RideMarker(kind: .finish, coordinate: .init(latitude: last.lat, longitude: last.lon))
         finish.subtitle = detail([time(last.t), Units.distance(analysis.distanceKm, metric: metric),
                                   minutes(analysis.movingS), last.batteryPct.map { "battery \($0)%" }])
-        map.addAnnotation(start)
+        map.addAnnotation(startMarker)
         map.addAnnotation(finish)
         if let i = analysis.maxIndex, analysis.maxKmh >= 5 {
             let top = RideMarker(kind: .topSpeed, coordinate: .init(latitude: s[i].lat, longitude: s[i].lon))
