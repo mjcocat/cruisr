@@ -173,10 +173,10 @@ enum RoadReachService {
 
     /// Offline, timed out, server trouble or throttled: worth asking again later. Everything else is an answer.
     private static func isTransient(_ e: NSError) -> Bool {
+        if e.localizedDescription.lowercased().contains("no route") { return false }
         if e.domain == NSURLErrorDomain { return true }
         if e.domain == MKError.errorDomain {
             return e.code == Int(MKError.Code.serverFailure.rawValue) || e.code == Int(MKError.Code.loadingThrottled.rawValue)
-                || e.code == Int(MKError.Code.unknown.rawValue)
         }
         if let inner = e.userInfo[NSUnderlyingErrorKey] as? NSError { return isTransient(inner) }
         let text = e.localizedDescription.lowercased()
