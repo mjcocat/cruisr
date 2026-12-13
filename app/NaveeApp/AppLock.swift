@@ -95,40 +95,38 @@ final class AppLock: ObservableObject {
     }
 }
 
-/// Covers the app while it's locked, and asks for Face ID straight away.
+/// Covers the app while it's locked, and asks for Face ID straight away: the launch picture (forest path and
+/// logo) with the unlock button low on the path.
 struct LockScreen: View {
     @EnvironmentObject var lock: AppLock
 
     var body: some View {
         ZStack {
-            Theme.bg.ignoresSafeArea()
-            VStack(spacing: 18) {
-                Image("CruisrMark")
-                    .resizable().scaledToFit()
-                    .frame(width: 84, height: 84)
-                    .clipShape(RoundedRectangle(cornerRadius: 19, style: .continuous))
-                Text("Cruisr is locked").font(.title2.weight(.semibold)).foregroundStyle(Theme.text)
+            SplashView()
+            VStack(spacing: 16) {
+                Spacer()
+                Label("Cruisr is locked", systemImage: "lock.fill")
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 6)
                 Button { Task { await lock.unlock() } } label: {
                     Label("Unlock with \(lock.methodName)", systemImage: lock.methodSymbol)
                         .font(.headline)
-                        .padding(.horizontal, 22).padding(.vertical, 12)
+                        .padding(.horizontal, 24).padding(.vertical, 14)
                 }
                 .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+                .foregroundStyle(.black)
             }
+            .padding(.bottom, 90)
         }
         .task { await lock.unlock() }
     }
 }
 
-/// Plain cover for the app switcher snapshot while the lock is on.
+/// Cover for the app switcher snapshot while the lock is on: the launch picture, nothing private.
 struct PrivacyCover: View {
-    var body: some View {
-        ZStack {
-            Theme.bg.ignoresSafeArea()
-            Image("CruisrMark").resizable().scaledToFit().frame(width: 72, height: 72)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-    }
+    var body: some View { SplashView() }
 }
 
 /// App-wide settings (not the scooter's): security, ride recording, about.
