@@ -1,5 +1,6 @@
 import SwiftUI
 import MapKit
+import NaveeCore
 @preconcurrency import NaveeCore
 
 /// Which tab is showing; cards on one tab can send you to another (the range card opens Map).
@@ -207,7 +208,6 @@ struct ScooterDashboard: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var showReadings = false
-    @State private var mapCamera: MapCameraPosition = .automatic
     @State private var pulse = false
     @State private var editingHome = false
     @AppStorage("home.cards") private var homeCardsRaw = HomeCard.defaultRaw
@@ -255,7 +255,6 @@ struct ScooterDashboard: View {
         .navigationDestination(isPresented: $showReadings) { DetailView() }
         .onAppear { nav.requestLocation(); nav.loadReach() }
         .onDisappear { nav.stopLocationIfIdle() }
-        .onChange(of: nav.reach?.hashKey) { mapCamera = .automatic }
         .onChange(of: r.batteryPercent) { nav.recomputeReach() }
         .onChange(of: r.locked) { old, new in
             // Unlocking wakes the dashboard up: the battery ring gives a little bounce.
@@ -496,24 +495,8 @@ struct ScooterDashboard: View {
     private var rangeCard: some View {
         Button { router.tab = .map } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Map(position: $mapCamera, interactionModes: []) {
-                    if let reach = nav.reach {
-                        let pts = reach.polygon(roundTrip: false).map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
-                        if pts.count >= 3 {
-                            MapPolygon(coordinates: pts)
-                                .foregroundStyle(Theme.accent.opacity(reach.isProvisional ? 0.07 : 0.18))
-                                .stroke(Theme.accent.opacity(reach.isProvisional ? 0.45 : 1), lineWidth: 2)
-                        }
-                    }
-                    if let o = nav.planOrigin {
-                        Annotation("", coordinate: o) {
-                            Circle().fill(Theme.accent).frame(width: 14, height: 14)
-                                .overlay(Circle().strokeBorder(Theme.bg, lineWidth: 3))
-                        }
-                    }
-                }
-                .mapStyle(.standard(emphasis: .muted, pointsOfInterest: .excludingAll))
-                .allowsHitTesting(false)
+                MiniReachMap(reach: nav.reach, origin: nav.planOrigin)
+                    .allowsHitTesting(false)
                 .frame(height: 130)
 
                 HStack(spacing: 10) {
@@ -753,3 +736,79 @@ struct SlideToLock: View {
         }
     }
 }
+
+/// The Scooter tab's small range map: the same shape as the Map tab (outline plus the streets beside the
+/// routes, drawn as one area), framed to fit, not interactive.
+struct MiniReachMap: UIViewRepresentable {
+    var reach: ReachMap?
+    var origin: CLLocationCoordinate2D?
+
+    final class Coordinator: NSObject, MKMapViewDelegate {
+        var key = ""
+        func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+            guard let poly = overlay as? ExploreMapView.ReachPolygon else { return MKOverlayRenderer(overlay: overlay) }
+            let r = ExploreMapView.ReachRenderer(polygon: poly)
+            r.areaColor = UIColor(Theme.accent).withAlphaComponent(poly.provisional ? 0.07 : 0.18)
+            r.fillColor = nil
+            r.strokeColor = UIColor(Theme.accent).withAlphaComponent(poly.provisional ? 0.45 : 1)
+            r.lineWidth = 2
+            if poly.provisional { r.lineDashPattern = [2, 6] }
+            return r
+        }
+        func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+            guard !(annotation is MKUserLocation) else { return nil }
+            let v = MKAnnotationView(annotation: annotation, reuseIdentifier: "dot")
+            let size: CGFloat = 14
+            let dot = UIView(frame: CGRect(x: 0, y: 0, width: size, height: size))
+            dot.backgroundColor = UIColor(Theme.accent)
+            dot.layer.cornerRadius = size / 2
+            dot.layer.borderWidth = 3
+            dot.layer.borderColor = UIColor(Theme.bg).cgColor
+            v.addSubview(dot)
+            v.frame = dot.frame
+            return v
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    func makeUIView(context: Context) -> MKMapView {
+        let map = MKMapView()
+        map.delegate = context.coordinator
+        map.isUserInteractionEnabled = false
+        map.showsCompass = false
+        map.overrideUserInterfaceStyle = .dark
+        let cfg = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+        cfg.pointOfInterestFilter = .excludingAll
+        map.preferredConfiguration = cfg
+        return map
+    }
+
+    func updateUIView(_ map: MKMapView, context: Context) {
+        let key = "\(reach?.hashKey ?? "-")|\(origin.map { "\($0.latitude),\($0.longitude)" } ?? "-")"
+        guard key != context.coordinator.key else { return }
+        context.coordinator.key = key
+        map.removeOverlays(map.overlays)
+        map.removeAnnotations(map.annotations)
+        var frame = MKMapRect.null
+        if let reach {
+            let pts = reach.polygon(roundTrip: false).map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+            if pts.count >= 3 {
+                let poly = ExploreMapView.ReachPolygon(coordinates: pts, count: pts.count)
+                poly.provisional = reach.isProvisional
+                poly.setDiscs(reach.corridor(roundTrip: false))
+                map.addOverlay(poly, level: .aboveRoads)
+                frame = poly.boundingMapRect
+            }
+        }
+        if let origin {
+            let a = MKPointAnnotation(); a.coordinate = origin
+            map.addAnnotation(a)
+            if frame.isNull { map.setRegion(MKCoordinateRegion(center: origin, latitudinalMeters: 6000, longitudinalMeters: 6000), animated: false) }
+        }
+        if !frame.isNull {
+            map.setVisibleMapRect(frame, edgePadding: UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12), animated: false)
+        }
+    }
+}
+
