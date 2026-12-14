@@ -851,7 +851,13 @@ struct NavigateView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 if route.choseForEnergy { Text("Picked an alternative route that uses less energy than Apple's fastest.") }
-                if !route.isBikeRoute { Text("Road route avoiding highways. Bike-path routing needs iOS 26.") }
+                if !route.isBikeRoute {
+                    if #available(iOS 26.0, *) {
+                        Text("Apple Maps has no cycling directions here, so this is a road route avoiding highways where it can.")
+                    } else {
+                        Text("Road route avoiding highways. Bike-path routing needs iOS 26.")
+                    }
+                }
                 if !route.hasElevation { Text("Couldn't load terrain, so hills aren't in this estimate.") }
                 if let w = nav.weather { Text(weatherLine(w)) }
                 Text("Terrain: AWS Terrain Tiles (Mapzen). Weather: Open-Meteo.com. Estimates, not guarantees.")

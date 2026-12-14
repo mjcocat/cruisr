@@ -29,32 +29,74 @@ enum RouteError: LocalizedError {
     var errorDescription: String? { "No route found to that destination." }
 }
 
+/// Places where Apple said it has no cycling directions this session, so we go straight to road directions
+/// nearby instead of failing every request first.
+enum CyclingCoverage {
+    private static let lock = NSLock()
+    private static var missing: [CLLocationCoordinate2D] = []
+    private static let radiusM: CLLocationDistance = 40_000
+
+    static func knownMissing(near c: CLLocationCoordinate2D) -> Bool {
+        let here = CLLocation(latitude: c.latitude, longitude: c.longitude)
+        return lock.withLock {
+            missing.contains { CLLocation(latitude: $0.latitude, longitude: $0.longitude).distance(from: here) < radiusM }
+        }
+    }
+
+    static func markMissing(near c: CLLocationCoordinate2D) {
+        guard !knownMissing(near: c) else { return }
+        lock.withLock { missing.append(c) }
+    }
+}
+
 /// MapKit directions + terrain tiles → PlannedRoute candidates.
 enum RouteService {
     /// Scooters belong on bike infrastructure. MapKit only offers cycling directions to apps from iOS 26;
     /// before that we ask for road directions that avoid highways (walking routes would include stairs).
     static func directions(from origin: CLLocationCoordinate2D, to destination: MKMapItem,
                            alternates: Bool = true) async throws -> (routes: [MKRoute], bike: Bool) {
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *), !CyclingCoverage.knownMissing(near: origin) {
+            do {
+                return (try await calculate(origin, destination, alternates: alternates, cycling: true), true)
+            } catch {
+                // Apple doesn't have cycling directions everywhere (the Florida Keys, for one). There it says
+                // "Cycling Directions Not Available"; fall back to roads avoiding highways, and remember the
+                // area so the rest of the range check doesn't ask for cycling again.
+                guard cyclingUnavailable(error as NSError) else { throw error }
+                CyclingCoverage.markMissing(near: origin)
+            }
+        }
+        #endif
+        return (try await calculate(origin, destination, alternates: alternates, cycling: false), false)
+    }
+
+    private static func calculate(_ origin: CLLocationCoordinate2D, _ destination: MKMapItem,
+                                  alternates: Bool, cycling: Bool) async throws -> [MKRoute] {
         let request = MKDirections.Request()
         request.source = MKMapItem(placemark: MKPlacemark(coordinate: origin))
         request.destination = destination
         request.requestsAlternateRoutes = alternates
-        var bike = false
-        #if compiler(>=6.2)
-        if #available(iOS 26.0, *) {
-            request.transportType = .cycling
-            bike = true
-        } else {
-            request.transportType = .automobile
-            request.highwayPreference = .avoid
-        }
-        #else
         request.transportType = .automobile
         request.highwayPreference = .avoid
+        #if compiler(>=6.2)
+        if cycling, #available(iOS 26.0, *) { request.transportType = .cycling }
         #endif
         let response = try await MKDirections(request: request).calculate()
         guard !response.routes.isEmpty else { throw RouteError.noRoute }
-        return (response.routes, bike)
+        return response.routes
+    }
+
+    /// "Cycling Directions Not Available": Apple has no cycling data here (not "no route", not a network problem).
+    static func cyclingUnavailable(_ e: NSError) -> Bool {
+        var err: NSError? = e
+        while let x = err {
+            let text = [x.localizedDescription, x.localizedFailureReason ?? "", x.localizedRecoverySuggestion ?? ""]
+                .joined(separator: " ").lowercased()
+            if text.contains("cycling") || text.contains("bicycl") { return true }
+            err = x.userInfo[NSUnderlyingErrorKey] as? NSError
+        }
+        return false
     }
 
     /// Turn an MKRoute into a PlannedRoute, fetching terrain along it (falls back to flat if offline).
@@ -174,6 +216,7 @@ enum RoadReachService {
     /// Offline, timed out, server trouble or throttled: worth asking again later. Everything else is an answer.
     private static func isTransient(_ e: NSError) -> Bool {
         if e.localizedDescription.lowercased().contains("no route") { return false }
+        if RouteService.cyclingUnavailable(e) { return false }
         if e.domain == NSURLErrorDomain { return true }
         if e.domain == MKError.errorDomain {
             return e.code == Int(MKError.Code.serverFailure.rawValue) || e.code == Int(MKError.Code.loadingThrottled.rawValue)
