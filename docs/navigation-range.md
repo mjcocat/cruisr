@@ -170,3 +170,16 @@ reserve + buffer, default 15%), voice on/off, and the learned factor with a rese
 - Learning per drive mode (ECO vs SPORT).
 - Tracking how temperature changes over a long ride.
 - A Live Activity / Lock Screen widget for the range bar.
+
+## Streets beside the routes
+
+The outline joins where 24 routes run out of charge. Where every route shares one road (an island chain like the
+Florida Keys, a valley with one highway) that outline is a thin sliver, and streets a few hundred metres off the
+road are left out. So the map also shades a band along each route: at every point, as far as the charge still
+left there would carry you down a side street (flat riding, 1.4x for real streets), up to 800 m. Round trip uses
+half, since you have to get back. It costs no extra requests: it comes from the routes already fetched
+(`ReachMap.corridor`).
+
+Where Apple has no cycling directions (the Keys again), Cruisr asks for roads avoiding highways instead and
+remembers the area for the session (`CyclingCoverage`).
+
