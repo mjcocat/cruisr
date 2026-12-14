@@ -1,6 +1,5 @@
 import SwiftUI
 import MapKit
-import NaveeCore
 @preconcurrency import NaveeCore
 
 /// Which tab is showing; cards on one tab can send you to another (the range card opens Map).
