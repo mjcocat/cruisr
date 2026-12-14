@@ -415,6 +415,48 @@ final class ScooterViewModel: ObservableObject {
         SavedScooterStore.save(savedScooters, fromCloud: true)
     }
 
+    // MARK: Readings, paced
+
+    /// The scooter reports several times a second, and every report used to redraw every screen (which made
+    /// open menus flash and kept the CPU busy). Now: an identical report changes nothing; a change to anything
+    /// that isn't fast-moving telemetry (lock, charging, a setting, the battery percent) shows at once; and the
+    /// telemetry (voltage, current, speed, temperature, range) shows at most `telemetryInterval` apart, always
+    /// ending on the latest values.
+    private var pendingReadings: Readings?
+    private var lastReadingsPublish = Date.distantPast
+    private var readingsFlushScheduled = false
+    private let telemetryInterval: TimeInterval = 0.5
+
+    private func publishReadings(_ r: Readings) {
+        guard r != readings else { pendingReadings = nil; return }
+        if Self.slowFields(r) != Self.slowFields(readings) || Date().timeIntervalSince(lastReadingsPublish) >= telemetryInterval {
+            pendingReadings = nil
+            lastReadingsPublish = Date()
+            readings = r
+            return
+        }
+        pendingReadings = r
+        guard !readingsFlushScheduled else { return }
+        readingsFlushScheduled = true
+        let wait = max(0.05, telemetryInterval - Date().timeIntervalSince(lastReadingsPublish))
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
+            guard let self else { return }
+            self.readingsFlushScheduled = false
+            guard let p = self.pendingReadings else { return }
+            self.pendingReadings = nil
+            self.lastReadingsPublish = Date()
+            if p != self.readings { self.readings = p }
+        }
+    }
+
+    /// Readings without the fields that change on almost every report.
+    private static func slowFields(_ r: Readings) -> Readings {
+        var x = r
+        x.voltage = nil; x.current = nil; x.power = nil; x.temperature = nil
+        x.speedKmh = nil; x.remainingRangeKm = nil; x.tripKm = nil; x.tripMinutes = nil; x.avgSpeedKmh = nil
+        return x
+    }
+
     private func rememberConnectedScooter() {
         guard mode == .real, !savedThisConnection, isReady, let serial = readings.serial, !serial.isEmpty,
               let id = ble?.peripheralID else { return }
@@ -438,7 +480,7 @@ final class ScooterViewModel: ObservableObject {
         advertisedID = DemoDriver.modelID
         connectedName = ModelCatalog.name(for: DemoDriver.modelID)
         d.onState = { [weak self] s in DispatchQueue.main.async { self?.setState(s) } }
-        d.onReadings = { [weak self] r in DispatchQueue.main.async { self?.readings = r } }
+        d.onReadings = { [weak self] r in DispatchQueue.main.async { self?.publishReadings(r) } }
         d.onChange = { [weak self] o in DispatchQueue.main.async { self?.changeFinished(o) } }
         d.onPin = { [weak self] p in DispatchQueue.main.async { self?.pinRevealed(p) } }
         d.start()
@@ -482,6 +524,7 @@ final class ScooterViewModel: ObservableObject {
         demo?.stop(); demo = nil
         mode = .idle
         connectionState = .idle
+        pendingReadings = nil
         readings = Readings()
         advertisedID = 0
         status = "Not connected"
@@ -700,7 +743,7 @@ final class ScooterViewModel: ObservableObject {
             }
         case .stateChanged(let s): setState(s)
         case .readings(let r):
-            readings = r; rememberConnectedScooter()
+            publishReadings(r); rememberConnectedScooter()
             // The app's units are the rider's own choice (App settings). They used to follow the scooter's units
             // flag on every status read, which overwrote a choice of miles whenever the scooter reported km.
             confirmDroppedChange()

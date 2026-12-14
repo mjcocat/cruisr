@@ -35,6 +35,7 @@ struct RideDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Frozen(key: "\(gpxURL?.absoluteString ?? "")") {
                 Menu {
                     if let url = gpxURL {
                         ShareLink(item: url) { Label("Export GPX", systemImage: "square.and.arrow.up") }
@@ -42,6 +43,8 @@ struct RideDetailView: View {
                     Button { newName = analysis?.track.name ?? ""; renaming = true } label: { Label("Rename", systemImage: "pencil") }
                     Button(role: .destructive) { confirmDelete = true } label: { Label("Delete ride", systemImage: "trash") }
                 } label: { Image(systemName: "ellipsis.circle") }
+                }
+                .equatable()
             }
         }
         .task(id: rideID) { load() }

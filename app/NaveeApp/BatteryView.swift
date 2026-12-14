@@ -37,17 +37,24 @@ struct BatteryView: View {
             }
 
             Section {
-                Picker("Charge alert", selection: $charges.chargeAlertLevel) {
-                    Text("Off").tag(Int?.none)
-                    Text(fullLabel).tag(Int?.some(ChargeRecorder.whenFull))
-                    ForEach(BatteryAlertTracker.chargeChoices.filter { $0 < 100 }, id: \.self) { l in
-                        Text("At \(l)%").tag(Int?.some(l))
+                // Frozen: this screen redraws as readings come in, which made an open menu flash.
+                Frozen(key: "\(String(describing: charges.chargeAlertLevel))|\(fullLabel)") {
+                    Picker("Charge alert", selection: $charges.chargeAlertLevel) {
+                        Text("Off").tag(Int?.none)
+                        Text(fullLabel).tag(Int?.some(ChargeRecorder.whenFull))
+                        ForEach(BatteryAlertTracker.chargeChoices.filter { $0 < 100 }, id: \.self) { l in
+                            Text("At \(l)%").tag(Int?.some(l))
+                        }
                     }
                 }
-                Picker("Low battery alert", selection: $charges.lowAlertLevel) {
-                    Text("Off").tag(Int?.none)
-                    ForEach(BatteryAlertTracker.lowChoices, id: \.self) { l in Text("\(l)%").tag(Int?.some(l)) }
+                .equatable()
+                Frozen(key: "\(String(describing: charges.lowAlertLevel))") {
+                    Picker("Low battery alert", selection: $charges.lowAlertLevel) {
+                        Text("Off").tag(Int?.none)
+                        ForEach(BatteryAlertTracker.lowChoices, id: \.self) { l in Text("\(l)%").tag(Int?.some(l)) }
+                    }
                 }
+                .equatable()
             } header: {
                 InfoHeader("Alerts", id: "alerts", open: $openNotes, about: "About alerts")
             } footer: {

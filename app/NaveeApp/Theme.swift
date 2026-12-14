@@ -43,3 +43,15 @@ extension Color {
                   opacity: 1)
     }
 }
+
+/// Draws its content once per `key`, skipping the redraws its parent does on every status frame. For menus:
+/// an open Menu whose view is rebuilt flashes its text. Actions inside still run against live state (they call
+/// the view model), only what's shown is frozen until the key changes.
+struct Frozen<Content: View>: View, Equatable {
+    let key: String
+    @ViewBuilder let content: () -> Content
+
+    static func == (a: Self, b: Self) -> Bool { a.key == b.key }
+    var body: some View { content() }
+}
+

@@ -142,9 +142,12 @@ struct SecurityView: View {
                 }
                 .disabled(!lock.available)
                 if lock.enabled {
-                    Picker("Lock again", selection: $lock.relock) {
-                        ForEach(AppLock.Relock.allCases) { Text($0.label).tag($0) }
+                    Frozen(key: "\(lock.relock)") {
+                        Picker("Lock again", selection: $lock.relock) {
+                            ForEach(AppLock.Relock.allCases) { Text($0.label).tag($0) }
+                        }
                     }
+                    .equatable()
                 }
             } header: {
                 Text("App lock")
@@ -183,10 +186,13 @@ struct AppSettingsView: View {
     var body: some View {
         List {
             Section {
-                Picker("Distance and speed", selection: $vm.useMetric) {
-                    Text("Miles / mph").tag(false)
-                    Text("Kilometers / km/h").tag(true)
+                Frozen(key: "\(vm.useMetric)") {
+                    Picker("Distance and speed", selection: $vm.useMetric) {
+                        Text("Miles / mph").tag(false)
+                        Text("Kilometers / km/h").tag(true)
+                    }
                 }
+                .equatable()
             } header: {
                 InfoHeader("Units", id: "units", open: $openNotes, about: "About units")
             } footer: {

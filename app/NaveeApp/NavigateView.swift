@@ -423,6 +423,8 @@ struct NavigateView: View {
 
     /// Every kind of place, grouped, in a dropdown.
     private var placesMenu: some View {
+        // Frozen: the map screen redraws often (location, range), which made the open menu flash.
+        Frozen(key: pois.active?.id ?? "") {
         Menu {
             if pois.active != nil {
                 Button(role: .destructive) { pois.clear() } label: { Label("Clear filter", systemImage: "xmark") }
@@ -446,6 +448,8 @@ struct NavigateView: View {
                 .foregroundStyle(Theme.accentText)
         }
         .accessibilityLabel("All place types")
+        }
+        .equatable()
     }
 
     private func legendDot(_ color: Color, _ text: String) -> some View {
@@ -518,6 +522,7 @@ struct NavigateView: View {
         } else if let current = nav.planScooter {
             HStack(spacing: 8) {
                 if vm.savedScooters.count > 1 {
+                    Frozen(key: vm.savedScooters.map(scooterMenuTitle).joined(separator: "|") + "|" + current.serial) {
                     Menu {
                         ForEach(vm.savedScooters) { sc in
                             Button { nav.planSerial = sc.serial } label: {
@@ -537,6 +542,8 @@ struct NavigateView: View {
                         .foregroundStyle(Theme.text)
                     }
                     .accessibilityLabel("Scooter: \(current.name). Change scooter")
+                    }
+                    .equatable()
                 } else {
                     Label(current.name, systemImage: "scooter").fontWeight(.semibold).foregroundStyle(Theme.text).lineLimit(1)
                 }
@@ -967,12 +974,15 @@ struct RangeSettingsView: View {
             Section {
                 Toggle("Voice guidance", isOn: $nav.settings.voice)
                 if nav.settings.voice {
-                    Picker("Voice", selection: $nav.settings.voiceID) {
-                        Text(bestVoiceLabel).tag("")
-                        ForEach(voices, id: \.identifier) { v in
-                            Text("\(v.name) · \(VoiceGuide.qualityLabel(v))").tag(v.identifier)
+                    Frozen(key: "\(nav.settings.voiceID)|\(voices.count)|\(bestVoiceLabel)") {
+                        Picker("Voice", selection: $nav.settings.voiceID) {
+                            Text(bestVoiceLabel).tag("")
+                            ForEach(voices, id: \.identifier) { v in
+                                Text("\(v.name) · \(VoiceGuide.qualityLabel(v))").tag(v.identifier)
+                            }
                         }
                     }
+                    .equatable()
                     Button { nav.previewVoice() } label: { Label("Play sample", systemImage: "speaker.wave.2") }
                 }
             } footer: {
