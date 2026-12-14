@@ -49,6 +49,81 @@ enum CyclingCoverage {
     }
 }
 
+/// Keeps directions requests inside Apple's limit. No limit is assumed up front: when Apple throttles, its error
+/// says the limit ("maxRequests" per "windowSize" seconds, 50 per 60 s for this app as of iOS 26) and when it
+/// resets. From then on requests are paced to stay just under it, and after a throttle nothing is sent until
+/// the reset, so concurrent range checks don't keep hitting the limit and waiting again.
+actor DirectionsPacer {
+    static let shared = DirectionsPacer()
+
+    private var sent: [Date] = []
+    private var limit: (max: Int, window: TimeInterval)?
+    private var pausedUntil: Date?
+
+    /// Wait (if needed) for a turn, then count the request.
+    func slot() async throws {
+        while true {
+            let now = Date()
+            if let p = pausedUntil, p > now {
+                try await Task.sleep(nanoseconds: UInt64(p.timeIntervalSince(now) * 1e9) + 200_000_000)
+                continue
+            }
+            if let limit {
+                sent.removeAll { now.timeIntervalSince($0) >= limit.window }
+                // Keep a couple spare for a place the rider taps while the range check runs.
+                if sent.count >= max(1, limit.max - 3), let oldest = sent.first {
+                    let wait = oldest.addingTimeInterval(limit.window).timeIntervalSince(now)
+                    try await Task.sleep(nanoseconds: UInt64(max(0.1, wait) * 1e9))
+                    continue
+                }
+            }
+            sent.append(now)
+            if sent.count > 500 { sent.removeFirst(sent.count - 500) }
+            return
+        }
+    }
+
+    func learn(from e: NSError) {
+        guard Self.isThrottle(e) else { return }
+        if let m = Self.number("maxRequests", in: e), let w = Self.number("windowSize", in: e), m > 0, w > 0 {
+            limit = (Int(m), w)
+        }
+        let reset = min(120, max(1, Self.number("timeUntilReset", in: e) ?? 10))
+        let until = Date().addingTimeInterval(reset)
+        if pausedUntil.map({ $0 < until }) ?? true { pausedUntil = until }
+        #if DEBUG
+        print("[pacer] Apple limit \(limit.map { "\($0.max)/\(Int($0.window)) s" } ?? "unknown"), paused \(Int(reset)) s")
+        #endif
+    }
+
+    nonisolated static func isThrottle(_ e: NSError) -> Bool {
+        if e.domain == MKError.errorDomain, e.code == Int(MKError.Code.loadingThrottled.rawValue) { return true }
+        if e.domain == "GEOErrorDomain", e.code == -3 { return true }
+        if let inner = e.userInfo[NSUnderlyingErrorKey] as? NSError { return isThrottle(inner) }
+        return false
+    }
+
+    /// Find a number by key anywhere in the error's user info (GeoServices nests it in "details", sometimes
+    /// one error down).
+    nonisolated static func number(_ key: String, in e: NSError) -> Double? {
+        func find(_ v: Any) -> Double? {
+            if let d = v as? [String: Any] {
+                for (k, x) in d {
+                    if k == key, let n = x as? NSNumber { return n.doubleValue }
+                    if k == key, let t = x as? String, let n = Double(t) { return n }
+                    if let n = find(x) { return n }
+                }
+            } else if let a = v as? [Any] {
+                for x in a { if let n = find(x) { return n } }
+            } else if let err = v as? NSError {
+                return find(err.userInfo)
+            }
+            return nil
+        }
+        return find(e.userInfo)
+    }
+}
+
 /// MapKit directions + terrain tiles → PlannedRoute candidates.
 enum RouteService {
     /// Scooters belong on bike infrastructure. MapKit only offers cycling directions to apps from iOS 26;
@@ -82,7 +157,14 @@ enum RouteService {
         #if compiler(>=6.2)
         if cycling, #available(iOS 26.0, *) { request.transportType = .cycling }
         #endif
-        let response = try await MKDirections(request: request).calculate()
+        try await DirectionsPacer.shared.slot()
+        let response: MKDirections.Response
+        do {
+            response = try await MKDirections(request: request).calculate()
+        } catch {
+            await DirectionsPacer.shared.learn(from: error as NSError)
+            throw error
+        }
         guard !response.routes.isEmpty else { throw RouteError.noRoute }
         return response.routes
     }
@@ -193,8 +275,8 @@ enum RoadReachService {
         return .done(Result(profile: .blocked(bearingDeg: bearingDeg), bike: bike, hasTerrain: true))
     }
 
-    /// One direction request. If Apple says slow down, wait as long as it says (its error carries the time
-    /// until the limit resets, when it gives one) and try again; no fixed limit is assumed.
+    /// One direction request. If Apple says slow down, the pacer waits out Apple's reset time (from its own
+    /// error) before any request goes again; then this one is retried.
     private static func directions(from: CLLocationCoordinate2D, to: MKMapItem) async throws -> (routes: [MKRoute], bike: Bool) {
         var attempt = 0
         while true {
@@ -202,13 +284,11 @@ enum RoadReachService {
                 return try await RouteService.directions(from: from, to: to, alternates: false)
             } catch {
                 let ns = error as NSError
-                guard ns.domain == MKError.errorDomain, ns.code == Int(MKError.Code.loadingThrottled.rawValue), attempt < 4 else { throw error }
+                guard DirectionsPacer.isThrottle(ns), attempt < 4 else { throw error }
                 attempt += 1
-                let wait = min(30, max(1, resetSeconds(ns) ?? Double(attempt * 2)))
                 #if DEBUG
-                print("[reach] Apple throttled directions; retrying in \(wait) s")
+                print("[reach] Apple throttled directions; retrying when its limit resets")
                 #endif
-                try await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
             }
         }
     }
@@ -224,18 +304,6 @@ enum RoadReachService {
         if let inner = e.userInfo[NSUnderlyingErrorKey] as? NSError { return isTransient(inner) }
         let text = e.localizedDescription.lowercased()
         return text.contains("network") || text.contains("offline") || text.contains("timed out") || text.contains("throttl")
-    }
-
-    /// GeoServices puts "timeUntilReset" (seconds) in a throttled error's user info, sometimes one level down.
-    private static func resetSeconds(_ e: NSError) -> Double? {
-        for (key, value) in e.userInfo {
-            if key.lowercased().contains("reset"), let n = value as? NSNumber { return n.doubleValue }
-            if let inner = value as? NSError, let n = resetSeconds(inner) { return n }
-            if let dict = value as? [String: Any] {
-                for (k, v) in dict where k.lowercased().contains("reset") { if let n = v as? NSNumber { return n.doubleValue } }
-            }
-        }
-        return nil
     }
 
     private static func points(_ poly: MKPolyline) -> [GeoPoint] {
