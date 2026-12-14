@@ -297,6 +297,9 @@ enum RoadReachService {
     private static func isTransient(_ e: NSError) -> Bool {
         if e.localizedDescription.lowercased().contains("no route") { return false }
         if RouteService.cyclingUnavailable(e) { return false }
+        // "Directions Not Available" (MKError.serverFailure, code 2) is Apple's answer for an aim point it can't
+        // reach at all, e.g. out in the Gulf. Not a server problem: try closer, else the direction is closed.
+        if e.localizedDescription.lowercased().contains("not available") { return false }
         if e.domain == NSURLErrorDomain { return true }
         if e.domain == MKError.errorDomain {
             return e.code == Int(MKError.Code.serverFailure.rawValue) || e.code == Int(MKError.Code.loadingThrottled.rawValue)

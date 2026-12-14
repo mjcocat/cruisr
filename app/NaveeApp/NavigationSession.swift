@@ -397,7 +397,9 @@ final class NavigationSession: NSObject, ObservableObject {
     func recomputeReach() { recomputeReach(extending: true) }
 
     private func recomputeReach(extending: Bool) {
-        guard let grid = reachGrid else { loadReach(); return }
+        // No shape yet: nothing to redo. The map screens start the range check themselves (it asks Apple for
+        // dozens of routes, so a settings change elsewhere shouldn't).
+        guard let grid = reachGrid else { return }
         guard let pack = planningPack else { reach = nil; return }
         let reachPlanner = ReachPlanner(model: planner.model, reservePercent: settings.reservePercent)
         let profiles = (0..<grid.rays).map {
