@@ -24,7 +24,8 @@ final class WatchBridge: ObservableObject {
         relay.onActivated = { [weak self] in self?.push(force: true) }
         relay.activate()
 
-        let tick = Timer.publish(every: 2, on: .main, in: .common).autoconnect().map { _ in () }
+        // Changes push themselves; the tick only keeps a "still live" resend going (every 30 s, see `push`).
+        let tick = Timer.publish(every: 30, on: .main, in: .common, tolerance: 5).autoconnect().map { _ in () }
         Publishers.MergeMany(
             vm.$readings.map { _ in () }.eraseToAnyPublisher(),
             vm.$connectionState.map { _ in () }.eraseToAnyPublisher(),

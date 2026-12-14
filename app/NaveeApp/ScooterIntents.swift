@@ -182,10 +182,14 @@ final class WidgetSnapshotWriter {
         let important = last.map { $0.batteryPercent != s.batteryPercent || $0.locked != s.locked
             || $0.charging != s.charging || $0.connected != s.connected
             || abs(($0.rangeKm ?? 0) - (s.rangeKm ?? 0)) >= 1.6 } ?? true   // a mile or more of range
-        guard important || Date().timeIntervalSince(lastReload) > 30 else { return }
+        // Widget reloads from the background count against a small daily budget (and wake the widget process),
+        // so only a real change reloads them: battery %, lock, charging, connection, a mile of range. Anything
+        // else is saved at most every 5 minutes, for the widget's own refresh to pick up.
+        guard important || Date().timeIntervalSince(lastReload) > 300 else { return }
         s.save()
         last = s
         lastReload = Date()
+        guard important else { return }
         WidgetCenter.shared.reloadAllTimelines()
         ControlCenter.shared.reloadAllControls()
     }

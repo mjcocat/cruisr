@@ -28,7 +28,8 @@ final class LiveActivityController: ObservableObject {
         let leftover = Activity<CruisrActivityAttributes>.activities
         activity = leftover.first
         for a in leftover.dropFirst() { Task { await a.end(nil, dismissalPolicy: .immediate) } }
-        let tick = Timer.publish(every: 2, on: .main, in: .common).autoconnect().map { _ in () }
+        // Readings, ride and navigation changes drive updates; the tick only catches the quiet stretches.
+        let tick = Timer.publish(every: 5, on: .main, in: .common, tolerance: 1).autoconnect().map { _ in () }
         Publishers.MergeMany(
             vm.$readings.map { _ in () }.eraseToAnyPublisher(),
             recorder.$state.map { _ in () }.eraseToAnyPublisher(),
@@ -53,7 +54,10 @@ final class LiveActivityController: ObservableObject {
     }
 
     private func refresh(force: Bool = false) {
-        guard let mode else { end(); return }
+        guard let mode else {
+            if activity != nil || lastState != nil { end() }
+            return
+        }
         guard ActivityAuthorizationInfo().areActivitiesEnabled, let state = makeState(mode) else { return }
         let interval: TimeInterval = mode == .charging ? 30 : 2
         if !force, activity != nil, state == lastState || Date().timeIntervalSince(lastPush) < interval { return }

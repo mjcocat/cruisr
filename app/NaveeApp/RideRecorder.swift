@@ -136,13 +136,23 @@ final class RideStore: ObservableObject {
     }
 
     // In-progress ride.
+    /// The ride in progress, saved every 30 s in case the app is killed. A long ride is a few MB of JSON, so it's
+    /// encoded and written off the main thread, in order (a serial queue), never blocking the ride screen.
+    private static let currentQueue = DispatchQueue(label: "cruisr.rides.current", qos: .utility)
     func saveCurrent(_ track: RideTrack) {
-        if let data = try? encoder.encode(track) { try? data.write(to: currentURL, options: .atomic) }
+        let url = currentURL
+        Self.currentQueue.async {
+            if let data = try? JSONEncoder().encode(track) { try? data.write(to: url, options: .atomic) }
+        }
     }
     func loadCurrent() -> RideTrack? {
         (try? Data(contentsOf: currentURL)).flatMap { try? decoder.decode(RideTrack.self, from: $0) }
     }
-    func clearCurrent() { try? FileManager.default.removeItem(at: currentURL) }
+    func clearCurrent() {
+        let url = currentURL
+        // After any pending save, so a late write can't bring a finished ride back as "interrupted".
+        Self.currentQueue.async { try? FileManager.default.removeItem(at: url) }
+    }
 
     /// A GPX copy of a ride in the temporary folder, for the share sheet.
     func gpxFile(_ id: String) -> URL? {
