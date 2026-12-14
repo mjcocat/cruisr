@@ -46,6 +46,7 @@
 		AA0000000000000000002098 /* YouView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001098 /* YouView.swift */; };
 		AA0000000000000000002100 /* Diagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001100 /* Diagnostics.swift */; };
 		AA0000000000000000002101 /* ContactView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001101 /* ContactView.swift */; };
+		AA0000000000000000002102 /* QRScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001102 /* QRScanner.swift */; };
 		AA0000000000000000002007 /* BatteryGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001007 /* BatteryGauge.swift */; };
 		AA0000000000000000002008 /* SettingsControlView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001008 /* SettingsControlView.swift */; };
 		AA0000000000000000002009 /* SpeedGauge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000001009 /* SpeedGauge.swift */; };
@@ -155,6 +156,7 @@
 		AA0000000000000000001098 /* YouView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YouView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001100 /* Diagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diagnostics.swift; sourceTree = "<group>"; };
 		AA0000000000000000001101 /* ContactView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContactView.swift; sourceTree = "<group>"; };
+		AA0000000000000000001102 /* QRScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QRScanner.swift; sourceTree = "<group>"; };
 		AA0000000000000000001007 /* BatteryGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatteryGauge.swift; sourceTree = "<group>"; };
 		AA0000000000000000001008 /* SettingsControlView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsControlView.swift; sourceTree = "<group>"; };
 		AA0000000000000000001009 /* SpeedGauge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedGauge.swift; sourceTree = "<group>"; };
@@ -287,6 +289,7 @@
 				AA0000000000000000001098 /* YouView.swift */,
 				AA0000000000000000001100 /* Diagnostics.swift */,
 				AA0000000000000000001101 /* ContactView.swift */,
+				AA0000000000000000001102 /* QRScanner.swift */,
 				AA0000000000000000001007 /* BatteryGauge.swift */,
 				AA0000000000000000001008 /* SettingsControlView.swift */,
 				AA0000000000000000001009 /* SpeedGauge.swift */,
@@ -505,6 +508,7 @@
 				AA0000000000000000002098 /* YouView.swift in Sources */,
 				AA0000000000000000002100 /* Diagnostics.swift in Sources */,
 				AA0000000000000000002101 /* ContactView.swift in Sources */,
+				AA0000000000000000002102 /* QRScanner.swift in Sources */,
 				AA0000000000000000002007 /* BatteryGauge.swift in Sources */,
 				AA0000000000000000002008 /* SettingsControlView.swift in Sources */,
 				AA0000000000000000002009 /* SpeedGauge.swift in Sources */,
@@ -769,6 +773,7 @@
 				INFOPLIST_FILE = NaveeApp/Info.plist;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Cruisr connects to your NAVEE scooter over Bluetooth.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Cruisr keeps guiding you, watching your range and recording your ride while the screen is locked or Cruisr is in the background.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Cruisr uses the camera to scan a QR code when someone shares their scooter with you.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Cruisr can ask for Face ID before opening, and before showing your PIN or releasing your scooter.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
@@ -806,6 +811,7 @@
 				INFOPLIST_FILE = NaveeApp/Info.plist;
 				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "Cruisr connects to your NAVEE scooter over Bluetooth.";
 				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "Cruisr keeps guiding you, watching your range and recording your ride while the screen is locked or Cruisr is in the background.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Cruisr uses the camera to scan a QR code when someone shares their scooter with you.";
 				INFOPLIST_KEY_NSFaceIDUsageDescription = "Cruisr can ask for Face ID before opening, and before showing your PIN or releasing your scooter.";
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";

@@ -23,7 +23,7 @@ struct ShareScooterView: View {
                                     .padding(12)
                                     .background(Color.white, in: RoundedRectangle(cornerRadius: 16))
                             }
-                            Text("Scan with the iPhone camera on their phone. Cruisr opens and asks them to add \(scooter.name).")
+                            Text("On their phone: Cruisr → Add a shared scooter → Scan their QR code. The iPhone Camera app works too.")
                                 .font(.footnote).foregroundStyle(Theme.muted).multilineTextAlignment(.center)
                         }
                         .frame(maxWidth: .infinity)
@@ -85,11 +85,27 @@ struct AddSharedScooterView: View {
     @EnvironmentObject var vm: ScooterViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var text = ""
+    @State private var scanning = false
 
     var body: some View {
         NavigationStack {
             Form {
                 Section {
+                    Button {
+                        scanning = true
+                    } label: {
+                        Label("Scan their QR code", systemImage: "qrcode.viewfinder")
+                            .font(.body.weight(.semibold))
+                            .frame(maxWidth: .infinity, minHeight: 36)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                } footer: {
+                    Text("With the owner next to you: they open Share on their scooter, you scan the code.")
+                }
+                Section("Or paste an invite link") {
                     TextField("cruisr://share#…", text: $text, axis: .vertical)
                         .lineLimit(3...6)
                         .autocorrectionDisabled()
@@ -97,7 +113,14 @@ struct AddSharedScooterView: View {
                         .font(.system(.footnote, design: .monospaced))
                     PasteButton(payloadType: String.self) { items in text = items.first ?? "" }
                 } footer: {
-                    Text("Paste the invite link the scooter's owner sent you. If they're with you, scan their QR code with the iPhone camera instead.")
+                    Text("The link the scooter's owner sent you, starting cruisr://share.")
+                }
+            }
+            .fullScreenCover(isPresented: $scanning) {
+                QRScannerSheet { code in
+                    scanning = false
+                    vm.open(inviteText: code)
+                    dismiss()
                 }
             }
             .navigationTitle("Add a shared scooter")
