@@ -29,7 +29,7 @@ final class LiveActivityController: ObservableObject {
         activity = leftover.first
         for a in leftover.dropFirst() { Task { await a.end(nil, dismissalPolicy: .immediate) } }
         // Readings, ride and navigation changes drive updates; the tick only catches the quiet stretches.
-        let tick = Timer.publish(every: 5, on: .main, in: .common, tolerance: 1).autoconnect().map { _ in () }
+        let tick = Timer.publish(every: 5, tolerance: 1, on: .main, in: .common).autoconnect().map { _ in () }
         Publishers.MergeMany(
             vm.$readings.map { _ in () }.eraseToAnyPublisher(),
             recorder.$state.map { _ in () }.eraseToAnyPublisher(),
