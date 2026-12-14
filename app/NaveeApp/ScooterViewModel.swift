@@ -66,6 +66,8 @@ final class ScooterViewModel: ObservableObject {
     var ownerKeyLocked: Bool { ownerKey != nil && savedScooters.contains { !$0.shared } && !editingOwnerKey }
     /// An invite that was opened (link or QR code), waiting for the person to accept it.
     @Published var pendingShare: ScooterShare?
+    /// A shared scooter just added, for the "Connect to it now?" follow-up.
+    @Published var justAddedShare: SavedScooter?
     /// Why an opened invite couldn't be used.
     @Published var shareError: String?
 
@@ -156,6 +158,15 @@ final class ScooterViewModel: ObservableObject {
         savedScooters.append(s)
         SavedScooterStore.save(savedScooters)
         status = "Added \(s.name). Scan near it to connect."
+        justAddedShare = s
+    }
+
+    /// "Connect now" after adding a shared scooter: switch from the current one (a scooter talks to one phone and
+    /// Cruisr to one scooter at a time), or connect if nothing is connected.
+    func connectJustAdded() {
+        guard let s = justAddedShare else { return }
+        justAddedShare = nil
+        if isReady || isDemo { switchTo(s) } else { reconnect(s) }
     }
 
     // MARK: Real Bluetooth

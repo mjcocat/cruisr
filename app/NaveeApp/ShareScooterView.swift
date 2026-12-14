@@ -155,6 +155,19 @@ struct SharedScooterPrompt: ViewModifier {
                     Text("\(ModelCatalog.name(for: s.modelID)), serial ending \(String(s.serial.suffix(4))). You'll be able to do everything its owner can in Cruisr. Only add it if you know who sent it.")
                 }
             }
+            .alert(vm.justAddedShare.map { String(localized: "Added \($0.name)") } ?? "",
+                   isPresented: Binding(get: { vm.justAddedShare != nil }, set: { if !$0 { vm.justAddedShare = nil } })) {
+                Button("Connect now") { vm.connectJustAdded() }
+                Button("Later", role: .cancel) { vm.justAddedShare = nil }
+            } message: {
+                if let s = vm.justAddedShare {
+                    if vm.isReady && !vm.isDemo {
+                        Text("Connect to it now? Cruisr disconnects from \(vm.displayName) first; it stays saved. You can also switch later from the scooter name on the Scooter tab, or You → Your scooters.")
+                    } else {
+                        Text("Connect to it now? Switch \(s.name) on and keep it nearby. You can also connect later from You → Your scooters.")
+                    }
+                }
+            }
             .alert("Can't add that scooter",
                    isPresented: Binding(get: { vm.shareError != nil }, set: { if !$0 { vm.shareError = nil } })) {
                 Button("OK", role: .cancel) { vm.shareError = nil }
