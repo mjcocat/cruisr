@@ -228,8 +228,10 @@ enum RoadReachService {
     static func profile(origin: GeoPoint, bearingDeg: Double, aimM: Double) async -> Outcome {
         let from = CLLocationCoordinate2D(latitude: origin.lat, longitude: origin.lon)
         var bike = false
-        // Aim out first; if there's no route that way (open water, no roads), aim closer.
-        for fraction in [1.0, 0.5] {
+        // Aim out first; if there's no route that way (open water, no roads), aim closer, down to a tenth, so
+        // a shore a few km away (Chicago's lakefront from the West Side) still gets its land, not a closed
+        // direction. Each closer try only happens after a farther one failed.
+        for fraction in [1.0, 0.5, 0.25, 0.1] {
             let aimD = aimM * fraction
             let aim = Geo.destination(origin, bearingDeg: bearingDeg, distanceM: aimD)
             let dest = MKMapItem(placemark: MKPlacemark(coordinate: CLLocationCoordinate2D(latitude: aim.lat, longitude: aim.lon)))
@@ -263,7 +265,8 @@ enum RoadReachService {
             var profile = ReachProfile.road(origin: origin, bearingDeg: bearingDeg, path: path, segments: segs)
             // Apple snaps an unreachable aim point to the nearest road; stopping well short means the road
             // ends there (a shoreline), so nothing past it counts.
-            profile.deadEnd = gap > aimD * 0.35
+            // A farther aim this way couldn't be routed (water), so nothing past this route's end counts either.
+            profile.deadEnd = gap > aimD * 0.35 || fraction < 1
             #if DEBUG
             print("[reach] \(Int(bearingDeg))°: \(bike ? "bike" : "road") route \(Int(path.lengthM)) m, ends \(Int(profile.crowM.last ?? 0)) m out\(profile.deadEnd ? " (dead end)" : "")")
             #endif
