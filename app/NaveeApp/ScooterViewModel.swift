@@ -370,6 +370,12 @@ final class ScooterViewModel: ObservableObject {
             guard let self, self.reconnectingSerial == s.serial, !self.isReady else { return }
             self.reconnectHint = String(localized: "Still looking for \(s.name). Make sure it's switched on and nearby, and that no other phone (the NAVEE app, or someone else's Cruisr) is connected to it.")
             self.ble?.startScan()
+            // An open scan keeps the radio busy; the direct connect keeps waiting without it, so stop scanning after
+            // half a minute if the scooter still hasn't turned up.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 30) { [weak self] in
+                guard let self, self.reconnectingSerial == s.serial, !self.isReady, !self.isScanning else { return }
+                self.ble?.stopScan()
+            }
         }
         reconnectFallback = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 6, execute: work)
