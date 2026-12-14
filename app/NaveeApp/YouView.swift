@@ -140,45 +140,39 @@ struct YouView: View {
 
     private func scooterRow(_ s: SavedScooter) -> some View {
         let isCurrent = connected && vm.currentSaved?.serial == s.serial
-        let pct = isCurrent ? r.batteryPercent.map(String.init) ?? "" : nav.lastKnownPacks[s.serial].map { "\(Int($0.percent.rounded()))" } ?? ""
-        let key = [s.serial, s.name, "\(isCurrent)", vm.myScooterSerial ?? "", "\(vm.canShare(s))", pct,
-                   scooterDetail(s, current: isCurrent)].joined(separator: "|")
-        // Frozen: this screen redraws on every status frame, which made an open menu flash.
-        return Frozen(key: key) {
-        Menu {
-            if !isCurrent {
-                Button {
-                    if connected { vm.switchTo(s) } else { vm.reconnect(s) }
-                    router.tab = .scooter
-                } label: { Label("Connect", systemImage: "antenna.radiowaves.left.and.right") }
-            }
-            Button { newName = s.name; renaming = s } label: { Label("Rename", systemImage: "pencil") }
-            if s.serial != vm.myScooterSerial {
-                Button { vm.setMyScooter(s) } label: { Label("Make this my scooter", systemImage: "star") }
-            } else {
-                Button { vm.setMyScooter(nil) } label: { Label("Not my scooter", systemImage: "star.slash") }
-            }
-            if vm.canShare(s) {
-                Button { sharing = s } label: { Label("Share with family…", systemImage: "person.2") }
-            }
-        } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(s.name + (s.serial == vm.myScooterSerial ? " ★" : "")).fontWeight(.semibold).foregroundStyle(Theme.text)
-                    Text(scooterDetail(s, current: isCurrent)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                if isCurrent, let p = r.batteryPercent {
-                    Text("\(p)%").font(.subheadline).foregroundStyle(Theme.ok)
-                } else if let k = nav.lastKnownPacks[s.serial] {
-                    Text("\(Int(k.percent.rounded()))%").font(.subheadline).foregroundStyle(Theme.muted)
-                }
-            }
-            .padding(.horizontal, 16).padding(.vertical, 12)
-            .contentShape(Rectangle())
+        var items: [StaticMenu.Item] = []
+        if !isCurrent {
+            items.append(.init(title: String(localized: "Connect"), symbol: "antenna.radiowaves.left.and.right") {
+                if connected { vm.switchTo(s) } else { vm.reconnect(s) }
+                router.tab = .scooter
+            })
         }
+        items.append(.init(title: String(localized: "Rename"), symbol: "pencil") { newName = s.name; renaming = s })
+        if s.serial != vm.myScooterSerial {
+            items.append(.init(title: String(localized: "Make this my scooter"), symbol: "star") { vm.setMyScooter(s) })
+        } else {
+            items.append(.init(title: String(localized: "Not my scooter"), symbol: "star.slash") { vm.setMyScooter(nil) })
         }
-        .equatable()
+        if vm.canShare(s) {
+            items.append(.init(title: String(localized: "Share with family…"), symbol: "person.2") { sharing = s })
+        }
+        // A UIKit menu over the row: SwiftUI's Menu rebuilt itself on every status frame while open (flashing text).
+        return HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(s.name + (s.serial == vm.myScooterSerial ? " ★" : "")).fontWeight(.semibold).foregroundStyle(Theme.text)
+                Text(scooterDetail(s, current: isCurrent)).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if isCurrent, let p = r.batteryPercent {
+                Text("\(p)%").font(.subheadline).foregroundStyle(Theme.ok)
+            } else if let k = nav.lastKnownPacks[s.serial] {
+                Text("\(Int(k.percent.rounded()))%").font(.subheadline).foregroundStyle(Theme.muted)
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .contentShape(Rectangle())
+        .overlay(StaticMenu(sections: [items], key: items.map(\.title).joined(separator: "|"),
+                            accessibilityLabel: s.name))
     }
 
     private func scooterDetail(_ s: SavedScooter, current: Bool) -> String {

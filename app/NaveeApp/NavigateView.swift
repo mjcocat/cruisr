@@ -423,33 +423,28 @@ struct NavigateView: View {
 
     /// Every kind of place, grouped, in a dropdown.
     private var placesMenu: some View {
-        // Frozen: the map screen redraws often (location, range), which made the open menu flash.
-        Frozen(key: pois.active?.id ?? "") {
-        Menu {
-            if pois.active != nil {
-                Button(role: .destructive) { pois.clear() } label: { Label("Clear filter", systemImage: "xmark") }
-            }
-            ForEach(POIFilter.groups) { g in
-                Section(g.title) {
-                    ForEach(g.filters) { f in
-                        Button {
-                            if pois.active != f { pois.toggle(f, region: region) }
-                        } label: {
-                            if pois.active == f { Label(f.label, systemImage: "checkmark") } else { Label(f.label, systemImage: f.symbol) }
-                        }
-                    }
+        var sections: [[StaticMenu.Item]] = []
+        var titles: [String] = []
+        if pois.active != nil {
+            sections.append([.init(title: String(localized: "Clear filter"), symbol: "xmark", destructive: true) { pois.clear() }])
+            titles.append("")
+        }
+        for g in POIFilter.groups {
+            titles.append(g.title)
+            sections.append(g.filters.map { f in
+                StaticMenu.Item(title: f.label, symbol: pois.active == f ? "checkmark" : f.symbol) {
+                    if pois.active != f { pois.toggle(f, region: region) }
                 }
-            }
-        } label: {
-            Label("Places", systemImage: "line.3.horizontal.decrease.circle")
-                .font(.subheadline.weight(.semibold))
-                .padding(.horizontal, 12).padding(.vertical, 7)
-                .background(Capsule().strokeBorder(Theme.accent.opacity(0.8)))
-                .foregroundStyle(Theme.accentText)
+            })
         }
-        .accessibilityLabel("All place types")
-        }
-        .equatable()
+        // A UIKit menu: SwiftUI's rebuilt itself whenever the map screen redrew, which made the open menu flash.
+        return Label("Places", systemImage: "line.3.horizontal.decrease.circle")
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 12).padding(.vertical, 7)
+            .background(Capsule().strokeBorder(Theme.accent.opacity(0.8)))
+            .foregroundStyle(Theme.accentText)
+            .overlay(StaticMenu(sections: sections, sectionTitles: titles, key: pois.active?.id ?? "",
+                                accessibilityLabel: String(localized: "All place types")))
     }
 
     private func legendDot(_ color: Color, _ text: String) -> some View {

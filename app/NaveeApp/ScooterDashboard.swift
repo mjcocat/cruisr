@@ -366,21 +366,13 @@ struct ScooterDashboard: View {
                 .background(card(14))
             VStack(alignment: .leading, spacing: 2) {
                 if !vm.isDemo, vm.savedScooters.count > 1 {
-                    Frozen(key: "\(vm.displayName)|\(vm.savedScooters.map(\.serial))|\(vm.currentSaved?.serial ?? "")") {
-                    Menu {
-                        ForEach(vm.savedScooters.filter { $0.serial != vm.currentSaved?.serial }) { s in
-                            Button { vm.switchTo(s) } label: { Label("Switch to \(s.name)", systemImage: "arrow.left.arrow.right") }
-                        }
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(vm.displayName).font(.title2.weight(.bold)).lineLimit(1)
-                            Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.bold)).foregroundStyle(Theme.muted)
-                        }
-                        .foregroundStyle(Theme.text)
+                    HStack(spacing: 6) {
+                        Text(vm.displayName).font(.title2.weight(.bold)).lineLimit(1)
+                        Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.bold)).foregroundStyle(Theme.muted)
                     }
-                    .accessibilityLabel("\(vm.displayName). Switch scooter")
-                    }
-                    .equatable()
+                    .foregroundStyle(Theme.text)
+                    .overlay(StaticMenu(sections: [switchItems], key: switchItems.map(\.title).joined(separator: "|"),
+                                        accessibilityLabel: String(localized: "\(vm.displayName). Switch scooter")))
                 } else {
                     Text(vm.displayName).font(.title2.weight(.bold)).lineLimit(1)
                 }
@@ -393,36 +385,43 @@ struct ScooterDashboard: View {
                 .animation(.easeInOut(duration: 0.3), value: unlocked)
             }
             Spacer(minLength: 0)
-            // Frozen: the dashboard redraws on every status frame, which made the open menu flash.
-            Frozen(key: "\(vm.currentSaved?.serial ?? "")|\(vm.currentSaved.map { vm.canShare($0) } ?? false)|\(vm.isDemo)") {
-            Menu {
-                if let s = vm.currentSaved {
-                    Button { newName = s.name; renaming = true } label: { Label("Rename", systemImage: "pencil") }
-                    if vm.canShare(s) {
-                        Button { sharing = s } label: { Label("Share with family", systemImage: "person.2") }
-                    }
-                }
-                Button { showReadings = true } label: { Label("All readings", systemImage: "list.bullet") }
-                Divider()
-                if !vm.isDemo {
-                    Button { addingScooter = true } label: { Label("Add a scooter", systemImage: "plus") }
-                    Button { addingShared = true } label: { Label("Add a shared scooter", systemImage: "person.2.badge.plus") }
-                    Divider()
-                }
-                Button(role: vm.isDemo ? nil : .destructive) { vm.disconnectByPerson() } label: {
-                    Label(vm.isDemo ? "Exit demo" : "Disconnect", systemImage: "xmark.circle")
-                }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(Theme.text)
-                    .frame(width: 44, height: 44)
-                    .background(Circle().fill(Theme.surface).overlay(Circle().strokeBorder(Theme.outline.opacity(0.7))))
-            }
-            .accessibilityLabel("Scooter options")
-            }
-            .equatable()
+            // A UIKit menu: SwiftUI's rebuilt itself on every status frame while open, which made its text flash.
+            Image(systemName: "ellipsis")
+                .font(.body.weight(.bold))
+                .foregroundStyle(Theme.text)
+                .frame(width: 44, height: 44)
+                .background(Circle().fill(Theme.surface).overlay(Circle().strokeBorder(Theme.outline.opacity(0.7))))
+                .overlay(StaticMenu(sections: optionSections,
+                                    key: optionSections.map { $0.map(\.title).joined(separator: ",") }.joined(separator: "|"),
+                                    accessibilityLabel: String(localized: "Scooter options")))
         }
+    }
+
+    private var switchItems: [StaticMenu.Item] {
+        vm.savedScooters.filter { $0.serial != vm.currentSaved?.serial }.map { s in
+            StaticMenu.Item(title: String(localized: "Switch to \(s.name)"), symbol: "arrow.left.arrow.right") { vm.switchTo(s) }
+        }
+    }
+
+    private var optionSections: [[StaticMenu.Item]] {
+        var top: [StaticMenu.Item] = []
+        if let s = vm.currentSaved {
+            top.append(.init(title: String(localized: "Rename"), symbol: "pencil") { newName = s.name; renaming = true })
+            if vm.canShare(s) {
+                top.append(.init(title: String(localized: "Share with family"), symbol: "person.2") { sharing = s })
+            }
+        }
+        top.append(.init(title: String(localized: "All readings"), symbol: "list.bullet") { showReadings = true })
+        var out = [top]
+        if !vm.isDemo {
+            out.append([
+                .init(title: String(localized: "Add a scooter"), symbol: "plus") { addingScooter = true },
+                .init(title: String(localized: "Add a shared scooter"), symbol: "person.2.badge.plus") { addingShared = true },
+            ])
+        }
+        out.append([.init(title: vm.isDemo ? String(localized: "Exit demo") : String(localized: "Disconnect"),
+                          symbol: "xmark.circle", destructive: !vm.isDemo) { vm.disconnectByPerson() }])
+        return out
     }
 
     private var statusLine: String {
