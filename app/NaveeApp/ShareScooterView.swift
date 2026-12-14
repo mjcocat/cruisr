@@ -105,13 +105,15 @@ struct AddSharedScooterView: View {
                 } footer: {
                     Text("With the owner next to you: they open Share on their scooter, you scan the code.")
                 }
-                Section("Or paste an invite link") {
+                Section {
                     TextField("cruisr://share#…", text: $text, axis: .vertical)
                         .lineLimit(3...6)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
                         .font(.system(.footnote, design: .monospaced))
                     PasteButton(payloadType: String.self) { items in text = items.first ?? "" }
+                } header: {
+                    Text("Or paste an invite link")
                 } footer: {
                     Text("The link the scooter's owner sent you, starting cruisr://share.")
                 }
