@@ -204,7 +204,7 @@ final class ChangeGateTests: XCTestCase {
         s.receive(t.scooter.rideFrame()); t.pump()
         XCTAssertEqual(t.statusReads, afterLogin)          // not due yet
         // With no timer at all, a reply that arrives after the interval brings the next poll.
-        now += Session.pollIntervalMs
+        now += Session.defaultPollIntervalMs
         s.receive(t.scooter.rideFrame()); t.pump()
         XCTAssertEqual(t.statusReads, afterLogin + 1)
     }

@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import UIKit
 import NaveeCore
 import NaveeBLE
 
@@ -171,7 +172,43 @@ final class ScooterViewModel: ObservableObject {
             let now = Session.monotonicMillis()
             DispatchQueue.main.async { self?.frameCapture?.record(outgoing: outgoing, bytes, nowMs: now) }
         }
+        _ = appStateObservers
+        pollRate = 2   // a new connection starts at 2 s
+        updatePollRate()
         return ble
+    }
+
+    // MARK: Poll rate
+
+    /// Asking the scooter for its status every 2 s keeps both radios (and the app) busy. That's right while
+    /// someone is looking or riding; when Cruisr is in the background and the scooter is parked, it asks less
+    /// often: every 10 s while locked (an unlock still starts ride recording within seconds), every 15 s while
+    /// charging (enough for the charge log and alerts).
+    private var appActive = UIApplication.shared.applicationState != .background
+    private lazy var appStateObservers: [NSObjectProtocol] = {
+        let c = NotificationCenter.default
+        return [
+            c.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.appActive = true; self?.updatePollRate()
+            },
+            c.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+                self?.appActive = false; self?.updatePollRate()
+            },
+        ]
+    }()
+    private var pollRate: TimeInterval = 2
+
+    private func updatePollRate() {
+        let r = readings
+        let moving = (r.speedKmh ?? 0) > 0.5
+        let charging = (r.chargingStateRaw ?? 0) != 0
+        let rate: TimeInterval
+        if appActive || r.locked != true || moving { rate = 2 }
+        else if charging { rate = 15 }
+        else { rate = 10 }
+        guard rate != pollRate else { return }
+        pollRate = rate
+        ble?.setPollInterval(rate)
     }
 
     func startScan() {
@@ -433,6 +470,7 @@ final class ScooterViewModel: ObservableObject {
             pendingReadings = nil
             lastReadingsPublish = Date()
             readings = r
+            updatePollRate()
             return
         }
         pendingReadings = r

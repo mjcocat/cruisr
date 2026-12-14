@@ -216,15 +216,32 @@ final class NavigationSession: NSObject, ObservableObject {
         super.init()
         lastPack = lastKnownPacks.values.max { $0.date < $1.date }?.pack
         location.delegate = self
-        location.desiredAccuracy = kCLLocationAccuracyBestForNavigation
         location.activityType = .otherNavigation
-        location.distanceFilter = kCLDistanceFilterNone
+        useBrowsingAccuracy()
         voice.voiceIdentifier = settings.voiceID
     }
 
+    /// A screen that shows the rider on the map wants location (Map tab, range card). Counted so two screens
+    /// can both ask, and GPS stops when the last one leaves.
+    private var locationUsers: Set<String> = []
+    private var locationRequests: Int { locationUsers.count }
+
     /// Stop GPS when we're only browsing (saves battery and stops needless screen updates).
-    func stopLocationIfIdle() {
-        if !isNavigating { location.stopUpdatingLocation() }
+    func stopLocationIfIdle(for user: String = "map") {
+        locationUsers.remove(user)
+        if !isNavigating, locationUsers.isEmpty { location.stopUpdatingLocation() }
+    }
+
+    /// Browsing the map needs to know roughly where the rider is, not every metre: ten-metre accuracy and a fix
+    /// every 20 m move, which lets iOS keep the GPS mostly off. Navigation turns it all the way up.
+    private func useBrowsingAccuracy() {
+        location.desiredAccuracy = kCLLocationAccuracyNearestTenMeters
+        location.distanceFilter = 20
+    }
+
+    private func useNavigationAccuracy() {
+        location.desiredAccuracy = kCLLocationAccuracyBestForNavigation
+        location.distanceFilter = kCLDistanceFilterNone
     }
 
     func previewVoice() { voice.say("In a quarter mile, turn left onto N Michigan Ave.") }
@@ -425,7 +442,8 @@ final class NavigationSession: NSObject, ObservableObject {
 
     // MARK: Planning
 
-    func requestLocation() {
+    func requestLocation(for user: String = "map") {
+        locationUsers.insert(user)
         if location.authorizationStatus == .notDetermined { location.requestWhenInUseAuthorization() }
         location.startUpdatingLocation()
     }
@@ -525,6 +543,7 @@ final class NavigationSession: NSObject, ObservableObject {
                 location.showsBackgroundLocationIndicator = true
             }
             location.pausesLocationUpdatesAutomatically = false
+            useNavigationAccuracy()
             location.startUpdatingLocation()
         }
         // 1 Hz loop: integrate pack power, advance the demo rider, recompute the forecast.
@@ -544,6 +563,8 @@ final class NavigationSession: NSObject, ObservableObject {
         tick?.invalidate(); tick = nil
         if vm?.isDemo ?? false { vm?.setDemoRiding(false) }
         location.allowsBackgroundLocationUpdates = false
+        useBrowsingAccuracy()
+        if locationRequests == 0 { location.stopUpdatingLocation() }
         UIApplication.shared.isIdleTimerDisabled = false
         voice.stop()
         tracker = nil; meter = nil; banner = nil; guidance = nil
@@ -700,9 +721,14 @@ extension NavigationSession: CLLocationManagerDelegate {
         }
     }
 
+    /// iOS calls this at launch too, so only (re)start GPS for a screen that asked for it or a ride in progress;
+    /// starting it here unconditionally left navigation-grade GPS on from launch.
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let s = manager.authorizationStatus
-        if s == .authorizedWhenInUse || s == .authorizedAlways { manager.startUpdatingLocation() }
+        guard s == .authorizedWhenInUse || s == .authorizedAlways else { return }
+        Task { @MainActor in
+            if self.locationRequests > 0 || self.isNavigating { self.location.startUpdatingLocation() }
+        }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}

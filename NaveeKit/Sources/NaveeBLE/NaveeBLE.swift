@@ -201,10 +201,24 @@ public final class ScooterBLE: NSObject, SessionTransport {
         p.writeValue(Data(frame), for: w, type: type)
     }
 
+    /// Seconds between status polls (see `setPollInterval`).
+    private var pollInterval: TimeInterval = 2
+
+    /// How often to ask the scooter for its status while connected. 2 s while someone is looking or riding;
+    /// the app slows it in the background when the scooter is parked. Takes effect at once.
+    public func setPollInterval(_ seconds: TimeInterval) {
+        queue.async { [weak self] in
+            guard let self, abs(self.pollInterval - seconds) > 0.01 else { return }
+            self.pollInterval = seconds
+            self.session?.pollIntervalMs = Int64(seconds * 1000)
+            if self.pollTimer != nil { self.startPolling() }
+        }
+    }
+
     private func startPolling() {
         pollTimer?.cancel()
         let timer = DispatchSource.makeTimerSource(queue: queue)
-        timer.schedule(deadline: .now() + 2, repeating: 2)
+        timer.schedule(deadline: .now() + pollInterval, repeating: pollInterval, leeway: .milliseconds(Int(pollInterval * 100)))
         timer.setEventHandler { [weak self] in self?.session?.poll() }
         timer.resume()
         pollTimer = timer
@@ -294,6 +308,7 @@ extension ScooterBLE: CBPeripheralDelegate {
         guard session == nil else { return }
         guard let key = connectKey ?? defaultKey else { disconnect(); onEvent?(.disconnected(nil)); return }
         let session = Session(transport: self, key: key, modelID: modelID, expectedSerial: expectedSerial)
+        session.pollIntervalMs = Int64(pollInterval * 1000)
         session.delegate = self
         self.session = session
         session.start()

@@ -70,7 +70,10 @@ public final class Session {
     public static let confirmTimeoutMs: Int64 = 4_000
     /// Status polling interval. Polls follow the scooter's replies as well as a timer, because iOS suspends
     /// timers in the background and wakes the app only when the scooter sends something.
-    public static let pollIntervalMs: Int64 = 2_000
+    public static let defaultPollIntervalMs: Int64 = 2_000
+    /// This connection's polling interval: 2 s by default; the app slows it while nobody is looking and the
+    /// scooter is parked, to save both batteries.
+    public var pollIntervalMs: Int64 = Session.defaultPollIntervalMs
 
     public private(set) var state: SessionState = .idle { didSet { delegate?.session(self, didChangeState: state) } }
     public let store = ReadingStore()
@@ -225,7 +228,7 @@ public final class Session {
 
     private func pollIfDue() {
         guard let last = lastPollMs else { return }
-        if clock() - last >= Session.pollIntervalMs { poll() }
+        if clock() - last >= pollIntervalMs { poll() }
     }
 
     // MARK: Changes

@@ -97,6 +97,7 @@ struct RideView: View {
             if let id, savedRide == nil { savedRide = SavedRide(id: id) }
             recorder.finishedRideID = nil
         }
+        .onDisappear { trip.stop() }
         .onAppear {
             trip.start()
             if mapMode == .overview { mapModeRaw = NavMapMode.perspective.rawValue }  // not offered on Ride
@@ -261,6 +262,11 @@ final class RideTripTracker: NSObject, ObservableObject, CLLocationManagerDelega
         manager.requestWhenInUseAuthorization()
         manager.startUpdatingLocation()
     }
+
+    /// GPS only while the ride screen is on screen (the recorder has its own for the ride itself).
+    func stop() { manager.stopUpdatingLocation() }
+
+    deinit { manager.stopUpdatingLocation() }
 
     func reset() {
         distanceKm = 0; maxSpeedKmh = 0; tripSeconds = 0

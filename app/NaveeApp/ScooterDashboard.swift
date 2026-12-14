@@ -255,9 +255,12 @@ struct ScooterDashboard: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationDestination(isPresented: $showReadings) { DetailView() }
         // The range check asks Apple Maps for ~24-48 routes, so only run it here when the range card is shown.
-        .onAppear { if homeCards.contains(.range) { nav.requestLocation(); nav.loadReach() } }
-        .onChange(of: homeCardsRaw) { if homeCards.contains(.range) { nav.requestLocation(); nav.loadReach() } }
-        .onDisappear { nav.stopLocationIfIdle() }
+        .onAppear { if homeCards.contains(.range) { nav.requestLocation(for: "home"); nav.loadReach() } }
+        .onChange(of: homeCardsRaw) {
+            if homeCards.contains(.range) { nav.requestLocation(for: "home"); nav.loadReach() }
+            else { nav.stopLocationIfIdle(for: "home") }
+        }
+        .onDisappear { nav.stopLocationIfIdle(for: "home") }
         .onChange(of: r.batteryPercent) { if homeCards.contains(.range) { nav.recomputeReach() } }
         .onChange(of: r.locked) { old, new in
             // Unlocking wakes the dashboard up: the battery ring gives a little bounce.
