@@ -209,6 +209,8 @@ struct ScooterDashboard: View {
     @State private var showReadings = false
     @State private var pulse = false
     @State private var editingHome = false
+    @State private var addingScooter = false
+    @State private var addingShared = false
     @AppStorage("home.cards") private var homeCardsRaw = HomeCard.defaultRaw
 
     private var r: Readings { vm.readings }
@@ -264,6 +266,13 @@ struct ScooterDashboard: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { pulse = false }
             }
+        }
+        .sheet(isPresented: $addingShared) { AddSharedScooterView() }
+        .alert("Add a scooter", isPresented: $addingScooter) {
+            Button("Disconnect and look") { vm.disconnectByPerson() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("A scooter talks to one phone at a time, so Cruisr disconnects from \(vm.displayName) and shows nearby scooters. Switch the new one on and tap it under Nearby. \(vm.displayName) stays saved.")
         }
         .alert("Rename scooter", isPresented: $renaming) {
             TextField("Name", text: $newName)
@@ -354,6 +363,7 @@ struct ScooterDashboard: View {
                 .background(card(14))
             VStack(alignment: .leading, spacing: 2) {
                 if !vm.isDemo, vm.savedScooters.count > 1 {
+                    Frozen(key: "\(vm.displayName)|\(vm.savedScooters.map(\.serial))|\(vm.currentSaved?.serial ?? "")") {
                     Menu {
                         ForEach(vm.savedScooters.filter { $0.serial != vm.currentSaved?.serial }) { s in
                             Button { vm.switchTo(s) } label: { Label("Switch to \(s.name)", systemImage: "arrow.left.arrow.right") }
@@ -366,6 +376,8 @@ struct ScooterDashboard: View {
                         .foregroundStyle(Theme.text)
                     }
                     .accessibilityLabel("\(vm.displayName). Switch scooter")
+                    }
+                    .equatable()
                 } else {
                     Text(vm.displayName).font(.title2.weight(.bold)).lineLimit(1)
                 }
@@ -378,6 +390,8 @@ struct ScooterDashboard: View {
                 .animation(.easeInOut(duration: 0.3), value: unlocked)
             }
             Spacer(minLength: 0)
+            // Frozen: the dashboard redraws on every status frame, which made the open menu flash.
+            Frozen(key: "\(vm.currentSaved?.serial ?? "")|\(vm.currentSaved.map { vm.canShare($0) } ?? false)|\(vm.isDemo)") {
             Menu {
                 if let s = vm.currentSaved {
                     Button { newName = s.name; renaming = true } label: { Label("Rename", systemImage: "pencil") }
@@ -387,6 +401,11 @@ struct ScooterDashboard: View {
                 }
                 Button { showReadings = true } label: { Label("All readings", systemImage: "list.bullet") }
                 Divider()
+                if !vm.isDemo {
+                    Button { addingScooter = true } label: { Label("Add a scooter", systemImage: "plus") }
+                    Button { addingShared = true } label: { Label("Add a shared scooter", systemImage: "person.2.badge.plus") }
+                    Divider()
+                }
                 Button(role: vm.isDemo ? nil : .destructive) { vm.disconnectByPerson() } label: {
                     Label(vm.isDemo ? "Exit demo" : "Disconnect", systemImage: "xmark.circle")
                 }
@@ -398,6 +417,8 @@ struct ScooterDashboard: View {
                     .background(Circle().fill(Theme.surface).overlay(Circle().strokeBorder(Theme.outline.opacity(0.7))))
             }
             .accessibilityLabel("Scooter options")
+            }
+            .equatable()
         }
     }
 
@@ -811,5 +832,16 @@ struct MiniReachMap: UIViewRepresentable {
             map.setVisibleMapRect(frame, edgePadding: UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12), animated: false)
         }
     }
+}
+
+/// Draws its content once per `key`, skipping the redraws its parent does on every status frame. For menus:
+/// an open Menu whose view is rebuilt flashes its text. Actions inside still run against live state (they call
+/// the view model), only what's shown is frozen until the key changes.
+struct Frozen<Content: View>: View, Equatable {
+    let key: String
+    @ViewBuilder let content: () -> Content
+
+    static func == (a: Self, b: Self) -> Bool { a.key == b.key }
+    var body: some View { content() }
 }
 

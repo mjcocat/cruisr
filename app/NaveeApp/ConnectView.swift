@@ -212,7 +212,7 @@ struct ConnectView: View {
                     Label("Add a shared scooter", systemImage: "person.2.badge.plus")
                 }
             } footer: {
-                Text("Someone shared their scooter with you? Scan their QR code with the iPhone camera, or paste the link they sent. You don't need an owner key of your own.")
+                Text("Someone shared their scooter with you? Scan their QR code in Cruisr, or paste the link they sent. You don't need an owner key of your own.")
             }
 
             Section {

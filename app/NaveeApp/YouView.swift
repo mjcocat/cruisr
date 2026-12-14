@@ -12,6 +12,8 @@ struct YouView: View {
     @State private var sharing: SavedScooter?
     @State private var renaming: SavedScooter?
     @State private var newName = ""
+    @State private var addingScooter = false
+    @State private var addingShared = false
 
     private var r: Readings { vm.readings }
     private var connected: Bool { vm.isReady }
@@ -30,6 +32,13 @@ struct YouView: View {
         .background(Theme.bg)
         .navigationTitle("You")
         .sheet(item: $sharing) { s in ShareScooterView(scooter: s) }
+        .sheet(isPresented: $addingShared) { AddSharedScooterView() }
+        .alert("Add a scooter", isPresented: $addingScooter) {
+            Button("Disconnect and look") { vm.disconnectByPerson(); router.tab = .scooter }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("A scooter talks to one phone at a time, so Cruisr disconnects from \(vm.displayName) and shows nearby scooters. Switch the new one on and tap it under Nearby. \(vm.displayName) stays saved.")
+        }
         .alert("Rename scooter", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Name", text: $newName)
             Button("Save") { if let s = renaming { vm.rename(s, to: newName) } }
@@ -100,23 +109,43 @@ struct YouView: View {
     // MARK: Your scooters
 
     @ViewBuilder private var scootersSection: some View {
-        if !vm.savedScooters.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                sectionTitle(String(localized: "Your scooters"))
-                VStack(spacing: 0) {
-                    ForEach(Array(vm.savedScooters.enumerated()), id: \.element.id) { i, s in
-                        if i > 0 { Divider().overlay(Theme.outline) }
-                        scooterRow(s)
-                    }
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle(String(localized: "Your scooters"))
+            VStack(spacing: 0) {
+                ForEach(Array(vm.savedScooters.enumerated()), id: \.element.id) { i, s in
+                    if i > 0 { Divider().overlay(Theme.outline) }
+                    scooterRow(s)
                 }
-                .background(card())
+                if !vm.savedScooters.isEmpty { Divider().overlay(Theme.outline) }
+                addRow("Add a scooter", symbol: "plus.circle") {
+                    if connected, !vm.isDemo { addingScooter = true } else { router.tab = .scooter }
+                }
+                Divider().overlay(Theme.outline)
+                addRow("Add a shared scooter", symbol: "person.2.badge.plus") { addingShared = true }
             }
+            .background(card())
         }
+    }
+
+    private func addRow(_ title: LocalizedStringKey, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: symbol)
+                .foregroundStyle(Theme.accentText)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16).padding(.vertical, 12)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private func scooterRow(_ s: SavedScooter) -> some View {
         let isCurrent = connected && vm.currentSaved?.serial == s.serial
-        return Menu {
+        let pct = isCurrent ? r.batteryPercent.map(String.init) ?? "" : nav.lastKnownPacks[s.serial].map { "\(Int($0.percent.rounded()))" } ?? ""
+        let key = [s.serial, s.name, "\(isCurrent)", vm.myScooterSerial ?? "", "\(vm.canShare(s))", pct,
+                   scooterDetail(s, current: isCurrent)].joined(separator: "|")
+        // Frozen: this screen redraws on every status frame, which made an open menu flash.
+        return Frozen(key: key) {
+        Menu {
             if !isCurrent {
                 Button {
                     if connected { vm.switchTo(s) } else { vm.reconnect(s) }
@@ -148,6 +177,8 @@ struct YouView: View {
             .padding(.horizontal, 16).padding(.vertical, 12)
             .contentShape(Rectangle())
         }
+        }
+        .equatable()
     }
 
     private func scooterDetail(_ s: SavedScooter, current: Bool) -> String {
