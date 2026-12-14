@@ -33,13 +33,27 @@ final class ChargeRecorder: ObservableObject {
     private var lastAutosave = Date.distantPast
     /// Battery alerts: a notice when a charge reaches this level, and when the battery drops to this level.
     /// nil = off. They fire while Cruisr is connected, including in the background.
-    @Published var chargeAlertLevel: Int? = UserDefaults.standard.object(forKey: "alerts.charge") as? Int {
+    /// `ChargeRecorder.whenFull` (0) = when the charge reaches the scooter's charge limit (or 100%). On by default
+    /// ("when full" and 20% low) until the rider changes them.
+    @Published var chargeAlertLevel: Int? = ChargeRecorder.storedLevel("alerts.charge", default: ChargeRecorder.whenFull) {
         didSet { saveAlerts() }
     }
-    @Published var lowAlertLevel: Int? = UserDefaults.standard.object(forKey: "alerts.low") as? Int {
+    @Published var lowAlertLevel: Int? = ChargeRecorder.storedLevel("alerts.low", default: 20) {
         didSet { saveAlerts() }
     }
-    private lazy var alerts = BatteryAlertTracker(chargeLevel: chargeAlertLevel, lowLevel: lowAlertLevel)
+    static let whenFull = 0
+    private lazy var alerts = BatteryAlertTracker(chargeLevel: nil, lowLevel: lowAlertLevel)
+    /// When the "probably charged by now" fallback notification is set for (see `scheduleFullEstimate`).
+    private var scheduledFullAt: Date? = UserDefaults.standard.object(forKey: "alerts.fullEstimateAt") as? Date {
+        didSet { UserDefaults.standard.set(scheduledFullAt, forKey: "alerts.fullEstimateAt") }
+    }
+    private var askedForNotifications = false
+
+    private static func storedLevel(_ key: String, default value: Int) -> Int? {
+        let d = UserDefaults.standard
+        if let v = d.object(forKey: key) as? Int { return v }
+        return d.bool(forKey: "alerts.configured") ? nil : value
+    }
     private var keepOnNextTry = Date.distantPast
     private var keepOnTries = 0
     private var cancellables: Set<AnyCancellable> = []
@@ -109,12 +123,17 @@ final class ChargeRecorder: ObservableObject {
                              current: r.current, tempC: r.temperature)
         let charging = ChargeDetector.isCharging(current: r.current, chargingState: r.chargingStateRaw)
         defer { keepOn(r, charging: charging) }
+        alerts.chargeLevel = effectiveChargeLevel(r)
         if let pct = r.batteryPercent, let alert = alerts.update(percent: pct, charging: charging, at: s.t) {
-            postAlert(alert, scooter: vm.displayName)
+            postAlert(alert, scooter: vm.displayName, limit: r.chargeLimitPercent)
+            cancelFullEstimate()
         }
+        if charging, current != nil { scheduleFullEstimate(r, scooter: vm.displayName) }
+        if !charging, current == nil { cancelFullEstimate() }
         switch tracker.update(s, charging: charging) {
         case .started:
             keepOnTries = 0
+            askForNotificationsIfNeeded()
             var c = ChargeSession(id: ChargeRecorder.newID(), scooterName: vm.displayName, scooterSerial: r.serial.map(Session.normalizedSerial),
                                   modelID: vm.advertisedID, startedAt: s.t, samples: [s])
             note(r, into: &c)
@@ -151,32 +170,86 @@ final class ChargeRecorder: ObservableObject {
 
     // MARK: Battery alerts
 
+    /// The level the charge alert fires at: the rider's, or for "when full" the scooter's charge limit (100%
+    /// without one).
+    private func effectiveChargeLevel(_ r: Readings) -> Int? {
+        guard let level = chargeAlertLevel else { return nil }
+        guard level == Self.whenFull else { return level }
+        if let limit = r.chargeLimitPercent, limit >= 50, limit < 100 { return limit }
+        return 100
+    }
+
     private func saveAlerts() {
         let d = UserDefaults.standard
+        d.set(true, forKey: "alerts.configured")
         if let c = chargeAlertLevel { d.set(c, forKey: "alerts.charge") } else { d.removeObject(forKey: "alerts.charge") }
         if let l = lowAlertLevel { d.set(l, forKey: "alerts.low") } else { d.removeObject(forKey: "alerts.low") }
-        alerts.chargeLevel = chargeAlertLevel
+        if let r = vm?.readings { alerts.chargeLevel = effectiveChargeLevel(r) }
         alerts.lowLevel = lowAlertLevel
-        if chargeAlertLevel != nil || lowAlertLevel != nil {
-            UNUserNotificationCenter.current().getNotificationSettings { s in
-                guard s.authorizationStatus == .notDetermined else { return }
-                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-            }
+        if chargeAlertLevel == nil { cancelFullEstimate() }
+        askedForNotifications = false
+        askForNotificationsIfNeeded()
+    }
+
+    /// Ask for notification permission once, the first time an alert could fire (a charge starts, or the
+    /// rider turns an alert on), not at launch.
+    private func askForNotificationsIfNeeded() {
+        guard !askedForNotifications, chargeAlertLevel != nil || lowAlertLevel != nil else { return }
+        askedForNotifications = true
+        UNUserNotificationCenter.current().getNotificationSettings { s in
+            guard s.authorizationStatus == .notDetermined else { return }
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         }
     }
 
-    private func postAlert(_ alert: BatteryAlertTracker.Alert, scooter: String) {
+    private func postAlert(_ alert: BatteryAlertTracker.Alert, scooter: String, limit: Int?) {
         let c = UNMutableNotificationContent()
         switch alert {
         case .charged(let level):
-            c.title = level >= 100 ? String(localized: "\(scooter) is charged") : String(localized: "\(scooter) is at \(level)%")
-            c.body = level >= 100 ? String(localized: "You can unplug it.") : String(localized: "Unplug it now to stop at \(level)%.")
+            let atLimit = chargeAlertLevel == Self.whenFull && level < 100
+            if level >= 100 {
+                c.title = String(localized: "\(scooter) is charged")
+                c.body = String(localized: "Full. You can unplug it.")
+            } else if atLimit {
+                c.title = String(localized: "\(scooter) is charged")
+                c.body = String(localized: "It's at its \(level)% charge limit. You can unplug it.")
+            } else {
+                c.title = String(localized: "\(scooter) is at \(level)%")
+                c.body = String(localized: "Unplug it now to stop at \(level)%.")
+            }
         case .low(let level):
             c.title = String(localized: "\(scooter) battery low")
             c.body = String(localized: "Down to \(level)%. Time to head home or find a charger.")
         }
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "battery.\(UUID().uuidString)", content: c, trigger: nil))
+    }
+
+    // MARK: "Probably charged by now"
+
+    private static let fullEstimateID = "battery.fullEstimate"
+
+    /// A locked scooter often switches off partway through a charge, and Cruisr loses it, so the real "charged"
+    /// alert can't come. As a fallback, keep a notification booked for when the charge should be done (plus a
+    /// margin). While Cruisr is still connected it keeps moving the booking along with the estimate, so it never
+    /// goes off then; it only fires if Cruisr lost touch. Only for "when full", where the estimate's end matches.
+    private func scheduleFullEstimate(_ r: Readings, scooter: String) {
+        guard chargeAlertLevel == Self.whenFull, let minutes = minutesToFull(r), minutes > 1 else { return }
+        let at = Date().addingTimeInterval(minutes * 60 + 10 * 60)
+        if let old = scheduledFullAt, abs(old.timeIntervalSince(at)) < 5 * 60 { return }
+        scheduledFullAt = at
+        let c = UNMutableNotificationContent()
+        c.title = String(localized: "\(scooter) should be charged by now")
+        c.body = String(localized: "Cruisr lost touch with it while it was charging, so this is going by its estimate.")
+        c.sound = .default
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: max(60, at.timeIntervalSinceNow), repeats: false)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: Self.fullEstimateID, content: c, trigger: trigger))
+    }
+
+    private func cancelFullEstimate() {
+        guard scheduledFullAt != nil else { return }
+        scheduledFullAt = nil
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: [Self.fullEstimateID])
     }
 
     // MARK: Keep on while charging

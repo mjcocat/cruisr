@@ -39,8 +39,9 @@ struct BatteryView: View {
             Section {
                 Picker("Charge alert", selection: $charges.chargeAlertLevel) {
                     Text("Off").tag(Int?.none)
-                    ForEach(BatteryAlertTracker.chargeChoices, id: \.self) { l in
-                        Text(l >= 100 ? String(localized: "Full") : "\(l)%").tag(Int?.some(l))
+                    Text(fullLabel).tag(Int?.some(ChargeRecorder.whenFull))
+                    ForEach(BatteryAlertTracker.chargeChoices.filter { $0 < 100 }, id: \.self) { l in
+                        Text("At \(l)%").tag(Int?.some(l))
                     }
                 }
                 Picker("Low battery alert", selection: $charges.lowAlertLevel) {
@@ -50,7 +51,7 @@ struct BatteryView: View {
             } header: {
                 InfoHeader("Alerts", id: "alerts", open: $openNotes, about: "About alerts")
             } footer: {
-                if openNotes.contains("alerts") { Text("A notification when a charge reaches your level, so you can unplug it (handy on scooters without a charge limit), and when the battery runs low. They work while Cruisr is connected, including in the background.") }
+                if openNotes.contains("alerts") { Text("A notification when a charge is done (or reaches your level, handy on scooters without a charge limit), and when the battery runs low. They work while Cruisr is connected, including in the background. A locked scooter can switch itself off partway through a charge; then Cruisr lets you know when it should be done, going by its estimate. Keeping the scooter on while charging (above) gives you the real alert.") }
             }
 
             if vm.canScheduleCharging { ScheduledChargingSection() }
@@ -192,6 +193,11 @@ struct BatteryView: View {
     struct CapacityPoint: Identifiable { let date: Date; let wh: Double; var id: Date { date } }
 
     /// Measured capacity per charge, oldest first.
+    private var fullLabel: String {
+        if let l = vm.readings.chargeLimitPercent, l >= 50, l < 100 { return String(localized: "When full (\(l)% limit)") }
+        return String(localized: "When full")
+    }
+
     private var capacityPoints: [CapacityPoint] {
         analyses.compactMap { a in a.measuredPackWh.map { CapacityPoint(date: Date(timeIntervalSince1970: a.session.startedAt), wh: $0) } }
             .sorted { $0.date < $1.date }
