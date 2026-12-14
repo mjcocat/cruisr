@@ -60,6 +60,7 @@ struct NavigateView: View {
                 topControls
                 Spacer(minLength: 0)
             }
+            .animation(.snappy, value: checkingRoads)
 
             panel
         }
@@ -128,7 +129,11 @@ struct NavigateView: View {
     private var topControls: some View {
         HStack(alignment: .top) {
             Spacer()
-            if pois.isStale(for: region), !inPreview {
+            if checkingRoads, !inPreview {
+                checkingChip
+                    .padding(.leading, 52)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            } else if pois.isStale(for: region), !inPreview {
                 Button { pois.search(in: region) } label: {
                     Label("Search this area", systemImage: "arrow.clockwise")
                         .font(.subheadline.weight(.semibold))
@@ -152,6 +157,34 @@ struct NavigateView: View {
         }
         .padding(.horizontal, 12)
         .padding(.top, 10)
+    }
+
+    /// Still swapping the first straight-line guess for real routes: the shape will change.
+    private var checkingRoads: Bool {
+        guard nav.phase != .planning else { return false }
+        return nav.reachLoading || (nav.roadRaysRunning && (nav.reach?.isProvisional ?? true))
+    }
+
+    /// Floats at the top of the map while the range is being checked, so nobody takes the first rough shape
+    /// (straight lines, even over water) for the answer.
+    private var checkingChip: some View {
+        VStack(spacing: 2) {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small).tint(Theme.accentText)
+                Text(nav.reachLoading ? "Estimating your range…"
+                                      : "Checking real roads · \(nav.roadRaysDone) of \(nav.roadRayTotal)")
+                    .font(.subheadline.weight(.semibold))
+                    .monospacedDigit()
+            }
+            Text("Rough shape until it's done")
+                .font(.caption2)
+                .foregroundStyle(Theme.muted)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 8)
+        .background(.ultraThinMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.5)))
+        .foregroundStyle(Theme.text)
+        .accessibilityElement(children: .combine)
     }
 
     private func mapButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -270,7 +303,7 @@ struct NavigateView: View {
                 if let r = nav.reach {
                     let s = r.span(roundTrip: roundTrip)
                     Text("·").foregroundStyle(Theme.dim)
-                    Text((roundTrip ? "round trip " : "reach ") + spanText(s)).lineLimit(1)
+                    Text((checkingRoads ? "checking roads… " : roundTrip ? "round trip " : "reach ") + spanText(s)).lineLimit(1)
                 } else if nav.reachLoading || nav.roadRaysRunning {
                     ProgressView().controlSize(.mini)
                 }
@@ -550,6 +583,10 @@ struct NavigateView: View {
             VStack(alignment: .leading, spacing: 3) {
                 if s.max <= 0 {
                     Text("At or below your \(Int(nav.settings.reservePercent))% reserve.").foregroundStyle(Theme.orange)
+                } else if checkingRoads {
+                    Text(roundTrip ? "Roughly \(spanText(s)) out and back so far" : "Roughly \(spanText(s)) so far")
+                    Text("This is a first guess in straight lines. It firms up as real roads come back.")
+                        .font(.caption).foregroundStyle(Theme.orange)
                 } else if roundTrip {
                     Text("Go out \(spanText(s)) and still make it back")
                 } else {
