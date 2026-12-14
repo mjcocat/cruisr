@@ -179,6 +179,32 @@ final class ReachTests: XCTestCase {
         XCTAssertEqual(map.estimate(to: Geo.destination(chicago, bearingDeg: 90, distanceM: 3_000)).status, .outOfRange)
     }
 
+    func testCorridorCoversStreetsBesideTheOneRoad() {
+        let p = planner()
+        // An island chain: every direction follows the one highway east or west.
+        let east = roadProfile(bearing: 90, via: [Geo.destination(chicago, bearingDeg: 90, distanceM: 30_000)])
+        let west = roadProfile(bearing: 270, via: [Geo.destination(chicago, bearingDeg: 270, distanceM: 30_000)])
+        let map = p.reach(origin: chicago, profiles: [east, east, west, west], hasTerrain: false,
+                          pack: PackState(percent: 40), cruiseKmh: 25)
+        let discs = map.corridor(roundTrip: false)
+        XCTAssertFalse(discs.isEmpty)
+        // Capped width, and none past where the charge runs out.
+        XCTAssertTrue(discs.allSatisfy { $0.radiusM <= 800 && $0.radiusM >= 40 })
+        let reach = map.oneWayRadiusM[0]
+        XCTAssertTrue(discs.allSatisfy { Geo.distanceM(chicago, $0.point) <= reach + 1 })
+        // Near the rider the side streets get the full width; it narrows towards the end.
+        let near = discs.min { Geo.distanceM(chicago, $0.point) < Geo.distanceM(chicago, $1.point) }!
+        let far = discs.max { Geo.distanceM(chicago, $0.point) < Geo.distanceM(chicago, $1.point) }!
+        XCTAssertEqual(near.radiusM, 800)
+        XCTAssertLessThan(far.radiusM, near.radiusM)
+        // Duplicate routes don't double the discs; round trip reaches half as far along.
+        let farRT = map.corridor(roundTrip: true).map { Geo.distanceM(chicago, $0.point) }.max()!
+        XCTAssertLessThan(farRT, reach * 0.6)
+        XCTAssertTrue(p.reach(origin: chicago, profiles: [.blocked(bearingDeg: 0), .blocked(bearingDeg: 90),
+                                                          .blocked(bearingDeg: 180), .blocked(bearingDeg: 270)],
+                              hasTerrain: false, pack: PackState(percent: 40), cruiseKmh: 25).corridor(roundTrip: false).isEmpty)
+    }
+
     func testShoreRouteIsDrawnOnTheShoreNotOverTheWater() {
         let p = planner()
         // Lake to the east: the route aimed east turns north along the shore 300 m from the rider.

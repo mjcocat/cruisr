@@ -192,7 +192,14 @@ public struct ReachMap: Equatable {
         var outPerM: Double
         var backPerM: Double
         var blocked: Bool
+        /// Where the real route is at each point (nil for a straight-line estimate).
+        var points: [GeoPoint]? = nil
+        /// Wh per metre of flat riding, for side streets off the route.
+        var sidePerM: Double = 0
     }
+
+    /// Wh available above the reserve.
+    let budgetWh: Double
 
     /// Closed outline for drawing (first point not repeated): each ray's reach point, in order round the
     /// rider. Real-route points are used as they are; between two straight-line rays, `subdivisions` points
@@ -226,6 +233,36 @@ public struct ReachMap: Equatable {
 
     /// Shortest and longest one-way (or round-trip) reach in any direction, m. Blocked directions (no road)
     /// don't count towards the shortest.
+    /// A spot along a real route and how far around it is still in reach.
+    public struct Disc: Equatable {
+        public var point: GeoPoint
+        public var radiusM: Double
+    }
+
+    /// The streets beside the routes. Joining 24 route ends misses places just off the road they share (on a
+    /// chain of islands every route follows the one highway). Wherever a route still has charge to spare, the
+    /// streets around it are in reach too: each point gets a disc as wide as that spare charge rides (with a
+    /// detour factor for real streets), capped at `maxM`. Round trip needs to get back too, so half.
+    public func corridor(roundTrip: Bool, maxM: Double = 800, detour: Double = 1.4) -> [Disc] {
+        guard budgetWh > 0 else { return [] }
+        var best: [String: Disc] = [:]
+        for ray in rays where !ray.blocked {
+            guard let pts = ray.points, pts.count == ray.outWh.count else { continue }
+            for k in pts.indices {
+                let spent = roundTrip ? ray.outWh[k] + ray.backWh[k] : ray.outWh[k]
+                let left = budgetWh - spent
+                if left <= 0 { break }
+                let r = min(maxM, left / ray.sidePerM / detour / (roundTrip ? 2 : 1))
+                guard r >= 40 else { continue }
+                // Routes overlap (they all leave the same way); keep one disc per ~100 m cell, the widest.
+                let key = "\(Int((pts[k].lat * 1000).rounded())):\(Int((pts[k].lon * 1000).rounded()))"
+                if let old = best[key], old.radiusM >= r { continue }
+                best[key] = Disc(point: pts[k], radiusM: r)
+            }
+        }
+        return best.keys.sorted().compactMap { best[$0] }
+    }
+
     public func span(roundTrip: Bool) -> (min: Double, max: Double) {
         let r = roundTrip ? roundTripRadiusM : oneWayRadiusM
         let open = zip(r, rays).filter { !$0.1.blocked }.map { $0.0 }
@@ -333,12 +370,15 @@ public struct ReachPlanner {
             oneWayPts.append(Self.point(ow, profile: pr, origin: origin))
             roundPts.append(Self.point(rt, profile: pr, origin: origin))
             onRoads.append(pr.points != nil)
-            rays.append(.init(crowM: pr.crowM, outWh: out, backWh: back, outPerM: po, backPerM: pb, blocked: false))
+            let side = max(0.001, model.predictedWh(lengthM: 1000, climbM: 0, speedKmh: cruiseKmh, bearingDeg: nil,
+                                                    weather: .calm) / 1000)
+            rays.append(.init(crowM: pr.crowM, outWh: out, backWh: back, outPerM: po, backPerM: pb, blocked: false,
+                              points: pr.points, sidePerM: side))
         }
         return ReachMap(origin: origin, bearingsDeg: profiles.map(\.bearingDeg), oneWayRadiusM: oneWay,
                         roundTripRadiusM: round, percent: pack.percent, reservePercent: reservePercent,
                         hasTerrain: hasTerrain, roadRays: profiles.filter(\.fromRoads).count,
-                        oneWayPoints: oneWayPts, roundTripPoints: roundPts, rayFromRoads: onRoads, fullWh: full, rays: rays)
+                        oneWayPoints: oneWayPts, roundTripPoints: roundPts, rayFromRoads: onRoads, fullWh: full, rays: rays, budgetWh: avail)
     }
 
     /// Where along a ray the budget runs out: inside point k's segment (between k-1 and k, fraction t), or

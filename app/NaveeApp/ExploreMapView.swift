@@ -250,6 +250,7 @@ struct ExploreMapView: UIViewRepresentable {
                 if pts.count >= 3 {
                     let poly = ReachPolygon(coordinates: pts, count: pts.count)
                     poly.provisional = reach.isProvisional
+                    poly.setDiscs(reach.corridor(roundTrip: roundTrip))
                     map.addOverlay(poly, level: .aboveRoads)
                     // Frame the shape the first time it appears around a spot (and on recenter), not on every
                     // slider move.
@@ -379,8 +380,53 @@ struct ExploreMapView: UIViewRepresentable {
 
     final class OriginMarker: MKPointAnnotation {}
 
+    /// The reach outline plus the streets beside the routes (discs along each route, as wide as its spare
+    /// charge rides). Drawn as one shape so overlaps don't darken.
     final class ReachPolygon: MKPolygon {
         var provisional = false
+        private(set) var discs: [(center: MKMapPoint, radius: Double)] = []
+        private var discBounds = MKMapRect.null
+
+        func setDiscs(_ list: [ReachMap.Disc]) {
+            discs = list.map { d in
+                let c = MKMapPoint(CLLocationCoordinate2D(latitude: d.point.lat, longitude: d.point.lon))
+                return (c, d.radiusM * MKMapPointsPerMeterAtLatitude(d.point.lat))
+            }
+            discBounds = discs.reduce(MKMapRect.null) { r, d in
+                r.union(MKMapRect(x: d.center.x - d.radius, y: d.center.y - d.radius, width: d.radius * 2, height: d.radius * 2))
+            }
+        }
+
+        override var boundingMapRect: MKMapRect { super.boundingMapRect.union(discBounds) }
+    }
+
+    final class ReachRenderer: MKPolygonRenderer {
+        var areaColor = UIColor.clear
+
+        override func draw(_ mapRect: MKMapRect, zoomScale: MKZoomScale, in context: CGContext) {
+            if let poly = polygon as? ReachPolygon {
+                // Fill the outline and every disc opaque in a layer, then lay the layer down once at the fill's
+                // transparency.
+                var alpha: CGFloat = 0
+                let solid = areaColor.withAlphaComponent(1)
+                areaColor.getRed(nil, green: nil, blue: nil, alpha: &alpha)
+                context.saveGState()
+                context.setAlpha(alpha)
+                context.beginTransparencyLayer(auxiliaryInfo: nil)
+                context.setFillColor(solid.cgColor)
+                if path == nil { createPath() }
+                if let path { context.addPath(path); context.fillPath() }
+                let visible = mapRect.insetBy(dx: -mapRect.width * 0.5, dy: -mapRect.height * 0.5)
+                for d in poly.discs {
+                    let box = MKMapRect(x: d.center.x - d.radius, y: d.center.y - d.radius, width: d.radius * 2, height: d.radius * 2)
+                    guard box.intersects(visible) else { continue }
+                    context.fillEllipse(in: rect(for: box))
+                }
+                context.endTransparencyLayer()
+                context.restoreGState()
+            }
+            super.draw(mapRect, zoomScale: zoomScale, in: context)   // the outline (fillColor is nil)
+        }
     }
 
     // MARK: Coordinator
@@ -443,8 +489,9 @@ struct ExploreMapView: UIViewRepresentable {
             if let poly = overlay as? MKPolygon {
                 // Straight-line estimate (real roads still loading): fainter, dotted.
                 let provisional = (poly as? ReachPolygon)?.provisional ?? false
-                let r = MKPolygonRenderer(polygon: poly)
-                r.fillColor = UIColor(Theme.accent).withAlphaComponent(provisional ? 0.06 : 0.13)
+                let r = ReachRenderer(polygon: poly)
+                r.areaColor = UIColor(Theme.accent).withAlphaComponent(provisional ? 0.06 : 0.13)
+                r.fillColor = nil
                 r.strokeColor = UIColor(Theme.accent).withAlphaComponent(provisional ? 0.45 : 0.85)
                 r.lineWidth = 2
                 if provisional { r.lineDashPattern = [2, 6] } else if parent.roundTrip { r.lineDashPattern = [8, 6] }
