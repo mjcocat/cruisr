@@ -10,6 +10,9 @@ model, else "official": the NAVEE app sends it there but no one has checked it),
 under its Experimental switch is offered only under Cruisr's. Gates and value lists are Volt's.
 Not generated: the overall and drive-mode speed caps (dropped Dec 2026: on the owner's ST3 Pro the overall cap
 cleared as soon as the throttle was released and the drive-mode cap was ignored; Top speed covers capping speed).
+Also not generated: power assist (parking_assist) as an experiment. It works through the Boost button, and the models
+where the official app hides it have none; a GT3 Max tester's scooter refused it (status 255, Dec 2026). It stays
+on the models where the official app offers it.
 Scheduled charging's start time uses the same command on every model; off the UT5 MAX the start must be a whole
 local hour (Session.setChargeStart). Also generated: the models whose handlebar PIN command Volt knows (pinModels),
 owner's models included, since the PIN screen sits outside the settings list.
@@ -50,6 +53,8 @@ DEFAULTS = {
 }
 GATES = {"FRESH_STATUS": ".freshStatus", "STATIONARY": ".stationary", "MOTION_REPORT": ".stationary",
          "UNLOCKED": ".unlocked", "FIRMWARE_READ": ".firmwareRead", "PIN_ENABLED": ".pinEnabled"}
+# Controls never offered as an experiment, only where the official app offers them (see the docstring).
+NO_EXPERIMENT = {"parking_assist"}
 # OWNER, BONDED, NO_WARNING: checked elsewhere or not parsed yet (ParityTests ignores them the same way).
 
 src = json.load(open(sys.argv[1]))
@@ -106,6 +111,8 @@ for pid in voltmodels.catalog_ids():
         elif lab["support"] == "KNOWN_ENCODING":
             ev, view = "experimental", lab
         else:
+            continue
+        if key in NO_EXPERIMENT:
             continue
         gates = sorted({GATES[g] for g in view["gate"] if g in GATES})
         lines.append(f"{key} {pid} {ev} {','.join(g.lstrip('.') for g in gates) or '-'} {kind(key, view['variant'])}")
