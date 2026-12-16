@@ -211,6 +211,7 @@ struct ScooterDashboard: View {
     @State private var editingHome = false
     @State private var addingScooter = false
     @State private var addingShared = false
+    @State private var pickingDemoModel = false
     @AppStorage("home.cards") private var homeCardsRaw = HomeCard.defaultRaw
 
     private var r: Readings { vm.readings }
@@ -271,6 +272,7 @@ struct ScooterDashboard: View {
             }
         }
         .sheet(isPresented: $addingShared) { AddSharedScooterView() }
+        .sheet(isPresented: $pickingDemoModel) { DemoModelPicker() }
         .alert("Add a scooter", isPresented: $addingScooter) {
             Button("Disconnect and look") { vm.disconnectByPerson() }
             Button("Cancel", role: .cancel) {}
@@ -505,9 +507,18 @@ struct ScooterDashboard: View {
 
     private var demoCard: some View {
         VStack(alignment: .leading, spacing: 8) {
+            Button { pickingDemoModel = true } label: {
+                HStack {
+                    Text("Model").foregroundStyle(Theme.text)
+                    Spacer()
+                    Text(vm.modelName).foregroundStyle(Theme.muted)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Theme.dim)
+                }
+            }
+            .buttonStyle(.plain)
             Toggle("Riding", isOn: Binding(get: { vm.demoRiding }, set: { vm.setDemoRiding($0) }))
             Toggle("Charging", isOn: Binding(get: { vm.demoCharging }, set: { vm.setDemoCharging($0) }))
-            Text("Simulated scooter: drive the battery, speed and charging to see the app react.")
+            Text("Simulated scooter: pick any NAVEE model to see the controls Cruisr offers it, and drive the battery, speed and charging to see the app react.")
                 .font(.caption).foregroundStyle(Theme.muted)
         }
         .padding(16)

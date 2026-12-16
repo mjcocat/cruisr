@@ -528,17 +528,31 @@ final class ScooterViewModel: ObservableObject {
 
     // MARK: Demo
 
-    func startDemo() {
+    /// Starts the demo as the model last picked (the UT5 MAX until another is chosen).
+    func startDemo(modelID: Int = DemoDriver.savedModelID) {
         mode = .demo
-        let d = DemoDriver()
+        let d = DemoDriver(modelID: modelID)
         demo = d
-        advertisedID = DemoDriver.modelID
-        connectedName = ModelCatalog.name(for: DemoDriver.modelID)
+        advertisedID = modelID
+        connectedName = ModelCatalog.name(for: modelID)
         d.onState = { [weak self] s in DispatchQueue.main.async { self?.setState(s) } }
         d.onReadings = { [weak self] r in DispatchQueue.main.async { self?.publishReadings(r) } }
         d.onChange = { [weak self] o in DispatchQueue.main.async { self?.changeFinished(o) } }
         d.onPin = { [weak self] p in DispatchQueue.main.async { self?.pinRevealed(p) } }
         d.start()
+    }
+
+    /// Restarts the demo as another model, so its controls (that model's rules) can be seen. Stays in demo mode
+    /// throughout; the simulated ride, charge and settings start fresh.
+    func switchDemoModel(to modelID: Int) {
+        guard isDemo, modelID != advertisedID else { return }
+        DemoDriver.savedModelID = modelID
+        demo?.stop(); demo = nil
+        hidePin()
+        lastChangeKey = nil; droppedChangeKey = nil; changeMessage = nil
+        pendingReadings = nil
+        readings = Readings()
+        startDemo(modelID: modelID)
     }
 
     var demoRiding: Bool { demo?.isRiding ?? false }

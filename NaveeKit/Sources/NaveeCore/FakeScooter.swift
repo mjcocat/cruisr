@@ -86,6 +86,11 @@ public final class FakeScooter {
         d[34] = 2   // stay on 12 h while locked
         return d
     }()
+    /// Models whose 0x70 byte 1 is acceleration (Eco 3 / Turbo 5) rather than the drive mode, like the ST3 Pro
+    /// (ModelCatalog.settingsByteIsNotDriveMode). Demo mode sets it for the model it simulates.
+    public var accelerationAtByte1 = false {
+        didSet { settingsBuf[1] = accelerationAtByte1 ? 3 : 2 }
+    }
     private func applySetting(cmd: UInt8, data: [UInt8]) {
         func put(_ off: Int, _ v: UInt8) { if off < settingsBuf.count { settingsBuf[off] = v } }
         switch cmd {
@@ -98,6 +103,14 @@ public final class FakeScooter {
         case 0x61: put(13, data.first ?? 0)
         case 0x54: put(4, data.first ?? 0)
         case 0x57: put(8, data.first ?? 0)
+        case 0x58 where accelerationAtByte1: put(1, data.first ?? 0)    // acceleration (ST3 Pro layout)
+        case 0x6c: put(21, data.first ?? 0)                              // prompt sound
+        case 0x82: put(39, data.first ?? 0)                              // overspeed control
+        case 0x6e where data.count == 2 && data[0] == 2: put(26, data[1])   // dual motor
+        case 0x6f where data.count == 2 && data[0] == 7: put(38, data[1])   // long range mode
+        case 0x6d where data.count == 2 && data[0] == 1: put(10, data[1])   // ambient light (XT5 layout)
+        case 0x6d where data.count == 2 && data[0] == 2: put(23, data[1])   // logo light
+        case 0x6d where data.count == 2 && data[0] == 3: put(24, data[1])   // daytime light
         case 0x6a: put(19, data.first ?? 0)
         case 0x5e:
             let v = data.first ?? 0

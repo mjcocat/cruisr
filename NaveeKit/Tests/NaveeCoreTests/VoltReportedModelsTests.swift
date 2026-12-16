@@ -25,9 +25,10 @@ final class VoltReportedModelsTests: XCTestCase {
                               "maximum_speed", "start_speed", "overspeed_control", "headlight", "auto_sensor", "turn_sound",
                               "display_units", "range_algorithm"])
         // Volt's Experimental switch adds the three hill assists and the prompt sound (lab-only on the GT3 Max) and
-        // the overall speed limit, which Cruisr doesn't offer.
+        // the overall speed limit, which Cruisr doesn't offer. Power assist isn't offered either: it needs a Boost
+        // button, which the GT3 Max lacks (a tester's scooter refused it, Dec 2026).
         let lab = Set(SettingsCatalog.forModel(gt3, includeExperimental: true).map(\.key)).subtracting(keys)
-        XCTAssertEqual(lab, ["hill_start_assist", "parking_assist", "hill_descent_control", "prompt_tone"])
+        XCTAssertEqual(lab, ["hill_start_assist", "hill_descent_control", "prompt_tone"])
         let top = SettingsCatalog.setting("maximum_speed")!
         XCTAssertTrue(top.allows(32, modelID: gt3))
         XCTAssertFalse(top.allows(40, modelID: gt3))

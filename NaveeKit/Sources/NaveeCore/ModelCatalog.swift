@@ -42,6 +42,15 @@ public enum ModelCatalog {
         return ScooterModel(id: advertisedID, name: name, slug: slug)
     }
 
+    /// Every model in the catalog, sorted by name, then ID (for demo mode's model picker).
+    public static var allModels: [ScooterModel] {
+        known.map { ScooterModel(id: $0.key, name: $0.value.0, slug: $0.value.1) }
+            .sorted {
+                let c = $0.name.localizedStandardCompare($1.name)
+                return c == .orderedSame ? $0.id < $1.id : c == .orderedAscending
+            }
+    }
+
     /// Every model name in the catalog, once each, sorted (for "which scooter is this?" pickers).
     public static var allNames: [String] { Array(Set(known.values.map(\.0))).sorted() }
 

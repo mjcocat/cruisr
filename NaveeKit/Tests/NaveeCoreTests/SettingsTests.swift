@@ -203,6 +203,47 @@ final class SettingsRoundTripTests: XCTestCase {
         XCTAssertEqual(session.store.readings.starColorByte, 0x10)
     }
 
+    /// Demo mode can run as any known model: every control Cruisr offers that model (experiments included) goes
+    /// through the session to the simulated scooter and is confirmed by the status reply, as on a real one.
+    func testDemoConfirmsEveryControlOnEveryModel() {
+        let id: [UInt8] = [0x88, 1, 2, 3, 4, 5]
+        var checked = 0
+        for model in ModelCatalog.allModels {
+            let scooter = FakeScooter(ownerIdentity: id)
+            scooter.accelerationAtByte1 = ModelCatalog.settingsByteIsNotDriveMode(model.id)
+            let loop = Loop(scooter)
+            let session = Session(transport: loop, key: OwnerKey(bytes: id), modelID: model.id)
+            loop.session = session
+            session.start(); loop.pump()
+            for s in SettingsCatalog.forModel(model.id, includeExperimental: true) {
+                guard let rule = s.rule(for: model.id), !rule.gate.contains(.pinEnabled), s.key != "lock",
+                      !(s.key == "acceleration" && !session.store.settingsByteIsAcceleration) else { continue }
+                let values: [Int]
+                switch s.kind(for: model.id) {
+                case .toggle: values = [1, 0]
+                case .choice(let o): values = o.map(\.value)
+                case .level(let lo, let hi): values = [hi, lo]
+                case .speedCap(let lo, let hi): values = [hi, lo, 0]
+                case .ambient: values = [AmbientLight.code(color: 1, animation: 2), 0]
+                }
+                for v in values {
+                    session.receive(loop.scooter.rideFrame())
+                    session.poll(); loop.pump()
+                    let at = "\(s.key) = \(v) on \(model.name) (\(model.id))"
+                    XCTAssertNil(session.change(s, to: v), at)
+                    loop.pump()
+                    if s.readback != nil {
+                        XCTAssertEqual(session.store.readings.value(forReadback: s.readback), v, at)
+                    }
+                    checked += 1
+                }
+            }
+            withExtendedLifetime(loop) {}
+        }
+        XCTAssertGreaterThan(checked, 500)
+        XCTAssertEqual(Set(ModelCatalog.allModels.map(\.id)).count, ModelCatalog.allModels.count)
+    }
+
     func testLockExpiryFrames() throws {
         let s = SettingsCatalog.setting("lock_expiry")!
         XCTAssertEqual(Hex.encode(try s.frame(1, modelID: 25382)).lowercased(), "55aa006f02020173fefd")

@@ -222,7 +222,7 @@ struct ConnectView: View {
                     Label("Try demo mode", systemImage: "play.circle")
                 }
             } footer: {
-                Text("Explore the full app against a simulated UT5 MAX — no scooter or owner key needed.")
+                Text("Explore the full app against a simulated scooter — no scooter or owner key needed. Pick any NAVEE model from the demo card to see the controls Cruisr offers it.")
             }
 
             if !ownerKeyAtTop { ownerKeySection }
