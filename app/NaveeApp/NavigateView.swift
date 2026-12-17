@@ -1063,13 +1063,20 @@ struct NavigateView: View {
             }
             .pickerStyle(.segmented)
             .accessibilityLabel("Route preference")
-            Toggle(isOn: $nav.settings.fewerHills) {
-                Label("Fewer hills", systemImage: "mountain.2")
-                    .font(.subheadline)
-            }
-            .tint(Theme.accent)
+            // Right under the choice it describes.
             Text(nav.settings.routePreference.detail).font(.caption2).foregroundStyle(Theme.dim)
+                .fixedSize(horizontal: false, vertical: true)
+            // Label, then the switch pinned inside the panel's right edge (a plain Toggle ran slightly past it).
+            HStack(spacing: 8) {
+                Label("Fewer hills", systemImage: "mountain.2").font(.subheadline)
+                Spacer(minLength: 8)
+                Toggle("Fewer hills", isOn: $nav.settings.fewerHills)
+                    .labelsHidden()
+                    .tint(Theme.accent)
+            }
+            .padding(.trailing, 2)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// The route's stops and destination in riding order. Drag a row's handle to reorder right away (the
