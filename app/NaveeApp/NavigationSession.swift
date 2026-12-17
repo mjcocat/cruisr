@@ -503,19 +503,11 @@ final class NavigationSession: NSObject, ObservableObject {
         planRoute(to: dest, via: next)
     }
 
-    func removeStop(at i: Int) {
-        guard let dest = route?.destination, stops.indices.contains(i) else { return }
-        var next = stops
-        next.remove(at: i)
-        planRoute(to: dest, via: next)
-    }
-
-    /// Swap a stop with the one before (-1) or after (+1) it.
-    func moveStop(from i: Int, by delta: Int) {
-        guard let dest = route?.destination, stops.indices.contains(i), stops.indices.contains(i + delta) else { return }
-        var next = stops
-        next.swapAt(i, i + delta)
-        planRoute(to: dest, via: next)
+    /// Replan through these places in this order: every one but the last is a stop, the last is the
+    /// destination. Used by drag-to-reorder (the destination can move too) and swipe-to-remove.
+    func setWaypoints(_ points: [MKMapItem]) {
+        guard let last = points.last, points.count - 1 <= Self.maxStops else { return }
+        planRoute(to: last, via: Array(points.dropLast()))
     }
 
     /// Plan start → each stop in order → destination, one Apple Maps leg at a time, joined into one route.

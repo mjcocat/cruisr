@@ -234,7 +234,9 @@ struct NavigateView: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.surface.opacity(0.97)))
+        // See-through so the map (and the route) shows behind the panel.
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.surface.opacity(0.55)))
+        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Theme.outline.opacity(0.5)))
         .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
         .padding(.horizontal, 8)
@@ -874,9 +876,16 @@ struct NavigateView: View {
     @ViewBuilder
     private func preview(_ route: PlannedRoute) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(route.name).font(.headline)
-                Text(summary(route)).font(.subheadline).foregroundStyle(Theme.muted).monospacedDigit()
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(route.name).font(.headline)
+                    Text(summary(route)).font(.subheadline).foregroundStyle(Theme.muted).monospacedDigit()
+                }
+                Spacer()
+                Button { nav.cancelPreview() } label: {
+                    Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Theme.muted)
+                }
+                .accessibilityLabel("Close route")
             }
             if let s = nav.customStart {
                 Label("From \(s.name)", systemImage: "mappin.circle.fill").font(.caption).foregroundStyle(Theme.muted)
@@ -942,9 +951,6 @@ struct NavigateView: View {
                 }
             }
 
-            Button("Back to map", role: .cancel) { nav.cancelPreview() }
-                .frame(maxWidth: .infinity)
-
             VStack(alignment: .leading, spacing: 4) {
                 if route.choseForEnergy { Text("Picked an alternative route that uses less energy than Apple's fastest.") }
                 if route.choseForHills { Text("Picked a flatter alternative to Apple's first choice.") }
@@ -991,34 +997,39 @@ struct NavigateView: View {
         }
     }
 
-    /// The route's stops in order (reorder, remove), the destination, and "Add a stop".
+    /// The route's stops and destination in riding order. Hold and drag a row to reorder (the destination
+    /// too: whatever ends up last is where the ride ends), swipe left to remove one.
     private func stopsList(_ route: PlannedRoute) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Array(route.stops.enumerated()), id: \.offset) { i, stop in
-                HStack(spacing: 8) {
-                    Text("\(i + 1)")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(width: 22, height: 22)
-                        .background(Circle().fill(Theme.blue))
-                    Text(stop.name ?? "Stop \(i + 1)").font(.subheadline).lineLimit(1)
-                    Spacer(minLength: 0)
-                    if route.stops.count > 1 {
-                        Button { nav.moveStop(from: i, by: -1) } label: { Image(systemName: "chevron.up") }
-                            .disabled(i == 0)
-                            .accessibilityLabel("Move stop \(i + 1) earlier")
-                        Button { nav.moveStop(from: i, by: 1) } label: { Image(systemName: "chevron.down") }
-                            .disabled(i == route.stops.count - 1)
-                            .accessibilityLabel("Move stop \(i + 1) later")
-                    }
-                    Button { nav.removeStop(at: i) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted) }
-                        .accessibilityLabel("Remove stop \(i + 1)")
-                }
-                .buttonStyle(.borderless)
-                .foregroundStyle(Theme.text)
-            }
+        let points = route.stops + [route.destination]
+        let rowHeight: CGFloat = 40
+        return VStack(alignment: .leading, spacing: 4) {
             if !route.stops.isEmpty {
-                Label(route.name, systemImage: "flag.checkered").font(.subheadline).foregroundStyle(Theme.text).lineLimit(1)
+                List {
+                    ForEach(Array(points.enumerated()), id: \.element) { i, item in
+                        waypointRow(item, index: i, isLast: i == points.count - 1)
+                            .frame(height: rowHeight)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 4))
+                            .listRowSeparatorTint(Theme.outline.opacity(0.5))
+                    }
+                    .onMove { from, to in
+                        var p = points
+                        p.move(fromOffsets: from, toOffset: to)
+                        nav.setWaypoints(p)
+                    }
+                    .onDelete { offsets in
+                        var p = points
+                        p.remove(atOffsets: offsets)
+                        nav.setWaypoints(p)
+                    }
+                }
+                .listStyle(.plain)
+                .scrollDisabled(true)
+                .scrollContentBackground(.hidden)
+                .environment(\.defaultMinListRowHeight, rowHeight)
+                .frame(height: CGFloat(points.count) * rowHeight)
+                Text("Hold and drag to reorder, swipe left to remove.")
+                    .font(.caption2).foregroundStyle(Theme.dim)
             }
             if route.stops.count < NavigationSession.maxStops {
                 Button {
@@ -1031,6 +1042,29 @@ struct NavigateView: View {
                 .foregroundStyle(Theme.accentText)
             }
         }
+    }
+
+    private func waypointRow(_ item: MKMapItem, index i: Int, isLast: Bool) -> some View {
+        HStack(spacing: 10) {
+            Group {
+                if isLast {
+                    Image(systemName: "flag.checkered").font(.caption.weight(.bold))
+                } else {
+                    Text("\(i + 1)").font(.caption.weight(.bold))
+                }
+            }
+            .foregroundStyle(.white)
+            .frame(width: 24, height: 24)
+            .background(Circle().fill(isLast ? Theme.ok : Theme.blue))
+            Text(item.name ?? (isLast ? "Destination" : "Stop \(i + 1)"))
+                .font(.subheadline).foregroundStyle(Theme.text).lineLimit(1)
+            Spacer(minLength: 0)
+            Image(systemName: "line.3.horizontal").foregroundStyle(Theme.dim)
+                .accessibilityHidden(true)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(isLast ? "Destination: \(item.name ?? "")" : "Stop \(i + 1): \(item.name ?? "")")
     }
 
     private var startLabel: String {
