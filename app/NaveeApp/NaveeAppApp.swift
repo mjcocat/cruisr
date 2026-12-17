@@ -73,10 +73,11 @@ struct RootView: View {
         ZStack {
             MainTabView()
                 .environmentObject(router)
-            // Carries on from the launch screen for a moment, then drifts forward down the path and fades.
+            // Carries on from the launch screen for a moment, then fades in place (no zoom or slide, so the
+            // picture and logo never move).
             if showSplash {
                 SplashView()
-                    .transition(.asymmetric(insertion: .identity, removal: .opacity.combined(with: .scale(scale: 1.08))))
+                    .transition(.asymmetric(insertion: .identity, removal: .opacity))
                     .zIndex(1)
             }
         }
@@ -130,19 +131,23 @@ extension View {
     func appLockOverlay() -> some View { modifier(AppLockOverlay()) }
 }
 
-/// The launch picture (forest path + Cruisr logo), drawn exactly as iOS draws the launch screen: centred at its
-/// own size (440 × 956 pt), so the hand-off from the launch screen is seamless on every iPhone.
+/// The launch picture (forest path + Cruisr logo), drawn exactly as iOS draws the launch screen: centred on the
+/// whole screen at its own size (440 × 956 pt), so the hand-off from the launch screen is seamless on every iPhone.
+///
+/// The picture is an overlay on a full-screen background rather than a ZStack child, so its 440 × 956 size never
+/// feeds into layout: the splash is always exactly screen-sized, the picture is centred on the full screen (not the
+/// safe area, which is taller at the top than the bottom), and the tab view underneath doesn't re-lay out and jump
+/// when the splash goes away.
 struct SplashView: View {
     var body: some View {
-        ZStack {
-            Color(red: 0.05, green: 0.08, blue: 0.06)
-            Image("LaunchImage")
-                .resizable()
-                .frame(width: 440, height: 956)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .clipped()
-        .ignoresSafeArea()
+        Color(red: 0.05, green: 0.08, blue: 0.06)
+            .overlay {
+                Image("LaunchImage")
+                    .resizable()
+                    .frame(width: 440, height: 956)
+            }
+            .clipped()
+            .ignoresSafeArea()
         .accessibilityElement()
         .accessibilityLabel("Cruisr")
     }
