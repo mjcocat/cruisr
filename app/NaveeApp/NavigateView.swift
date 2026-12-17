@@ -29,6 +29,12 @@ struct NavigateView: View {
     /// Picking a stop to add to the previewed route: the panel goes back to search and the place card adds
     /// the place as a stop instead of routing to it.
     @State private var addingStop = false
+    /// Stop list: the row being dragged by its handle and how far, and the row swiped open to remove.
+    @State private var dragIndex: Int?
+    @State private var dragOffset: CGFloat = 0
+    @State private var swipedRow: ObjectIdentifier?
+    @State private var swipeOffset: CGFloat = 0
+    @State private var swipeBase: CGFloat = 0
 
     private var metric: Bool { nav.metric }
     private var inPreview: Bool { nav.phase == .preview && nav.route != nil }
@@ -506,6 +512,19 @@ struct NavigateView: View {
         VStack(alignment: .leading, spacing: 8) {
             startRow
             scooterRow
+            batteryPlanner
+            Picker("Range", selection: $roundTrip) {
+                Text("One way").tag(false)
+                Text("Round trip").tag(true)
+            }
+            .pickerStyle(.segmented)
+            reachSummary
+        }
+    }
+
+    /// The % to plan with and a slider for "what if" levels. On the Map's range card and the route preview.
+    private var batteryPlanner: some View {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: batterySymbol(planPercent ?? 50))
                     .foregroundStyle(nav.whatIfPercent == nil ? Theme.ok : Theme.accentText)
@@ -517,6 +536,7 @@ struct NavigateView: View {
                     Button("Back to \(Int(real.rounded()))%") { nav.whatIfPercent = nil }
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Theme.accentText)
+                        .buttonStyle(.borderless)
                 }
             }
             Slider(value: Binding(get: { planPercent ?? 50 },
@@ -524,12 +544,6 @@ struct NavigateView: View {
                    in: 5...100, step: 1)
                 .tint(Theme.accent)
                 .accessibilityLabel("Battery level to plan with")
-            Picker("Range", selection: $roundTrip) {
-                Text("One way").tag(false)
-                Text("Round trip").tag(true)
-            }
-            .pickerStyle(.segmented)
-            reachSummary
         }
     }
 
@@ -895,8 +909,9 @@ struct NavigateView: View {
             if let sc = nav.planScooter, vm.savedScooters.count > 1 {
                 Label("For \(sc.name)", systemImage: "scooter").font(.caption).foregroundStyle(Theme.muted)
             }
-            if let w = nav.whatIfPercent {
-                Label("Planning with \(Int(w))% (what if). Navigation uses the real battery.", systemImage: "slider.horizontal.below.rectangle")
+            batteryPlanner
+            if nav.whatIfPercent != nil {
+                Label("What-if level for planning. Navigation uses the real battery.", systemImage: "slider.horizontal.below.rectangle")
                     .font(.caption).foregroundStyle(Theme.accentText)
             }
             if vm.isReady, !vm.isDemo, !nav.planningConnected, let c = vm.currentSaved {
@@ -997,38 +1012,19 @@ struct NavigateView: View {
         }
     }
 
-    /// The route's stops and destination in riding order. Hold and drag a row to reorder (the destination
-    /// too: whatever ends up last is where the ride ends), swipe left to remove one.
+    /// The route's stops and destination in riding order. Drag a row's handle to reorder right away (the
+    /// destination too: whatever ends up last is where the ride ends); swipe a row left to remove it.
     private func stopsList(_ route: PlannedRoute) -> some View {
         let points = route.stops + [route.destination]
-        let rowHeight: CGFloat = 40
         return VStack(alignment: .leading, spacing: 4) {
             if !route.stops.isEmpty {
-                List {
+                VStack(spacing: 0) {
                     ForEach(Array(points.enumerated()), id: \.element) { i, item in
-                        waypointRow(item, index: i, isLast: i == points.count - 1)
-                            .frame(height: rowHeight)
-                            .listRowBackground(Color.clear)
-                            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 4))
-                            .listRowSeparatorTint(Theme.outline.opacity(0.5))
-                    }
-                    .onMove { from, to in
-                        var p = points
-                        p.move(fromOffsets: from, toOffset: to)
-                        nav.setWaypoints(p)
-                    }
-                    .onDelete { offsets in
-                        var p = points
-                        p.remove(atOffsets: offsets)
-                        nav.setWaypoints(p)
+                        reorderableRow(item, index: i, points: points)
                     }
                 }
-                .listStyle(.plain)
-                .scrollDisabled(true)
-                .scrollContentBackground(.hidden)
-                .environment(\.defaultMinListRowHeight, rowHeight)
-                .frame(height: CGFloat(points.count) * rowHeight)
-                Text("Hold and drag to reorder, swipe left to remove.")
+                .frame(height: CGFloat(points.count) * Self.waypointRowHeight, alignment: .top)
+                Text("Drag \(Image(systemName: "line.3.horizontal")) to reorder, swipe left to remove.")
                     .font(.caption2).foregroundStyle(Theme.dim)
             }
             if route.stops.count < NavigationSession.maxStops {
@@ -1041,6 +1037,104 @@ struct NavigateView: View {
                 .buttonStyle(.borderless)
                 .foregroundStyle(Theme.accentText)
             }
+        }
+    }
+
+    private static let waypointRowHeight: CGFloat = 42
+
+    /// Where the row being dragged would land.
+    private func dragTarget(count: Int) -> Int? {
+        guard let d = dragIndex else { return nil }
+        return min(count - 1, max(0, d + Int((dragOffset / Self.waypointRowHeight).rounded())))
+    }
+
+    /// How far a row shifts while another one is dragged past it.
+    private func shift(for i: Int, count: Int) -> CGFloat {
+        guard let d = dragIndex, let t = dragTarget(count: count) else { return 0 }
+        if i == d { return dragOffset }
+        if d < i, i <= t { return -Self.waypointRowHeight }
+        if t <= i, i < d { return Self.waypointRowHeight }
+        return 0
+    }
+
+    private func reorderableRow(_ item: MKMapItem, index i: Int, points: [MKMapItem]) -> some View {
+        let id = ObjectIdentifier(item)
+        let dragging = dragIndex == i
+        let swipe = swipedRow == id ? swipeOffset : 0
+        return ZStack(alignment: .trailing) {
+            // Revealed by swiping left.
+            Button {
+                var p = points
+                p.remove(at: i)
+                swipedRow = nil; swipeOffset = 0; swipeBase = 0
+                nav.setWaypoints(p)
+            } label: {
+                Label("Remove", systemImage: "trash").labelStyle(.iconOnly)
+                    .foregroundStyle(.white)
+                    .frame(width: 64, height: Self.waypointRowHeight - 6)
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Theme.danger))
+            }
+            .buttonStyle(.plain)
+            .opacity(swipe < -8 ? 1 : 0)
+            .accessibilityHidden(true)
+
+            HStack(spacing: 10) {
+                waypointRow(item, index: i, isLast: i == points.count - 1)
+                Image(systemName: "line.3.horizontal")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(dragging ? Theme.accentText : Theme.dim)
+                    .frame(width: 44, height: Self.waypointRowHeight)
+                    .contentShape(Rectangle())
+                    // Moves as soon as the finger does: no press-and-hold first.
+                    .gesture(DragGesture(minimumDistance: 0)
+                        .onChanged { v in
+                            if dragIndex == nil {
+                                dragIndex = i; swipedRow = nil; swipeOffset = 0; swipeBase = 0
+                                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                            }
+                            dragOffset = v.translation.height
+                        }
+                        .onEnded { _ in
+                            let target = dragTarget(count: points.count) ?? i
+                            dragIndex = nil; dragOffset = 0
+                            guard target != i else { return }
+                            var p = points
+                            p.move(fromOffsets: IndexSet(integer: i), toOffset: target > i ? target + 1 : target)
+                            nav.setWaypoints(p)
+                        })
+                    .accessibilityHidden(true)
+            }
+            .frame(height: Self.waypointRowHeight)
+            .background(dragging ? Theme.raised : Theme.surface.opacity(0.001),
+                        in: RoundedRectangle(cornerRadius: 10))
+            .shadow(color: .black.opacity(dragging ? 0.3 : 0), radius: 6, y: 2)
+            .offset(x: swipe)
+            .gesture(DragGesture(minimumDistance: 18)
+                .onChanged { v in
+                    guard dragIndex == nil, abs(v.translation.width) > abs(v.translation.height) else { return }
+                    if swipedRow != id { swipedRow = id; swipeBase = 0 }
+                    swipeOffset = min(0, max(-90, swipeBase + v.translation.width))
+                }
+                .onEnded { v in
+                    guard swipedRow == id else { return }
+                    let open = swipeBase + v.translation.width < -40
+                    withAnimation(.snappy) { swipeOffset = open ? -70 : 0 }
+                    swipeBase = open ? -70 : 0
+                    if !open { swipedRow = nil }
+                })
+        }
+        .offset(y: shift(for: i, count: points.count))
+        .zIndex(dragging ? 1 : 0)
+        .animation(dragging ? nil : Animation.snappy(duration: 0.2), value: shift(for: i, count: points.count))
+        .accessibilityElement(children: .combine)
+        .accessibilityActions {
+            if i > 0 {
+                Button("Move earlier") { var p = points; p.swapAt(i, i - 1); nav.setWaypoints(p) }
+            }
+            if i < points.count - 1 {
+                Button("Move later") { var p = points; p.swapAt(i, i + 1); nav.setWaypoints(p) }
+            }
+            Button("Remove") { var p = points; p.remove(at: i); nav.setWaypoints(p) }
         }
     }
 
@@ -1059,11 +1153,8 @@ struct NavigateView: View {
             Text(item.name ?? (isLast ? "Destination" : "Stop \(i + 1)"))
                 .font(.subheadline).foregroundStyle(Theme.text).lineLimit(1)
             Spacer(minLength: 0)
-            Image(systemName: "line.3.horizontal").foregroundStyle(Theme.dim)
-                .accessibilityHidden(true)
         }
         .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
         .accessibilityLabel(isLast ? "Destination: \(item.name ?? "")" : "Stop \(i + 1): \(item.name ?? "")")
     }
 
