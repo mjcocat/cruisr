@@ -35,6 +35,8 @@ struct NavigateView: View {
     @State private var swipedRow: ObjectIdentifier?
     @State private var swipeOffset: CGFloat = 0
     @State private var swipeBase: CGFloat = 0
+    /// The route preview's battery slider: one line until tapped.
+    @State private var previewBatteryOpen = false
 
     private var metric: Bool { nav.metric }
     private var inPreview: Bool { nav.phase == .preview && nav.route != nil }
@@ -512,7 +514,7 @@ struct NavigateView: View {
         VStack(alignment: .leading, spacing: 8) {
             startRow
             scooterRow
-            batteryPlanner
+            batteryPlanner()
             Picker("Range", selection: $roundTrip) {
                 Text("One way").tag(false)
                 Text("Round trip").tag(true)
@@ -522,14 +524,16 @@ struct NavigateView: View {
         }
     }
 
-    /// The % to plan with and a slider for "what if" levels. On the Map's range card and the route preview.
-    private var batteryPlanner: some View {
-        VStack(alignment: .leading, spacing: 4) {
+    /// The % to plan with and a slider for "what if" levels, with a marker at the scooter's real level. On the
+    /// Map's range card (always open) and the route preview (one line until tapped).
+    private func batteryPlanner(collapsible: Bool = false) -> some View {
+        let open = !collapsible || previewBatteryOpen
+        return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: batterySymbol(planPercent ?? 50))
                     .foregroundStyle(nav.whatIfPercent == nil ? Theme.ok : Theme.accentText)
                 Text(planPercent.map { "\(Int($0.rounded()))%" } ?? "—")
-                    .font(.title3.weight(.semibold)).monospacedDigit()
+                    .font((open ? Font.title3 : Font.subheadline).weight(.semibold)).monospacedDigit()
                 Text(batterySource).font(.caption).foregroundStyle(Theme.muted).lineLimit(1)
                 Spacer(minLength: 0)
                 if nav.whatIfPercent != nil, let real = nav.scooterPercent {
@@ -538,13 +542,49 @@ struct NavigateView: View {
                         .foregroundStyle(Theme.accentText)
                         .buttonStyle(.borderless)
                 }
+                if collapsible {
+                    Image(systemName: open ? "chevron.up" : "chevron.down")
+                        .font(.footnote.weight(.semibold)).foregroundStyle(Theme.muted)
+                }
             }
-            Slider(value: Binding(get: { planPercent ?? 50 },
-                                  set: { v in nav.whatIfPercent = v.rounded() == nav.scooterPercent?.rounded() ? nil : v.rounded() }),
-                   in: 5...100, step: 1)
-                .tint(Theme.accent)
-                .accessibilityLabel("Battery level to plan with")
+            .contentShape(Rectangle())
+            .onTapGesture {
+                guard collapsible else { return }
+                withAnimation(.snappy) { previewBatteryOpen.toggle() }
+            }
+            .accessibilityAddTraits(collapsible ? .isButton : [])
+            .accessibilityHint(collapsible ? (open ? "Hides the battery slider" : "Plan with a different battery level") : "")
+            if open {
+                VStack(spacing: 0) {
+                    Slider(value: Binding(get: { planPercent ?? 50 },
+                                          set: { v in nav.whatIfPercent = v.rounded() == nav.scooterPercent?.rounded() ? nil : v.rounded() }),
+                           in: 5...100, step: 1)
+                        .tint(Theme.accent)
+                        .accessibilityLabel("Battery level to plan with")
+                    if let real = nav.scooterPercent { nowMarker(real) }
+                }
+            }
         }
+    }
+
+    /// A small tick under the slider at the scooter's real level ("now 80%"), so a what-if level is easy to
+    /// tell apart from the real one.
+    private func nowMarker(_ real: Double) -> some View {
+        GeometryReader { g in
+            // The slider's track runs inside its thumb's radius at each end.
+            let inset: CGFloat = 14
+            let frac = CGFloat((min(100, max(5, real)) - 5) / 95)
+            let x = inset + frac * max(0, g.size.width - inset * 2)
+            VStack(spacing: 1) {
+                Image(systemName: "arrowtriangle.up.fill").font(.system(size: 7))
+                Text("now \(Int(real.rounded()))%").font(.caption2.weight(.semibold)).monospacedDigit()
+            }
+            .foregroundStyle(Theme.ok)
+            .fixedSize()
+            .position(x: min(max(x, 26), max(26, g.size.width - 26)), y: 11)
+        }
+        .frame(height: 22)
+        .accessibilityHidden(true)
     }
 
     /// Where the plan starts: here, or a place chosen with "Start here" on a place card.
@@ -893,7 +933,15 @@ struct NavigateView: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(route.name).font(.headline)
-                    Text(summary(route)).font(.subheadline).foregroundStyle(Theme.muted).monospacedDigit()
+                    if nav.replanning {
+                        HStack(spacing: 6) {
+                            ProgressView().controlSize(.mini)
+                            Text("Updating route…")
+                        }
+                        .font(.subheadline).foregroundStyle(Theme.muted)
+                    } else {
+                        Text(summary(route)).font(.subheadline).foregroundStyle(Theme.muted).monospacedDigit()
+                    }
                 }
                 Spacer()
                 Button { nav.cancelPreview() } label: {
@@ -909,7 +957,7 @@ struct NavigateView: View {
             if let sc = nav.planScooter, vm.savedScooters.count > 1 {
                 Label("For \(sc.name)", systemImage: "scooter").font(.caption).foregroundStyle(Theme.muted)
             }
-            batteryPlanner
+            batteryPlanner(collapsible: true)
             if nav.whatIfPercent != nil {
                 Label("What-if level for planning. Navigation uses the real battery.", systemImage: "slider.horizontal.below.rectangle")
                     .font(.caption).foregroundStyle(Theme.accentText)
@@ -1015,9 +1063,11 @@ struct NavigateView: View {
     /// The route's stops and destination in riding order. Drag a row's handle to reorder right away (the
     /// destination too: whatever ends up last is where the ride ends); swipe a row left to remove it.
     private func stopsList(_ route: PlannedRoute) -> some View {
-        let points = route.stops + [route.destination]
+        // The order being planned, so a reorder shows at once while the new route loads.
+        let stops = nav.stops
+        let points = stops + [nav.planDestination ?? route.destination]
         return VStack(alignment: .leading, spacing: 4) {
-            if !route.stops.isEmpty {
+            if !stops.isEmpty {
                 VStack(spacing: 0) {
                     ForEach(Array(points.enumerated()), id: \.element) { i, item in
                         reorderableRow(item, index: i, points: points)
@@ -1027,11 +1077,11 @@ struct NavigateView: View {
                 Text("Drag \(Image(systemName: "line.3.horizontal")) to reorder, swipe left to remove.")
                     .font(.caption2).foregroundStyle(Theme.dim)
             }
-            if route.stops.count < NavigationSession.maxStops {
+            if stops.count < NavigationSession.maxStops {
                 Button {
                     withAnimation(.snappy) { picked = nil; addingStop = true }
                 } label: {
-                    Label(route.stops.isEmpty ? "Add a stop on the way" : "Add another stop", systemImage: "plus.circle")
+                    Label(stops.isEmpty ? "Add a stop on the way" : "Add another stop", systemImage: "plus.circle")
                         .font(.subheadline.weight(.semibold))
                 }
                 .buttonStyle(.borderless)
@@ -1086,7 +1136,9 @@ struct NavigateView: View {
                     .frame(width: 44, height: Self.waypointRowHeight)
                     .contentShape(Rectangle())
                     // Moves as soon as the finger does: no press-and-hold first.
-                    .gesture(DragGesture(minimumDistance: 0)
+                    // Global space: the row moves under the finger, so local coordinates would feed back
+                    // into the translation and shake.
+                    .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .global)
                         .onChanged { v in
                             if dragIndex == nil {
                                 dragIndex = i; swipedRow = nil; swipeOffset = 0; swipeBase = 0

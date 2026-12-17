@@ -103,6 +103,13 @@ final class NavigationSession: NSObject, ObservableObject {
     @Published private(set) var stops: [MKMapItem] = []
     /// Most stops a route can have (each leg is a separate Apple Maps request).
     static let maxStops = 5
+    /// The destination being planned to (ahead of `route` while a replan runs).
+    @Published private(set) var planDestination: MKMapItem?
+    /// A previewed route is being planned again (stops reordered, a stop added, a preference changed): the
+    /// preview stays on screen showing the new order until the new route arrives.
+    @Published private(set) var replanning = false
+    /// Bumped by every plan and by closing the preview, so a slower earlier plan never lands on top.
+    private var planGeneration = 0
     @Published private(set) var forecast: RangeForecast?
     @Published private(set) var roundTripArrival: Double?
     @Published private(set) var guidance: GuidanceUpdate?
@@ -120,7 +127,7 @@ final class NavigationSession: NSObject, ObservableObject {
             settings.save(); voice.voiceIdentifier = settings.voiceID
             // A different kind of route: plan the previewed one again (same stops, same destination).
             if settings.routePreference != oldValue.routePreference || settings.fewerHills != oldValue.fewerHills,
-               phase == .preview, let dest = route?.destination {
+               phase == .preview, let dest = planDestination ?? route?.destination {
                 planRoute(to: dest, via: stops)
                 return
             }
@@ -494,7 +501,7 @@ final class NavigationSession: NSObject, ObservableObject {
 
     /// Add a stop to the previewed route where it makes the smallest detour, and plan again.
     func addStop(_ item: MKMapItem) {
-        guard let dest = route?.destination, stops.count < Self.maxStops, let o = planOrigin else { return }
+        guard let dest = planDestination ?? route?.destination, stops.count < Self.maxStops, let o = planOrigin else { return }
         func g(_ m: MKMapItem) -> GeoPoint { GeoPoint(lat: m.placemark.coordinate.latitude, lon: m.placemark.coordinate.longitude) }
         let i = RouteLegs.bestInsertIndex(origin: GeoPoint(lat: o.latitude, lon: o.longitude),
                                           stops: stops.map(g), destination: g(dest), new: g(item))
@@ -516,9 +523,13 @@ final class NavigationSession: NSObject, ObservableObject {
             error = "Waiting for your location — make sure Location is allowed for NaveeApp."
             requestLocation(); return
         }
-        let previous = (route, self.stops)
+        let previous = (route, self.stops, planDestination)
         self.stops = stops
-        phase = .planning; error = nil
+        planDestination = destination
+        planGeneration += 1
+        let generation = planGeneration
+        if phase == .preview, route != nil { replanning = true } else { phase = .planning }
+        error = nil
         let pref = settings.routePreference, flatter = settings.fewerHills
         Task {
             do {
@@ -539,6 +550,7 @@ final class NavigationSession: NSObject, ObservableObject {
                     from = target.placemark.coordinate
                 }
                 self.weather = await wx
+                guard generation == self.planGeneration, self.phase == .preview || self.phase == .planning else { return }
                 let picked = legs.map { flatter ? flattest($0) : $0 }
                 if stops.isEmpty {
                     self.route = choose(picked[0])
@@ -546,15 +558,19 @@ final class NavigationSession: NSObject, ObservableObject {
                     self.route = RouteService.join(picked.map { $0[0] }, stops: stops)
                 }
                 self.phase = .preview
+                self.replanning = false
                 refreshPreview()
             } catch {
+                guard generation == self.planGeneration, self.phase == .preview || self.phase == .planning else { return }
+                self.replanning = false
                 self.error = stops.isEmpty ? error.localizedDescription
                                            : "Couldn't route through every stop: \(error.localizedDescription)"
                 // Adding, removing or reordering a stop failed: keep the route that was showing.
                 if let r = previous.0 {
-                    self.route = r; self.stops = previous.1; self.phase = .preview; refreshPreview()
+                    self.route = r; self.stops = previous.1; self.planDestination = previous.2
+                    self.phase = .preview; refreshPreview()
                 } else {
-                    self.stops = []; self.phase = .idle
+                    self.stops = []; self.planDestination = nil; self.phase = .idle
                 }
             }
         }
@@ -597,7 +613,11 @@ final class NavigationSession: NSObject, ObservableObject {
         }
     }
 
-    func cancelPreview() { phase = .idle; route = nil; stops = []; forecast = nil; roundTripArrival = nil }
+    func cancelPreview() {
+        planGeneration += 1
+        phase = .idle; route = nil; stops = []; planDestination = nil; replanning = false
+        forecast = nil; roundTripArrival = nil
+    }
 
     // MARK: Navigating
 
