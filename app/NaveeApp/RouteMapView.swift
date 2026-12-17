@@ -72,6 +72,8 @@ struct RouteMapView: UIViewRepresentable {
     /// Absolute distance along the route at which the pack would be empty (nil = reaches the destination).
     var emptyAtM: Double? = nil
     var destination: CLLocationCoordinate2D? = nil
+    /// Stops on a multi-stop route, in riding order (numbered markers).
+    var stops: [CLLocationCoordinate2D] = []
     var mode: NavMapMode? = nil
     /// Rider position: map-matched during navigation, raw GPS on the Ride page.
     var rider: CLLocationCoordinate2D? = nil
@@ -115,7 +117,7 @@ struct RouteMapView: UIViewRepresentable {
 
         if let path, let destination {
             // Only rebuild overlays when the split moves meaningfully (≥ 50 m) or the route changes.
-            let key = "\(path.points.count)-\(path.lengthM.rounded())-\(emptyAtM.map { Int($0 / 50) } ?? -1)"
+            let key = "\(path.points.count)-\(path.lengthM.rounded())-\(emptyAtM.map { Int($0 / 50) } ?? -1)-\(stops.count)"
             if key != c.overlayKey {
                 c.overlayKey = key
                 map.removeOverlays(map.overlays)
@@ -134,6 +136,10 @@ struct RouteMapView: UIViewRepresentable {
                 }
                 let dest = MKPointAnnotation(); dest.coordinate = destination; dest.title = "Destination"
                 map.addAnnotation(dest)
+                for (i, s) in stops.enumerated() {
+                    let a = StopAnnotation(number: i + 1); a.coordinate = s
+                    map.addAnnotation(a)
+                }
                 if mode == nil { fit(map, from: 0, animated: false) }
             }
         } else if c.overlayKey != "none" {
@@ -240,6 +246,10 @@ struct RouteMapView: UIViewRepresentable {
         func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
             if annotation is MKUserLocation { return nil }
             let v = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: "m")
+            if let s = annotation as? StopAnnotation {
+                v.glyphText = "\(s.number)"; v.markerTintColor = UIColor(Theme.blue); v.displayPriority = .required
+                return v
+            }
             switch (annotation.title ?? nil) ?? "" {
             case "Out of charge": v.glyphImage = UIImage(systemName: "bolt.slash.fill"); v.markerTintColor = UIColor(Theme.danger)
             case "You":
@@ -250,4 +260,10 @@ struct RouteMapView: UIViewRepresentable {
             return v
         }
     }
+}
+
+/// A numbered stop on a multi-stop route (route preview and navigation maps).
+final class StopAnnotation: MKPointAnnotation {
+    let number: Int
+    init(number: Int) { self.number = number; super.init(); title = String(localized: "Stop \(number)") }
 }

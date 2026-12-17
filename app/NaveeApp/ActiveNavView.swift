@@ -21,6 +21,7 @@ struct ActiveNavView: View {
                 RouteMapView(path: route.path,
                              emptyAtM: emptyAt,
                              destination: route.destination.placemark.coordinate,
+                             stops: route.stops.map(\.placemark.coordinate),
                              mode: mapMode,
                              rider: nav.riderCoordinate,
                              showRiderMarker: vm.isDemo,

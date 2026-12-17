@@ -26,6 +26,9 @@ struct NavigateView: View {
     @FocusState private var searchFocused: Bool
     /// The route preview shrunk to one line so the route can be seen on the map. Opens again for each new route.
     @State private var previewCollapsed = false
+    /// Picking a stop to add to the previewed route: the panel goes back to search and the place card adds
+    /// the place as a stop instead of routing to it.
+    @State private var addingStop = false
 
     private var metric: Bool { nav.metric }
     private var inPreview: Bool { nav.phase == .preview && nav.route != nil }
@@ -45,9 +48,9 @@ struct NavigateView: View {
                 origin: nav.planOrigin,
                 showOriginMarker: nav.customStart != nil || (vm.isDemo && nav.userCoordinate == nil),
                 originTitle: nav.customStart?.name ?? "Start",
-                bottomInset: inPreview ? (previewCollapsed ? 230 : 480) : 300,
+                bottomInset: inPreview && !addingStop ? (previewCollapsed ? 230 : 480) : 300,
                 onPick: { p in
-                    guard !inPreview, nav.phase != .planning else { return }
+                    guard !inPreview || addingStop, nav.phase != .planning else { return }
                     searchFocused = false
                     withAnimation(.snappy) { picked = p }
                 },
@@ -87,6 +90,7 @@ struct NavigateView: View {
         .onChange(of: vm.readings.batteryPercent) { nav.recomputeReach() }
         .onChange(of: vm.currentSaved?.serial) { nav.refreshPreview(); nav.loadReach() }
         .onChange(of: nav.route?.id) { previewCollapsed = false }
+        .onChange(of: inPreview) { if !inPreview { addingStop = false } }
         .onChange(of: nav.customStart) { if let c = nav.planOrigin { search.setRegion(around: c) } }
     }
 
@@ -105,7 +109,7 @@ struct NavigateView: View {
     }
 
     private func dropPin(_ c: CLLocationCoordinate2D) {
-        guard !inPreview, nav.phase != .planning else { return }
+        guard !inPreview || addingStop, nav.phase != .planning else { return }
         searchFocused = false
         let item = MKMapItem(placemark: MKPlacemark(coordinate: c))
         item.name = "Dropped pin"
@@ -209,6 +213,8 @@ struct NavigateView: View {
                     Text("Finding a route and checking the hills…").foregroundStyle(Theme.muted)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+            } else if inPreview, addingStop {
+                if let p = picked { placeCard(p) } else { stopPicker }
             } else if inPreview, let route = nav.route {
                 previewGrabber
                 if previewCollapsed {
@@ -233,6 +239,41 @@ struct NavigateView: View {
         .shadow(color: .black.opacity(0.35), radius: 12, y: 4)
         .padding(.horizontal, 8)
         .padding(.bottom, 6)
+    }
+
+    // MARK: Adding a stop
+
+    /// Search, filter chips or the map to pick a stop on the way.
+    @ViewBuilder private var stopPicker: some View {
+        HStack {
+            Label("Add a stop", systemImage: "mappin.and.ellipse").font(.headline)
+            Spacer()
+            Button("Cancel") { withAnimation(.snappy) { addingStop = false; picked = nil } }
+                .foregroundStyle(Theme.accentText)
+        }
+        searchField
+        if !search.query.isEmpty {
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(search.results, id: \.self) { r in
+                        resultRow(title: r.title, subtitle: r.subtitle, symbol: "mappin.circle.fill") {
+                            Task {
+                                guard let item = await search.mapItem(for: r) else { return }
+                                search.query = ""
+                                searchFocused = false
+                                withAnimation(.snappy) { picked = PickedPlace(item: item, fromMap: false, subtitle: r.subtitle) }
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(maxHeight: 260)
+            .scrollDismissesKeyboard(.interactively)
+        } else {
+            filterChips
+            Text("Search, tap a place on the map, or touch and hold to drop a pin. Stops go where they add the least detour; you can reorder them after.")
+                .font(.caption).foregroundStyle(Theme.muted)
+        }
     }
 
     // MARK: Explore (search, filters, battery)
@@ -673,31 +714,45 @@ struct NavigateView: View {
             if let w = nav.whatIfPercent {
                 Text("Planning with \(Int(w))% (what if)").font(.caption).foregroundStyle(Theme.accentText)
             }
-            HStack(spacing: 10) {
+            if addingStop {
                 Button {
                     let c = p.coordinate
                     recordRecent(RecentPlace(name: p.name, subtitle: p.subtitle, lat: c.latitude, lon: c.longitude))
-                    nav.plan(to: p.item)
+                    nav.addStop(p.item)
+                    withAnimation(.snappy) { picked = nil; addingStop = false }
                 } label: {
-                    Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
-                        .frame(maxWidth: .infinity).fontWeight(.semibold)
+                    Label("Add stop", systemImage: "plus.circle.fill").frame(maxWidth: .infinity).fontWeight(.semibold)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(Theme.accent)
                 .foregroundStyle(.black)
-
-                Button {
-                    let c = p.coordinate
-                    recordRecent(RecentPlace(name: p.name, subtitle: p.subtitle, lat: c.latitude, lon: c.longitude))
-                    withAnimation(.snappy) {
-                        nav.customStart = PlanStart(name: p.name, lat: c.latitude, lon: c.longitude)
-                        picked = nil
+            } else {
+                HStack(spacing: 10) {
+                    Button {
+                        let c = p.coordinate
+                        recordRecent(RecentPlace(name: p.name, subtitle: p.subtitle, lat: c.latitude, lon: c.longitude))
+                        nav.plan(to: p.item)
+                    } label: {
+                        Label("Route here", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                            .frame(maxWidth: .infinity).fontWeight(.semibold)
                     }
-                } label: {
-                    Label("Start here", systemImage: "mappin.and.ellipse").frame(maxWidth: .infinity)
+                    .buttonStyle(.borderedProminent)
+                    .tint(Theme.accent)
+                    .foregroundStyle(.black)
+
+                    Button {
+                        let c = p.coordinate
+                        recordRecent(RecentPlace(name: p.name, subtitle: p.subtitle, lat: c.latitude, lon: c.longitude))
+                        withAnimation(.snappy) {
+                            nav.customStart = PlanStart(name: p.name, lat: c.latitude, lon: c.longitude)
+                            picked = nil
+                        }
+                    } label: {
+                        Label("Start here", systemImage: "mappin.and.ellipse").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(Theme.accentText)
                 }
-                .buttonStyle(.bordered)
-                .tint(Theme.accentText)
             }
         }
     }
@@ -826,6 +881,8 @@ struct NavigateView: View {
             if let s = nav.customStart {
                 Label("From \(s.name)", systemImage: "mappin.circle.fill").font(.caption).foregroundStyle(Theme.muted)
             }
+            routeOptions
+            stopsList(route)
             if let sc = nav.planScooter, vm.savedScooters.count > 1 {
                 Label("For \(sc.name)", systemImage: "scooter").font(.caption).foregroundStyle(Theme.muted)
             }
@@ -874,9 +931,9 @@ struct NavigateView: View {
                     Label("Start becomes available when you're at \(s.name).", systemImage: "clock")
                         .font(.footnote).foregroundStyle(Theme.muted)
                     Button {
-                        let dest = route.destination
+                        let dest = route.destination, stops = route.stops
                         nav.customStart = nil
-                        nav.plan(to: dest)
+                        nav.planRoute(to: dest, via: stops)
                     } label: {
                         Label("Route from my location instead", systemImage: "location.fill").frame(maxWidth: .infinity)
                     }
@@ -890,12 +947,20 @@ struct NavigateView: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 if route.choseForEnergy { Text("Picked an alternative route that uses less energy than Apple's fastest.") }
-                if !route.isBikeRoute {
-                    if #available(iOS 26.0, *) {
-                        Text("Apple Maps has no cycling directions here, so this is a road route avoiding highways where it can.")
-                    } else {
-                        Text("Road route avoiding highways. Bike-path routing needs iOS 26.")
+                if route.choseForHills { Text("Picked a flatter alternative to Apple's first choice.") }
+                switch route.preference {
+                case .bikePaths:
+                    if !route.isBikeRoute {
+                        if #available(iOS 26.0, *) {
+                            Text("Apple Maps has no cycling directions here, so this is a road route avoiding highways where it can.")
+                        } else {
+                            Text("Road route avoiding highways. Bike-path routing needs iOS 26.")
+                        }
                     }
+                case .roads:
+                    Text("Road route avoiding highways.")
+                case .footpaths:
+                    Text("Apple Maps walking route. Check that scooters are allowed on these paths, and watch for steps.")
                 }
                 if !route.hasElevation { Text("Couldn't load terrain, so hills aren't in this estimate.") }
                 if let w = nav.weather { Text(weatherLine(w)) }
@@ -906,6 +971,68 @@ struct NavigateView: View {
         }
     }
 
+    /// What the route prefers (bike paths, roads, paths and trails) and whether to avoid hills. Changing
+    /// either plans the route again; the choice is remembered for next time.
+    private var routeOptions: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Picker("Prefer", selection: $nav.settings.routePreference) {
+                ForEach(RoutePreference.allCases) { p in
+                    Text(p.label).tag(p)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityLabel("Route preference")
+            Toggle(isOn: $nav.settings.fewerHills) {
+                Label("Fewer hills", systemImage: "mountain.2")
+                    .font(.subheadline)
+            }
+            .tint(Theme.accent)
+            Text(nav.settings.routePreference.detail).font(.caption2).foregroundStyle(Theme.dim)
+        }
+    }
+
+    /// The route's stops in order (reorder, remove), the destination, and "Add a stop".
+    private func stopsList(_ route: PlannedRoute) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(Array(route.stops.enumerated()), id: \.offset) { i, stop in
+                HStack(spacing: 8) {
+                    Text("\(i + 1)")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 22, height: 22)
+                        .background(Circle().fill(Theme.blue))
+                    Text(stop.name ?? "Stop \(i + 1)").font(.subheadline).lineLimit(1)
+                    Spacer(minLength: 0)
+                    if route.stops.count > 1 {
+                        Button { nav.moveStop(from: i, by: -1) } label: { Image(systemName: "chevron.up") }
+                            .disabled(i == 0)
+                            .accessibilityLabel("Move stop \(i + 1) earlier")
+                        Button { nav.moveStop(from: i, by: 1) } label: { Image(systemName: "chevron.down") }
+                            .disabled(i == route.stops.count - 1)
+                            .accessibilityLabel("Move stop \(i + 1) later")
+                    }
+                    Button { nav.removeStop(at: i) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.muted) }
+                        .accessibilityLabel("Remove stop \(i + 1)")
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Theme.text)
+            }
+            if !route.stops.isEmpty {
+                Label(route.name, systemImage: "flag.checkered").font(.subheadline).foregroundStyle(Theme.text).lineLimit(1)
+            }
+            if route.stops.count < NavigationSession.maxStops {
+                Button {
+                    withAnimation(.snappy) { picked = nil; addingStop = true }
+                } label: {
+                    Label(route.stops.isEmpty ? "Add a stop on the way" : "Add another stop", systemImage: "plus.circle")
+                        .font(.subheadline.weight(.semibold))
+                }
+                .buttonStyle(.borderless)
+                .foregroundStyle(Theme.accentText)
+            }
+        }
+    }
+
     private var startLabel: String {
         switch nav.forecast?.verdict.severity ?? 0 { case 2, 3: return "Start anyway"; default: return "Start" }
     }
@@ -913,6 +1040,7 @@ struct NavigateView: View {
     private func summary(_ r: PlannedRoute) -> String {
         let minutes = Int((r.path.lengthM / (nav.settings.cruiseKmh / 3.6) / 60).rounded())
         var parts = [NavDistance.short(r.path.lengthM, metric: metric), "\(minutes) min"]
+        if !r.stops.isEmpty { parts.append(r.stops.count == 1 ? "1 stop" : "\(r.stops.count) stops") }
         if r.hasElevation {
             parts.append("↑ " + (metric ? "\(Int(r.climbM.rounded())) m" : "\(Int((r.climbM * 3.28084).rounded())) ft"))
         }
@@ -965,6 +1093,16 @@ struct RangeSettingsView: View {
                 }
             } footer: {
                 Text("The range check is physics (weight, speed, hills, wind and battery temperature) tuned by what your own rides actually use. Cruising speed is replaced by your real pace once you're riding.")
+            }
+            Section {
+                Picker("Prefer", selection: $nav.settings.routePreference) {
+                    ForEach(RoutePreference.allCases) { p in Label(p.label, systemImage: p.symbol).tag(p) }
+                }
+                Toggle("Fewer hills", isOn: $nav.settings.fewerHills)
+            } header: {
+                Text("Routes")
+            } footer: {
+                Text(nav.settings.routePreference.detail + " " + String(localized: "Fewer hills picks Apple's flattest alternative when it isn't much longer."))
             }
             Section {
                 Toggle("Voice guidance", isOn: $nav.settings.voice)

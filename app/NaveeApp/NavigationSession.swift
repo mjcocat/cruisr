@@ -16,6 +16,10 @@ struct RangeSettings: Equatable {
     var voice = true
     /// AVSpeechSynthesisVoice identifier; empty = best quality voice installed for the device language.
     var voiceID = ""
+    /// What planned routes prefer: bike paths and trails, roads, or footpaths.
+    var routePreference: RoutePreference = .bikePaths
+    /// Of Apple's alternatives, take the one with the least climbing unless it's much longer.
+    var fewerHills = false
 
     private static let d = UserDefaults.standard
     static func load() -> RangeSettings {
@@ -26,6 +30,8 @@ struct RangeSettings: Equatable {
         if d.object(forKey: "range.buffer") != nil { s.bufferPercent = d.double(forKey: "range.buffer") }
         if d.object(forKey: "range.voice") != nil { s.voice = d.bool(forKey: "range.voice") }
         s.voiceID = d.string(forKey: "range.voiceID") ?? ""
+        s.routePreference = d.string(forKey: "route.preference").flatMap(RoutePreference.init(rawValue:)) ?? .bikePaths
+        s.fewerHills = d.bool(forKey: "route.fewerHills")
         return s
     }
     func save() {
@@ -33,6 +39,7 @@ struct RangeSettings: Equatable {
         d.set(riderKg, forKey: "range.riderKg"); d.set(cruiseKmh, forKey: "range.cruiseKmh")
         d.set(reservePercent, forKey: "range.reserve"); d.set(bufferPercent, forKey: "range.buffer")
         d.set(voice, forKey: "range.voice"); d.set(voiceID, forKey: "range.voiceID")
+        d.set(routePreference.rawValue, forKey: "route.preference"); d.set(fewerHills, forKey: "route.fewerHills")
     }
 
     static func learnedFactor(model: Int) -> Double {
@@ -92,6 +99,10 @@ final class NavigationSession: NSObject, ObservableObject {
 
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var route: PlannedRoute?
+    /// Stops on the way to the destination, in riding order (multi-stop routes). Set while previewing.
+    @Published private(set) var stops: [MKMapItem] = []
+    /// Most stops a route can have (each leg is a separate Apple Maps request).
+    static let maxStops = 5
     @Published private(set) var forecast: RangeForecast?
     @Published private(set) var roundTripArrival: Double?
     @Published private(set) var guidance: GuidanceUpdate?
@@ -106,7 +117,14 @@ final class NavigationSession: NSObject, ObservableObject {
     @Published var settings = RangeSettings.load() {
         didSet {
             guard settings != oldValue else { return }
-            settings.save(); voice.voiceIdentifier = settings.voiceID; refreshPreview(); recomputeReach()
+            settings.save(); voice.voiceIdentifier = settings.voiceID
+            // A different kind of route: plan the previewed one again (same stops, same destination).
+            if settings.routePreference != oldValue.routePreference || settings.fewerHills != oldValue.fewerHills,
+               phase == .preview, let dest = route?.destination {
+                planRoute(to: dest, via: stops)
+                return
+            }
+            refreshPreview(); recomputeReach()
         }
     }
     /// The Navigate map's battery slider: plan with this % instead of the scooter's ("what if I charge to
@@ -469,32 +487,103 @@ final class NavigationSession: NSObject, ObservableObject {
             ?? ((vm?.isDemo ?? false) ? CLLocationCoordinate2D(latitude: 41.8827, longitude: -87.6233) : nil)
     }
 
+    /// Plan a fresh route to a place (no stops).
     func plan(to destination: MKMapItem) {
+        planRoute(to: destination, via: [])
+    }
+
+    /// Add a stop to the previewed route where it makes the smallest detour, and plan again.
+    func addStop(_ item: MKMapItem) {
+        guard let dest = route?.destination, stops.count < Self.maxStops, let o = planOrigin else { return }
+        func g(_ m: MKMapItem) -> GeoPoint { GeoPoint(lat: m.placemark.coordinate.latitude, lon: m.placemark.coordinate.longitude) }
+        let i = RouteLegs.bestInsertIndex(origin: GeoPoint(lat: o.latitude, lon: o.longitude),
+                                          stops: stops.map(g), destination: g(dest), new: g(item))
+        var next = stops
+        next.insert(item, at: i)
+        planRoute(to: dest, via: next)
+    }
+
+    func removeStop(at i: Int) {
+        guard let dest = route?.destination, stops.indices.contains(i) else { return }
+        var next = stops
+        next.remove(at: i)
+        planRoute(to: dest, via: next)
+    }
+
+    /// Swap a stop with the one before (-1) or after (+1) it.
+    func moveStop(from i: Int, by delta: Int) {
+        guard let dest = route?.destination, stops.indices.contains(i), stops.indices.contains(i + delta) else { return }
+        var next = stops
+        next.swapAt(i, i + delta)
+        planRoute(to: dest, via: next)
+    }
+
+    /// Plan start → each stop in order → destination, one Apple Maps leg at a time, joined into one route.
+    func planRoute(to destination: MKMapItem, via stops: [MKMapItem]) {
         guard let origin = planOrigin else {
             error = "Waiting for your location — make sure Location is allowed for NaveeApp."
             requestLocation(); return
         }
+        let previous = (route, self.stops)
+        self.stops = stops
         phase = .planning; error = nil
+        let pref = settings.routePreference, flatter = settings.fewerHills
         Task {
             do {
-                let (routes, bike) = try await RouteService.directions(from: origin, to: destination)
                 async let wx = WeatherService.current(at: GeoPoint(lat: origin.latitude, lon: origin.longitude))
-                var candidates: [PlannedRoute] = []
-                for r in routes.prefix(3) { candidates.append(await RouteService.prepare(r, destination: destination, bike: bike)) }
+                var legs: [[PlannedRoute]] = []
+                var from = origin
+                for target in stops + [destination] {
+                    // No stops: Apple's alternatives so the energy check can pick. With stops: alternatives per
+                    // leg only when "Fewer hills" needs a choice, else just Apple's first (fewer requests).
+                    let wantAlternates = stops.isEmpty || flatter
+                    let (routes, bike) = try await RouteService.directions(from: from, to: target,
+                                                                           alternates: wantAlternates, preference: pref)
+                    var options: [PlannedRoute] = []
+                    for r in routes.prefix(stops.isEmpty ? 3 : 2) {
+                        options.append(await RouteService.prepare(r, destination: target, bike: bike, preference: pref))
+                    }
+                    legs.append(options)
+                    from = target.placemark.coordinate
+                }
                 self.weather = await wx
-                self.route = choose(candidates)
+                let picked = legs.map { flatter ? flattest($0) : $0 }
+                if stops.isEmpty {
+                    self.route = choose(picked[0])
+                } else {
+                    self.route = RouteService.join(picked.map { $0[0] }, stops: stops)
+                }
                 self.phase = .preview
                 refreshPreview()
             } catch {
-                self.error = error.localizedDescription
-                self.phase = .idle
+                self.error = stops.isEmpty ? error.localizedDescription
+                                           : "Couldn't route through every stop: \(error.localizedDescription)"
+                // Adding, removing or reordering a stop failed: keep the route that was showing.
+                if let r = previous.0 {
+                    self.route = r; self.stops = previous.1; self.phase = .preview; refreshPreview()
+                } else {
+                    self.stops = []; self.phase = .idle
+                }
             }
         }
     }
 
+    /// "Fewer hills": put the alternative with the least climbing first, as long as it isn't more than a
+    /// quarter longer than Apple's first choice.
+    private func flattest(_ options: [PlannedRoute]) -> [PlannedRoute] {
+        guard let first = options.first, options.count > 1 else { return options }
+        let ok = options.filter { $0.path.lengthM <= first.path.lengthM * 1.25 }
+        guard let best = ok.min(by: { $0.climbM < $1.climbM }), best.id != first.id,
+              best.climbM < first.climbM - 5 else { return options }
+        var b = best
+        b.choseForHills = true
+        return [b] + options.filter { $0.id != best.id }
+    }
+
     /// Apple's first route, unless it won't comfortably make it and another one would (or uses less energy).
     private func choose(_ candidates: [PlannedRoute]) -> PlannedRoute? {
-        guard let first = candidates.first, let pack = planningPack else { return candidates.first }
+        // "Fewer hills" already chose: keep its pick.
+        guard let first = candidates.first, let pack = planningPack, !first.choseForHills else { return candidates.first }
         let p = planner, w = weather ?? .calm
         let f = candidates.map { p.forecast(segments: $0.segments, pack: pack, cruiseKmh: settings.cruiseKmh, weather: w) }
         if f[0].verdict.severity <= 1 { return first }
@@ -516,7 +605,7 @@ final class NavigationSession: NSObject, ObservableObject {
         }
     }
 
-    func cancelPreview() { phase = .idle; route = nil; forecast = nil; roundTripArrival = nil }
+    func cancelPreview() { phase = .idle; route = nil; stops = []; forecast = nil; roundTripArrival = nil }
 
     // MARK: Navigating
 
@@ -568,7 +657,7 @@ final class NavigationSession: NSObject, ObservableObject {
         UIApplication.shared.isIdleTimerDisabled = false
         voice.stop()
         tracker = nil; meter = nil; banner = nil; guidance = nil
-        phase = .idle; route = nil; forecast = nil; riderCoordinate = nil
+        phase = .idle; route = nil; stops = []; forecast = nil; riderCoordinate = nil
     }
 
     func dismissBanner() { banner = nil }
@@ -634,16 +723,24 @@ final class NavigationSession: NSObject, ObservableObject {
     }
 
     private func reroute(from p: GeoPoint) {
-        guard Date().timeIntervalSince(lastReroute) > 15, let dest = route?.destination else { return }
+        guard Date().timeIntervalSince(lastReroute) > 15, let current = route else { return }
         lastReroute = Date()
         if settings.voice { voice.say("Rerouting.") }
+        // Stops not reached yet still need visiting: route through them again.
+        let remaining = zip(current.stops, current.stopAtM).filter { $0.1 > progressM + 30 }.map { $0.0 }
+        let dest = current.destination, pref = current.preference
         Task {
-            let origin = CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon)
-            guard let result = try? await RouteService.directions(from: origin, to: dest),
-                  let first = result.routes.first else { return }
-            let fresh = await RouteService.prepare(first, destination: dest, bike: result.bike)
-            guard phase == .navigating else { return }
+            var legs: [PlannedRoute] = []
+            var from = CLLocationCoordinate2D(latitude: p.lat, longitude: p.lon)
+            for target in remaining + [dest] {
+                guard let result = try? await RouteService.directions(from: from, to: target, alternates: false, preference: pref),
+                      let first = result.routes.first else { return }
+                legs.append(await RouteService.prepare(first, destination: target, bike: result.bike, preference: pref))
+                from = target.placemark.coordinate
+            }
+            guard phase == .navigating, let fresh = RouteService.join(legs, stops: remaining) else { return }
             route = fresh
+            stops = remaining
             tracker = GuidanceTracker(steps: fresh.steps, routeLengthM: fresh.path.lengthM, metric: metric)
             progressM = 0; lastMatchAlong = 0
             recomputeForecast()

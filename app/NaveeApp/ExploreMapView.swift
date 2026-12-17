@@ -341,6 +341,11 @@ struct ExploreMapView: UIViewRepresentable {
         let dest = RouteMarker(kind: .destination)
         dest.coordinate = route.destination.placemark.coordinate
         map.addAnnotation(dest)
+        for (i, stop) in route.stops.enumerated() {
+            let m = RouteMarker(kind: .stop(i + 1))
+            m.coordinate = stop.placemark.coordinate
+            map.addAnnotation(m)
+        }
     }
 
     private func coords(_ path: RoutePath, from a: Double, to b: Double) -> [CLLocationCoordinate2D] {
@@ -373,7 +378,7 @@ struct ExploreMapView: UIViewRepresentable {
     }
 
     final class RouteMarker: MKPointAnnotation {
-        enum Kind { case destination, empty }
+        enum Kind { case destination, empty, stop(Int) }
         let kind: Kind
         init(kind: Kind) { self.kind = kind; super.init() }
     }
@@ -516,6 +521,7 @@ struct ExploreMapView: UIViewRepresentable {
             v.displayPriority = .defaultHigh
             v.titleVisibility = .adaptive
             v.canShowCallout = false
+            v.glyphText = nil
             switch annotation {
             case let a as PlaceAnnotation:
                 v.glyphImage = UIImage(systemName: a.pinned ? "mappin" : (a.place.filter?.symbol ?? "mappin"))
@@ -527,6 +533,7 @@ struct ExploreMapView: UIViewRepresentable {
                 switch m.kind {
                 case .destination: v.glyphImage = UIImage(systemName: "flag.checkered"); v.markerTintColor = UIColor(Theme.ok)
                 case .empty: v.glyphImage = UIImage(systemName: "bolt.slash.fill"); v.markerTintColor = UIColor(Theme.danger)
+                case .stop(let n): v.glyphImage = nil; v.glyphText = "\(n)"; v.markerTintColor = UIColor(Theme.blue)
                 }
             case is OriginMarker:
                 v.glyphImage = UIImage(systemName: "scooter"); v.markerTintColor = UIColor(Theme.accent)

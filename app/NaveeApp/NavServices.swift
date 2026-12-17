@@ -14,13 +14,59 @@ struct PlannedRoute: Identifiable {
     let hasElevation: Bool
     let climbM: Double
     let isBikeRoute: Bool
+    /// What the rider asked the route to prefer (bike paths, roads, footpaths).
+    var preference: RoutePreference = .bikePaths
+    /// Stops on the way to `destination`, in riding order, and where along the route each one is.
+    var stops: [MKMapItem] = []
+    var stopAtM: [Double] = []
     /// True when we picked a different route than Apple's first choice because it saves energy.
     var choseForEnergy = false
+    /// True when "Fewer hills" picked a flatter alternative than Apple's first choice (on any leg).
+    var choseForHills = false
 
     var name: String { destination.name ?? "Destination" }
     var destinationPoint: GeoPoint {
         let c = destination.placemark.coordinate
         return GeoPoint(lat: c.latitude, lon: c.longitude)
+    }
+}
+
+/// What a planned route should prefer. Apple Maps decides the actual path; this picks which of its routing
+/// modes we ask for.
+enum RoutePreference: String, CaseIterable, Identifiable {
+    /// Bike lanes, bike paths and trails (Apple's cycling directions, iOS 26+). Falls back to quiet roads
+    /// where Apple has no cycling data or on older iOS.
+    case bikePaths
+    /// Streets, avoiding highways.
+    case roads
+    /// Footpaths, park paths and pedestrian ways (Apple's walking directions). Can include steps, and some
+    /// paths don't allow scooters.
+    case footpaths
+
+    var id: String { rawValue }
+
+    var label: String {
+        switch self {
+        case .bikePaths: return String(localized: "Bike paths")
+        case .roads: return String(localized: "Roads")
+        case .footpaths: return String(localized: "Paths & trails")
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .bikePaths: return "bicycle"
+        case .roads: return "road.lanes"
+        case .footpaths: return "figure.hiking"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .bikePaths: return String(localized: "Bike lanes, bike paths and trails where Apple Maps has them, quiet roads elsewhere.")
+        case .roads: return String(localized: "Streets, avoiding highways. Usually the most direct.")
+        case .footpaths: return String(localized: "Park paths, trails and pedestrian ways. Can include steps, and some paths don't allow scooters.")
+        }
     }
 }
 
@@ -129,7 +175,16 @@ enum RouteService {
     /// Scooters belong on bike infrastructure. MapKit only offers cycling directions to apps from iOS 26;
     /// before that we ask for road directions that avoid highways (walking routes would include stairs).
     static func directions(from origin: CLLocationCoordinate2D, to destination: MKMapItem,
-                           alternates: Bool = true) async throws -> (routes: [MKRoute], bike: Bool) {
+                           alternates: Bool = true,
+                           preference: RoutePreference = .bikePaths) async throws -> (routes: [MKRoute], bike: Bool) {
+        switch preference {
+        case .roads:
+            return (try await calculate(origin, destination, alternates: alternates, cycling: false), false)
+        case .footpaths:
+            return (try await calculate(origin, destination, alternates: alternates, cycling: false, walking: true), false)
+        case .bikePaths:
+            break
+        }
         #if compiler(>=6.2)
         if #available(iOS 26.0, *), !CyclingCoverage.knownMissing(near: origin) {
             do {
@@ -147,13 +202,13 @@ enum RouteService {
     }
 
     private static func calculate(_ origin: CLLocationCoordinate2D, _ destination: MKMapItem,
-                                  alternates: Bool, cycling: Bool) async throws -> [MKRoute] {
+                                  alternates: Bool, cycling: Bool, walking: Bool = false) async throws -> [MKRoute] {
         let request = MKDirections.Request()
         request.source = MKMapItem(placemark: MKPlacemark(coordinate: origin))
         request.destination = destination
         request.requestsAlternateRoutes = alternates
-        request.transportType = .automobile
-        request.highwayPreference = .avoid
+        request.transportType = walking ? .walking : .automobile
+        if !walking { request.highwayPreference = .avoid }
         #if compiler(>=6.2)
         if cycling, #available(iOS 26.0, *) { request.transportType = .cycling }
         #endif
@@ -182,7 +237,8 @@ enum RouteService {
     }
 
     /// Turn an MKRoute into a PlannedRoute, fetching terrain along it (falls back to flat if offline).
-    static func prepare(_ route: MKRoute, destination: MKMapItem, bike: Bool) async -> PlannedRoute {
+    static func prepare(_ route: MKRoute, destination: MKMapItem, bike: Bool,
+                        preference: RoutePreference = .bikePaths) async -> PlannedRoute {
         let poly = route.polyline
         var coords = [CLLocationCoordinate2D](repeating: kCLLocationCoordinate2DInvalid, count: poly.pointCount)
         poly.getCoordinates(&coords, range: NSRange(location: 0, length: poly.pointCount))
@@ -203,7 +259,29 @@ enum RouteService {
         let elevations = await ElevationService.elevations(samplePoints)
         let segments = RouteProfile.segments(path: path, sampleDistances: distances, elevationsM: elevations)
         return PlannedRoute(destination: destination, polyline: poly, path: path, steps: steps, segments: segments,
-                            hasElevation: elevations != nil, climbM: RouteProfile.totalClimbM(segments), isBikeRoute: bike)
+                            hasElevation: elevations != nil, climbM: RouteProfile.totalClimbM(segments), isBikeRoute: bike,
+                            preference: preference)
+    }
+
+    /// Legs (start → stop 1, stop 1 → stop 2, …, last stop → destination), each already prepared, joined into
+    /// one route. Each stop becomes a "Stop at …" maneuver; only the destination ends the ride.
+    static func join(_ legs: [PlannedRoute], stops: [MKMapItem]) -> PlannedRoute? {
+        guard let last = legs.last else { return nil }
+        if legs.count == 1 { return last }
+        let joined = RouteLegs.join(legs.map { RouteLeg(points: $0.path.points, steps: $0.steps, segments: $0.segments) },
+                                    stopNames: stops.map { $0.name ?? "" })
+        let coords = joined.path.points.map { CLLocationCoordinate2D(latitude: $0.lat, longitude: $0.lon) }
+        var r = PlannedRoute(destination: last.destination,
+                             polyline: MKPolyline(coordinates: coords, count: coords.count),
+                             path: joined.path, steps: joined.steps, segments: joined.segments,
+                             hasElevation: legs.allSatisfy(\.hasElevation),
+                             climbM: RouteProfile.totalClimbM(joined.segments),
+                             isBikeRoute: legs.allSatisfy(\.isBikeRoute),
+                             preference: last.preference)
+        r.stops = stops
+        r.stopAtM = joined.stopAtM
+        r.choseForHills = legs.contains(where: \.choseForHills)
+        return r
     }
 }
 

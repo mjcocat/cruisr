@@ -5,6 +5,9 @@
 public enum ManeuverKind: String, Equatable, Codable {
     case depart, straight, slightLeft, left, sharpLeft, slightRight, right, sharpRight, uTurn
     case roundabout, merge, keepLeft, keepRight, arrive
+    /// A stop on a multi-stop route: announced like a turn ("In 800 feet, stop at Blue Bottle Coffee"), but
+    /// the ride carries on to the next leg.
+    case waypoint
 
     /// Best-effort classification of an MKRoute.Step instruction (Apple gives text, not a maneuver enum).
     public static func classify(_ instruction: String, isLast: Bool = false) -> ManeuverKind {
@@ -48,6 +51,7 @@ public enum ManeuverKind: String, Equatable, Codable {
         case .roundabout: return "arrow.triangle.turn.up.right.circle"
         case .merge: return "arrow.merge"
         case .arrive: return "mappin.and.ellipse"
+        case .waypoint: return "mappin.circle"
         }
     }
 }
