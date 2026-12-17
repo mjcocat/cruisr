@@ -1128,12 +1128,11 @@ struct NavigateView: View {
             .opacity(swipe < -8 ? 1 : 0)
             .accessibilityHidden(true)
 
-            HStack(spacing: 10) {
-                waypointRow(item, index: i, isLast: i == points.count - 1)
+            HStack(spacing: 4) {
                 Image(systemName: "line.3.horizontal")
                     .font(.body.weight(.semibold))
                     .foregroundStyle(dragging ? Theme.accentText : Theme.dim)
-                    .frame(width: 44, height: Self.waypointRowHeight)
+                    .frame(width: 36, height: Self.waypointRowHeight)
                     .contentShape(Rectangle())
                     // Moves as soon as the finger does: no press-and-hold first.
                     // Global space: the row moves under the finger, so local coordinates would feed back
@@ -1155,6 +1154,7 @@ struct NavigateView: View {
                             nav.setWaypoints(p)
                         })
                     .accessibilityHidden(true)
+                waypointRow(item, index: i, isLast: i == points.count - 1)
             }
             .frame(height: Self.waypointRowHeight)
             .background(dragging ? Theme.raised : Theme.surface.opacity(0.001),
