@@ -556,14 +556,26 @@ struct NavigateView: View {
             .accessibilityHint(collapsible ? (open ? "Hides the battery slider" : "Plan with a different battery level") : "")
             if open {
                 VStack(spacing: 0) {
-                    Slider(value: Binding(get: { planPercent ?? 50 },
-                                          set: { v in nav.whatIfPercent = v.rounded() == nav.scooterPercent?.rounded() ? nil : v.rounded() }),
+                    Slider(value: Binding(get: { planPercent ?? 50 }, set: setPlanPercent),
                            in: 5...100, step: 1)
                         .tint(Theme.accent)
                         .accessibilityLabel("Battery level to plan with")
                     if let real = nav.scooterPercent { nowMarker(real) }
                 }
             }
+        }
+    }
+
+    /// The battery slider moved. Within 2% of the scooter's real level it snaps there (back to the real
+    /// battery) with a tap of haptic feedback, so the real level is easy to find again by feel.
+    private func setPlanPercent(_ v: Double) {
+        let value = v.rounded()
+        guard let real = nav.scooterPercent else { nav.whatIfPercent = value; return }
+        if abs(value - real.rounded()) <= 2 {
+            if nav.whatIfPercent != nil { UIImpactFeedbackGenerator(style: .medium).impactOccurred() }
+            nav.whatIfPercent = nil
+        } else {
+            nav.whatIfPercent = value
         }
     }
 
