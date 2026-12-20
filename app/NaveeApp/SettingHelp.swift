@@ -67,7 +67,7 @@ enum SettingHelp {
         case "display_units":
             return "Kilometers or miles on the dash. Cruisr follows this setting so the app always matches the dash."
         case "range_algorithm":
-            return "How the dash estimates range: from the battery's rated figure (Theoretical), from how you've actually been riding, or for a particular riding mode."
+            return "How the dash estimates range: from the battery's rated figure (Theoretical), from how you've actually been riding, or for a particular riding mode. Cruisr's map range follows it too."
         default:
             return nil
         }

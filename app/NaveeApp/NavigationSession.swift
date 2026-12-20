@@ -57,6 +57,8 @@ struct LastKnownPack: Codable, Equatable {
     var temperatureC: Double?
     var modelID: Int
     var date: Date
+    /// The scooter's Range estimate preference at that reading (nil from before Cruisr recorded it).
+    var rangeAlgorithmRaw: Int? = nil
 
     var pack: PackState { PackState(percent: percent, healthPercent: healthPercent, temperatureC: temperatureC) }
 
@@ -275,7 +277,13 @@ final class NavigationSession: NSObject, ObservableObject {
         guard self.vm !== vm else { return }
         self.vm = vm
         vm.$readings.receive(on: RunLoop.main).sink { [weak self] r in
-            guard let self, let p = PackState(r) else { return }
+            guard let self else { return }
+            // The scooter's Range estimate preference changed (here or on another app): plan with it now.
+            if r.rangeAlgorithmRaw != nil, r.rangeAlgorithmRaw != self.seenRangeAlgorithmRaw {
+                self.seenRangeAlgorithmRaw = r.rangeAlgorithmRaw
+                self.refreshPreview(); self.recomputeReach()   // both do nothing until there's something to redo
+            }
+            guard let p = PackState(r) else { return }
             self.lastPack = p
             self.remember(p)
         }.store(in: &cancellables)
@@ -283,10 +291,25 @@ final class NavigationSession: NSObject, ObservableObject {
 
     // MARK: Model
 
+    private var seenRangeAlgorithmRaw: Int?
+
+    /// The planned-for scooter's Range estimate preference (Settings › Preferences), live if it's the connected
+    /// one, else from its last reading. The map's range follows it the way the dash's figure does.
+    var rangeMode: RangeEstimateMode {
+        if isNavigating || planningConnected, let raw = vm?.readings.rangeAlgorithmRaw { return RangeEstimateMode(raw: raw) }
+        return RangeEstimateMode(raw: lastKnown?.rangeAlgorithmRaw)
+    }
+
+    /// The speed planning assumes: the rider's cruising speed, or the drive mode the Range estimate names.
+    var planCruiseKmh: Double {
+        let top = (isNavigating || planningConnected) ? vm?.readings.maxSpeedRaw : nil
+        return rangeMode.cruiseKmh(riderCruiseKmh: settings.cruiseKmh, topSpeedSettingKmh: top)
+    }
+
     private var planner: RangePlanner {
         var profile = VehicleProfile.defaults(forModel: modelID, riderKg: settings.riderKg)
         profile = profile.adjusted(ratedCapacityAh: vm?.readings.ratedCapacityAh)
-        return RangePlanner(model: EnergyModel(profile: profile, learnedFactor: learnedFactor),
+        return RangePlanner(model: EnergyModel(profile: profile, learnedFactor: rangeMode.learnedFactor(learnedFactor)),
                             reservePercent: settings.reservePercent, bufferPercent: settings.bufferPercent)
     }
 
@@ -298,15 +321,18 @@ final class NavigationSession: NSObject, ObservableObject {
         return live ?? lastPack
     }
 
-    private var cruiseKmh: Double { liveCruiseKmh ?? settings.cruiseKmh }
+    private var cruiseKmh: Double { liveCruiseKmh ?? planCruiseKmh }
 
     /// Persist a real reading (not demo) when it changes, or once a minute, for the Navigate map.
     private func remember(_ p: PackState) {
         guard let vm, !vm.isDemo, vm.advertisedID != 0 else { return }
         let serial = vm.currentSaved?.serial ?? ""
-        if let old = lastKnownPacks[serial], old.percent == p.percent, Date().timeIntervalSince(old.date) < 60 { return }
+        let algo = vm.readings.rangeAlgorithmRaw ?? lastKnownPacks[serial]?.rangeAlgorithmRaw
+        if let old = lastKnownPacks[serial], old.percent == p.percent, old.rangeAlgorithmRaw == algo,
+           Date().timeIntervalSince(old.date) < 60 { return }
         lastKnownPacks[serial] = LastKnownPack(percent: p.percent, healthPercent: p.healthPercent,
-                                               temperatureC: p.temperatureC, modelID: vm.advertisedID, date: Date())
+                                               temperatureC: p.temperatureC, modelID: vm.advertisedID, date: Date(),
+                                               rangeAlgorithmRaw: algo)
         LastKnownPack.saveAll(lastKnownPacks)
     }
 
@@ -344,7 +370,7 @@ final class NavigationSession: NSObject, ObservableObject {
         guard !isNavigating, let o = planOrigin, let pack = planningPack else { return }
         let origin = GeoPoint(lat: o.latitude, lon: o.longitude)
         let reachPlanner = ReachPlanner(model: planner.model, reservePercent: settings.reservePercent)
-        let radius = reachPlanner.gridRadiusM(pack: pack, cruiseKmh: settings.cruiseKmh)
+        let radius = reachPlanner.gridRadiusM(pack: pack, cruiseKmh: planCruiseKmh)
         if let g = reachGrid, g.covers(origin), g.radiusM >= radius * 0.8 { recomputeReach(); loadRoadRays(); return }
         if reachTask != nil {
             // Already fetching for this spot: wait for it. For somewhere else (a new start point): start over.
@@ -449,7 +475,7 @@ final class NavigationSession: NSObject, ObservableObject {
         }
         reach = reachPlanner.reach(origin: grid.origin, profiles: profiles,
                                    hasTerrain: grid.elevationsM != nil && !roadTerrainMissing,
-                                   pack: pack, cruiseKmh: settings.cruiseKmh, weather: weather ?? .calm)
+                                   pack: pack, cruiseKmh: planCruiseKmh, weather: weather ?? .calm)
 
         // More battery (the slider, a bigger scooter) can reach past the end of a route fetched for less: fetch
         // those directions again, aimed further out. The shape grows as they come back.
@@ -593,7 +619,7 @@ final class NavigationSession: NSObject, ObservableObject {
         // "Fewer hills" already chose: keep its pick.
         guard let first = candidates.first, let pack = planningPack, !first.choseForHills else { return candidates.first }
         let p = planner, w = weather ?? .calm
-        let f = candidates.map { p.forecast(segments: $0.segments, pack: pack, cruiseKmh: settings.cruiseKmh, weather: w) }
+        let f = candidates.map { p.forecast(segments: $0.segments, pack: pack, cruiseKmh: planCruiseKmh, weather: w) }
         if f[0].verdict.severity <= 1 { return first }
         let best = f.indices.min { (f[$0].verdict.severity, -f[$0].arrivalPercent) < (f[$1].verdict.severity, -f[$1].arrivalPercent) }!
         var r = candidates[best]
@@ -604,12 +630,12 @@ final class NavigationSession: NSObject, ObservableObject {
     func refreshPreview() {
         guard phase == .preview, let route, let pack = planningPack else { return }
         let p = planner, w = weather ?? .calm
-        forecast = p.forecast(segments: route.segments, pack: pack, cruiseKmh: settings.cruiseKmh, weather: w)
+        forecast = p.forecast(segments: route.segments, pack: pack, cruiseKmh: planCruiseKmh, weather: w)
         // Round trip: the way back starts with whatever's left on arrival.
         if let f = forecast {
             let back = PackState(percent: f.arrivalPercent, healthPercent: pack.healthPercent, temperatureC: pack.temperatureC)
             roundTripArrival = p.forecast(segments: RouteProfile.reversed(route.segments), pack: back,
-                                          cruiseKmh: settings.cruiseKmh, weather: w).arrivalPercent
+                                          cruiseKmh: planCruiseKmh, weather: w).arrivalPercent
         }
     }
 

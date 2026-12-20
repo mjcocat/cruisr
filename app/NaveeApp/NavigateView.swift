@@ -1234,7 +1234,7 @@ struct NavigateView: View {
     }
 
     private func summary(_ r: PlannedRoute) -> String {
-        let minutes = Int((r.path.lengthM / (nav.settings.cruiseKmh / 3.6) / 60).rounded())
+        let minutes = Int((r.path.lengthM / (nav.planCruiseKmh / 3.6) / 60).rounded())
         var parts = [NavDistance.short(r.path.lengthM, metric: metric), "\(minutes) min"]
         if !r.stops.isEmpty { parts.append(r.stops.count == 1 ? "1 stop" : "\(r.stops.count) stops") }
         if r.hasElevation {
@@ -1289,6 +1289,8 @@ struct RangeSettingsView: View {
                 }
             } footer: {
                 Text("The range check is physics (weight, speed, hills, wind and battery temperature) tuned by what your own rides actually use. Cruising speed is replaced by your real pace once you're riding.")
+                    + Text(verbatim: "\n\n")
+                    + Text("It also follows your scooter's Range estimate setting, now \(String(localized: String.LocalizationValue(nav.rangeMode.label))): \(rangeModeNote)")
             }
             Section {
                 Picker("Prefer", selection: $nav.settings.routePreference) {
@@ -1331,6 +1333,14 @@ struct RangeSettingsView: View {
     private var bestVoiceLabel: String {
         guard let v = VoiceGuide.bestVoice() else { return "Best available" }
         return "Best available (\(v.name) · \(VoiceGuide.qualityLabel(v)))"
+    }
+    private var rangeModeNote: String {
+        switch nav.rangeMode {
+        case .theoretical: return String(localized: "the spec-sheet physics alone, ignoring what your rides have used.")
+        case .actualRiding: return String(localized: "tuned by your own rides, at your cruising speed.")
+        case .eco, .dMode, .sport:
+            return String(localized: "planned at \(NavigationSession.speedText(nav.planCruiseKmh, metric: metric)) instead of your cruising speed.")
+        }
     }
     private var weightRange: ClosedRange<Double> { metric ? 30...200 : 66...440 }
     private var speedRange: ClosedRange<Double> { metric ? 10...50 : 6...31 }

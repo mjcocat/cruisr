@@ -7178,37 +7178,37 @@
         }
       }
     },
-    "How the dash estimates range: from the battery's rated figure (Theoretical), from how you've actually been riding, or for a particular riding mode." : {
+    "How the dash estimates range: from the battery's rated figure (Theoretical), from how you've actually been riding, or for a particular riding mode. Cruisr's map range follows it too." : {
       "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wie das Display die Reichweite schätzt: aus dem Nennwert des Akkus (Theoretisch), aus deiner tatsächlichen Fahrweise oder für einen bestimmten Fahrmodus."
+            "value" : "Wie das Display die Reichweite schätzt: aus dem Nennwert des Akkus (Theoretisch), aus deiner tatsächlichen Fahrweise oder für einen bestimmten Fahrmodus. Die Reichweite auf Cruisrs Karte folgt dieser Einstellung ebenfalls."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cómo estima la pantalla la autonomía: con el valor nominal de la batería (Teórica), con tu forma real de conducir o para un modo de conducción concreto."
+            "value" : "Cómo estima la pantalla la autonomía: con el valor nominal de la batería (Teórica), con tu forma real de conducir o para un modo de conducción concreto. La autonomía del mapa de Cruisr también la sigue."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Comment l’écran estime l’autonomie : à partir de la valeur nominale de la batterie (Théorique), de votre conduite réelle ou pour un mode de conduite donné."
+            "value" : "Comment l’écran estime l’autonomie : à partir de la valeur nominale de la batterie (Théorique), de votre conduite réelle ou pour un mode de conduite donné. L’autonomie affichée sur la carte de Cruisr la suit aussi."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Come il display stima l'autonomia: dal valore nominale della batteria (Teorica), dalla tua guida reale o per una specifica modalità di guida."
+            "value" : "Come il display stima l'autonomia: dal valore nominale della batteria (Teorica), dalla tua guida reale o per una specifica modalità di guida. Anche l’autonomia sulla mappa di Cruisr la segue."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hoe het display het bereik schat: uit de nominale waarde van de batterij (Theoretisch), uit je werkelijke rijgedrag of voor een bepaalde rijmodus."
+            "value" : "Hoe het display het bereik schat: uit de nominale waarde van de batterij (Theoretisch), uit je werkelijke rijgedrag of voor een bepaalde rijmodus. Het bereik op de kaart van Cruisr volgt deze instelling ook."
           }
         }
       }
@@ -18621,6 +18621,142 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Deze voorwaarden kunnen worden bijgewerkt. Als ze wezenlijk veranderen, vraagt Cruisr je ze opnieuw te lezen en te accepteren voordat je verdergaat."
+          }
+        }
+      }
+    },
+    "It also follows your scooter's Range estimate setting, now %@: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sie folgt auch der Einstellung „Reichweitenschätzung“ deines Scooters, derzeit %1$@: %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "También sigue el ajuste de estimación de autonomía de tu patinete, ahora %1$@: %2$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elle suit aussi le réglage d’estimation de l’autonomie de votre trottinette, actuellement %1$@ : %2$@"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Segue anche l’impostazione di stima dell’autonomia del monopattino, ora %1$@: %2$@"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Het volgt ook de instelling Bereikschatting van je step, nu %1$@: %2$@"
+          }
+        }
+      }
+    },
+    "the spec-sheet physics alone, ignoring what your rides have used." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nur die Physik nach Datenblatt, ohne den Verbrauch deiner Fahrten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo la física según la ficha técnica, sin tener en cuenta lo que han gastado tus trayectos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "uniquement la physique de la fiche technique, sans tenir compte de ce que vos trajets ont consommé."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "solo la fisica della scheda tecnica, senza considerare quanto hanno consumato le tue corse."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "alleen de natuurkunde volgens de specificaties, zonder wat je ritten verbruikten."
+          }
+        }
+      }
+    },
+    "tuned by your own rides, at your cruising speed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "abgestimmt auf deine eigenen Fahrten, bei deiner Reisegeschwindigkeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ajustada con tus propios trayectos, a tu velocidad de crucero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ajustée selon vos propres trajets, à votre vitesse de croisière."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "regolata sulle tue corse, alla tua velocità di crociera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "afgestemd op je eigen ritten, op je kruissnelheid."
+          }
+        }
+      }
+    },
+    "planned at %@ instead of your cruising speed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "geplant mit %@ statt deiner Reisegeschwindigkeit."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "planificada a %@ en lugar de tu velocidad de crucero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "planifiée à %@ au lieu de votre vitesse de croisière."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "pianificata a %@ invece della tua velocità di crociera."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gepland op %@ in plaats van je kruissnelheid."
           }
         }
       }
