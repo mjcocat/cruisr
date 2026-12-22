@@ -35,8 +35,7 @@ copy in iCloud, go to iOS Settings → your name → iCloud → Manage Account S
 
 - **Bluetooth:** to connect to your scooter.
 - **Location:** for turn-by-turn navigation, the range check, and recording your rides. With "Always" allowed,
-  rides can be recorded while Cruisr is in the background. Your location is never sent to us; we have no
-  servers.
+  rides can be recorded while Cruisr is in the background. Your location is never sent to us.
 - **Face ID:** only if you turn on the optional app lock, or when you show your PIN, release your scooter or
   change your owner key. Face ID is handled by iOS; Cruisr never sees your face data.
 
@@ -45,8 +44,7 @@ copy in iCloud, go to iOS Settings → your name → iCloud → Manage Account S
 - **NAVEE's sign-in (optional, once).** If you choose "Sign in with your NAVEE account" to get your owner key,
   Cruisr sends the email, password and picture code you type straight to NAVEE's server
   (`lj.naveetech.com`) over HTTPS, the same way the NAVEE app signs in, and reads your user ID from the reply.
-  Cruisr does not save your email, password or NAVEE's sign-in token, and sends nothing to us (we have no
-  servers). NAVEE's privacy policy applies to that request. You can skip this and enter your key another way.
+  Cruisr does not save your email, password or NAVEE's sign-in token, and sends none of this to us. NAVEE's privacy policy applies to that request. You can skip this and enter your key another way.
 
 - **Apple Maps** for map display, place search, directions and place names. Apple's privacy policy applies:
   <https://www.apple.com/legal/privacy/>.

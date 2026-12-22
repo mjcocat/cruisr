@@ -21,9 +21,18 @@
 
 ## App privacy (the "nutrition label")
 
-**Data Not Collected.** Cruisr has no servers, analytics or tracking; location, rides and the owner key never
-leave the iPhone. (Apple Maps, AWS Terrain Tiles and Open-Meteo requests are covered by those services' own policies and don't
-count as collection by the app.)
+Since 1.4, **You → Contact us** and **You → Crash reports** can send data to the developer, so the 1.2 answer
+("Data Not Collected") no longer fits. Neither meets all of Apple's optional-disclosure criteria
+(<https://developer.apple.com/support/app-privacy-on-the-app-store>). Declare, none used for tracking:
+
+| Data type | Purpose | Linked to identity | Where |
+| --- | --- | --- | --- |
+| Email Address | App Functionality | Yes | Contact us, if typed |
+| Customer Support | App Functionality | Yes | Contact us |
+| Crash Data | App Functionality | No | Crash reports, if sent |
+| Other Diagnostic Data | App Functionality | No | Freeze reports, app and iPhone model |
+
+Keep `app/NaveeApp/PrivacyInfo.xcprivacy` the same as this table.
 
 ## Promotional text (170)
 
@@ -33,14 +42,15 @@ right from your Lock Screen.
 ## Description (4000)
 
 Cruisr is a fast, private companion app for NAVEE electric scooters. It talks to your scooter directly over
-Bluetooth: no account, no cloud, no tracking.
+Bluetooth, with no ads and no tracking.
 
 Works with NAVEE models from the V25 and EasyRide series to the GT, XT, NT, ST and UT lines. Tested on the ST3
 Pro and UT5 Max; on other models, settings not yet confirmed are clearly marked.
 
 AT A GLANCE
 • Battery, range, speed and drive mode
-• One-tap lock and unlock
+• Slide to lock and unlock
+• Add the cards you want to your home screen
 • Live Activity: speed, battery and range on your Lock Screen and in the Dynamic Island
 
 RIDE RECORDING
@@ -51,7 +61,11 @@ RIDE RECORDING
 • Charts of speed, elevation, battery and power, time in speed zones, mile or kilometre splits
 • Export any ride as GPX
 
-NAVIGATION WITH A RANGE CHECK
+RANGE MAP AND NAVIGATION
+• See how far your charge reaches along real roads and paths, one way or there and back
+• Find coffee, parks, trails and more, coloured by whether you can get there and back
+• Plan routes with up to five stops, and prefer bike paths, roads, or paths and trails
+• See what a different battery level would reach
 • Turn-by-turn directions with a "miles to empty" bar
 • Accounts for your speed, hills, wind and temperature
 • Warns you, by voice too, if you won't make it, and tells you what speed will get you there
@@ -60,6 +74,7 @@ CHARGING AND BATTERY HEALTH
 • Time to full with a finish time, learned from your own charges
 • Every charge logged: energy added, charging power and speed
 • Measured battery capacity over time, so you can see how your pack is ageing
+• Cruisr Intelligence: range, efficiency and battery insights worked out on your iPhone
 
 SETTINGS
 • Top speed, start speed, cruise control, traction control, energy recovery, acceleration
@@ -74,14 +89,16 @@ SETTINGS
 MORE
 • Every reading: voltage, current, power, battery temperature and health, odometer, firmware
 • Several scooters: give them names and switch between them
+• Share a scooter with your family by QR code or link
+• Maintenance reminders by distance or time
 • Optional Face ID lock
 • Demo mode: try the whole app with a simulated scooter
 
 Cruisr only sends a change when your scooter reports it's stopped, and it checks that the scooter confirms
 every change.
 
-To connect, Cruisr signs in to your own NAVEE account once to confirm you own the scooter, then works without
-an account or internet. It only controls a scooter you own and have with you.
+To set up, sign in to your own NAVEE account once, or set up a scooter that has no owner yet. After that, Cruisr
+controls your scooter without an account or internet. Maps, directions and weather need a connection.
 
 Cruisr is independent and not affiliated with or endorsed by NAVEE. NAVEE is a trademark of its owner.
 Use at your own risk: changing settings can void your scooter's warranty and may not be legal where you ride.
@@ -91,14 +108,9 @@ Terms: https://github.com/mjcocat/cruisr/blob/main/docs/DISCLAIMER.md
 
 scooter,e-scooter,electric scooter,ST3,UT5,ride tracker,battery,lock,range,speedometer,GPX,charging
 
-## What's New (1.1)
+## What's New
 
-Cruisr is now on Apple Watch: check battery and range, lock or unlock, start and finish ride recordings, and
-see your next turn while navigating. Your iPhone stays connected to the scooter and relays to your Watch.
-
-## What's New (1.0)
-
-First release.
+Not needed for the first App Store release. Cruisr hasn't been released there yet, so 1.4 will be the first.
 
 ## App Review information
 
@@ -109,15 +121,17 @@ First release.
 
 > Cruisr controls NAVEE electric scooters over Bluetooth Low Energy. Reviewing without a scooter: on the first
 > screen tap **Try demo mode**. Demo mode runs the entire app against a built-in simulated scooter: battery,
-> lock/unlock, settings, ride and charging toggles (on the Home screen), the Rides list (tap "Add a sample
-> ride") and Battery & charging (tap "Add sample charges").
+> lock/unlock, settings, ride and charging toggles (on the demo card), the Rides tab (tap "Add a sample ride")
+> and You → Battery and charging.
 >
 > Setup: the user signs in to their own NAVEE account (Sign in with NAVEE), enters their own NAVEE user ID, or
 > sets up a scooter that has no owner. A NAVEE scooter that already has an owner rejects a different key.
 >
-> Release / unbind: a connected owner can clear their own scooter's owner record so it can be set up again. The
+> Release this scooter (You tab): a connected owner can clear their own scooter's owner record so it can be set up again. The
 > scooter must already accept the user's key and be stopped, and the user must type RELEASE to confirm. Cruisr
 > does not flash firmware.
+>
+> You → Contact us and You → Crash reports send data to the developer only when the user taps Send.
 >
 > Location (including Always) is used for turn-by-turn navigation and to record the user's rides in the
 > background; Bluetooth background mode keeps the scooter connection while riding; audio background mode speaks
@@ -128,5 +142,6 @@ First release.
 
 ## Screenshots
 
-`docs/appstore/screenshots/` holds six 1206 × 2622 images (iPhone with Dynamic Island, medium display: the required size). Map screens are left out until
+`docs/appstore/screenshots/` holds six 1206 × 2622 images (iPhone with Dynamic Island, medium display: the required size). They show the
+pre-1.4 layout, so replace them before submitting 1.4. Map screens are left out until
 there are clean ride-detail screenshots without personal locations.
