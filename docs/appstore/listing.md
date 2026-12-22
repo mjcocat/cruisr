@@ -112,14 +112,16 @@ First release.
 > lock/unlock, settings, ride and charging toggles (on the Home screen), the Rides list (tap "Add a sample
 > ride") and Battery & charging (tap "Add sample charges").
 >
-> Cruisr controls only a scooter the user owns and is physically next to over Bluetooth. It cannot reach any
-> scooter remotely and cannot access another person's scooter or NAVEE account. To set up, the user signs in to
-> their own NAVEE account (Sign in with NAVEE), which confirms ownership; Cruisr reads only that user's own key
-> and then needs no account. A NAVEE scooter holds one owner key and rejects any other, so a scooter already
-> set up to someone else will not accept Cruisr's key — the app has no way to override or bypass that. There is
-> no firmware flashing, no reset, and no way to connect to a scooter the user hasn't set up. Cruisr has no
-> servers and collects no data. Location (including Always) is used for turn-by-turn navigation and to record
-> the user's rides in the background; Bluetooth background mode keeps the scooter connection while riding.
+> Setup: the user signs in to their own NAVEE account (Sign in with NAVEE), enters their own NAVEE user ID, or
+> sets up a scooter that has no owner. A NAVEE scooter that already has an owner rejects a different key.
+>
+> Release / unbind: a connected owner can clear their own scooter's owner record so it can be set up again. The
+> scooter must already accept the user's key and be stopped, and the user must type RELEASE to confirm. Cruisr
+> does not flash firmware.
+>
+> Location (including Always) is used for turn-by-turn navigation and to record the user's rides in the
+> background; Bluetooth background mode keeps the scooter connection while riding; audio background mode speaks
+> turn-by-turn directions.
 >
 > Cruisr is independent community software (MIT-licensed) and is not affiliated with NAVEE; NAVEE is used only
 > to name the scooters it works with.
